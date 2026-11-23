@@ -1,0 +1,24 @@
+"topic","task","n","method","wall_s","sum_meta_s","n_targets","completed","skipped","loads","load_s","writes","write_s","peak_rss_mb","sys_peak_mb","errors","notes","packages","machine","cores","r_version","run_date"
+"targets_mech","a_big100_nproc3",100,"no mori, worker retrieval",12.766,9.609,7,7,0,0,0,0,0,2572.171875,2491.984375,0,"6 consumers (spin 1 s + 90 MB matrix); NPROC=3; tree RSS double-counts shared pages (see sys_peak_mb)","targets 1.12.1; crew 1.3.3; tarchetypes 0.14.2; mori 0.2.2; qs2 0.4.0","gha-macos-x64",4,"4.6.2","2026-11-23"
+"targets_mech","a_big100_nproc3",100,"no mori, main retrieval (qs2)",15.224,17.896,7,7,0,0,0,0,0,2790.62109375,2764.57421875,0,"6 consumers (spin 1 s + 90 MB matrix); NPROC=3; tree RSS double-counts shared pages (see sys_peak_mb)","targets 1.12.1; crew 1.3.3; tarchetypes 0.14.2; mori 0.2.2; qs2 0.4.0","gha-macos-x64",4,"4.6.2","2026-11-23"
+"targets_mech","a_big100_nproc3",100,"mori format_qs_shared, main retrieval",10.808,12.934,7,7,0,0,0,0,0,1655.15625,1484.734375,0,"6 consumers (spin 1 s + 90 MB matrix); NPROC=3; tree RSS double-counts shared pages (see sys_peak_mb)","targets 1.12.1; crew 1.3.3; tarchetypes 0.14.2; mori 0.2.2; qs2 0.4.0","gha-macos-x64",4,"4.6.2","2026-11-23"
+"targets_mech","b_rerun_big100",100,"mori format_qs_shared: 2nd tar_make",1.759,12.934,7,0,7,0,0,0,0,1655.15625,1484.734375,0,"2nd make: completed=0 skipped=7 (up to date = skipped all)","targets 1.12.1; crew 1.3.3; tarchetypes 0.14.2; mori 0.2.2; qs2 0.4.0","gha-macos-x64",4,"4.6.2","2026-11-23"
+"targets_mech","a_big300_nproc3",300,"no mori, worker retrieval",26.871,12.58,7,7,0,0,0,0,0,4328.125,3160.47265625,0,"6 consumers (spin 1 s + 90 MB matrix); NPROC=3; tree RSS double-counts shared pages (see sys_peak_mb)","targets 1.12.1; crew 1.3.3; tarchetypes 0.14.2; mori 0.2.2; qs2 0.4.0","gha-macos-x64",4,"4.6.2","2026-11-23"
+"targets_mech","a_big300_nproc3",300,"no mori, main retrieval (qs2)",21.845,12.761,7,7,0,0,0,0,0,4408.4140625,3200.53125,0,"6 consumers (spin 1 s + 90 MB matrix); NPROC=3; tree RSS double-counts shared pages (see sys_peak_mb)","targets 1.12.1; crew 1.3.3; tarchetypes 0.14.2; mori 0.2.2; qs2 0.4.0","gha-macos-x64",4,"4.6.2","2026-11-23"
+"targets_mech","a_big300_nproc3",300,"mori format_qs_shared, main retrieval",20.67,15.868,7,7,0,0,0,0,0,3029.7734375,2069.56640625,0,"6 consumers (spin 1 s + 90 MB matrix); NPROC=3; tree RSS double-counts shared pages (see sys_peak_mb)","targets 1.12.1; crew 1.3.3; tarchetypes 0.14.2; mori 0.2.2; qs2 0.4.0","gha-macos-x64",4,"4.6.2","2026-11-23"
+"targets_mech","b_rerun_big300",300,"mori format_qs_shared: 2nd tar_make",3.261,15.868,7,0,7,0,0,0,0,3029.7734375,2069.56640625,0,"2nd make: completed=0 skipped=7 (up to date = skipped all)","targets 1.12.1; crew 1.3.3; tarchetypes 0.14.2; mori 0.2.2; qs2 0.4.0","gha-macos-x64",4,"4.6.2","2026-11-23"
+"targets_mech","c_guard",20,"mutate(big,z=1) result read in fresh session",7.546,1.365,4,4,0,0,0,0,0,791.35546875,740.2109375,0,"rds: [! in callr subprocess.
+Caused by error in `readRDS(path)`:
+! mori: shared memory region not found: '/mori_cf9a_2b6eca04']; bare qs2 write: [! in callr subprocess.
+Caused by error: 
+! Data store _targets contains custom R code from tar_format() and/or tar_repository_cas(), and rea]; format_qs_unshared: [! in callr subprocess.
+Caused by error: 
+! Data store _targets contains custom R code from tar_format() and/or tar_repository_cas(), and rea]","targets 1.12.1; crew 1.3.3; tarchetypes 0.14.2; mori 0.2.2; qs2 0.4.0","gha-macos-x64",4,"4.6.2","2026-11-23"
+"targets_mech","d_antipattern",20,"share() target cue always, memory=persistent",9.286,1.058,5,5,0,0,0,0,0,728.33203125,706.8828125,0,"completed per make (5 targets): 5,4,4 ; skipped 0,1,1; tar_read(shared) in fresh session: ! in callr subprocess.
+Caused by error in `readRDS(path)`:
+! mori: shared memory region not found: '/mori_d388_99d7906f'","targets 1.12.1; crew 1.3.3; tarchetypes 0.14.2; mori 0.2.2; qs2 0.4.0","gha-macos-x64",4,"4.6.2","2026-11-23"
+"targets_mech","e_parquet",20,"format_parquet_shared / unshared",12.696,1.596,3,3,0,0,0,0,0,663.5390625,631.72265625,0,"consumer sees shared=1 nrow=250000 (2nd make, read path); fresh-session read all.equal=! in callr subprocess.
+Caused by error: 
+! Data store _targets contains custom R code from tar_format() and/or tar_repository_cas(), and rea; mutate result sum(z)=! in callr subprocess.
+Caused by error: 
+! Data store _targets contains custom R code from tar_format() and/or tar_repository_cas(), and rea","targets 1.12.1; crew 1.3.3; tarchetypes 0.14.2; mori 0.2.2; qs2 0.4.0","gha-macos-x64",4,"4.6.2","2026-11-23"

@@ -1,143 +1,207 @@
 
 ##### 1e+05 few int 
 grouped_sum_int_few n=100000
-          method     median_s ratio_to_fastest identical_to_ref
-    collapse_GRP 0.0000951940         1.000000             TRUE
-     Rfast_group 0.0002956500         3.105763             TRUE
-        collapse 0.0005129645         5.388622             TRUE
- collapse_nosort 0.0006406810         6.730267             TRUE
-     base_rowsum 0.0016667540        17.509024             TRUE
-              DT 0.0019931780        20.938063             TRUE
-           dplyr 0.0039208170        41.187648            FALSE
-     base_tapply 0.0042776945        44.936598            FALSE
-  base_aggregate 0.0335356650       352.287592            FALSE
+          method    median_s ratio_to_fastest identical_to_ref
+    collapse_GRP 0.000093619         1.000000             TRUE
+     Rfast_group 0.000288293         3.079428             TRUE
+        collapse 0.000514513         5.495818             TRUE
+ collapse_nosort 0.000643248         6.870913             TRUE
+     base_rowsum 0.001645213        17.573495             TRUE
+              DT 0.001930082        20.616349             TRUE
+           dplyr 0.003463032        36.990696            FALSE
+     base_tapply 0.004205675        44.923306            FALSE
+  base_aggregate 0.032715916       349.458080            FALSE
 grouped_mean_int_few n=100000
-       method     median_s ratio_to_fastest identical_to_ref
- collapse_GRP 0.0001143690         1.000000            FALSE
-     collapse 0.0003361110         2.938830            FALSE
-  Rfast_group 0.0006425405         5.618135            FALSE
-           DT 0.0020421710        17.855984            FALSE
-        dplyr 0.0063618360        55.625528             TRUE
-  base_tapply 0.0069574235        60.833123             TRUE
+       method    median_s ratio_to_fastest identical_to_ref
+ collapse_GRP 0.000114064         1.000000            FALSE
+     collapse 0.000319098         2.797535            FALSE
+  Rfast_group 0.000623332         5.464757            FALSE
+           DT 0.001940367        17.011213            FALSE
+        dplyr 0.006037826        52.933669             TRUE
+  base_tapply 0.006856476        60.110784             TRUE
 grouped_median_int_few n=100000
-       method     median_s ratio_to_fastest identical_to_ref
- collapse_GRP 0.0008468765         1.000000             TRUE
-     collapse 0.0012463720         1.471728             TRUE
-  Rfast_group 0.0012742220         1.504614             TRUE
-           DT 0.0026847725         3.170205             TRUE
-        dplyr 0.0040395690         4.769962             TRUE
-  base_tapply 0.0044074040         5.204305             TRUE
+       method    median_s ratio_to_fastest identical_to_ref
+ collapse_GRP 0.000824607         1.000000             TRUE
+     collapse 0.001188974         1.441867             TRUE
+  Rfast_group 0.001242052         1.506235             TRUE
+           DT 0.002574675         3.122305             TRUE
+        dplyr 0.003576211         4.336867             TRUE
+  base_tapply 0.004280057         5.190420             TRUE
 grouped_quantile90_int_few n=100000
-            method    median_s ratio_to_fastest identical_to_ref
- collapse_fnth_GRP 0.000699997         1.000000            FALSE
-     collapse_fnth 0.001068991         1.527137            FALSE
-                DT 0.003642834         5.204070             TRUE
-             dplyr 0.004621558         6.602254             TRUE
-       base_tapply 0.004889022         6.984347             TRUE
+            method     median_s ratio_to_fastest identical_to_ref
+ collapse_fnth_GRP 0.0007010785         1.000000            FALSE
+     collapse_fnth 0.0010625500         1.515593            FALSE
+                DT 0.0035237965         5.026251             TRUE
+             dplyr 0.0042024390         5.994249             TRUE
+       base_tapply 0.0047537450         6.780617             TRUE
 
 ##### 1e+05 few chr 
 grouped_sum_chr_few n=100000
-          method    median_s ratio_to_fastest identical_to_ref
-    collapse_GRP 0.000095074         1.000000             TRUE
-        collapse 0.000373357         3.927015             TRUE
- collapse_nosort 0.000493250         5.188064             TRUE
-     base_rowsum 0.001550986        16.313461             TRUE
-              DT 0.002314099        24.339977             TRUE
-           dplyr 0.004171585        43.877243            FALSE
-     base_tapply 0.005076723        53.397590            FALSE
-  base_aggregate 0.034828965       366.335323            FALSE
+          method     median_s ratio_to_fastest identical_to_ref
+    collapse_GRP 0.0000926150         1.000000             TRUE
+        collapse 0.0003503275         3.782622             TRUE
+ collapse_nosort 0.0004650510         5.021336             TRUE
+     base_rowsum 0.0014975280        16.169389             TRUE
+              DT 0.0022210630        23.981677             TRUE
+           dplyr 0.0038363550        41.422610            FALSE
+     base_tapply 0.0049715720        53.679987            FALSE
+  base_aggregate 0.0339679955       366.765594            FALSE
 grouped_mean_chr_few n=100000
-       method    median_s ratio_to_fastest identical_to_ref
- collapse_GRP 0.000116429         1.000000            FALSE
-     collapse 0.000380049         3.264213            FALSE
-           DT 0.002712858        23.300535            FALSE
-        dplyr 0.006869729        59.003594             TRUE
-  base_tapply 0.007578242        65.088956             TRUE
+       method     median_s ratio_to_fastest identical_to_ref
+ collapse_GRP 0.0001119795         1.000000            FALSE
+     collapse 0.0003736800         3.337039            FALSE
+           DT 0.0024215260        21.624726            FALSE
+        dplyr 0.0065206415        58.230672             TRUE
+  base_tapply 0.0074641760        66.656629             TRUE
 grouped_median_chr_few n=100000
        method    median_s ratio_to_fastest identical_to_ref
- collapse_GRP 0.000848324         1.000000             TRUE
-     collapse 0.001314288         1.549276             TRUE
-           DT 0.002996417         3.532161             TRUE
-        dplyr 0.004351167         5.129133             TRUE
-  base_tapply 0.005237464         6.173896             TRUE
+ collapse_GRP 0.000840059         1.000000             TRUE
+     collapse 0.001273201         1.515609             TRUE
+           DT 0.002908749         3.462553             TRUE
+        dplyr 0.003957767         4.711296             TRUE
+  base_tapply 0.005134693         6.112300             TRUE
 grouped_quantile90_chr_few n=100000
-            method     median_s ratio_to_fastest identical_to_ref
- collapse_fnth_GRP 0.0006936455         1.000000            FALSE
-     collapse_fnth 0.0011622255         1.675532            FALSE
-                DT 0.0039531590         5.699106             TRUE
-             dplyr 0.0050623640         7.298201             TRUE
-       base_tapply 0.0057599050         8.303817             TRUE
+            method    median_s ratio_to_fastest identical_to_ref
+ collapse_fnth_GRP 0.000688462         1.000000            FALSE
+     collapse_fnth 0.001132972         1.645657            FALSE
+                DT 0.003797206         5.515491             TRUE
+             dplyr 0.004531361         6.581861             TRUE
+       base_tapply 0.005591291         8.121423             TRUE
 
 ##### 1e+05 many int 
 grouped_sum_int_many n=100000
           method    median_s ratio_to_fastest identical_to_ref
-    collapse_GRP 0.000161850         1.000000             TRUE
-        collapse 0.000886634         5.478122             TRUE
- collapse_nosort 0.000899601         5.558239             TRUE
-     Rfast_group 0.002195434        13.564622            FALSE
-              DT 0.002863810        17.694223             TRUE
-     base_rowsum 0.004580000        28.297810             TRUE
-     base_tapply 0.016546335       102.232530            FALSE
-           dplyr 0.036670823       226.572898            FALSE
-  base_aggregate 0.107486186       664.109892            FALSE
+    collapse_GRP 0.000162185         1.000000             TRUE
+        collapse 0.000844123         5.204692             TRUE
+ collapse_nosort 0.000899012         5.543127             TRUE
+     Rfast_group 0.002155177        13.288384            FALSE
+              DT 0.002711870        16.720843             TRUE
+     base_rowsum 0.004508081        27.795918             TRUE
+     base_tapply 0.016238746       100.124833            FALSE
+           dplyr 0.035019220       215.921448            FALSE
+  base_aggregate 0.106597636       657.259522            FALSE
 grouped_mean_int_many n=100000
-       method    median_s ratio_to_fastest identical_to_ref
- collapse_GRP 0.000199712         1.000000            FALSE
-     collapse 0.000839009         4.201095            FALSE
-           DT 0.002897168        14.506730            FALSE
-  Rfast_group 0.008450329        42.312575            FALSE
-  base_tapply 0.053300078       266.884704             TRUE
-        dplyr 0.090420339       452.753658             TRUE
+       method     median_s ratio_to_fastest identical_to_ref
+ collapse_GRP 0.0001965905         1.000000            FALSE
+     collapse 0.0008256340         4.199766            FALSE
+           DT 0.0028426270        14.459636            FALSE
+  Rfast_group 0.0079796380        40.590151            FALSE
+  base_tapply 0.0517996145       263.489917             TRUE
+        dplyr 0.0868286945       441.672891             TRUE
 grouped_median_int_many n=100000
        method    median_s ratio_to_fastest identical_to_ref
- collapse_GRP 0.001118555         1.000000             TRUE
-     collapse 0.001748157         1.562871             TRUE
-           DT 0.004031662         3.604347             TRUE
-  Rfast_group 0.009960703         8.904969            FALSE
-  base_tapply 0.249879220       223.394566             TRUE
-        dplyr 0.322516705       288.333216             TRUE
+ collapse_GRP 0.001110839         1.000000             TRUE
+     collapse 0.001713223         1.542277             TRUE
+           DT 0.003837231         3.454352             TRUE
+  Rfast_group 0.009730046         8.759183            FALSE
+  base_tapply 0.250080745       225.127703             TRUE
+        dplyr 0.306272262       275.712434             TRUE
 grouped_quantile90_int_many n=100000
-            method     median_s ratio_to_fastest identical_to_ref
- collapse_fnth_GRP 0.0009264035         1.000000            FALSE
-     collapse_fnth 0.0016079740         1.735717            FALSE
-                DT 0.9898286080      1068.463804             TRUE
-       base_tapply 0.9952013530      1074.263378             TRUE
-             dplyr 1.1718786960      1264.976542             TRUE
+            method    median_s ratio_to_fastest identical_to_ref
+ collapse_fnth_GRP 0.000917664         1.000000            FALSE
+     collapse_fnth 0.001516178         1.652215            FALSE
+                DT 0.956261347      1042.060435             TRUE
+       base_tapply 0.960900540      1047.115872             TRUE
+             dplyr 1.122121467      1222.802101             TRUE
 
 ##### 1e+05 many chr 
 grouped_sum_chr_many n=100000
           method    median_s ratio_to_fastest identical_to_ref
-    collapse_GRP 0.000160958          1.00000             TRUE
-        collapse 0.002897656         18.00256             TRUE
- collapse_nosort 0.003038199         18.87573             TRUE
-              DT 0.004290667         26.65706             TRUE
-     base_rowsum 0.036464254        226.54515             TRUE
-           dplyr 0.037589830        233.53812            FALSE
-     base_tapply 0.049499701        307.53178            FALSE
-  base_aggregate 0.141197658        877.23293            FALSE
+    collapse_GRP 0.000158349          1.00000             TRUE
+        collapse 0.002798087         17.67038             TRUE
+ collapse_nosort 0.002949200         18.62468             TRUE
+              DT 0.003921930         24.76763             TRUE
+           dplyr 0.035732424        225.65614            FALSE
+     base_rowsum 0.036053814        227.68577             TRUE
+     base_tapply 0.048418946        305.77361            FALSE
+  base_aggregate 0.138539437        874.89935            FALSE
 grouped_mean_chr_many n=100000
        method    median_s ratio_to_fastest identical_to_ref
- collapse_GRP 0.000195232          1.00000            FALSE
-     collapse 0.002930444         15.01006            FALSE
-           DT 0.004367678         22.37173            FALSE
-  base_tapply 0.087783752        449.63813             TRUE
-        dplyr 0.094542156        484.25543             TRUE
+ collapse_GRP 0.000192970          1.00000            FALSE
+     collapse 0.002832008         14.67590            FALSE
+           DT 0.003967803         20.56176            FALSE
+  base_tapply 0.084460018        437.68471             TRUE
+        dplyr 0.086564052        448.58813             TRUE
 grouped_median_chr_many n=100000
        method    median_s ratio_to_fastest identical_to_ref
- collapse_GRP 0.001094013          1.00000             TRUE
-     collapse 0.003970434          3.62924             TRUE
-           DT 0.005712703          5.22179             TRUE
-  base_tapply 0.288124964        263.36533             TRUE
-        dplyr 0.327657647        299.50083             TRUE
+ collapse_GRP 0.001073818         1.000000             TRUE
+     collapse 0.003738780         3.481765             TRUE
+           DT 0.004971522         4.629764             TRUE
+  base_tapply 0.274345569       255.486215             TRUE
+        dplyr 0.300142969       279.510223             TRUE
 grouped_quantile90_chr_many n=100000
             method    median_s ratio_to_fastest identical_to_ref
- collapse_fnth_GRP 0.000910772         1.000000            FALSE
-     collapse_fnth 0.003809227         4.182416            FALSE
-                DT 1.008277322      1107.057883             TRUE
-       base_tapply 1.085815601      1192.192559             TRUE
-             dplyr 1.277525511      1402.684218             TRUE
-skipping grouped n=1e+07 few int: needs ~3815 MB > free budget 3045 MB
-skipping grouped n=1e+07 few chr: needs ~7629 MB > free budget 3045 MB
-skipping grouped n=1e+07 many int: needs ~3815 MB > free budget 3045 MB
-skipping grouped n=1e+07 many chr: needs ~7629 MB > free budget 3045 MB
+ collapse_fnth_GRP 0.000910253         1.000000            FALSE
+     collapse_fnth 0.003577234         3.929934            FALSE
+                DT 0.978725205      1075.223268             TRUE
+       base_tapply 0.992786916      1090.671402             TRUE
+             dplyr 1.113256337      1223.018586             TRUE
+
+##### 1e+07 few int 
+grouped_sum_int_few n=1e+07
+          method    median_s ratio_to_fastest identical_to_ref
+    collapse_GRP 0.009669952         1.000000             TRUE
+ collapse_nosort 0.046915733         4.851703             TRUE
+        collapse 0.049211218         5.089086             TRUE
+     Rfast_group 0.113801355        11.768554             TRUE
+     base_rowsum 0.191160788        19.768535             TRUE
+              DT 0.264858858        27.389883             TRUE
+           dplyr 0.355022552        36.713993            FALSE
+     base_tapply 0.550680542        56.947598            FALSE
+  base_aggregate 3.471623067       359.011406            FALSE
+grouped_mean_int_few n=1e+07
+       method   median_s ratio_to_fastest identical_to_ref
+ collapse_GRP 0.01081724         1.000000            FALSE
+     collapse 0.03987522         3.686266            FALSE
+  Rfast_group 0.20442003        18.897618            FALSE
+           DT 0.26945521        24.909797            FALSE
+        dplyr 0.58846324        54.400508             TRUE
+  base_tapply 0.77838264        71.957614             TRUE
+grouped_median_int_few n=1e+07
+       method  median_s ratio_to_fastest identical_to_ref
+ collapse_GRP 0.1220256         1.000000             TRUE
+     collapse 0.1885238         1.544952             TRUE
+  Rfast_group 0.2809082         2.302042             TRUE
+           DT 0.3075865         2.520671             TRUE
+        dplyr 0.3704409         3.035762             TRUE
+  base_tapply 0.6103226         5.001593             TRUE
+grouped_quantile90_int_few n=1e+07
+            method  median_s ratio_to_fastest identical_to_ref
+ collapse_fnth_GRP 0.1057268         1.000000            FALSE
+     collapse_fnth 0.1543155         1.459569            FALSE
+                DT 0.2508825         2.372933             TRUE
+             dplyr 0.3738239         3.535754             TRUE
+       base_tapply 0.5559369         5.258241             TRUE
+skipping grouped n=1e+07 few chr: needs ~7629 MB > free budget 4687 MB
+
+##### 1e+07 many int 
+grouped_sum_int_many n=1e+07
+          method   median_s ratio_to_fastest identical_to_ref
+    collapse_GRP 0.04788467         1.000000             TRUE
+ collapse_nosort 0.40061727         8.366295             TRUE
+        collapse 0.40854234         8.531799             TRUE
+              DT 0.65836297        13.748931             TRUE
+     Rfast_group 0.77009671        16.082324            FALSE
+     base_rowsum 1.29775626        27.101708             TRUE
+           dplyr 5.05470485       105.559988            FALSE
+grouped_mean_int_many n=1e+07
+       method    median_s ratio_to_fastest identical_to_ref
+ collapse_GRP  0.05982812         1.000000            FALSE
+     collapse  0.36308456         6.068795            FALSE
+           DT  0.66673015        11.144094            FALSE
+  Rfast_group  3.01322644        50.364723            FALSE
+  base_tapply  8.18957454       136.885050             TRUE
+        dplyr 10.04704421       167.931820             TRUE
+grouped_median_int_many n=1e+07
+       method   median_s ratio_to_fastest identical_to_ref
+ collapse_GRP  0.2830228         1.000000             TRUE
+     collapse  0.5186656         1.832593             TRUE
+           DT  0.9959712         3.519050             TRUE
+  Rfast_group  3.6441728        12.875899            FALSE
+        dplyr 27.6620883        97.738030             TRUE
+grouped_quantile90_int_many n=1e+07
+            method  median_s ratio_to_fastest identical_to_ref
+ collapse_fnth_GRP 0.2612222         1.000000             TRUE
+     collapse_fnth 0.4625372         1.770666             TRUE
+skipping grouped n=1e+07 many chr: needs ~7629 MB > free budget 3942 MB
 There were 50 or more warnings (use warnings() to see the first 50)

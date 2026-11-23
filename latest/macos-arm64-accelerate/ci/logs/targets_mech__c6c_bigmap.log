@@ -1,7 +1,35 @@
 A map over group-iterated big table target 1
 A map over group-iterated big table target 3
-  RSS 1795 MB over cap 1774 MB; killed (recorded as capped)
-Error in round(r$by_name, 2) : 
-  non-numeric argument to mathematical function
-Calls: tm_row -> data.frame -> paste0 -> paste
-Execution halted
+B map over list-of-chunks target (one stored object) 1
+B map over list-of-chunks target (one stored object) 3
+C branches use the whole table as static dependency 1
+C branches use the whole table as static dependency 3
+D chunks produced per branch (dynamic chunk target) 1
+D chunks produced per branch (dynamic chunk target) 3
+             task n
+1 6branches_200MB 6
+2 6branches_200MB 6
+3 6branches_200MB 6
+4 6branches_200MB 6
+5 6branches_200MB 6
+6 6branches_200MB 6
+7 6branches_200MB 6
+8 6branches_200MB 6
+                                                                          method
+1            serial [retrieval=auto]: A map over group-iterated big table target
+2           nproc=3 [retrieval=auto]: A map over group-iterated big table target
+3  serial [retrieval=auto]: B map over list-of-chunks target (one stored object)
+4 nproc=3 [retrieval=auto]: B map over list-of-chunks target (one stored object)
+5   serial [retrieval=auto]: C branches use the whole table as static dependency
+6  nproc=3 [retrieval=auto]: C branches use the whole table as static dependency
+7   serial [retrieval=auto]: D chunks produced per branch (dynamic chunk target)
+8  nproc=3 [retrieval=auto]: D chunks produced per branch (dynamic chunk target)
+  wall_s sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1  8.122      4.334     0  0.000   1066.5469    782.8750
+2 13.755      8.595     1  0.898   2334.3125   1367.7656
+3  8.355      4.741     0  0.000   1083.8906    761.6719
+4  9.922      6.286     1  0.808   2060.0156   1306.9062
+5 10.564      4.592     6  2.799   1015.5312    746.3750
+6 12.493      6.060     6  4.402   2373.4531   1422.9531
+7  6.948      3.929     6  0.410    580.5312    505.2656
+8  6.644      5.344     6  0.785   1332.9219    871.6094

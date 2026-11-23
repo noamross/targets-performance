@@ -1,0 +1,145 @@
+
+##### 1000 100 x 10 
+matrix_rowSums n=1000
+     method   median_s ratio_to_fastest identical_to_ref
+      Rfast 1.4350e-06         1.000000             TRUE
+       base 3.1160e-06         2.171429             TRUE
+ collapse_t 6.5805e-06         4.585714            FALSE
+   kit_psum 1.6646e-05        11.600000             TRUE
+matrix_rowMeans n=1000
+     method   median_s ratio_to_fastest identical_to_ref
+      Rfast 2.0910e-06         1.000000             TRUE
+       base 2.5830e-06         1.235294             TRUE
+ collapse_t 5.1865e-06         2.480392            FALSE
+matrix_colSums n=1000
+   method   median_s ratio_to_fastest identical_to_ref
+    Rfast 1.1275e-06         1.000000            FALSE
+ collapse 2.1730e-06         1.927273            FALSE
+     base 2.3780e-06         2.109091             TRUE
+matrix_colMeans n=1000
+   method  median_s ratio_to_fastest identical_to_ref
+    Rfast 1.845e-06         1.000000            FALSE
+ collapse 2.255e-06         1.222222            FALSE
+     base 2.460e-06         1.333333             TRUE
+matrix_colVar n=1000
+     method    median_s ratio_to_fastest identical_to_ref
+      Rfast 3.79250e-06         1.000000            FALSE
+   collapse 4.20250e-06         1.108108            FALSE
+ base_apply 4.77035e-05        12.578378             TRUE
+matrix_rowVar n=1000
+     method     median_s ratio_to_fastest identical_to_ref
+      Rfast 0.0000027675         1.000000            FALSE
+ collapse_t 0.0000076465         2.762963            FALSE
+ base_apply 0.0003256835       117.681481             TRUE
+matrix_colMedian n=1000
+     method    median_s ratio_to_fastest identical_to_ref
+      Rfast 0.000003895         1.000000             TRUE
+   collapse 0.000005289         1.357895             TRUE
+ base_apply 0.000142188        36.505263             TRUE
+matrix_rowMedian n=1000
+     method     median_s ratio_to_fastest identical_to_ref
+ collapse_t 0.0000083025         1.000000            FALSE
+      Rfast 0.0000088765         1.069136            FALSE
+ base_apply 0.0011781760       141.906172             TRUE
+matrix_colMeans_NA n=1000
+             method   median_s ratio_to_fastest identical_to_ref
+           collapse 2.2755e-06         1.000000            FALSE
+ Rfast_nonNA_unsafe 2.6855e-06         1.180180            FALSE
+               base 2.9520e-06         1.297297             TRUE
+
+##### 1e+05 1000 x 100 
+matrix_rowSums n=100000
+     method    median_s ratio_to_fastest identical_to_ref
+      Rfast 0.000018245         1.000000             TRUE
+       base 0.000019516         1.069663             TRUE
+ collapse_t 0.000215865        11.831461            FALSE
+   kit_psum 0.000875063        47.961798             TRUE
+matrix_rowMeans n=100000
+     method     median_s ratio_to_fastest identical_to_ref
+      Rfast 0.0000189830         1.000000             TRUE
+       base 0.0000193725         1.020518             TRUE
+ collapse_t 0.0002185095        11.510799            FALSE
+matrix_colSums n=100000
+   method    median_s ratio_to_fastest identical_to_ref
+ collapse 3.06680e-05         1.000000            FALSE
+    Rfast 4.28655e-05         1.397727            FALSE
+     base 8.47265e-05         2.762701             TRUE
+matrix_colMeans n=100000
+   method    median_s ratio_to_fastest identical_to_ref
+    Rfast 4.37060e-05         1.000000            FALSE
+ collapse 4.38495e-05         1.003283            FALSE
+     base 8.52595e-05         1.950750             TRUE
+matrix_colVar n=100000
+     method     median_s ratio_to_fastest identical_to_ref
+      Rfast 0.0001467595         1.000000            FALSE
+   collapse 0.0002326955         1.585557            FALSE
+ base_apply 0.0011621860         7.918983             TRUE
+matrix_rowVar n=100000
+     method     median_s ratio_to_fastest identical_to_ref
+      Rfast 0.0002415515         1.000000            FALSE
+ collapse_t 0.0003565360         1.476025            FALSE
+ base_apply 0.0043117240        17.850123             TRUE
+matrix_colMedian n=100000
+     method     median_s ratio_to_fastest identical_to_ref
+      Rfast 0.0009357635         1.000000             TRUE
+   collapse 0.0009801870         1.047473             TRUE
+ base_apply 0.0032354740         3.457577             TRUE
+matrix_rowMedian n=100000
+     method    median_s ratio_to_fastest identical_to_ref
+      Rfast 0.001143572         1.000000            FALSE
+ collapse_t 0.001457509         1.274523            FALSE
+ base_apply 0.014430483        12.618780             TRUE
+matrix_colMeans_NA n=100000
+             method     median_s ratio_to_fastest identical_to_ref
+           collapse 0.0000752350         1.000000            FALSE
+ Rfast_nonNA_unsafe 0.0001207245         1.604632            FALSE
+               base 0.0001899120         2.524251             TRUE
+
+##### 1e+07 1e+05 x 100 
+matrix_rowSums n=1e+07
+     method    median_s ratio_to_fastest identical_to_ref
+       base 0.002570823         1.000000             TRUE
+      Rfast 0.002634004         1.024576             TRUE
+ collapse_t 0.025294130         9.838923            FALSE
+   kit_psum 0.104050907        40.473773             TRUE
+matrix_rowMeans n=1e+07
+     method    median_s ratio_to_fastest identical_to_ref
+       base 0.002468938         1.000000             TRUE
+      Rfast 0.002628510         1.064632             TRUE
+ collapse_t 0.025381993        10.280531            FALSE
+matrix_colSums n=1e+07
+   method    median_s ratio_to_fastest identical_to_ref
+ collapse 0.002901119         1.000000            FALSE
+    Rfast 0.005237955         1.805495            FALSE
+     base 0.009686209         3.338784             TRUE
+matrix_colMeans n=1e+07
+   method    median_s ratio_to_fastest identical_to_ref
+ collapse 0.004136777         1.000000            FALSE
+    Rfast 0.004882731         1.180323            FALSE
+     base 0.009653860         2.333667             TRUE
+matrix_colVar n=1e+07
+     method   median_s ratio_to_fastest identical_to_ref
+      Rfast 0.01438145         1.000000            FALSE
+   collapse 0.02366963         1.645845            FALSE
+ base_apply 0.08737612         6.075614             TRUE
+matrix_rowVar n=1e+07
+     method   median_s ratio_to_fastest identical_to_ref
+      Rfast 0.02363010         1.000000            FALSE
+ collapse_t 0.04145883         1.754492            FALSE
+ base_apply 0.60766846        25.715861             TRUE
+matrix_colMedian n=1e+07
+     method   median_s ratio_to_fastest identical_to_ref
+   collapse 0.09790993         1.000000             TRUE
+      Rfast 0.10064098         1.027894             TRUE
+ base_apply 0.23079626         2.357230             TRUE
+matrix_rowMedian n=1e+07
+     method  median_s ratio_to_fastest identical_to_ref
+      Rfast 0.1158174         1.000000            FALSE
+ collapse_t 0.1592271         1.374812            FALSE
+ base_apply 1.9424896        16.772005             TRUE
+Warning messages:
+1: Some expressions had a GC in every iteration; so filtering is disabled. 
+2: Some expressions had a GC in every iteration; so filtering is disabled. 
+3: Some expressions had a GC in every iteration; so filtering is disabled. 
+4: Some expressions had a GC in every iteration; so filtering is disabled. 
+5: Some expressions had a GC in every iteration; so filtering is disabled. 

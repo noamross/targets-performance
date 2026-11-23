@@ -1,33 +1,45 @@
-skipping c4 nproc 3: est. peak 2400 MB > budget 2024 MB
-skipping c4 nproc 3: est. peak 2400 MB > budget 2024 MB
-skipping c4 nproc 3: est. peak 2400 MB > budget 2024 MB
-skipping c4 nproc 3: est. peak 2400 MB > budget 2024 MB
-skipping c4 nproc 3: est. peak 2400 MB > budget 2024 MB
-skipping c4 nproc 3: est. peak 2400 MB > budget 2024 MB
-skipping c4 nproc 3: est. peak 2400 MB > budget 2024 MB
-skipping c4 nproc 3: est. peak 2400 MB > budget 2024 MB
-skipping c4 nproc 3: est. peak 2400 MB > budget 2024 MB
-       task   n            method wall_s sum_meta_s loads load_s peak_rss_mb
-1 big300_gc 300  serial gc=0 rep1  9.447      1.161     6  4.646    1073.641
-2 big300_gc 300  serial gc=1 rep1  9.262      1.012     6  4.249    1054.453
-3 big300_gc 300 serial gc=10 rep1  8.141      0.938     6  4.112    1064.312
-4 big300_gc 300  serial gc=0 rep2  8.235      0.912     6  3.932    1063.000
-5 big300_gc 300  serial gc=1 rep2  8.900      0.895     6  4.050    1089.312
-6 big300_gc 300 serial gc=10 rep2  8.416      1.063     6  3.923    1061.281
-7 big300_gc 300  serial gc=0 rep3  9.545      1.060     6  4.708    1057.609
-8 big300_gc 300  serial gc=1 rep3  9.549      1.253     6  3.853    1056.359
-9 big300_gc 300 serial gc=10 rep3  8.770      1.055     6  4.290    1060.859
-  sys_peak_mb
-1    643.8438
-2    613.3906
-3    623.4688
-4    616.8438
-5    625.8125
-6    630.2500
-7    635.5469
-8    620.4844
-9    623.6250
-           cfg wall_s peak_rss_mb
-1  serial gc=0  9.447    1063.000
-2  serial gc=1  9.262    1056.359
-3 serial gc=10  8.416    1061.281
+        task   n             method wall_s sum_meta_s loads load_s peak_rss_mb
+1  big300_gc 300   serial gc=0 rep1  8.830      0.985     6  4.410    1059.500
+2  big300_gc 300   serial gc=1 rep1 12.954      1.634     6  6.376    1062.938
+3  big300_gc 300  serial gc=10 rep1  9.963      1.693     6  4.472    1052.719
+4  big300_gc 300  nproc=3 gc=0 rep1 13.672      4.330     6  9.974    2347.703
+5  big300_gc 300  nproc=3 gc=1 rep1  9.511      1.615     6  5.727    2536.047
+6  big300_gc 300 nproc=3 gc=10 rep1 11.008      1.890     6  6.794    2605.391
+7  big300_gc 300   serial gc=0 rep2 12.059      1.935     6  5.390    1061.312
+8  big300_gc 300   serial gc=1 rep2 11.782      1.772     6  4.967    1054.891
+9  big300_gc 300  serial gc=10 rep2 11.288      2.131     6  4.874    1059.750
+10 big300_gc 300  nproc=3 gc=0 rep2 13.510      2.849     6  9.011    2613.578
+11 big300_gc 300  nproc=3 gc=1 rep2 11.505      2.097     6  8.131    2627.078
+12 big300_gc 300 nproc=3 gc=10 rep2 12.090      2.419     6  7.680    2615.547
+13 big300_gc 300   serial gc=0 rep3 10.449      1.435     6  4.973    1061.438
+14 big300_gc 300   serial gc=1 rep3 10.388      1.494     6  4.595    1075.094
+15 big300_gc 300  serial gc=10 rep3  8.601      1.231     6  4.017    1068.031
+16 big300_gc 300  nproc=3 gc=0 rep3  8.903      1.407     6  5.612    2617.531
+17 big300_gc 300  nproc=3 gc=1 rep3  8.846      1.457     6  5.868    2623.891
+18 big300_gc 300 nproc=3 gc=10 rep3  7.922      1.236     6  5.065    2612.141
+   sys_peak_mb
+1     727.3125
+2     401.4531
+3     761.8125
+4     848.9688
+5    1279.1250
+6    1090.0156
+7     630.8281
+8     625.8906
+9     650.1875
+10   1389.5938
+11   1421.2188
+12   1478.0000
+13    625.5781
+14    633.5625
+15     11.2500
+16   1484.0000
+17   1494.6719
+18   1538.0312
+            cfg wall_s peak_rss_mb
+1  nproc=3 gc=0 13.510    2613.578
+2  nproc=3 gc=1  9.511    2623.891
+3 nproc=3 gc=10 11.008    2612.141
+4   serial gc=0 10.449    1061.312
+5   serial gc=1 11.782    1062.938
+6  serial gc=10  9.963    1059.750

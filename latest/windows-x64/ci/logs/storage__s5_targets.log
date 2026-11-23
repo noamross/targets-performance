@@ -1,8 +1,16 @@
 ! Project is not synced. Run: rig proj sync
 The tzdb package is not installed. Timezones will not be available to Arrow compute functions. If you get errors when using Arrow on datetimes, try running `install.packages('tzdb')` and trying again.
-Error in gzfile(file, "rb") : cannot open the connection
-Calls: readRDS -> gzfile
-In addition: Warning message:
-In gzfile(file, "rb") :
-  cannot open compressed file 'res.rds', probable reason 'No such file or directory'
+Error:
+! Data store _targets contains custom R code from tar_format() and/or tar_repository_cas(), and reading these targets will run that code. Only continue if you trust where this data store came from. Set the TAR_ASK environment variable to "false" to skip this check (e.g. usethis::edit_r_environ()). Cannot ask for confirmation in a non-interactive R session.
+Timing stopped at: 0.01 0 0.02
+Execution halted
+Error in `processx::run(...)`:
+! System command 'Rscript.exe' failed
+---
+Exit status: 1
+stdout & stderr: <printed>
+---
+Backtrace:
+1. processx::run(...)
+2. processx:::throw(...)
 Execution halted

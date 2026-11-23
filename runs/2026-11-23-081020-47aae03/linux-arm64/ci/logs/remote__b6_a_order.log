@@ -1,0 +1,54 @@
+fact: 224.1 Mb
+[1] 0
+a1_mutate_filter rows=100095 same: dplyr_bad,dplyr_good,dt_bad,dt_good,duckplyr_bad,duckplyr_good,dbplyr_bad,dbplyr_good | DIFF/FAIL: 
+    dplyr_bad    dplyr_good        dt_bad       dt_good  duckplyr_bad 
+        0.825         0.076         0.866         0.064         0.047 
+duckplyr_good    dbplyr_bad   dbplyr_good 
+        0.047         0.169         0.169 
+a2a_join_filter_fact rows=20038 same: dplyr_bad,dplyr_good,dt_bad,dt_good,duckplyr_bad,duckplyr_good,dbplyr_bad,dbplyr_good | DIFF/FAIL: 
+    dplyr_bad    dplyr_good        dt_bad       dt_good  duckplyr_bad 
+        0.186         0.020         0.381         0.012         0.028 
+duckplyr_good    dbplyr_bad   dbplyr_good 
+        0.029         0.074         0.076 
+a2b_join_filter_dim rows=100051 same: dplyr_bad,dplyr_good,dplyr_semi,dt_bad,dt_good,duckplyr_bad,duckplyr_good,dbplyr_bad,dbplyr_good | DIFF/FAIL: 
+    dplyr_bad    dplyr_good    dplyr_semi        dt_bad       dt_good 
+        0.200         0.057         0.049         0.405         0.030 
+ duckplyr_bad duckplyr_good    dbplyr_bad   dbplyr_good 
+        0.027         0.029         0.077         0.077 
+a2c_join_agg rows=1000 same: dplyr_bad,dplyr_good,dt_bad,dt_good,duckplyr_bad,duckplyr_good,dbplyr_bad,dbplyr_good | DIFF/FAIL: 
+    dplyr_bad    dplyr_good        dt_bad       dt_good  duckplyr_bad 
+        0.255         0.115         0.339         0.023         0.037 
+duckplyr_good    dbplyr_bad   dbplyr_good 
+        0.031         0.070         0.065 
+a3a_arrange_early rows=100095 same: dplyr_bad,dplyr_good,dt_bad,dt_good,duckplyr_bad,duckplyr_good,dbplyr_bad,dbplyr_good | DIFF/FAIL: 
+    dplyr_bad    dplyr_good        dt_bad       dt_good  duckplyr_bad 
+        0.456         0.094         0.252         0.069         0.111 
+duckplyr_good    dbplyr_bad   dbplyr_good 
+        0.059         0.092         0.089 
+a3b_distinct_first rows=20000 same: dplyr_bad,dplyr_good,dt_bad,dt_good,duckplyr_bad,duckplyr_good,dbplyr_bad,dbplyr_good | DIFF/FAIL: 
+    dplyr_bad    dplyr_good        dt_bad       dt_good  duckplyr_bad 
+        0.558         0.046         0.545         0.073         0.214 
+duckplyr_good    dbplyr_bad   dbplyr_good 
+        0.050         0.246         0.095 
+Warning message:
+Missing values are always removed in SQL aggregation functions.
+Use `na.rm = TRUE` to silence this warning
+This warning is displayed once every 8 hours. 
+                      object    rows cols      ram_mb     qs2_mb parquet_mb
+1                       full 2000000    6 224.1224670 45.9349384 68.5765924
+2                     3 cols 2000000    3  30.5185165 13.1557484 23.2170963
+3 filtered 5% rows, all cols  100095    6  12.6117249  2.5182476  3.3877535
+4       filtered 5% + 3 cols  100095    3   1.9101028  0.9392262  1.1190052
+5       filtered 1% + 3 cols   20038    3   0.3831253  0.1776285  0.2184353
+       as_of
+1 2026-11-23
+2 2026-11-23
+3 2026-11-23
+4 2026-11-23
+5 2026-11-23
+                                                                       notes
+1 synthetic 2e6-row table; qs2 nthreads=1 default level; nanoparquet default
+2 synthetic 2e6-row table; qs2 nthreads=1 default level; nanoparquet default
+3 synthetic 2e6-row table; qs2 nthreads=1 default level; nanoparquet default
+4 synthetic 2e6-row table; qs2 nthreads=1 default level; nanoparquet default
+5 synthetic 2e6-row table; qs2 nthreads=1 default level; nanoparquet default

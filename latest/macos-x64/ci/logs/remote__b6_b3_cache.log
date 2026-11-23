@@ -1,9 +1,9 @@
-b3a_ext_cache          cache=TRUE run1 (cold)                     2.32 s  GET  86  HEAD 2    39.5 MB 
-b3a_ext_cache          cache=TRUE run2 same query                 0.53 s  GET   0  HEAD 2     0.0 MB 
-b3a_ext_cache          cache=TRUE run3 other cols                 1.25 s  GET  48  HEAD 2    42.8 MB 
-b3a_ext_cache          cache=FALSE run1 (cold)                    2.59 s  GET  88  HEAD 2    40.1 MB 
-b3a_ext_cache          cache=FALSE run2 same query                2.62 s  GET  88  HEAD 2    40.1 MB 
-b3a_ext_cache          cache=FALSE run3 other cols                3.04 s  GET 127  HEAD 2    82.8 MB 
+b3a_ext_cache          cache=TRUE run1 (cold)                     2.36 s  GET  86  HEAD 2    39.5 MB 
+b3a_ext_cache          cache=TRUE run2 same query                 0.52 s  GET   0  HEAD 2     0.0 MB 
+b3a_ext_cache          cache=TRUE run3 other cols                 1.63 s  GET  48  HEAD 2    42.8 MB 
+b3a_ext_cache          cache=FALSE run1 (cold)                    2.88 s  GET  88  HEAD 2    40.1 MB 
+b3a_ext_cache          cache=FALSE run2 same query                2.85 s  GET  88  HEAD 2    40.1 MB 
+b3a_ext_cache          cache=FALSE run3 other cols                3.14 s  GET 127  HEAD 2    82.8 MB 
                                         name        value
 1         allow_extensions_metadata_mismatch        false
 2                          cache_local_files        false
@@ -18,13 +18,13 @@ b3a_ext_cache          cache=FALSE run3 other cols                3.04 s  GET 12
 11               force_column_metadata_reuse        false
 12                    parquet_metadata_cache        false
 13              validate_external_file_cache VALIDATE_ALL
-b3b_meta_cache         off run1                                   2.79 s  GET  88  HEAD 2    40.1 MB 
-b3b_meta_cache         off run2 other cols                        3.08 s  GET 127  HEAD 2    82.8 MB 
-b3b_meta_cache         http_meta on run1                          2.41 s  GET  88  HEAD 1    40.1 MB 
-b3b_meta_cache         http_meta on run2 other cols               2.63 s  GET 127  HEAD 0    82.8 MB 
-b3b_meta_cache         http_meta + parquet_meta on run1           2.11 s  GET  86  HEAD 1    39.5 MB 
-b3b_meta_cache         http_meta + parquet_meta on run2 other cols   2.23 s  GET 123  HEAD 0    81.6 MB 
-b3c_cache_httpfs       session 1 (cold)                           3.23 s  GET 166  HEAD 2    82.8 MB ext 0.15.0
+b3b_meta_cache         off run1                                   2.61 s  GET  88  HEAD 2    40.1 MB 
+b3b_meta_cache         off run2 other cols                        3.43 s  GET 127  HEAD 2    82.8 MB 
+b3b_meta_cache         http_meta on run1                          2.50 s  GET  88  HEAD 1    40.1 MB 
+b3b_meta_cache         http_meta on run2 other cols               2.72 s  GET 127  HEAD 0    82.8 MB 
+b3b_meta_cache         http_meta + parquet_meta on run1           2.36 s  GET  86  HEAD 1    39.5 MB 
+b3b_meta_cache         http_meta + parquet_meta on run2 other cols   2.14 s  GET 123  HEAD 0    81.6 MB 
+b3c_cache_httpfs       session 1 (cold)                           3.42 s  GET 166  HEAD 2    82.8 MB ext 0.15.0
    cache_type cache_hit_count cache_miss_count
 1    metadata               0                0
 2        data               0                0
@@ -45,7 +45,7 @@ b3c_cache_httpfs       session 1 (cold)                           3.23 s  GET 16
 2                                   0
 3                                  NA
 4                                  NA
-b3c_cache_httpfs       session 2 (warm, fresh R)                  0.65 s  GET   0  HEAD 2     0.0 MB ext 0.15.0
+b3c_cache_httpfs       session 2 (warm, fresh R)                  0.57 s  GET   0  HEAD 2     0.0 MB ext 0.15.0
    cache_type cache_hit_count cache_miss_count
 1    metadata               0                0
 2        data               0                0

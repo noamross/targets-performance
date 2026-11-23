@@ -1,26 +1,30 @@
 a: 100 default
-  RSS 1958 MB over cap 1750 MB; killed (recorded as capped)
 a: 100 nomori_main
-  RSS 2247 MB over cap 1717 MB; killed (recorded as capped)
 a: 100 mori_main
-  RSS 1739 MB over cap 1715 MB; killed (recorded as capped)
 a: 300 default
-skipping c5 a 300 MB: est. peak 2400 MB > budget 2024 MB
 a: 300 nomori_main
-skipping c5 a 300 MB: est. peak 2400 MB > budget 2024 MB
 a: 300 mori_main
-skipping c5 a 300 MB: est. peak 2400 MB > budget 2024 MB
-             task   n                                       method wall_s
-1 a_big100_nproc3 100                    no mori, worker retrieval     NA
-2 a_big100_nproc3 100                no mori, main retrieval (qs2)     NA
-3 a_big100_nproc3 100        mori format_qs_shared, main retrieval     NA
-4         c_guard  20 mutate(big,z=1) result read in fresh session  3.880
-5   d_antipattern  20 share() target cue always, memory=persistent  5.630
-6       e_parquet  20             format_parquet_shared / unshared  3.429
-  sum_meta_s loads load_s peak_rss_mb sys_peak_mb
-1         NA    NA     NA   1957.7969   1009.9844
-2         NA    NA     NA   2246.5312   1024.2969
-3         NA    NA     NA   1739.1875    829.9375
-4      0.645     0      0    813.5469    414.2969
-5      0.574     0      0    762.5312    362.7969
-6      0.341     0      0    692.5156    336.8281
+              task   n                                       method wall_s
+1  a_big100_nproc3 100                    no mori, worker retrieval  8.818
+2  a_big100_nproc3 100                no mori, main retrieval (qs2)  7.584
+3  a_big100_nproc3 100        mori format_qs_shared, main retrieval  7.312
+4   b_rerun_big100 100          mori format_qs_shared: 2nd tar_make  0.785
+5  a_big300_nproc3 300                    no mori, worker retrieval 33.199
+6  a_big300_nproc3 300                no mori, main retrieval (qs2) 24.247
+7  a_big300_nproc3 300        mori format_qs_shared, main retrieval 11.311
+8   b_rerun_big300 300          mori format_qs_shared: 2nd tar_make  0.865
+9          c_guard  20 mutate(big,z=1) result read in fresh session  2.938
+10   d_antipattern  20 share() target cue always, memory=persistent  4.770
+11       e_parquet  20             format_parquet_shared / unshared  2.738
+   sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1       8.671     0      0   2784.3438   1415.4531
+2       8.972     0      0   2800.6406   1415.8438
+3      11.619     0      0   1712.5000    830.2344
+4      11.619     0      0   1712.5000    830.2344
+5      27.068     0      0   2901.5156   2523.6875
+6      19.326     0      0   3471.2344   3583.3906
+7      13.607     0      0   2958.8750   2035.2500
+8      13.607     0      0   2958.8750   2035.2500
+9       0.469     0      0    888.4688    738.7656
+10      0.433     0      0    765.9062    427.0000
+11      0.264     0      0    746.7344    435.3125

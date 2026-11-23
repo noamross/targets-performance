@@ -2,9 +2,7 @@ a: 100 default
 a: 100 nomori_main
 a: 100 mori_main
 a: 300 default
-  RSS 3881 MB over cap 3595 MB; killed (recorded as capped)
 a: 300 nomori_main
-  RSS 4038 MB over cap 3595 MB; killed (recorded as capped)
 a: 300 mori_main
               task   n
 1  a_big100_nproc3 100
@@ -20,28 +18,28 @@ a: 300 mori_main
 11   d_antipattern  20
 12       e_parquet  20
                                                        method wall_s sum_meta_s
-1                                   no mori, worker retrieval  7.974      8.165
-2                               no mori, main retrieval (qs2)  6.752      8.558
-3                       mori format_qs_shared, main retrieval  6.128      8.354
-4                         mori format_qs_shared: 2nd tar_make  0.799      8.354
-5                                   no mori, worker retrieval     NA         NA
-6                               no mori, main retrieval (qs2)     NA         NA
-7                       mori format_qs_shared, main retrieval  8.748     11.028
-8                         mori format_qs_shared: 2nd tar_make  0.776     11.028
-9                mutate(big,z=1) result read in fresh session  2.554      0.333
+1                                   no mori, worker retrieval 11.201      8.667
+2                               no mori, main retrieval (qs2)  8.834      8.885
+3                       mori format_qs_shared, main retrieval  8.099      9.620
+4                         mori format_qs_shared: 2nd tar_make  1.312      9.620
+5                                   no mori, worker retrieval 17.514      8.867
+6                               no mori, main retrieval (qs2) 14.060     10.176
+7                       mori format_qs_shared, main retrieval 11.867     12.745
+8                         mori format_qs_shared: 2nd tar_make  1.226     12.745
+9                mutate(big,z=1) result read in fresh session  4.077      0.610
 10 share() target cue always, memory=transient (default-like)     NA         NA
-11               share() target cue always, memory=persistent  3.689      0.370
-12                           format_parquet_shared / unshared  2.256      0.200
+11               share() target cue always, memory=persistent  6.020      0.738
+12                           format_parquet_shared / unshared  3.503      0.353
    loads load_s peak_rss_mb sys_peak_mb
-1      0      0   1898.5312  1303.97656
-2      0      0   1853.3828  1486.19141
-3      0      0   1442.8164   462.42969
-4      0      0   1442.8164   462.42969
-5     NA     NA   3880.9883  3773.41016
-6     NA     NA   4038.3945  2950.28906
-7      0      0   2531.1641  1171.63672
-8      0      0   2531.1641  1171.63672
-9      0      0    821.3516    73.48828
+1      0      0   2062.0430   1118.6484
+2      0      0   1881.3516   1696.8828
+3      0      0   1374.5820    298.2266
+4      0      0   1374.5820    298.2266
+5      0      0   3679.9336   3755.3867
+6      0      0   4077.9648   3464.2969
+7      0      0   2772.3164   1513.0977
+8      0      0   2772.3164   1513.0977
+9      0      0    820.5664    213.3555
 10    NA     NA          NA          NA
-11     0      0    740.6289   324.62891
-12     0      0    657.6445   300.69531
+11     0      0    740.6328    453.3516
+12     0      0    657.9492    266.8750
