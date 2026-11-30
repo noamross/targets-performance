@@ -1,30 +1,28 @@
-b3a_ext_cache          cache=TRUE run1 (cold)                     2.47 s  GET  78  HEAD 2    42.9 MB 
+b3a_ext_cache          cache=TRUE run1 (cold)                     2.93 s  GET  78  HEAD 2    42.9 MB 
 b3a_ext_cache          cache=TRUE run2 same query                 0.55 s  GET   0  HEAD 2     0.0 MB 
-b3a_ext_cache          cache=TRUE run3 other cols                 1.85 s  GET  48  HEAD 2    47.0 MB 
-b3a_ext_cache          cache=FALSE run1 (cold)                    3.10 s  GET  80  HEAD 2    43.5 MB 
-b3a_ext_cache          cache=FALSE run2 same query                2.82 s  GET  80  HEAD 2    43.5 MB 
-b3a_ext_cache          cache=FALSE run3 other cols                3.52 s  GET 119  HEAD 2    90.4 MB 
+b3a_ext_cache          cache=TRUE run3 other cols                 1.96 s  GET  48  HEAD 2    47.0 MB 
+b3a_ext_cache          cache=FALSE run1 (cold)                    2.93 s  GET  80  HEAD 2    43.5 MB 
+b3a_ext_cache          cache=FALSE run2 same query                3.07 s  GET  80  HEAD 2    43.5 MB 
+b3a_ext_cache          cache=FALSE run3 other cols                3.74 s  GET 119  HEAD 2    90.4 MB 
                                         name        value
 1         allow_extensions_metadata_mismatch        false
 2                          cache_local_files        false
 3                 enable_external_file_cache         true
 4                 enable_http_metadata_cache        false
-5                experimental_metadata_reuse         true
-6   external_file_cache_local_max_block_size        16384
-7  external_file_cache_remote_max_block_size      2097152
-8  external_file_cache_remote_min_block_size         4096
-9         external_file_cache_request_sizing         AUTO
-10                 external_file_cache_spill        false
-11               force_column_metadata_reuse        false
-12                    parquet_metadata_cache        false
-13              validate_external_file_cache VALIDATE_ALL
-b3b_meta_cache         off run1                                   2.97 s  GET  80  HEAD 2    43.5 MB 
-b3b_meta_cache         off run2 other cols                        3.45 s  GET 119  HEAD 2    90.4 MB 
-b3b_meta_cache         http_meta on run1                          2.81 s  GET  80  HEAD 1    43.5 MB 
-b3b_meta_cache         http_meta on run2 other cols               3.20 s  GET 119  HEAD 0    90.4 MB 
-b3b_meta_cache         http_meta + parquet_meta on run1           2.88 s  GET  78  HEAD 1    42.8 MB 
-b3b_meta_cache         http_meta + parquet_meta on run2 other cols   2.51 s  GET 115  HEAD 0    89.2 MB 
-b3c_cache_httpfs       session 1 (cold)                           3.60 s  GET 166  HEAD 2    82.8 MB ext 0.15.0
+5   external_file_cache_local_max_block_size        16384
+6  external_file_cache_remote_max_block_size      2097152
+7  external_file_cache_remote_min_block_size         4096
+8         external_file_cache_request_sizing         AUTO
+9                  external_file_cache_spill        false
+10                    parquet_metadata_cache        false
+11              validate_external_file_cache VALIDATE_ALL
+b3b_meta_cache         off run1                                   3.38 s  GET  80  HEAD 2    43.5 MB 
+b3b_meta_cache         off run2 other cols                        3.61 s  GET 119  HEAD 2    90.4 MB 
+b3b_meta_cache         http_meta on run1                          2.98 s  GET  80  HEAD 1    43.5 MB 
+b3b_meta_cache         http_meta on run2 other cols               3.59 s  GET 119  HEAD 0    90.4 MB 
+b3b_meta_cache         http_meta + parquet_meta on run1           2.53 s  GET  78  HEAD 1    42.8 MB 
+b3b_meta_cache         http_meta + parquet_meta on run2 other cols   2.67 s  GET 115  HEAD 0    89.2 MB 
+b3c_cache_httpfs       session 1 (cold)                           3.58 s  GET 166  HEAD 2    82.8 MB ext 0.15.1
    cache_type cache_hit_count cache_miss_count
 1    metadata               0                0
 2        data               0                0
@@ -45,7 +43,7 @@ b3c_cache_httpfs       session 1 (cold)                           3.60 s  GET 16
 2                                   0
 3                                  NA
 4                                  NA
-b3c_cache_httpfs       session 2 (warm, fresh R)                  0.54 s  GET   0  HEAD 2     0.0 MB ext 0.15.0
+b3c_cache_httpfs       session 2 (warm, fresh R)                  0.56 s  GET   0  HEAD 2     0.0 MB ext 0.15.1
    cache_type cache_hit_count cache_miss_count
 1    metadata               0                0
 2        data               0                0
@@ -66,7 +64,7 @@ b3c_cache_httpfs       session 2 (warm, fresh R)                  0.54 s  GET   
 2                                   0
 3                                  NA
 4                                  NA
-b3c_cache_httpfs       session 3 (warm, fresh R)                  0.63 s  GET   0  HEAD 2     0.0 MB ext 0.15.0
+b3c_cache_httpfs       session 3 (warm, fresh R)                  0.62 s  GET   0  HEAD 2     0.0 MB ext 0.15.1
    cache_type cache_hit_count cache_miss_count
 1    metadata               0                0
 2        data               0                0

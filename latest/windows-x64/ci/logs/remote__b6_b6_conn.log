@@ -1,8 +1,8 @@
 ! Project is not synced. Run: rig proj sync
-new connection + INSTALL/LOAD httpfs + secret, SELECT 1        5.43 s total,   272 ms/call
-memoized connection, SELECT 1                                  0.24 s total,    12 ms/call
-new connection each call, remote count(*)                     17.69 s total,   884 ms/call
-memoized connection, remote count(*)                           6.40 s total,   320 ms/call
+new connection + INSTALL/LOAD httpfs + secret, SELECT 1        3.82 s total,   191 ms/call
+memoized connection, SELECT 1                                  0.25 s total,    12 ms/call
+new connection each call, remote count(*)                     16.72 s total,   836 ms/call
+memoized connection, remote count(*)                           6.61 s total,   330 ms/call
   threads memory_limit max_memory
 1       4     12.5 GiB   12.5 GiB
 RAM 16.0 GiB; default memory_limit per process = 80%; N workers can claim N x 12.5 GiB
@@ -11,6 +11,6 @@ RAM 16.0 GiB; default memory_limit per process = 80%; N workers can claim N x 12
 [1] 0
   threads
 1       1
-threads  1  remote 3-col cold  3.65 s  GET 64  47.3 MB
-threads  2  remote 3-col cold  2.21 s  GET 72  45.5 MB
-threads  4  remote 3-col cold  2.12 s  GET 88  40.1 MB
+threads  1  remote 3-col cold  3.13 s  GET 64  47.3 MB
+threads  2  remote 3-col cold  2.34 s  GET 72  45.5 MB
+threads  4  remote 3-col cold  2.22 s  GET 88  40.1 MB

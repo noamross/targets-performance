@@ -1,0 +1,19 @@
+default threads: data.table 2 collapse 1 
+                     task     n                   method     median_s
+ rbind 1000 dfs x 10 rows 10000        rbindlist_1thread 0.0008793895
+ rbind 1000 dfs x 10 rows 10000 collapse_rowbind_1thread 0.0003712436
+ ratio_to_fastest identical_to_ref
+         2.368766             TRUE
+         1.000000             TRUE
+                      task     n                   method     median_s
+ rbind 100 dfs x 1000 rows 1e+05        rbindlist_1thread 0.0011608935
+ rbind 100 dfs x 1000 rows 1e+05 collapse_rowbind_1thread 0.0002165905
+ ratio_to_fastest identical_to_ref
+         5.359854             TRUE
+         1.000000             TRUE
+                     task     n                   method   median_s
+ rbind 5 dfs x 1e+06 rows 5e+06        rbindlist_1thread 0.13183221
+ rbind 5 dfs x 1e+06 rows 5e+06 collapse_rowbind_1thread 0.03922777
+ ratio_to_fastest identical_to_ref
+         3.360686             TRUE
+         1.000000             TRUE

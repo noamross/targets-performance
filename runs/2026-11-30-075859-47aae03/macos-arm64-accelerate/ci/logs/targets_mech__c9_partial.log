@@ -1,0 +1,88 @@
+a: tar_read(big) in command (loads all) FAILED
+a: path string only (undeclared) FAILED
+b: normal retrieval, then subset 2 cols (nanoparquet format)
+b: retrieval none + nanoparquet col_select 2 cols
+b: retrieval none + arrow open_dataset select 2 cols
+b: retrieval none + duckdb sum(x1),sum(x2)
+b: normal retrieval, then filter x1 < 0.01 (1% rows)
+b: retrieval none + arrow filter x1 < 0.01
+b: retrieval none + duckdb filter x1 < 0.01
+b: qs2 format big: normal retrieval then subset
+b: qs2 format big: retrieval none + qs2::qs_read whole then subset
+c: nproc=3 normal retrieval=worker
+c: nproc=3 normal retrieval=main (big shipped by main)
+c: nproc=3 retrieval=none storage=worker, nanoparquet col_select
+c: nproc=3 retrieval=none storage=main, nanoparquet col_select
+c: nproc=3 qs2 big, retrieval=none, qs_read whole then subset
+                           task   n
+1                  a_dependency   5
+2                  a_dependency   5
+3                  a_dependency   5
+4                  a_dependency   5
+5                  a_dependency   5
+6                b_serial_300MB 300
+7                b_serial_300MB 300
+8                b_serial_300MB 300
+9                b_serial_300MB 300
+10               b_serial_300MB 300
+11               b_serial_300MB 300
+12               b_serial_300MB 300
+13               b_serial_300MB 300
+14               b_serial_300MB 300
+15               c_nproc3_300MB 300
+16               c_nproc3_300MB 300
+17               c_nproc3_300MB 300
+18               c_nproc3_300MB 300
+19               c_nproc3_300MB 300
+20          d_file_target_300MB 300
+21 d_file_target_300MB_uptodate 300
+22 d_file_target_300MB_uptodate 300
+23                  t_store_arg   5
+                                                               method wall_s
+1                                path via tar_path_target(big) symbol  1.014
+2                                                      if (FALSE) big  1.049
+3                                        tar_target_raw(deps = 'big')  0.957
+4                                tar_read(big) in command (loads all)     NA
+5                                       path string only (undeclared)     NA
+6           normal retrieval, then subset 2 cols (nanoparquet format)  1.843
+7                      retrieval none + nanoparquet col_select 2 cols  1.641
+8                   retrieval none + arrow open_dataset select 2 cols  2.230
+9                             retrieval none + duckdb sum(x1),sum(x2)  1.364
+10                  normal retrieval, then filter x1 < 0.01 (1% rows)  2.459
+11                            retrieval none + arrow filter x1 < 0.01  1.782
+12                           retrieval none + duckdb filter x1 < 0.01  1.203
+13                       qs2 format big: normal retrieval then subset  2.342
+14    qs2 format big: retrieval none + qs2::qs_read whole then subset  1.987
+15                                    nproc=3 normal retrieval=worker  4.957
+16                nproc=3 normal retrieval=main (big shipped by main) 15.573
+17      nproc=3 retrieval=none storage=worker, nanoparquet col_select  3.836
+18        nproc=3 retrieval=none storage=main, nanoparquet col_select  3.034
+19         nproc=3 qs2 big, retrieval=none, qs_read whole then subset  4.315
+20  format = file parquet target; consumer reads path with col_select  1.127
+21                     format = file: up-to-date make (rehashes file)  0.757
+22         format parquet (nanoparquet) store target: up-to-date make  0.941
+23 tar_make(store = 'alt_store'): tar_path_target(big) inside command  1.063
+   sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1       0.042     0      0    283.1562    280.3125
+2       0.031     0      0    281.5469    282.6875
+3       0.027     0      0    250.3281    238.9219
+4          NA    NA     NA          NA          NA
+5          NA    NA     NA          NA          NA
+6       1.406     0      0    551.3281    593.4375
+7       1.823     0      0    266.1875    597.2969
+8       2.341     0      0    483.2500    613.7031
+9       1.797     0      0    340.6719    669.9844
+10      1.526     0      0    539.4062    711.3906
+11      1.920     0      0    651.4375    605.7188
+12      1.357     0      0    282.5000    668.6094
+13      1.509     0      0    617.5312    598.5625
+14      2.173     0      0    620.0938    743.6719
+15      2.055     0      0   1778.1094   1318.3438
+16      3.060     0      0   2956.5156   2818.8125
+17      4.216     0      0    721.5469    496.6562
+18      2.624     0      0    853.6719    534.3750
+19      5.159     0      0   1383.9844    890.9219
+20      2.763     0      0    270.4062    489.4219
+21      3.258     0      0    991.6406    462.5312
+22      0.967     0      0    923.2188    476.7812
+23      0.020     0      0    253.1094    112.0469

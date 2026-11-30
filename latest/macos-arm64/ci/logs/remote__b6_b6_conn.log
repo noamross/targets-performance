@@ -1,7 +1,7 @@
-new connection + INSTALL/LOAD httpfs + secret, SELECT 1        0.91 s total,    45 ms/call
-memoized connection, SELECT 1                                  0.05 s total,     2 ms/call
-new connection each call, remote count(*)                     17.94 s total,   897 ms/call
-memoized connection, remote count(*)                           8.37 s total,   418 ms/call
+new connection + INSTALL/LOAD httpfs + secret, SELECT 1        0.73 s total,    37 ms/call
+memoized connection, SELECT 1                                  0.04 s total,     2 ms/call
+new connection each call, remote count(*)                     13.79 s total,   689 ms/call
+memoized connection, remote count(*)                           6.44 s total,   322 ms/call
   threads memory_limit max_memory
 1       3      5.5 GiB    5.5 GiB
 RAM 7.0 GiB; default memory_limit per process = 80%; N workers can claim N x 5.5 GiB
@@ -10,6 +10,6 @@ RAM 7.0 GiB; default memory_limit per process = 80%; N workers can claim N x 5.5
 [1] 0
   threads
 1       1
-threads  1  remote 3-col cold  3.98 s  GET 64  47.3 MB
-threads  2  remote 3-col cold  3.02 s  GET 72  45.5 MB
-threads  3  remote 3-col cold  2.50 s  GET 80  43.5 MB
+threads  1  remote 3-col cold  2.97 s  GET 64  47.3 MB
+threads  2  remote 3-col cold  2.15 s  GET 72  45.5 MB
+threads  3  remote 3-col cold  2.29 s  GET 80  43.5 MB

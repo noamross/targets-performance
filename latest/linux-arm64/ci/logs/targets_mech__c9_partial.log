@@ -39,50 +39,50 @@ c: nproc=3 qs2 big, retrieval=none, qs_read whole then subset
 22 d_file_target_300MB_uptodate 300
 23                  t_store_arg   5
                                                                method wall_s
-1                                path via tar_path_target(big) symbol  0.979
-2                                                      if (FALSE) big  0.997
-3                                        tar_target_raw(deps = 'big')  1.007
+1                                path via tar_path_target(big) symbol  0.948
+2                                                      if (FALSE) big  0.972
+3                                        tar_target_raw(deps = 'big')  0.960
 4                                tar_read(big) in command (loads all)     NA
 5                                       path string only (undeclared)     NA
-6           normal retrieval, then subset 2 cols (nanoparquet format)  1.707
-7                      retrieval none + nanoparquet col_select 2 cols  1.403
-8                   retrieval none + arrow open_dataset select 2 cols  1.604
-9                             retrieval none + duckdb sum(x1),sum(x2)  1.191
-10                  normal retrieval, then filter x1 < 0.01 (1% rows)  1.653
-11                            retrieval none + arrow filter x1 < 0.01  1.342
-12                           retrieval none + duckdb filter x1 < 0.01  1.195
-13                       qs2 format big: normal retrieval then subset  1.976
-14    qs2 format big: retrieval none + qs2::qs_read whole then subset  1.961
-15                                    nproc=3 normal retrieval=worker  3.391
-16                nproc=3 normal retrieval=main (big shipped by main)  5.324
-17      nproc=3 retrieval=none storage=worker, nanoparquet col_select  2.997
-18        nproc=3 retrieval=none storage=main, nanoparquet col_select  2.950
-19         nproc=3 qs2 big, retrieval=none, qs_read whole then subset  3.499
-20  format = file parquet target; consumer reads path with col_select  1.357
-21                     format = file: up-to-date make (rehashes file)  0.857
-22         format parquet (nanoparquet) store target: up-to-date make  0.863
-23 tar_make(store = 'alt_store'): tar_path_target(big) inside command  0.997
-   sum_meta_s loads load_s peak_rss_mb sys_peak_mb
-1       0.018     0      0    302.4453    17.82812
-2       0.019     0      0    274.5195    23.86328
-3       0.019     0      0    306.1992   226.48828
-4          NA    NA     NA          NA          NA
-5          NA    NA     NA          NA          NA
-6       0.976     0      0    623.3555   708.89062
-7       1.288     0      0    328.7734   789.76172
-8       1.467     0      0    591.3828   921.07812
-9       1.062     0      0    306.4922   826.20703
-10      0.917     0      0    566.1367   927.35547
-11      1.223     0      0    851.6797   834.92969
-12      1.055     0      0    315.2227   917.93359
-13      0.965     0      0    630.9414   802.31641
-14      1.838     0      0    573.7344   937.25391
-15      1.299     0      0   1737.5586  1240.16406
-16      1.681     0      0   3449.8203  3304.27734
-17      2.552     0      0    947.1016   872.97266
-18      2.457     0      0   1051.1133   696.79297
-19      3.943     0      0   1335.7539  1037.71094
-20      2.496     0      0    393.9531   512.08594
-21      2.328     0      0    979.1250   912.12500
-22      0.791     0      0    937.1641   560.50000
-23      0.013     0      0    265.4219   162.01172
+6           normal retrieval, then subset 2 cols (nanoparquet format)  1.592
+7                      retrieval none + nanoparquet col_select 2 cols  1.276
+8                   retrieval none + arrow open_dataset select 2 cols  1.526
+9                             retrieval none + duckdb sum(x1),sum(x2)  1.131
+10                  normal retrieval, then filter x1 < 0.01 (1% rows)  1.524
+11                            retrieval none + arrow filter x1 < 0.01  1.274
+12                           retrieval none + duckdb filter x1 < 0.01  1.141
+13                       qs2 format big: normal retrieval then subset  1.894
+14    qs2 format big: retrieval none + qs2::qs_read whole then subset  1.886
+15                                    nproc=3 normal retrieval=worker  3.203
+16                nproc=3 normal retrieval=main (big shipped by main)  4.796
+17      nproc=3 retrieval=none storage=worker, nanoparquet col_select  2.922
+18        nproc=3 retrieval=none storage=main, nanoparquet col_select  2.896
+19         nproc=3 qs2 big, retrieval=none, qs_read whole then subset  3.467
+20  format = file parquet target; consumer reads path with col_select  1.260
+21                     format = file: up-to-date make (rehashes file)  0.858
+22         format parquet (nanoparquet) store target: up-to-date make  0.873
+23 tar_make(store = 'alt_store'): tar_path_target(big) inside command  0.953
+   sum_meta_s loads load_s peak_rss_mb  sys_peak_mb
+1       0.017     0      0    301.4258   31.8203125
+2       0.019     0      0    300.2461    0.4414062
+3       0.018     0      0    306.4297  214.9179688
+4          NA    NA     NA          NA           NA
+5          NA    NA     NA          NA           NA
+6       0.932     0      0    579.8359  901.6171875
+7       1.182     0      0    394.6602  813.5078125
+8       1.417     0      0    587.3320  863.3359375
+9       1.037     0      0    296.4180  928.9960938
+10      0.894     0      0    566.1445  792.5234375
+11      1.160     0      0    842.2227  929.2031250
+12      1.056     0      0    296.4297  915.9609375
+13      0.939     0      0    573.7773  935.7968750
+14      1.792     0      0    524.6797  875.2812500
+15      1.254     0      0   1737.4180 1279.0273438
+16      1.482     0      0   3512.2148 3175.9570312
+17      2.444     0      0   1050.8867  637.9101562
+18      2.432     0      0   1050.6797  717.5937500
+19      3.995     0      0   1394.5898  999.2929688
+20      2.424     0      0    393.9453  405.3046875
+21      2.338     0      0    956.8828  647.7812500
+22      0.777     0      0    979.4648  928.1640625
+23      0.012     0      0    265.0430  136.9257812

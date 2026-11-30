@@ -1,0 +1,20 @@
+! Project is not synced. Run: rig proj sync
+default threads: data.table 2 collapse 1 
+                     task     n                   method  median_s
+ rbind 1000 dfs x 10 rows 10000        rbindlist_1thread 0.0010085
+ rbind 1000 dfs x 10 rows 10000 collapse_rowbind_1thread 0.0004883
+ ratio_to_fastest identical_to_ref
+         2.065329             TRUE
+         1.000000             TRUE
+                      task     n                   method   median_s
+ rbind 100 dfs x 1000 rows 1e+05        rbindlist_1thread 0.00096305
+ rbind 100 dfs x 1000 rows 1e+05 collapse_rowbind_1thread 0.00016555
+ ratio_to_fastest identical_to_ref
+         5.817276             TRUE
+         1.000000             TRUE
+                     task     n                   method   median_s
+ rbind 5 dfs x 1e+06 rows 5e+06        rbindlist_1thread 0.07638070
+ rbind 5 dfs x 1e+06 rows 5e+06 collapse_rowbind_1thread 0.02234535
+ ratio_to_fastest identical_to_ref
+         3.418192             TRUE
+         1.000000             TRUE

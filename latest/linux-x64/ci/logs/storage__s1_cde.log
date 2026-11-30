@@ -1,18 +1,18 @@
 c list: 168.6 Mb
     method size_mb write_s read_s identical equal_ignoring_attrs
-  rds_gzip    11.3    1.27   0.35      TRUE                 TRUE
-  rds_none    33.1    0.26   0.21      TRUE                 TRUE
-    qs2_t1    10.4    0.29   0.23      TRUE                 TRUE
-    qs2_t4    10.4    0.17   0.10      TRUE                 TRUE
+  rds_gzip    11.3    1.29   0.34      TRUE                 TRUE
+  rds_none    33.1    0.27   0.69      TRUE                 TRUE
+    qs2_t1    10.4    0.27   0.11      TRUE                 TRUE
+    qs2_t4    10.4    0.20   0.57      TRUE                 TRUE
  qs2_t1_l1    10.5    0.24   0.11      TRUE                 TRUE
- qs2_t4_l1    10.5    0.18   0.13      TRUE                 TRUE
-     qd_t1     9.0    0.21   0.15      TRUE                 TRUE
-     qd_t4     9.0    0.16   1.01      TRUE                 TRUE
+ qs2_t4_l1    10.5    0.18   0.56      TRUE                 TRUE
+     qd_t1     9.0    0.21   0.20      TRUE                 TRUE
+     qd_t4     9.0    0.17   0.74      TRUE                 TRUE
 Warning message:
 Some expressions had a GC in every iteration; so filtering is disabled. 
 WRITE FAIL c_listcol np_zstd: Cannot write a list as a Parquet BYTE_ARRAY element when writing a list column of RAW vectors.
 duckdb keeps downloaded extensions and secrets in a temporary directory:
-ℹ /tmp/RtmpIA4ioc/duckdb
+ℹ /tmp/RtmpjwvF2t/duckdb
 This is removed when the R session ends.
 • Extensions are re-downloaded each session.
 • Secrets are lost.
@@ -20,7 +20,7 @@ This is removed when the R session ends.
 ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
 ℹ See ?duckdb_storage for details and alternatives.
 duckdb keeps downloaded extensions and secrets in a temporary directory:
-ℹ /tmp/RtmpIA4ioc/duckdb
+ℹ /tmp/RtmpjwvF2t/duckdb
 This is removed when the R session ends.
 • Extensions are re-downloaded each session.
 • Secrets are lost.
@@ -28,40 +28,41 @@ This is removed when the R session ends.
 ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
 ℹ See ?duckdb_storage for details and alternatives.
      method size_mb write_s read_s identical equal_ignoring_attrs
-   rds_gzip    11.3    1.27   0.34      TRUE                 TRUE
-   rds_none    33.1    0.26   0.21      TRUE                 TRUE
-     qs2_t1    10.4    0.29   0.15      TRUE                 TRUE
-     qs2_t4    10.4    0.19   0.10      TRUE                 TRUE
-  qs2_t1_l1    10.5    0.24   0.23      TRUE                 TRUE
-  qs2_t4_l1    10.5    0.18   0.10      TRUE                 TRUE
-      qd_t1     9.2    0.20   0.40      TRUE                 TRUE
-      qd_t4     9.2    0.15   0.59      TRUE                 TRUE
- arrow_zstd     9.4    0.30   1.32     FALSE                 TRUE
-  duck_zstd     9.0    2.12   0.68     FALSE                 TRUE
+   rds_gzip    11.3    1.29   0.34      TRUE                 TRUE
+   rds_none    33.1    0.28   0.33      TRUE                 TRUE
+     qs2_t1    10.4    0.27   0.61      TRUE                 TRUE
+     qs2_t4    10.4    0.19   0.09      TRUE                 TRUE
+  qs2_t1_l1    10.5    0.24   0.58      TRUE                 TRUE
+  qs2_t4_l1    10.5    0.19   0.09      TRUE                 TRUE
+      qd_t1     9.2    0.21   0.63      TRUE                 TRUE
+      qd_t4     9.2    0.17   0.34      TRUE                 TRUE
+ arrow_zstd     9.4    0.29   2.23     FALSE                 TRUE
+  duck_zstd     9.0    2.56   0.53     FALSE                 TRUE
 Warning message:
 Some expressions had a GC in every iteration; so filtering is disabled. 
-          used (Mb) gc trigger  (Mb) max used  (Mb)
-Ncells 1183166 63.2   10124920 540.8 13225870 706.4
-Vcells 2044196 15.6   28867727 220.3 36084658 275.4
+          used  (Mb) gc trigger  (Mb) max used  (Mb)
+Ncells 2982960 159.4    9048260 483.3 11310324 604.1
+Vcells 5044046  38.5   19949291 152.3 24936613 190.3
         method size_mb write_s read_s identical equal_ignoring_attrs
-      rds_gzip   183.1    5.53   1.10      TRUE                 TRUE
-      rds_none   190.7    0.86   0.20      TRUE                 TRUE
-        qs2_t1   168.1    0.79   0.16      TRUE                 TRUE
+      rds_gzip   183.1    5.58   1.10      TRUE                 TRUE
+      rds_none   190.7    0.89   0.21      TRUE                 TRUE
+        qs2_t1   168.1    0.78   0.16      TRUE                 TRUE
         qs2_t4   168.1    0.79   0.10      TRUE                 TRUE
      qs2_t1_l1   168.2    0.79   0.16      TRUE                 TRUE
      qs2_t4_l1   168.2    0.79   0.10      TRUE                 TRUE
-         qd_t1   168.1    0.78   0.14      TRUE                 TRUE
-         qd_t4   168.1    1.57   0.10      TRUE                 TRUE
-    np_zstd_df   191.5    2.22   0.22     FALSE                 TRUE
- arrow_zstd_df   222.4    1.76   0.68     FALSE                 TRUE
+         qd_t1   168.1    0.81   0.15      TRUE                 TRUE
+         qd_t4   168.1    0.99   0.10      TRUE                 TRUE
+    np_zstd_df   191.5    2.17   0.23     FALSE                 TRUE
+ arrow_zstd_df   222.4    1.71   0.67     FALSE                 TRUE
           used (Mb) gc trigger   (Mb)  max used   (Mb)
-Ncells 1238719 66.2    4147168  221.5  13225870  706.4
-Vcells 2116047 16.2  135661924 1035.1 169577315 1293.8
-Warning message:
-Some expressions had a GC in every iteration; so filtering is disabled. 
+Ncells 1253310 67.0    3706168  198.0  11310324  604.1
+Vcells 2140290 16.4  159652544 1218.1 199565049 1522.6
+Warning messages:
+1: Some expressions had a GC in every iteration; so filtering is disabled. 
+2: Some expressions had a GC in every iteration; so filtering is disabled. 
 function (x, p) 
 qs2::qd_save(x, p, nthreads = 1)
-<bytecode: 0x55cc53b7aa58>
+<bytecode: 0x55afd4f09ea0>
 Objects of type language are not supported in qdata format; further warnings for this type are suppressed for the session
 Objects of type closure are not supported in qdata format; further warnings for this type are suppressed for the session
 Objects of type environment are not supported in qdata format; further warnings for this type are suppressed for the session
@@ -70,10 +71,10 @@ WRITE FAIL e_model arrow_zstd: Object must be coercible to an Arrow Table using 
 Caused by error in `as_arrow_table()`:
 ! No method for `as_arrow_table()` for object of class list
    method size_mb write_s read_s identical equal_ignoring_attrs
- rds_gzip    94.7    4.25   1.09      TRUE                 TRUE
- rds_none   114.4    0.43   0.48      TRUE                 TRUE
-   qs2_t1    86.7    0.41   0.30      TRUE                 TRUE
-   qs2_t4    86.7    0.40   0.25      TRUE                 TRUE
+ rds_gzip    94.7    4.25   1.08      TRUE                 TRUE
+ rds_none   114.4    0.41   0.48      TRUE                 TRUE
+   qs2_t1    86.7    0.42   0.32      TRUE                 TRUE
+   qs2_t4    86.7    0.41   0.24      TRUE                 TRUE
     qd_t1    33.8    0.16   0.04     FALSE                FALSE
 qd_t1: classes = fit=lm, fn=NULL, e=NULL; fit$terms env: environment
 zap ERR: there is no package called ‘zap’
