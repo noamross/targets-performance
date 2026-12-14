@@ -1,0 +1,32 @@
+n 10000 mean nchar 1654.902 
+                                       task     n          method   median_s
+ G1 fixed prefilter, rare literal (hit ~1%) 10000      regex_only 0.93475934
+ G1 fixed prefilter, rare literal (hit ~1%) 10000 fixed_prefilter 0.03988264
+ ratio_to_fastest identical_to_ref
+         23.43775             TRUE
+          1.00000             TRUE
+                                             task     n          method
+ G1 fixed prefilter, common literal (hit ~50-90%) 10000      regex_only
+ G1 fixed prefilter, common literal (hit ~50-90%) 10000 fixed_prefilter
+ median_s ratio_to_fastest identical_to_ref
+ 1.411462         1.058485             TRUE
+ 1.333474         1.000000             TRUE
+                                     task     n     method   median_s
+ G2 windowed regex anchored on rare token 10000 full_regex 0.95822992
+ G2 windowed regex anchored on rare token 10000   windowed 0.06809729
+ ratio_to_fastest identical_to_ref
+         14.07148             TRUE
+          1.00000             TRUE
+G4 mismatch cells (doc x term) vs fixed ci: stri_tolower 9971 base tolower 194 regex ci 0 of 900000 
+ASCII-only docs: 22 mismatch there (stri_tolower): 0 
+terms with mismatch: σaσ 
+                                           task     n
+ G4 lowercase once vs case_insensitive per term 10000
+ G4 lowercase once vs case_insensitive per term 10000
+ G4 lowercase once vs case_insensitive per term 10000
+ G4 lowercase once vs case_insensitive per term 10000
+                      method  median_s ratio_to_fastest identical_to_ref
+      fixed_case_insensitive 9.3186432        67.386583             TRUE
+              lowercase_once 0.1382863         1.000000            FALSE
+ lowercase_once_base_tolower 0.2493296         1.802995            FALSE
+      regex_case_insensitive 4.7118508        34.073150             TRUE

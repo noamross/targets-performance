@@ -5,26 +5,26 @@ a: 300 default
 a: 300 nomori_main
 a: 300 mori_main
               task   n                                       method wall_s
-1  a_big100_nproc3 100                    no mori, worker retrieval  8.673
-2  a_big100_nproc3 100                no mori, main retrieval (qs2)  7.005
-3  a_big100_nproc3 100        mori format_qs_shared, main retrieval  6.412
-4   b_rerun_big100 100          mori format_qs_shared: 2nd tar_make  0.867
-5  a_big300_nproc3 300                    no mori, worker retrieval 13.457
-6  a_big300_nproc3 300                no mori, main retrieval (qs2) 10.583
-7  a_big300_nproc3 300        mori format_qs_shared, main retrieval  9.212
-8   b_rerun_big300 300          mori format_qs_shared: 2nd tar_make  0.861
-9          c_guard  20 mutate(big,z=1) result read in fresh session  2.896
-10   d_antipattern  20 share() target cue always, memory=persistent  4.449
-11       e_parquet  20             format_parquet_shared / unshared  2.617
+1  a_big100_nproc3 100                    no mori, worker retrieval  8.537
+2  a_big100_nproc3 100                no mori, main retrieval (qs2)  6.952
+3  a_big100_nproc3 100        mori format_qs_shared, main retrieval  6.284
+4   b_rerun_big100 100          mori format_qs_shared: 2nd tar_make  0.942
+5  a_big300_nproc3 300                    no mori, worker retrieval 13.310
+6  a_big300_nproc3 300                no mori, main retrieval (qs2) 10.717
+7  a_big300_nproc3 300        mori format_qs_shared, main retrieval  8.931
+8   b_rerun_big300 300          mori format_qs_shared: 2nd tar_make  0.913
+9          c_guard  20 mutate(big,z=1) result read in fresh session  2.849
+10   d_antipattern  20 share() target cue always, memory=persistent  4.244
+11       e_parquet  20             format_parquet_shared / unshared  2.708
    sum_meta_s loads load_s peak_rss_mb sys_peak_mb
-1       8.181     0      0   2019.3984  1492.05859
-2       8.467     0      0   2017.5547  1489.58984
-3       8.430     0      0   1499.1211   311.87891
-4       8.430     0      0   1499.1211   311.87891
-5       8.556     0      0   3863.7773  3917.97266
-6       9.381     0      0   3938.8359  3473.66797
-7      10.953     0      0   2892.6211  1578.44531
-8      10.953     0      0   2892.6211  1578.44531
-9       0.380     0      0    793.2656    73.94141
-10      0.452     0      0    712.7383   559.15234
-11      0.265     0      0    667.1484   211.10547
+1       8.020     0      0   2016.9766   1383.2305
+2       8.287     0      0   1916.5352   1355.7188
+3       8.212     0      0   1411.6875    700.4492
+4       8.212     0      0   1411.6875    700.4492
+5       8.188     0      0   3937.0078   3822.3164
+6       9.220     0      0   4139.0859   3912.6758
+7      10.569     0      0   2889.7656   1603.0234
+8      10.569     0      0   2889.7656   1603.0234
+9       0.428     0      0    788.0586    142.6797
+10      0.358     0      0    708.6406    381.4219
+11      0.277     0      0    664.4883    266.7773

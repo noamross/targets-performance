@@ -1,0 +1,25 @@
+! Project is not synced. Run: rig proj sync
+            task    n                                              method
+1  1000reps_20ms 1000                  serial tar_rep batches=1000 reps=1
+2  1000reps_20ms  100                  serial tar_rep batches=100 reps=10
+3  1000reps_20ms   40                   serial tar_rep batches=40 reps=25
+4  1000reps_20ms   10                  serial tar_rep batches=10 reps=100
+5  1000reps_20ms 1000                 nproc=4 tar_rep batches=1000 reps=1
+6  1000reps_20ms  100                 nproc=4 tar_rep batches=100 reps=10
+7  1000reps_20ms   40                  nproc=4 tar_rep batches=40 reps=25
+8  1000reps_20ms   10                 nproc=4 tar_rep batches=10 reps=100
+9  1000reps_20ms    8                  nproc=4 tar_rep batches=8 reps=125
+10 1000reps_20ms    4                  nproc=4 tar_rep batches=4 reps=250
+11 1000reps_20ms   20 nproc=4 tar_map_rep 2 values x 10 batches x 50 reps
+   wall_s sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1   34.54     16.795     0      0    342.3086    299.4492
+2   31.70     28.765     0      0    332.8125    309.5391
+3   31.95     29.829     0      0    332.7930    300.0508
+4   31.91     30.309     0      0    326.7070    306.6992
+5   22.22     39.169     0      0   1104.2070   1017.8203
+6   14.83     39.254     0      0   1122.3516   1009.9805
+7   14.40     38.299     0      0   1113.5469   1001.4219
+8   15.11     37.108     0      0   1096.0859    992.3945
+9   13.99     38.249     0      0   1095.3203    980.0938
+10  14.17     38.577     0      0   1080.4766    976.0820
+11  14.16     38.862     0      0   1116.6836   1005.0469
