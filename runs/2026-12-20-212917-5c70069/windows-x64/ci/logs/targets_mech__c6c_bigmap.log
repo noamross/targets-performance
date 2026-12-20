@@ -1,0 +1,36 @@
+! Project is not synced. Run: rig proj sync
+A map over group-iterated big table target 1
+A map over group-iterated big table target 3
+B map over list-of-chunks target (one stored object) 1
+B map over list-of-chunks target (one stored object) 3
+C branches use the whole table as static dependency 1
+C branches use the whole table as static dependency 3
+D chunks produced per branch (dynamic chunk target) 1
+D chunks produced per branch (dynamic chunk target) 3
+             task n
+1 6branches_200MB 6
+2 6branches_200MB 6
+3 6branches_200MB 6
+4 6branches_200MB 6
+5 6branches_200MB 6
+6 6branches_200MB 6
+7 6branches_200MB 6
+8 6branches_200MB 6
+                                                                          method
+1            serial [retrieval=auto]: A map over group-iterated big table target
+2           nproc=3 [retrieval=auto]: A map over group-iterated big table target
+3  serial [retrieval=auto]: B map over list-of-chunks target (one stored object)
+4 nproc=3 [retrieval=auto]: B map over list-of-chunks target (one stored object)
+5   serial [retrieval=auto]: C branches use the whole table as static dependency
+6  nproc=3 [retrieval=auto]: C branches use the whole table as static dependency
+7   serial [retrieval=auto]: D chunks produced per branch (dynamic chunk target)
+8  nproc=3 [retrieval=auto]: D chunks produced per branch (dynamic chunk target)
+  wall_s sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1   8.79      3.938     0   0.00    857.4688    805.8984
+2  11.65      5.139     1   0.76   1813.1250   1736.7578
+3   8.25      4.171     0   0.00    789.2852    754.3789
+4  10.75      5.187     1   0.81   1480.0430   1386.8945
+5  11.19      4.468     6   2.97    863.7734    832.3828
+6  13.31      5.126     6   4.12   1850.3945   1777.3242
+7   8.60      4.092     6   0.41    466.6562    424.8438
+8   8.65      5.031     6   0.75   1066.7734   1008.9961

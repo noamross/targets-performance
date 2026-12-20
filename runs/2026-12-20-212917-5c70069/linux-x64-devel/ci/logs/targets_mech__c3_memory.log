@@ -1,0 +1,101 @@
+running 300 1 transient worker
+running 300 1 transient main
+running 300 1 transient auto
+running 300 3 transient worker
+running 300 3 transient auto
+running 300 1 persistent worker
+running 300 1 persistent main
+running 300 1 persistent auto
+running 300 3 persistent worker
+running 300 3 persistent auto
+running 300 1 auto worker
+running 300 1 auto main
+running 300 1 auto auto
+running 300 3 auto worker
+running 300 3 auto auto
+running 100 1 transient worker
+running 100 1 transient main
+running 100 1 transient auto
+running 100 3 transient worker
+running 100 3 transient main
+running 100 3 transient auto
+running 100 1 persistent worker
+running 100 1 persistent main
+running 100 1 persistent auto
+running 100 3 persistent worker
+running 100 3 persistent main
+running 100 3 persistent auto
+running 100 1 auto worker
+running 100 1 auto main
+running 100 1 auto auto
+running 100 3 auto worker
+running 100 3 auto main
+running 100 3 auto auto
+                task   n                                             method
+1  big300_6consumers 300   serial memory=transient storage/retrieval=worker
+2  big300_6consumers 300     serial memory=transient storage/retrieval=main
+3  big300_6consumers 300     serial memory=transient storage/retrieval=auto
+4  big300_6consumers 300  nproc=3 memory=transient storage/retrieval=worker
+5  big300_6consumers 300    nproc=3 memory=transient storage/retrieval=auto
+6  big300_6consumers 300  serial memory=persistent storage/retrieval=worker
+7  big300_6consumers 300    serial memory=persistent storage/retrieval=main
+8  big300_6consumers 300    serial memory=persistent storage/retrieval=auto
+9  big300_6consumers 300 nproc=3 memory=persistent storage/retrieval=worker
+10 big300_6consumers 300   nproc=3 memory=persistent storage/retrieval=auto
+11 big300_6consumers 300        serial memory=auto storage/retrieval=worker
+12 big300_6consumers 300          serial memory=auto storage/retrieval=main
+13 big300_6consumers 300          serial memory=auto storage/retrieval=auto
+14 big300_6consumers 300       nproc=3 memory=auto storage/retrieval=worker
+15 big300_6consumers 300         nproc=3 memory=auto storage/retrieval=auto
+16 big100_6consumers 100   serial memory=transient storage/retrieval=worker
+17 big100_6consumers 100     serial memory=transient storage/retrieval=main
+18 big100_6consumers 100     serial memory=transient storage/retrieval=auto
+19 big100_6consumers 100  nproc=3 memory=transient storage/retrieval=worker
+20 big100_6consumers 100    nproc=3 memory=transient storage/retrieval=main
+21 big100_6consumers 100    nproc=3 memory=transient storage/retrieval=auto
+22 big100_6consumers 100  serial memory=persistent storage/retrieval=worker
+23 big100_6consumers 100    serial memory=persistent storage/retrieval=main
+24 big100_6consumers 100    serial memory=persistent storage/retrieval=auto
+25 big100_6consumers 100 nproc=3 memory=persistent storage/retrieval=worker
+26 big100_6consumers 100   nproc=3 memory=persistent storage/retrieval=main
+27 big100_6consumers 100   nproc=3 memory=persistent storage/retrieval=auto
+28 big100_6consumers 100        serial memory=auto storage/retrieval=worker
+29 big100_6consumers 100          serial memory=auto storage/retrieval=main
+30 big100_6consumers 100          serial memory=auto storage/retrieval=auto
+31 big100_6consumers 100       nproc=3 memory=auto storage/retrieval=worker
+32 big100_6consumers 100         nproc=3 memory=auto storage/retrieval=main
+33 big100_6consumers 100         nproc=3 memory=auto storage/retrieval=auto
+   wall_s sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1   9.031      1.529     6  3.680    920.3164   638.40625
+2   8.955      1.513     6  3.649    940.7695   666.12109
+3   8.935      1.534     6  3.637    955.3594   728.65234
+4   9.582      1.955     6  5.734   2202.4453  1817.46484
+5   9.564      1.955     6  5.775   2201.3438  1250.84375
+6   9.262      1.832     6  3.652   1309.7031   694.57422
+7   5.819      2.014     0  0.000    957.9492   633.04297
+8   9.313      1.844     6  3.652   1312.9336  1055.52344
+9   9.680      1.986     6  5.745   2166.2812  1630.08594
+10  9.635      1.962     6  5.769   2172.7930  1235.47266
+11  8.969      1.513     6  3.705    961.8867   457.48047
+12  8.824      1.514     6  3.629    956.8828   741.11719
+13  8.954      1.514     6  3.659    938.6250   742.51953
+14  9.749      1.965     6  5.809   2156.7656  2138.41406
+15  9.423      2.004     6  5.830   2199.8320  1208.71484
+16  3.980      1.021     6  1.153    509.0312    97.84766
+17  4.028      0.995     6  1.150    508.5312   300.50000
+18  3.977      0.999     6  1.146    508.8867   125.41797
+19  5.588      1.166     6  2.067   1184.8672   787.37109
+20  6.653      1.225     5  1.561   1016.2812   786.80859
+21  5.625      1.169     6  1.925   1244.1328   425.22656
+22  4.071      0.929     6  1.225    661.3867    62.51172
+23  2.728      0.880     0  0.000    505.0625   149.67969
+24  3.978      0.920     6  1.189    661.4531   432.75391
+25  5.553      1.160     6  1.977   1203.9805  1031.55469
+26  5.941      1.326     0  0.000   1496.4922  1015.16797
+27  5.586      1.149     6  1.999   1212.1211   544.13672
+28  4.024      0.995     6  1.163    508.6016   103.44531
+29  3.965      0.990     6  1.143    508.7539   411.01562
+30  3.944      1.012     6  1.187    508.7461   349.98438
+31  5.532      1.171     6  1.912   1211.7812   611.16797
+32  6.809      1.135     5  1.646   1075.5430  1014.67578
+33  5.316      1.179     6  2.138   1232.9102   510.59766

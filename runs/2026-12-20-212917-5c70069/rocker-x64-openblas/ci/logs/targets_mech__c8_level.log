@@ -1,0 +1,26 @@
+       task n                                                            method
+1  dt_6jobs 4                  1 target, 6 jobs sequential, DT threads = 4 rep1
+2  dt_6jobs 1                  1 target, 6 jobs sequential, DT threads = 1 rep1
+3  dt_6jobs 1                               6 branches x 1 thread, NPROC=4 rep1
+4  dt_6jobs 2                 6 branches x 2 threads, NPROC=4 (=8 threads) rep1
+5  dt_6jobs 4 6 branches x 4 threads, NPROC=4 (16 threads, oversubscribed) rep1
+6  dt_6jobs 8                 6 branches x 8 threads, NPROC=4 (32 threads) rep1
+7  dt_6jobs 4                  1 target, 6 jobs sequential, DT threads = 4 rep2
+8  dt_6jobs 1                  1 target, 6 jobs sequential, DT threads = 1 rep2
+9  dt_6jobs 1                               6 branches x 1 thread, NPROC=4 rep2
+10 dt_6jobs 2                 6 branches x 2 threads, NPROC=4 (=8 threads) rep2
+11 dt_6jobs 4 6 branches x 4 threads, NPROC=4 (16 threads, oversubscribed) rep2
+12 dt_6jobs 8                 6 branches x 8 threads, NPROC=4 (32 threads) rep2
+   wall_s sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1   7.333      6.590     0      0    677.1992    781.9180
+2  10.310      9.577     0      0    655.6133    456.8516
+3   7.701     15.640     0      0   1958.5547   1653.2734
+4   9.148     21.951     0      0   1999.9375   1138.7734
+5  15.950     46.625     0      0   1990.8086   1092.8125
+6  15.673     44.805     0      0   2008.2734   1592.0859
+7   7.218      6.439     0      0    668.9062    393.2109
+8  10.471      9.693     0      0    654.7539    456.1836
+9   7.910     16.042     0      0   1954.3164   1910.3789
+10  8.942     21.191     0      0   1994.3438    930.6719
+11 15.456     44.365     0      0   2016.6133   1185.3438
+12 16.298     46.771     0      0   2007.6602   1520.1914

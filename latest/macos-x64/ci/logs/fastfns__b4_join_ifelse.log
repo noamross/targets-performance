@@ -1,0 +1,153 @@
+
+## join 1000 
+join_left_m1 n=1000
+     method    median_s ratio_to_fastest identical_to_ref
+   collapse 0.000067522          1.00000             TRUE
+         DT 0.001441597         21.35003            FALSE
+ base_merge 0.001753862         25.97467             TRUE
+      dplyr 0.002223638         32.93204             TRUE
+                   task    n dplyr            DT_default DT_allow_cartesian
+1 join_dupkeys_rowcount 1000  1922 ERROR allow.cartesian               1922
+  collapse_default collapse_multiple_TRUE x_rows
+1             1000                   1922   1000
+join_left_dupkeys n=1000
+                 method     median_s ratio_to_fastest identical_to_ref
+ collapse_multiple_TRUE 0.0000886815          1.00000             TRUE
+                     DT 0.0012429125         14.01547            FALSE
+                  dplyr 0.0196057550        221.08055             TRUE
+
+## join 1e+05 
+join_left_m1 n=100000
+     method    median_s ratio_to_fastest identical_to_ref
+   collapse 0.002243697         1.000000             TRUE
+         DT 0.012125720         5.404348            FALSE
+      dplyr 0.017380930         7.746558             TRUE
+ base_merge 0.276777761       123.357905             TRUE
+                   task     n  dplyr            DT_default DT_allow_cartesian
+1 join_dupkeys_rowcount 1e+05 108973 ERROR allow.cartesian             108973
+  collapse_default collapse_multiple_TRUE x_rows
+1           100000                 108973 100000
+join_left_dupkeys n=100000
+                 method    median_s ratio_to_fastest identical_to_ref
+ collapse_multiple_TRUE 0.003153852         1.000000             TRUE
+                     DT 0.011663240         3.698094            FALSE
+                  dplyr 0.031587097        10.015404             TRUE
+
+## join 2e+06 
+join_left_m1 n=2e+06
+     method   median_s ratio_to_fastest identical_to_ref
+   collapse 0.06332395         1.000000             TRUE
+         DT 0.39346271         6.213490            FALSE
+      dplyr 0.53642316         8.471094             TRUE
+ base_merge 6.56837676       103.726577             TRUE
+                   task     n   dplyr            DT_default DT_allow_cartesian
+1 join_dupkeys_rowcount 2e+06 2009091 ERROR allow.cartesian            2009091
+  collapse_default collapse_multiple_TRUE  x_rows
+1          2000000                2009091 2000000
+join_left_dupkeys n=2e+06
+                 method   median_s ratio_to_fastest identical_to_ref
+ collapse_multiple_TRUE 0.03866362         1.000000             TRUE
+                  dplyr 0.24494473         6.335277             TRUE
+                     DT 0.30439782         7.872978            FALSE
+There were 34 warnings (use warnings() to see them)
+
+## ifelse 1000 
+ifelse2 n=1000
+        method    median_s ratio_to_fastest identical_to_ref
+       kit_iif 1.82865e-05         1.000000             TRUE
+    DT_fifelse 2.63165e-05         1.439122             TRUE
+ dplyr_if_else 3.93925e-05         2.154185             TRUE
+   base_ifelse 4.86240e-05         2.659011             TRUE
+case3 n=1000
+          method     median_s ratio_to_fastest identical_to_ref
+         kit_nif 0.0000309460         1.000000             TRUE
+        DT_fcase 0.0000508685         1.643783             TRUE
+     base_nested 0.0001454590         4.700414             TRUE
+ dplyr_case_when 0.0001974575         6.380712             TRUE
+lag_ungrouped n=1000
+        method    median_s ratio_to_fastest identical_to_ref
+          base 8.30050e-06         1.000000             TRUE
+ collapse_flag 1.23575e-05         1.488766             TRUE
+      DT_shift 2.21925e-05         2.673634             TRUE
+     dplyr_lag 4.95420e-05         5.968556             TRUE
+lag_grouped n=1000
+        method     median_s ratio_to_fastest identical_to_ref
+ collapse_flag 0.0000219250          1.00000             TRUE
+      base_ave 0.0004801575         21.90000             TRUE
+            DT 0.0011006880         50.20242             TRUE
+         dplyr 0.0028662730        130.73081             TRUE
+cumsum_grouped n=1000
+           method     median_s ratio_to_fastest identical_to_ref
+ collapse_fcumsum 0.0000185640          1.00000            FALSE
+  base_ave_cumsum 0.0004252275         22.90603             TRUE
+               DT 0.0009140550         49.23804             TRUE
+            dplyr 0.0023934730        128.93089             TRUE
+
+## ifelse 1e+05 
+ifelse2 n=100000
+        method    median_s ratio_to_fastest identical_to_ref
+       kit_iif 0.001415869         1.000000             TRUE
+ dplyr_if_else 0.001439651         1.016796             TRUE
+    DT_fifelse 0.001713754         1.210390             TRUE
+   base_ifelse 0.005197371         3.670799             TRUE
+case3 n=100000
+          method    median_s ratio_to_fastest identical_to_ref
+         kit_nif 0.003411729         1.000000             TRUE
+ dplyr_case_when 0.004208202         1.233451             TRUE
+        DT_fcase 0.004499783         1.318916             TRUE
+     base_nested 0.018720571         5.487121             TRUE
+lag_ungrouped n=100000
+        method    median_s ratio_to_fastest identical_to_ref
+      DT_shift 0.000552115         1.000000             TRUE
+ collapse_flag 0.000579985         1.050479             TRUE
+     dplyr_lag 0.001191504         2.158073             TRUE
+          base 0.001909719         3.458914             TRUE
+lag_grouped n=100000
+        method    median_s ratio_to_fastest identical_to_ref
+ collapse_flag 0.001194975          1.00000             TRUE
+            DT 0.004247178          3.55420             TRUE
+      base_ave 0.027578236         23.07851             TRUE
+         dplyr 0.054363436         45.49339             TRUE
+cumsum_grouped n=100000
+           method    median_s ratio_to_fastest identical_to_ref
+ collapse_fcumsum 0.001168655          1.00000            FALSE
+               DT 0.004671441          3.99728             TRUE
+            dplyr 0.017047432         14.58722             TRUE
+  base_ave_cumsum 0.027029554         23.12877             TRUE
+
+## ifelse 1e+07 
+ifelse2 n=1e+07
+        method   median_s ratio_to_fastest identical_to_ref
+       kit_iif 0.08687251         1.000000             TRUE
+    DT_fifelse 0.09680023         1.114279             TRUE
+ dplyr_if_else 0.12371611         1.424111             TRUE
+   base_ifelse 0.45546902         5.242959             TRUE
+case3 n=1e+07
+          method  median_s ratio_to_fastest identical_to_ref
+         kit_nif 0.2933331         1.000000             TRUE
+        DT_fcase 0.3660682         1.247961             TRUE
+ dplyr_case_when 0.3809220         1.298599             TRUE
+     base_nested 1.7818614         6.074533             TRUE
+lag_ungrouped n=1e+07
+        method   median_s ratio_to_fastest identical_to_ref
+      DT_shift 0.01596546         1.000000             TRUE
+ collapse_flag 0.02239726         1.402857             TRUE
+     dplyr_lag 0.05115778         3.204279             TRUE
+          base 0.11712919         7.336412             TRUE
+lag_grouped n=1e+07
+        method  median_s ratio_to_fastest identical_to_ref
+ collapse_flag 0.1029520         1.000000             TRUE
+            DT 0.4272271         4.149768             TRUE
+      base_ave 6.6345335        64.442956             TRUE
+         dplyr 6.9361101        67.372247             TRUE
+cumsum_grouped n=1e+07
+           method  median_s ratio_to_fastest identical_to_ref
+ collapse_fcumsum 0.1148983         1.000000            FALSE
+               DT 0.5159702         4.490667             TRUE
+            dplyr 1.5594807        13.572700             TRUE
+  base_ave_cumsum 5.8053458        50.525932             TRUE
+Warning messages:
+1: Some expressions had a GC in every iteration; so filtering is disabled. 
+2: Some expressions had a GC in every iteration; so filtering is disabled. 
+3: Some expressions had a GC in every iteration; so filtering is disabled. 
+4: Some expressions had a GC in every iteration; so filtering is disabled. 

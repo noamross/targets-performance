@@ -1,0 +1,95 @@
+
+Attaching package: ‘data.table’
+
+The following object is masked from ‘package:base’:
+
+    %notin%
+
+                         task    n           method    median_s
+ combine 5 tables x 1000 keys 5000     reduce_merge 0.001761073
+ combine 5 tables x 1000 keys 5000 reduce_left_join 0.002565247
+ combine 5 tables x 1000 keys 5000  reduce_dt_merge 0.002695832
+ combine 5 tables x 1000 keys 5000      stack_dcast 0.002000062
+ combine 5 tables x 1000 keys 5000    collapse_join 0.000075276
+ combine 5 tables x 1000 keys 5000       cbind_cols 0.000086510
+ combine 5 tables x 1000 keys 5000      unlist_cols 0.000213405
+ combine 5 tables x 1000 keys 5000        vec_cbind 0.000063673
+ ratio_to_fastest identical_to_ref
+        27.658081             TRUE
+        40.287830             TRUE
+        42.338699             TRUE
+        31.411462             TRUE
+         1.182228             TRUE
+         1.358661             TRUE
+         3.351578             TRUE
+         1.000000             TRUE
+                           task     n           method    median_s
+ combine 5 tables x 100000 keys 5e+05     reduce_merge 0.407507405
+ combine 5 tables x 100000 keys 5e+05 reduce_left_join 0.066917945
+ combine 5 tables x 100000 keys 5e+05  reduce_dt_merge 0.045874408
+ combine 5 tables x 100000 keys 5e+05      stack_dcast 0.085346092
+ combine 5 tables x 100000 keys 5e+05    collapse_join 0.025482894
+ combine 5 tables x 100000 keys 5e+05       cbind_cols 0.000091348
+ combine 5 tables x 100000 keys 5e+05      unlist_cols 0.000207911
+ combine 5 tables x 100000 keys 5e+05        vec_cbind 0.000896260
+ ratio_to_fastest identical_to_ref
+      4461.043539             TRUE
+       732.560593             TRUE
+       502.193896             TRUE
+       934.296230             TRUE
+       278.964991             TRUE
+         1.000000             TRUE
+         2.276032             TRUE
+         9.811490             TRUE
+                           task     n           method    median_s
+ combine 20 tables x 10000 keys 2e+05     reduce_merge 0.102613939
+ combine 20 tables x 10000 keys 2e+05 reduce_left_join 0.023164098
+ combine 20 tables x 10000 keys 2e+05  reduce_dt_merge 0.022932079
+ combine 20 tables x 10000 keys 2e+05      stack_dcast 0.022590385
+ combine 20 tables x 10000 keys 2e+05    collapse_join 0.002917355
+ combine 20 tables x 10000 keys 2e+05       cbind_cols 0.000194463
+ combine 20 tables x 10000 keys 2e+05      unlist_cols 0.000560962
+ combine 20 tables x 10000 keys 2e+05        vec_cbind 0.000270231
+ ratio_to_fastest identical_to_ref
+       527.678473             TRUE
+       119.118279             TRUE
+       117.925153             TRUE
+       116.168037             TRUE
+        15.002108             TRUE
+         1.000000             TRUE
+         2.884672             TRUE
+         1.389627             TRUE
+                           task     n           method    median_s
+ combine 100 tables x 1000 keys 1e+05     reduce_merge 0.110731980
+ combine 100 tables x 1000 keys 1e+05 reduce_left_join 0.091233487
+ combine 100 tables x 1000 keys 1e+05  reduce_dt_merge 0.074818071
+ combine 100 tables x 1000 keys 1e+05      stack_dcast 0.025795724
+ combine 100 tables x 1000 keys 1e+05    collapse_join 0.001648077
+ combine 100 tables x 1000 keys 1e+05       cbind_cols 0.002086121
+ combine 100 tables x 1000 keys 1e+05      unlist_cols 0.003182584
+ combine 100 tables x 1000 keys 1e+05        vec_cbind 0.001164851
+ ratio_to_fastest identical_to_ref
+        95.061068             TRUE
+        78.322023             TRUE
+        64.229735             TRUE
+        22.145085             TRUE
+         1.414839             TRUE
+         1.790891             TRUE
+         2.732181             TRUE
+         1.000000             TRUE
+                            task     n           method    median_s
+ combine 100 tables x 10000 keys 1e+06 reduce_left_join 0.234240503
+ combine 100 tables x 10000 keys 1e+06  reduce_dt_merge 0.213666088
+ combine 100 tables x 10000 keys 1e+06      stack_dcast 0.150183779
+ combine 100 tables x 10000 keys 1e+06    collapse_join 0.018013965
+ combine 100 tables x 10000 keys 1e+06       cbind_cols 0.001019096
+ combine 100 tables x 10000 keys 1e+06      unlist_cols 0.003089391
+ combine 100 tables x 10000 keys 1e+06        vec_cbind 0.001920563
+ ratio_to_fastest identical_to_ref
+       229.851263             TRUE
+       209.662375             TRUE
+       147.369609             TRUE
+        17.676416             TRUE
+         1.000000             TRUE
+         3.031501             TRUE
+         1.884575             TRUE

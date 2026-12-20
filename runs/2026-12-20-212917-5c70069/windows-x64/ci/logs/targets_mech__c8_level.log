@@ -1,0 +1,27 @@
+! Project is not synced. Run: rig proj sync
+       task n                                                            method
+1  dt_6jobs 4                  1 target, 6 jobs sequential, DT threads = 4 rep1
+2  dt_6jobs 1                  1 target, 6 jobs sequential, DT threads = 1 rep1
+3  dt_6jobs 1                               6 branches x 1 thread, NPROC=4 rep1
+4  dt_6jobs 2                 6 branches x 2 threads, NPROC=4 (=8 threads) rep1
+5  dt_6jobs 4 6 branches x 4 threads, NPROC=4 (16 threads, oversubscribed) rep1
+6  dt_6jobs 8                 6 branches x 8 threads, NPROC=4 (32 threads) rep1
+7  dt_6jobs 4                  1 target, 6 jobs sequential, DT threads = 4 rep2
+8  dt_6jobs 1                  1 target, 6 jobs sequential, DT threads = 1 rep2
+9  dt_6jobs 1                               6 branches x 1 thread, NPROC=4 rep2
+10 dt_6jobs 2                 6 branches x 2 threads, NPROC=4 (=8 threads) rep2
+11 dt_6jobs 4 6 branches x 4 threads, NPROC=4 (16 threads, oversubscribed) rep2
+12 dt_6jobs 8                 6 branches x 8 threads, NPROC=4 (32 threads) rep2
+   wall_s sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1   15.91     14.547     0      0    549.4023    497.7773
+2   25.53     24.156     0      0    585.8320    546.7188
+3   18.12     42.454     0      0   1752.1094   1680.1641
+4   16.81     37.657     0      0   1761.4805   1661.5312
+5   16.63     37.500     0      0   1759.3828   1663.4883
+6   16.44     36.859     0      0   1734.4180   1646.7773
+7   15.75     14.469     0      0    565.9531    528.7227
+8   25.60     24.235     0      0    586.5820    556.9531
+9   17.98     41.718     0      0   1728.1484   1640.2852
+10  16.92     38.094     0      0   1711.0117   1618.2227
+11  16.43     36.748     0      0   1731.2070   1640.7070
+12  16.61     36.782     0      0   1764.8477   1677.8672
