@@ -71,7 +71,8 @@ if (!length(ci_labels)) {
                BLAS = sub(".*/([^/]+/[^/]+)$", "\\1", grab(file.path(d, "session_info.txt"), "^BLAS:")),
                cores = grab(file.path(d, "machine_profile.txt"), "^cores logical / physical"),
                ok = if (is.null(log)) NA else sum(log$status == 0),
-               failed = if (is.null(log)) NA else sum(log$status != 0),
+               failed = if (is.null(log)) NA else sum(log$status > 0),
+               skipped = if (is.null(log)) NA else sum(log$status < 0),
                run_date = if (is.null(log)) NA else max(log$run_date))
   }))
   cat("GitHub Actions runners (shared virtual machines; read ratios, not seconds). Imported from the `bench-results` branch by `bench/ci_results.R`.\n\n")
