@@ -25,7 +25,7 @@ for (n in c(1e3, 1e5, 2e6)) {
   rm(x, y, y2, xd, yd, yd2, r_d, r_c1, r_c2, r_dt); invisible(gc())
 }
 ## ifelse / case_when, lag
-for (n in c(1e3, 1e5, 1e7)) {
+for (n in c(1e3, 1e5, 2e6, 1e7)) {
   if (!fits_or_skip(n * 8 / 2^20, 60, sprintf("ifelse n=%g", n))) next  # measured: process tree peaked at 2.5-4.4 GB for n = 1e7 (58x the vector)
   set.seed(5); x <- rnorm(n); gg <- sort(sample.int(max(n / 100, 10), n, TRUE)); mi <- if (n >= 1e7) 3 else 10
   cat("\n## ifelse", n, "\n")

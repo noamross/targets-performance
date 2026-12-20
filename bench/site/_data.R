@@ -58,7 +58,7 @@ read_results <- function() {
   d$method[is.na(d$method) | !nzchar(d$method)] <- "(unnamed)"
   d$n[is.na(d$n)] <- 0
   # Mark methods whose output was recorded as not identical to the reference on any platform.
-  differs <- stats::ave(d$same %in% FALSE, d$file, d$task, d$n, d$method, FUN = any)
+  differs <- stats::ave(d$same %in% FALSE, d$file, d$task, d$method, FUN = any)
   d$method <- paste0(d$method, ifelse(differs, DIFF_MARK, ""))
   d <- d[d$n == stats::ave(d$n, d$label, d$task, d$file, FUN = max), ]
   key <- paste(d$label, d$task, d$file)
@@ -113,7 +113,7 @@ summary_table <- function(d) {
     s <- st[st$task == t, ]; s <- s[order(s$ratio, -s$wins), ]
     np <- length(unique(d$label[d$task == t]))
     data.frame(
-      Task = t, n = fmt_n(max(d$n[d$task == t])),
+      Task = t, n = { nn <- range(d$n[d$task == t]); if (nn[1] == nn[2]) fmt_n(nn[2]) else paste(fmt_n(nn[1]), "to", fmt_n(nn[2])) },
       Fastest = sprintf("%s (fastest on %d of %d)", s$method[1], s$wins[1], np),
       `Next` = if (nrow(s) > 1) sprintf("%s, %s", s$method[2], fmt_x(s$ratio[2])) else "",
       Slowest = if (nrow(s) > 2) sprintf("%s, %s", s$method[nrow(s)], fmt_x(s$ratio[nrow(s)])) else "",
@@ -132,6 +132,13 @@ platform_table <- function(d) {
   do.call(rbind, out)
 }
 
+# "  (n = ...)" per row of d: the size each task ran at, or the range when
+# memory-limited platforms ran a smaller size than the others.
+n_label <- function(d) {
+  lo <- stats::ave(d$n, d$task, FUN = min); hi <- stats::ave(d$n, d$task, FUN = max)
+  ifelse(hi == 0, "", ifelse(lo == hi, paste0("  (n = ", fmt_n(hi), ")"),
+                             paste0("  (n = ", fmt_n(lo), " to ", fmt_n(hi), ", by platform)")))
+}
 wrap <- function(x, width) vapply(x, \(s) paste(strwrap(s, width), collapse = "\n"), "")
 theme_site <- function() {
   theme_minimal(base_size = 10) +
@@ -147,7 +154,7 @@ theme_site <- function() {
 plot_methods <- function(d) {
   st <- method_stats(d)
   d <- merge(d, stats::setNames(st[, c("task", "method", "ratio")], c("task", "method", "med")))
-  d$panel <- wrap(ifelse(d$n > 0, paste0(d$task, "  (n = ", fmt_n(stats::ave(d$n, d$task, FUN = max)), ")"), d$task), 48)
+  d$panel <- wrap(paste0(d$task, n_label(d)), 48)
   d$row <- paste0(d$panel, "\r", wrap(d$method, 42), "   ", fmt_x(d$med))
   d$row <- stats::reorder(d$row, -d$med)
   med <- unique(d[, c("panel", "row", "med")])
@@ -172,7 +179,7 @@ plot_height <- function(d, ncol = 2) {
 
 # One method per platform: seconds per platform, one panel per task.
 plot_platforms <- function(d) {
-  d$panel <- wrap(ifelse(d$n > 0, paste0(d$task, "  (n = ", fmt_n(d$n), ")"), d$task), 48)
+  d$panel <- wrap(paste0(d$task, n_label(d)), 48)
   d$label <- ifelse(d$method == "(unnamed)", d$label, paste0(d$label, " (", d$method, ")"))
   d$label <- factor(d$label, levels = rev(sort(unique(d$label))))
   ggplot(d, aes(seconds, label)) +

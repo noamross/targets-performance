@@ -22,6 +22,11 @@ read_versions <- function(f) {
   ) {
     return(NULL)
   }
+  # GitHub installs: the commit is part of the version (files written before
+  # the remote_sha column existed have none).
+  sha <- if ("remote_sha" %in% names(d)) d$remote_sha else ""
+  sha[is.na(sha)] <- ""
+  d$version <- paste0(d$version, ifelse(nzchar(sha), paste0(" (", sha, ")"), ""))
   d
 }
 old <- read_versions(args[[1]])

@@ -48,7 +48,7 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 
 ## rws: shared data written once (experimental)
 
-rws is a new serializer for any R object, like qs2. Its distinguishing feature: data shared between parts of an object is written once and is still shared after loading[^1], and with default compression identical copies are stored once too[^2]. A target that is a list of models or plots that each keep the same data frame is the case it is made for. Same-run comparison with qs2 (1 and 4 threads; `rws_write()` has no thread setting[^3]):
+rws is a new serializer for any R object, like qs2. Its distinguishing feature: data shared between parts of an object is written once and is still shared after loading[^1], and with default compression identical copies are stored once too[^2]. Its README names lists of models or plots that each keep the same data frame as the case it is made for; the benchmark below uses the ideal form of that case (one data frame held by ten list elements), not real model objects. Same-run comparison with qs2 (1 and 4 threads; `rws_write()` has no thread setting[^3]):
 
 | object | write qs2 1t | write qs2 4t | write rws | read qs2 1t | read qs2 4t | read rws | MB qs2 / rws |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -61,7 +61,7 @@ rws is a new serializer for any R object, like qs2. Its distinguishing feature: 
 Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-02, 2026-11-03, 2026-12-20). rws rows and the qs2 rows beside them are from the 2026-12-20 run; objects a and b were run at a smaller size than in the first table.
 
 - **Shared data.** The list of 10 elements that hold one data frame took 21 MB on disk with rws and 210 MB with qs2 (267 MB as uncompressed rds), because qs2 and rds write the data frame once per element. Writing was 7.6x faster than qs2 with 4 threads and reading 2.8x faster.
-- **Objects with nothing shared.** On the numeric data frame rws wrote in 87 ms against 107 ms for qs2 with 4 threads, with similar file sizes. The text table's small rws file reflects its repeated strings; text with few repeats will gain less.
+- **Objects with nothing shared.** On the numeric data frame rws wrote in 87 ms against 107 ms for qs2 with 4 threads, with similar file sizes. The text table's small rws file probably reflects its repeated strings (20,000 distinct texts); text with few repeats was not tested.
 - **Compression modes.** `compress = "fast"` gave the same size and speed as the default on the numeric table (85 ms); `"compact"` cost 24x the write time on the text table for 5.6 MB against 6.5 MB. Keep the default.
 - **Round trips.** rws returned an `identical()` object for every feature in the table above that qs2 does.
 - **In a pipeline** it needs a custom format. A 53 MB (as `qs`) text table was stored in 7.9 MB, built in 460 ms (`qs`: 1.2 s) and read back with `tar_read()` in 74 ms (`qs`: 383 ms). Source: benchmark results `storage/targets_store.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
@@ -77,7 +77,7 @@ tar_target(fits, fit_all(data), format = format_rws)
 Before proposing it:
 
 - It is not on CRAN and its file format may still change, after which a newer rws may not read an existing store[^4][^5]. Use it only for targets that can be rebuilt, pin the installed commit, and expect one rebuild when rws is upgraded. Ask before installing.
-- A store with `tar_format()` targets makes targets 1.12.1 ask for confirmation before reading, and stop in a non-interactive session (`Rscript`, CI) unless `TAR_ASK=false` is set[^6].
+- Since targets 1.12.1, `tar_read()`, `tar_load()` and `tar_workspace()` on a store with `tar_format()` targets ask for confirmation, and stop in a non-interactive session (`Rscript`, CI) unless `TAR_ASK=false` is set; a running pipeline never asks[^6].
 - Numbers here are from one machine and one rws commit; `benchmarks.md` has the other platforms once CI has run it.
 
 ## Parquet: partial reads
@@ -132,7 +132,7 @@ A qs2 target cannot be read partially: `retrieval = "none"` + `qs_read()` only m
 | Big data frame, consumers need few columns or rows | parquet (`tar_format_nanoparquet()`, `format = "file"`), sorted by the main filter column |
 | Larger than available memory | `format = "file"` parquet (or a partitioned directory), read with duckdb with `memory_limit` set |
 | List columns of data frames | `"qs"` (arrow reads them back slowly; nanoparquet cannot write them) |
-| Lists of models or plots that keep the same data; many repeated values | `"qs"`; an rws custom format where an experimental, GitHub-only dependency is acceptable and the target can be rebuilt |
+| Objects whose parts hold the same data (benchmarked on an ideal case only) | `"qs"`; an rws custom format where an experimental, GitHub-only dependency is acceptable and the target can be rebuilt |
 | Lazy tables, connections, Arrow Datasets | never a target value; open them inside the command |
 | Shared across parallel readers | see `sharing-mori.md` |
 
@@ -140,7 +140,7 @@ Changing a target's format invalidates it and everything downstream once. `tar_f
 
 ## Traps
 
-- Any `tar_format()` target makes targets 1.12.1 stop in non-interactive sessions that read the store unless `TAR_ASK=false` is set[^7]. The benchmark store that failed held a `tarchetypes::tar_format_nanoparquet()` target.
+- Since targets 1.12.1, non-interactive scripts that `tar_read()` or `tar_load()` from a store holding any `tar_format()` target stop unless `TAR_ASK=false` is set; `tar_make()` itself is not affected[^7]. The benchmark script that failed read a store with a `tarchetypes::tar_format_nanoparquet()` target.
 - `tar_meta()$seconds` excludes saving; estimate it from bytes (`tar_profile.R` does) or time `tar_make()`.
 - nanoparquet's zstd default produced larger files than snappy on these data (866 MB vs 430 MB on text); check sizes before choosing.
 - `arrow::set_io_thread_count(1)` can hang reads; for single-threaded arrow use `set_cpu_count(1)` only. Single-threaded arrow reads were several times slower; nanoparquet is single-threaded by design and fast.
@@ -158,6 +158,6 @@ Changing a target's format invalidates it and everything downstream once. `tar_f
 
 [^5]: Source: <https://github.com/kevinushey/rws/blob/b0b1bcc21101a05e2980bc4d1ea55e5d3cebf0ee/README.md> (retrieved 2026-12-20; To install the development version from GitHub, you'll need a C compiler and the `remotes` package.).
 
-[^6]: Source: <https://github.com/noamross/targets-performance/actions/runs/49230096691> (retrieved 2026-12-20; Data store \_targets contains custom R code from tar_format() and/or tar_repository_cas(), and reading these targets will run that code. ... Set the TAR_ASK environment variable to "false" to skip this check ... Cannot ask for confirmation in a non-interactive R session. (log of storage/s5_targets.R, targets 1.12.1)).
+[^6]: Source: <https://github.com/ropensci/targets/blob/main/NEWS.md> (retrieved 2026-12-20; targets 1.12.1: Non-interactive scripts that read custom-format or CAS targets from outside the pipeline now need `TAR_ASK = "false"`. ... They never ask inside a running pipeline or during `R CMD check`. (Seen in CI run 49230096691, storage/s5_targets.R.)).
 
-[^7]: Source: <https://github.com/noamross/targets-performance/actions/runs/49230096691> (retrieved 2026-12-20; Data store \_targets contains custom R code from tar_format() and/or tar_repository_cas(), and reading these targets will run that code. ... Set the TAR_ASK environment variable to "false" to skip this check ... Cannot ask for confirmation in a non-interactive R session. (log of storage/s5_targets.R, targets 1.12.1)).
+[^7]: Source: <https://github.com/ropensci/targets/blob/main/NEWS.md> (retrieved 2026-12-20; targets 1.12.1: Non-interactive scripts that read custom-format or CAS targets from outside the pipeline now need `TAR_ASK = "false"`. ... They never ask inside a running pipeline or during `R CMD check`. (Seen in CI run 49230096691, storage/s5_targets.R.)).

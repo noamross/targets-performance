@@ -12,7 +12,7 @@ c9 <- "targets_mech/results/c9_partial.csv"
 # Objects a and b have rows at two sizes: the full size, and the smaller size of
 # the run that added rws (`rws_n`). Other objects have one size.
 big_n <- c(a_numdf = 1e7, b_chartbl = 1e6)
-rws_n <- c(a_numdf = 2.5e6, b_chartbl = 1e5)
+rws_n <- vapply(names(big_n), \(o) { d <- csv(st); n <- unique(d$n[d$task == paste0(o, "_write") & d$method == "rws"]); stopifnot(length(n) == 1); n }, 0)
 pk <- function(obj, kind, method, col, sizes) {
   args <- list(csv(st), task = paste0(obj, "_", kind), method = method, col = col)
   if (obj %in% names(sizes)) args$n <- sizes[[obj]]
@@ -76,10 +76,10 @@ tbl(wide[c("feature", "rds", "qs2", "rws", "zap", "qd", "nanoparquet", "arrow", 
 
 ## rws: shared data written once (experimental)
 
-rws is a new serializer for any R object, like qs2. Its distinguishing feature: data shared between parts of an object is written once and is still shared after loading`r ffn("rws_sharing")`, and with default compression identical copies are stored once too`r ffn("rws_dedup")`. A target that is a list of models or plots that each keep the same data frame is the case it is made for. Same-run comparison with qs2 (1 and 4 threads; `rws_write()` has no thread setting`r ffn("rws_no_threads_arg")`):
+rws is a new serializer for any R object, like qs2. Its distinguishing feature: data shared between parts of an object is written once and is still shared after loading`r ffn("rws_sharing")`, and with default compression identical copies are stored once too`r ffn("rws_dedup")`. Its README names lists of models or plots that each keep the same data frame as the case it is made for; the benchmark below uses the ideal form of that case (one data frame held by ten list elements), not real model objects. Same-run comparison with qs2 (1 and 4 threads; `rws_write()` has no thread setting`r ffn("rws_no_threads_arg")`):
 
 ```{r}
-robjs <- c(a_numdf = "numeric data frame, 2.5e6 x 10", b_chartbl = "text tibble, 1e5 rows (text drawn from 20,000 distinct strings)",
+robjs <- c(a_numdf = sprintf("numeric data frame, %s x 10", sci(rws_n[["a_numdf"]])), b_chartbl = sprintf("text tibble, %s rows (text drawn from 20,000 distinct strings)", sci(rws_n[["b_chartbl"]])),
            c_listdf = "list of 1e5 small data frames", e_model = "lm fit + closure + environment",
            f_shared10 = "list of 10 elements holding the same 1e6 x 4 data frame")
 rows <- lapply(names(robjs), function(o) data.frame(
@@ -94,7 +94,7 @@ tbl(do.call(rbind, rows))
 `r src_line(st)` rws rows and the qs2 rows beside them are from the 2026-12-20 run; objects a and b were run at a smaller size than in the first table.
 
 - **Shared data.** The list of 10 elements that hold one data frame took `r mb(f_mb("rws", "f_shared10"))` on disk with rws and `r mb(f_mb("qs2_t1", "f_shared10"))` with qs2 (`r mb(f_mb("rds_none", "f_shared10"))` as uncompressed rds), because qs2 and rds write the data frame once per element. Writing was `r x(w("qs2_t4", "f_shared10") / w("rws", "f_shared10"))` faster than qs2 with 4 threads and reading `r x(r("qs2_t4", "f_shared10") / r("rws", "f_shared10"))` faster.
-- **Objects with nothing shared.** On the numeric data frame rws wrote in `r secs(w("rws", "a_numdf", rws_n))` against `r secs(w("qs2_t4", "a_numdf", rws_n))` for qs2 with 4 threads, with similar file sizes. The text table's small rws file reflects its repeated strings; text with few repeats will gain less.
+- **Objects with nothing shared.** On the numeric data frame rws wrote in `r secs(w("rws", "a_numdf", rws_n))` against `r secs(w("qs2_t4", "a_numdf", rws_n))` for qs2 with 4 threads, with similar file sizes. The text table's small rws file probably reflects its repeated strings (20,000 distinct texts); text with few repeats was not tested.
 - **Compression modes.** `compress = "fast"` gave the same size and speed as the default on the numeric table (`r secs(w("rws_fast", "a_numdf", rws_n))`); `"compact"` cost `r x(w("rws_compact", "b_chartbl", rws_n) / w("rws", "b_chartbl", rws_n))` the write time on the text table for `r mb(f_mb("rws_compact", "b_chartbl", rws_n))` against `r mb(f_mb("rws", "b_chartbl", rws_n))`. Keep the default.
 - **Round trips.** rws returned an `identical()` object for every feature in the table above that qs2 does.
 - **In a pipeline** it needs a custom format. A `r mb(tsr("sav_qs", "bytes_meta") / 1e6)` (as `qs`) text table was stored in `r mb(tsr("sav_fmt_rws", "bytes_meta") / 1e6)`, built in `r secs(tsr("sav_fmt_rws"))` (`qs`: `r secs(tsr("sav_qs"))`) and read back with `tar_read()` in `r secs(tsr("sav_fmt_rws", "tar_read_s"))` (`qs`: `r secs(tsr("sav_qs", "tar_read_s"))`). `r src_line(ts)`
@@ -110,7 +110,7 @@ tar_target(fits, fit_all(data), format = format_rws)
 Before proposing it:
 
 - It is not on CRAN and its file format may still change, after which a newer rws may not read an existing store`r ffn("rws_format_unstable")``r ffn("rws_github_only")`. Use it only for targets that can be rebuilt, pin the installed commit, and expect one rebuild when rws is upgraded. Ask before installing.
-- A store with `tar_format()` targets makes targets 1.12.1 ask for confirmation before reading, and stop in a non-interactive session (`Rscript`, CI) unless `TAR_ASK=false` is set`r ffn("tar_ask_custom_format")`.
+- Since targets 1.12.1, `tar_read()`, `tar_load()` and `tar_workspace()` on a store with `tar_format()` targets ask for confirmation, and stop in a non-interactive session (`Rscript`, CI) unless `TAR_ASK=false` is set; a running pipeline never asks`r ffn("tar_ask_custom_format")`.
 - Numbers here are from one machine and one rws commit; `benchmarks.md` has the other platforms once CI has run it.
 
 ## Parquet: partial reads
@@ -169,7 +169,7 @@ A qs2 target cannot be read partially: `retrieval = "none"` + `qs_read()` only m
 | Big data frame, consumers need few columns or rows | parquet (`tar_format_nanoparquet()`, `format = "file"`), sorted by the main filter column |
 | Larger than available memory | `format = "file"` parquet (or a partitioned directory), read with duckdb with `memory_limit` set |
 | List columns of data frames | `"qs"` (arrow reads them back slowly; nanoparquet cannot write them) |
-| Lists of models or plots that keep the same data; many repeated values | `"qs"`; an rws custom format where an experimental, GitHub-only dependency is acceptable and the target can be rebuilt |
+| Objects whose parts hold the same data (benchmarked on an ideal case only) | `"qs"`; an rws custom format where an experimental, GitHub-only dependency is acceptable and the target can be rebuilt |
 | Lazy tables, connections, Arrow Datasets | never a target value; open them inside the command |
 | Shared across parallel readers | see `sharing-mori.md` |
 
@@ -177,7 +177,7 @@ Changing a target's format invalidates it and everything downstream once. `tar_f
 
 ## Traps
 
-- Any `tar_format()` target makes targets 1.12.1 stop in non-interactive sessions that read the store unless `TAR_ASK=false` is set`r ffn("tar_ask_custom_format")`. The benchmark store that failed held a `tarchetypes::tar_format_nanoparquet()` target.
+- Since targets 1.12.1, non-interactive scripts that `tar_read()` or `tar_load()` from a store holding any `tar_format()` target stop unless `TAR_ASK=false` is set; `tar_make()` itself is not affected`r ffn("tar_ask_custom_format")`. The benchmark script that failed read a store with a `tarchetypes::tar_format_nanoparquet()` target.
 - `tar_meta()$seconds` excludes saving; estimate it from bytes (`tar_profile.R` does) or time `tar_make()`.
 - nanoparquet's zstd default produced larger files than snappy on these data (`r mb(f_mb("np_zstd", "b_chartbl"))` vs `r mb(f_mb("np_snappy", "b_chartbl"))` on text); check sizes before choosing.
 - `arrow::set_io_thread_count(1)` can hang reads; for single-threaded arrow use `set_cpu_count(1)` only. Single-threaded arrow reads were several times slower; nanoparquet is single-threaded by design and fast.

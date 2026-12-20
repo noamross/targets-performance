@@ -83,8 +83,10 @@ jobs:
         # Experimental packages: a failed build must not stop the suite;
         # their scripts and methods skip when the package is missing.
         continue-on-error: true
+        env:
+          GITHUB_PAT: ${{ github.token }}
         run: |
-          Rscript -e 'for (p in c("shikokuchuo/mizu", "kevinushey/rws")) try(pak::pkg_install(p, ask = FALSE, upgrade = FALSE))'
+          Rscript -e 'for (p in c("shikokuchuo/mizu", "kevinushey/rws")) tryCatch(pak::pkg_install(p, ask = FALSE, upgrade = FALSE), error = function(e) cat(sprintf("::warning::%s not installed: %s\n", p, gsub("\n", " ", conditionMessage(e)))))'
       - name: Versions now
         working-directory: bench
         run: Rscript write_tested_versions.R out=ci/versions-now.csv
@@ -155,8 +157,10 @@ jobs:
         # Experimental packages: a failed build must not stop the suite;
         # their scripts and methods skip when the package is missing.
         continue-on-error: true
+        env:
+          GITHUB_PAT: ${{ github.token }}
         run: |
-          Rscript -e 'for (p in c("shikokuchuo/mizu", "kevinushey/rws")) try(pak::pkg_install(p, ask = FALSE, upgrade = FALSE))'
+          Rscript -e 'for (p in c("shikokuchuo/mizu", "kevinushey/rws")) tryCatch(pak::pkg_install(p, ask = FALSE, upgrade = FALSE), error = function(e) cat(sprintf("::warning::%s not installed: %s\n", p, gsub("\n", " ", conditionMessage(e)))))'
       - name: Switch BLAS (macOS Accelerate)
         if: matrix.blas == 'accelerate'
         run: |

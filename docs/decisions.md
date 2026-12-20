@@ -29,6 +29,8 @@
 | 2026-11-09 | Results site `bench/site/` (Quarto website, ggplot2): status grid, suite time per run, ratio heatmaps per topic, `ci_results.R` flags, versions; built by the `site` job from the bench-results branch and pushed to `gh-pages` | agreed | user |
 | 2026-12-20 | Benchmark mizu (shared-memory pools) for parallel maps inside one target (`bench/targets_mech/c10_mizu.R`), at its GitHub development version, in the CI matrix; advice goes in `parallelism.md` as an option beside chunked mirai, not as a replacement for crew | agreed | user, session 2026-12-20 |
 | 2026-12-20 | Add rws (GitHub-only workspace serializer) to the storage benchmarks as optional methods `rws`, `rws_fast`, `rws_compact`, `rws_none`, a shared-data object (`f_shared10`), a fidelity column and a `tar_format()` target in `s5_targets.R`; reference presents it as experimental beside `"qs"` | agreed | user, session 2026-12-20 |
+| 2026-12-20 | `tested-versions.csv` and CI `versions.csv` gain a `remote_sha` column for GitHub installs (mizu, rws); a new upstream commit counts as a version change and reruns the matrix at the next weekly check | agreed | session 2026-12-20; `bench/ci_versions_diff.R` |
+| 2026-12-20 | `store` job replaces `latest/<label>` per topic directory, so a shard that uploaded nothing keeps its previous results; `latest/<label>` can therefore mix runs, and topics removed from the suite are not pruned | proposed | `.github/workflows/benchmarks.yml` |
 
 ## Open questions
 
@@ -37,3 +39,4 @@
 | 2026-11-09 | R-devel job builds arrow from source (50 min) and failed on a github.com 504 while CMake fetched Boost | rerun; cache libarrow; `continue-on-error` for devel | run 42574321334 job 129019077728 | user |
 | 2026-11-09 | ggplot2 is a site-only dependency (references stay base R) | keep; base graphics | `bench/site/` | user |
 | 2026-11-09 | Sharding triples setup per platform (27 jobs, each runs `setup-r-dependencies`); cold caches build in parallel, R-devel's arrow source build runs 3x, and `scripts=` test runs start all 27 jobs even where a shard selects nothing | accept; skip install when a shard selects nothing; don't shard R-devel | `benchmarks.yml` matrix; run 42574321334 devel deps step 50 min | user |
+| 2026-12-20 | `fastfns/b4_join_ifelse.R` n = 1e7 block: process-tree peak differs widely by machine (2.5 GB macos-arm64, 4.4 GB macos-arm64-accelerate in CI; 7.7 GB locally on macOS arm64 12 cores, killed at the 7 GB cap). The fit check (60x the vector) is sized from the CI peaks | find which method allocates; measure per method; drop 1e7 for this block; raise the multiplier and lose 1e7 on 16 GB runners | run 50674543478; local `bench/ci/logs/fastfns__b4_join_ifelse.log` 2026-12-20 | user |

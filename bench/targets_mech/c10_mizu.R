@@ -45,8 +45,13 @@ save_rows <- function() {
   write_result(cbind(out, bench_env()), OUT)
   invisible(out)
 }
-# A mizu map that cannot hang the suite: a timeout returns a sentinel, recorded as not identical.
-mcollect <- function(m) mizu::mizu_collect(m, timeout = 300)
+# A mizu map that cannot hang the suite: a timeout is an error, so add() stops
+# repeating and records the method as failed.
+mcollect <- function(m) {
+  r <- mizu::mizu_collect(m, timeout = 300)
+  if (mizu::mizu_is_sentinel(r)) stop("mizu map did not finish in 300 s")
+  r
+}
 
 # --- pool_start: start + W trivial tasks + stop -----------------------------
 add("pool_start", W, "mizu_pool", \() { p <- mizu::mizu_pool(n_workers = W); on.exit(mizu::mizu_pool_stop(p)); mcollect(mizu::mizu_map(p, seq_len(W), \(i) i)) }, reps = 3L)
@@ -104,9 +109,8 @@ if (fits(big_mb, 3 * W + 4)) {
   big <- as.data.frame(matrix(runif(BIG_ROWS * 10L), ncol = 10L))
   x <- seq_len(K); n_mb <- round(big_mb)
   note <- sprintf("%d tasks; data frame of %d MB sent with each call (not cached on workers between repetitions)", K, n_mb)
-  ref <- NULL
+  ref <- add("map_bigconst", n_mb, "lapply (serial)", \() vapply(x, from_big, 0, big = big), reps = 3L, notes = note)
   section("map_bigconst (mizu, copy per task)", function() {
-    ref <<- add("map_bigconst", n_mb, "lapply (serial)", \() vapply(x, from_big, 0, big = big), reps = 3L, notes = note)
     add("map_bigconst", n_mb, "mizu_map constant", \() mcollect(mizu::mizu_map(p, x, from_big, big = big, .template = numeric(1))), ref, notes = note)
     add("map_bigconst", n_mb, "mirai_map .args (copy per task)", \() unlist(mirai::mirai_map(x, from_big, .args = list(big = big))[]), ref, reps = 3L, notes = note)
   })
@@ -152,7 +156,7 @@ for (crew in c(FALSE, TRUE)) for (inner in c("mizu", "mirai")) {
   method <- c(mizu = "mizu pool in target", mirai = "mirai daemons in target, W chunks")[[inner]]
   r <- tryCatch(tm_run(paste0("c10_", inner, crew), pipe(crew, inner), after = after, timeout = 180), error = function(e) conditionMessage(e))
   sec <- function(nm) if (is.character(r)) NA_real_ else r$meta$seconds[r$meta$name == nm]
-  err <- if (is.character(r)) substr(r, 1, 150) else { e <- r$meta$error[r$meta$name == "t_inner"]; if (!is.na(e) && nzchar(e)) substr(e, 1, 150) else "" }
+  err <- if (is.character(r)) substr(r, 1, 150) else { e <- r$meta$error[r$meta$name == "t_inner"]; if (length(e) != 1) "target t_inner has no metadata row" else if (!is.na(e) && nzchar(e)) substr(e, 1, 150) else "" }
   one <- function(method, s, same, notes) data.frame(topic = "targets_mech", task = task, n = N_T, method = method, median_s = s, n_itr = 1L, workers = W,
     identical_to_ref = same, notes = notes, packages = pkg_versions(PKGS))
   if (inner == "mizu") rows[[length(rows) + 1]] <- one("lapply (serial)", sec("t_lapply"), NA, "target seconds from tar_meta")

@@ -24,22 +24,22 @@ Two local machines contributed most of the rows the other references quote; they
 
 Versions of the benchmark library (source repository `bench/rproj.toml`, lock file `bench/rproj.lock`), as recorded in `tested-versions.csv` (tested 2026-11-03, 2026-12-20 on R 4.6.2, 4.6.1, aarch64-apple-darwin23):
 
-| package     | version    | package   | version            |
-|:------------|:-----------|:----------|:-------------------|
-| targets     | 1.12.0     | kit       | 0.0.21             |
-| tarchetypes | 0.14.1     | Rfast     | 2.1.5.2            |
-| crew        | 1.3.3      | Rfast2    | 0.1.5.6            |
-| mirai       | 2.7.3      | fastverse | 0.3.4              |
-| qs2         | 0.3.1      | fst       | 0.9.8              |
-| mori        | 0.2.2      | stringi   | 1.8.9              |
-| zap         | 0.1.1.9002 | vctrs     | 0.7.3              |
-| nanoparquet | 0.5.2      | purrr     | 1.2.2              |
-| arrow       | 26.0.0     | dplyr     | 1.2.1              |
-| duckdb      | 2.0.0      | curl      | 8.1.0              |
-| duckplyr    | 1.2.2      | httr2     | 1.3.0              |
-| dbplyr      | 2.6.0      | bench     | 1.1.4              |
-| collapse    | 2.1.8      | mizu      | 0.1.1.9000-b7d1330 |
-| data.table  | 1.18.6.1   | rws       | 0.2.0-b0b1bcc      |
+| package     | version    | package   | version    |
+|:------------|:-----------|:----------|:-----------|
+| targets     | 1.12.0     | kit       | 0.0.21     |
+| tarchetypes | 0.14.1     | Rfast     | 2.1.5.2    |
+| crew        | 1.3.3      | Rfast2    | 0.1.5.6    |
+| mirai       | 2.7.3      | fastverse | 0.3.4      |
+| qs2         | 0.3.1      | fst       | 0.9.8      |
+| mori        | 0.2.2      | stringi   | 1.8.9      |
+| zap         | 0.1.1.9002 | vctrs     | 0.7.3      |
+| nanoparquet | 0.5.2      | purrr     | 1.2.2      |
+| arrow       | 26.0.0     | dplyr     | 1.2.1      |
+| duckdb      | 2.0.0      | curl      | 8.1.0      |
+| duckplyr    | 1.2.2      | httr2     | 1.3.0      |
+| dbplyr      | 2.6.0      | bench     | 1.1.4      |
+| collapse    | 2.1.8      | mizu      | 0.1.1.9000 |
+| data.table  | 1.18.6.1   | rws       | 0.2.0      |
 
 The Linux container used P3M binaries of the same CRAN versions, except where its rows' `packages` column says otherwise (e.g. qs2 and mirai patch releases).
 
@@ -1034,51 +1034,11 @@ Source: benchmark results `fastfns/b3_sortuniq.csv` (Darwin arm64, 12 cores, R 4
 
 <summary>
 
-Source: benchmark results `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03) 60 rows
+Source: benchmark results `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-03, 2026-12-20) 80 rows
 </summary>
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| ifelse2 | 1e+03 | base_ifelse | 0.0000146 | 5.361 | TRUE |
-| ifelse2 | 1e+03 | dplyr_if_else | 0.0000045 | 1.639 | TRUE |
-| ifelse2 | 1e+03 | DT_fifelse | 0.0000027 | 1.000 | TRUE |
-| ifelse2 | 1e+03 | kit_iif | 0.0000028 | 1.015 | TRUE |
-| case3 | 1e+03 | base_nested | 0.0000915 | 4.595 | TRUE |
-| case3 | 1e+03 | dplyr_case_when | 0.0000992 | 4.981 | TRUE |
-| case3 | 1e+03 | DT_fcase | 0.0000312 | 1.568 | TRUE |
-| case3 | 1e+03 | kit_nif | 0.0000199 | 1.000 | TRUE |
-| lag_ungrouped | 1e+03 | base | 0.0000033 | 1.000 | TRUE |
-| lag_ungrouped | 1e+03 | dplyr_lag | 0.0000147 | 4.426 | TRUE |
-| lag_ungrouped | 1e+03 | DT_shift | 0.0000057 | 1.716 | TRUE |
-| lag_ungrouped | 1e+03 | collapse_flag | 0.0000035 | 1.062 | TRUE |
-| lag_grouped | 1e+03 | dplyr | 0.0005152 | 88.190 | TRUE |
-| lag_grouped | 1e+03 | DT | 0.0002080 | 35.590 | TRUE |
-| lag_grouped | 1e+03 | collapse_flag | 0.0000058 | 1.000 | TRUE |
-| lag_grouped | 1e+03 | base_ave | 0.0001160 | 19.850 | TRUE |
-| cumsum_grouped | 1e+03 | base_ave_cumsum | 0.0001044 | 14.720 | TRUE |
-| cumsum_grouped | 1e+03 | dplyr | 0.0004101 | 57.820 | TRUE |
-| cumsum_grouped | 1e+03 | DT | 0.0001825 | 25.730 | TRUE |
-| cumsum_grouped | 1e+03 | collapse_fcumsum | 0.0000071 | 1.000 | TRUE |
-| ifelse2 | 1e+05 | base_ifelse | 0.0012940 | 7.820 | TRUE |
-| ifelse2 | 1e+05 | dplyr_if_else | 0.0001670 | 1.009 | TRUE |
-| ifelse2 | 1e+05 | DT_fifelse | 0.0002108 | 1.274 | TRUE |
-| ifelse2 | 1e+05 | kit_iif | 0.0001655 | 1.000 | TRUE |
-| case3 | 1e+05 | base_nested | 0.0037810 | 5.595 | TRUE |
-| case3 | 1e+05 | dplyr_case_when | 0.0011300 | 1.672 | TRUE |
-| case3 | 1e+05 | DT_fcase | 0.0011340 | 1.678 | TRUE |
-| case3 | 1e+05 | kit_nif | 0.0006758 | 1.000 | TRUE |
-| lag_ungrouped | 1e+05 | base | 0.0001654 | 10.160 | TRUE |
-| lag_ungrouped | 1e+05 | dplyr_lag | 0.0001391 | 8.543 | TRUE |
-| lag_ungrouped | 1e+05 | DT_shift | 0.0000163 | 1.000 | TRUE |
-| lag_ungrouped | 1e+05 | collapse_flag | 0.0000521 | 3.200 | TRUE |
-| lag_grouped | 1e+05 | dplyr | 0.0141300 | 67.850 | TRUE |
-| lag_grouped | 1e+05 | DT | 0.0014360 | 6.895 | TRUE |
-| lag_grouped | 1e+05 | collapse_flag | 0.0002083 | 1.000 | TRUE |
-| lag_grouped | 1e+05 | base_ave | 0.0070040 | 33.630 | TRUE |
-| cumsum_grouped | 1e+05 | base_ave_cumsum | 0.0063490 | 14.860 | TRUE |
-| cumsum_grouped | 1e+05 | dplyr | 0.0030130 | 7.055 | TRUE |
-| cumsum_grouped | 1e+05 | DT | 0.0013870 | 3.247 | TRUE |
-| cumsum_grouped | 1e+05 | collapse_fcumsum | 0.0004271 | 1.000 | TRUE |
 | ifelse2 | 1e+07 | base_ifelse | 0.1519000 | 12.950 | TRUE |
 | ifelse2 | 1e+07 | dplyr_if_else | 0.0155500 | 1.326 | TRUE |
 | ifelse2 | 1e+07 | DT_fifelse | 0.0162700 | 1.387 | TRUE |
@@ -1099,6 +1059,66 @@ Source: benchmark results `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R
 | cumsum_grouped | 1e+07 | dplyr | 0.5251000 | 12.780 | TRUE |
 | cumsum_grouped | 1e+07 | DT | 0.1236000 | 3.008 | TRUE |
 | cumsum_grouped | 1e+07 | collapse_fcumsum | 0.0411000 | 1.000 | TRUE |
+| ifelse2 | 1e+03 | base_ifelse | 0.0000163 | 4.072 | TRUE |
+| ifelse2 | 1e+03 | dplyr_if_else | 0.0000049 | 1.220 | TRUE |
+| ifelse2 | 1e+03 | DT_fifelse | 0.0000040 | 1.000 | TRUE |
+| ifelse2 | 1e+03 | kit_iif | 0.0000040 | 1.010 | TRUE |
+| case3 | 1e+03 | base_nested | 0.0000473 | 4.929 | TRUE |
+| case3 | 1e+03 | dplyr_case_when | 0.0000474 | 4.940 | TRUE |
+| case3 | 1e+03 | DT_fcase | 0.0000168 | 1.746 | TRUE |
+| case3 | 1e+03 | kit_nif | 0.0000096 | 1.000 | TRUE |
+| lag_ungrouped | 1e+03 | base | 0.0000035 | 1.000 | TRUE |
+| lag_ungrouped | 1e+03 | dplyr_lag | 0.0000141 | 4.071 | TRUE |
+| lag_ungrouped | 1e+03 | DT_shift | 0.0000054 | 1.568 | TRUE |
+| lag_ungrouped | 1e+03 | collapse_flag | 0.0000035 | 1.024 | TRUE |
+| lag_grouped | 1e+03 | dplyr | 0.0005772 | 92.620 | TRUE |
+| lag_grouped | 1e+03 | DT | 0.0002242 | 35.970 | TRUE |
+| lag_grouped | 1e+03 | collapse_flag | 0.0000062 | 1.000 | TRUE |
+| lag_grouped | 1e+03 | base_ave | 0.0001225 | 19.660 | TRUE |
+| cumsum_grouped | 1e+03 | base_ave_cumsum | 0.0001097 | 14.950 | TRUE |
+| cumsum_grouped | 1e+03 | dplyr | 0.0004395 | 59.890 | TRUE |
+| cumsum_grouped | 1e+03 | DT | 0.0001921 | 26.180 | TRUE |
+| cumsum_grouped | 1e+03 | collapse_fcumsum | 0.0000073 | 1.000 | TRUE |
+| ifelse2 | 1e+05 | base_ifelse | 0.0014560 | 7.666 | TRUE |
+| ifelse2 | 1e+05 | dplyr_if_else | 0.0002084 | 1.097 | TRUE |
+| ifelse2 | 1e+05 | DT_fifelse | 0.0002509 | 1.321 | TRUE |
+| ifelse2 | 1e+05 | kit_iif | 0.0001899 | 1.000 | TRUE |
+| case3 | 1e+05 | base_nested | 0.0045530 | 6.546 | TRUE |
+| case3 | 1e+05 | dplyr_case_when | 0.0012140 | 1.745 | TRUE |
+| case3 | 1e+05 | DT_fcase | 0.0011530 | 1.658 | TRUE |
+| case3 | 1e+05 | kit_nif | 0.0006955 | 1.000 | TRUE |
+| lag_ungrouped | 1e+05 | base | 0.0002535 | 13.300 | TRUE |
+| lag_ungrouped | 1e+05 | dplyr_lag | 0.0001533 | 8.041 | TRUE |
+| lag_ungrouped | 1e+05 | DT_shift | 0.0000191 | 1.000 | TRUE |
+| lag_ungrouped | 1e+05 | collapse_flag | 0.0000626 | 3.286 | TRUE |
+| lag_grouped | 1e+05 | dplyr | 0.0141200 | 68.050 | TRUE |
+| lag_grouped | 1e+05 | DT | 0.0015070 | 7.262 | TRUE |
+| lag_grouped | 1e+05 | collapse_flag | 0.0002075 | 1.000 | TRUE |
+| lag_grouped | 1e+05 | base_ave | 0.0070810 | 34.120 | TRUE |
+| cumsum_grouped | 1e+05 | base_ave_cumsum | 0.0067900 | 15.410 | TRUE |
+| cumsum_grouped | 1e+05 | dplyr | 0.0029110 | 6.606 | TRUE |
+| cumsum_grouped | 1e+05 | DT | 0.0014330 | 3.252 | TRUE |
+| cumsum_grouped | 1e+05 | collapse_fcumsum | 0.0004406 | 1.000 | TRUE |
+| ifelse2 | 2e+06 | base_ifelse | 0.0322400 | 13.420 | TRUE |
+| ifelse2 | 2e+06 | dplyr_if_else | 0.0024340 | 1.013 | TRUE |
+| ifelse2 | 2e+06 | DT_fifelse | 0.0033080 | 1.377 | TRUE |
+| ifelse2 | 2e+06 | kit_iif | 0.0024020 | 1.000 | TRUE |
+| case3 | 2e+06 | base_nested | 0.0932900 | 5.923 | TRUE |
+| case3 | 2e+06 | dplyr_case_when | 0.0243700 | 1.547 | TRUE |
+| case3 | 2e+06 | DT_fcase | 0.0261000 | 1.657 | TRUE |
+| case3 | 2e+06 | kit_nif | 0.0157500 | 1.000 | TRUE |
+| lag_ungrouped | 2e+06 | base | 0.0043000 | 12.030 | TRUE |
+| lag_ungrouped | 2e+06 | dplyr_lag | 0.0026240 | 7.338 | TRUE |
+| lag_ungrouped | 2e+06 | DT_shift | 0.0003575 | 1.000 | TRUE |
+| lag_ungrouped | 2e+06 | collapse_flag | 0.0010600 | 2.965 | TRUE |
+| lag_grouped | 2e+06 | dplyr | 0.3351000 | 66.940 | TRUE |
+| lag_grouped | 2e+06 | DT | 0.0370600 | 7.403 | TRUE |
+| lag_grouped | 2e+06 | collapse_flag | 0.0050060 | 1.000 | TRUE |
+| lag_grouped | 2e+06 | base_ave | 0.2130000 | 42.540 | TRUE |
+| cumsum_grouped | 2e+06 | base_ave_cumsum | 0.1992000 | 23.680 | TRUE |
+| cumsum_grouped | 2e+06 | dplyr | 0.0625500 | 7.434 | TRUE |
+| cumsum_grouped | 2e+06 | DT | 0.0303500 | 3.607 | TRUE |
+| cumsum_grouped | 2e+06 | collapse_fcumsum | 0.0084140 | 1.000 | TRUE |
 
 </details>
 
@@ -1121,32 +1141,32 @@ Source: benchmark results `fastfns/b4_join_rowcount.csv` (run NA) 3 rows
 
 <summary>
 
-Source: benchmark results `fastfns/b4_join.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03) 21 rows
+Source: benchmark results `fastfns/b4_join.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20) 21 rows
 </summary>
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| join_left_m1 | 1e+03 | dplyr | 0.0004636 | 38.330 | TRUE |
-| join_left_m1 | 1e+03 | DT | 0.0002611 | 21.590 | FALSE |
-| join_left_m1 | 1e+03 | collapse | 0.0000121 | 1.000 | TRUE |
-| join_left_m1 | 1e+03 | base_merge | 0.0003955 | 32.700 | TRUE |
-| join_left_dupkeys | 1e+03 | dplyr | 0.0049440 | 220.300 | TRUE |
-| join_left_dupkeys | 1e+03 | DT | 0.0002593 | 11.550 | FALSE |
-| join_left_dupkeys | 1e+03 | collapse_multiple_TRUE | 0.0000224 | 1.000 | TRUE |
-| join_left_m1 | 1e+05 | dplyr | 0.0039890 | 14.120 | TRUE |
-| join_left_m1 | 1e+05 | DT | 0.0032070 | 11.360 | FALSE |
-| join_left_m1 | 1e+05 | collapse | 0.0002824 | 1.000 | TRUE |
-| join_left_m1 | 1e+05 | base_merge | 0.0690000 | 244.300 | TRUE |
-| join_left_dupkeys | 1e+05 | dplyr | 0.0079710 | 10.240 | TRUE |
-| join_left_dupkeys | 1e+05 | DT | 0.0029350 | 3.772 | FALSE |
-| join_left_dupkeys | 1e+05 | collapse_multiple_TRUE | 0.0007781 | 1.000 | TRUE |
-| join_left_m1 | 2e+06 | dplyr | 0.1942000 | 7.598 | TRUE |
-| join_left_m1 | 2e+06 | DT | 0.0569100 | 2.227 | FALSE |
-| join_left_m1 | 2e+06 | collapse | 0.0255500 | 1.000 | TRUE |
-| join_left_m1 | 2e+06 | base_merge | 2.0240000 | 79.200 | TRUE |
-| join_left_dupkeys | 2e+06 | dplyr | 0.0683100 | 5.396 | TRUE |
-| join_left_dupkeys | 2e+06 | DT | 0.0400600 | 3.165 | FALSE |
-| join_left_dupkeys | 2e+06 | collapse_multiple_TRUE | 0.0126600 | 1.000 | TRUE |
+| join_left_m1 | 1e+03 | dplyr | 0.0004593 | 36.310 | TRUE |
+| join_left_m1 | 1e+03 | DT | 0.0002550 | 20.160 | FALSE |
+| join_left_m1 | 1e+03 | collapse | 0.0000126 | 1.000 | TRUE |
+| join_left_m1 | 1e+03 | base_merge | 0.0004116 | 32.540 | TRUE |
+| join_left_dupkeys | 1e+03 | dplyr | 0.0048080 | 204.300 | TRUE |
+| join_left_dupkeys | 1e+03 | DT | 0.0002639 | 11.210 | FALSE |
+| join_left_dupkeys | 1e+03 | collapse_multiple_TRUE | 0.0000235 | 1.000 | TRUE |
+| join_left_m1 | 1e+05 | dplyr | 0.0041290 | 16.040 | TRUE |
+| join_left_m1 | 1e+05 | DT | 0.0032010 | 12.430 | FALSE |
+| join_left_m1 | 1e+05 | collapse | 0.0002574 | 1.000 | TRUE |
+| join_left_m1 | 1e+05 | base_merge | 0.0762500 | 296.200 | TRUE |
+| join_left_dupkeys | 1e+05 | dplyr | 0.0078180 | 8.662 | TRUE |
+| join_left_dupkeys | 1e+05 | DT | 0.0029460 | 3.264 | FALSE |
+| join_left_dupkeys | 1e+05 | collapse_multiple_TRUE | 0.0009026 | 1.000 | TRUE |
+| join_left_m1 | 2e+06 | dplyr | 0.2003000 | 7.332 | TRUE |
+| join_left_m1 | 2e+06 | DT | 0.1277000 | 4.676 | FALSE |
+| join_left_m1 | 2e+06 | collapse | 0.0273100 | 1.000 | TRUE |
+| join_left_m1 | 2e+06 | base_merge | 2.4950000 | 91.330 | TRUE |
+| join_left_dupkeys | 2e+06 | dplyr | 0.0732100 | 5.538 | TRUE |
+| join_left_dupkeys | 2e+06 | DT | 0.0420600 | 3.182 | FALSE |
+| join_left_dupkeys | 2e+06 | collapse_multiple_TRUE | 0.0132200 | 1.000 | TRUE |
 
 </details>
 
@@ -2181,41 +2201,41 @@ Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| pool_start | 4 | mizu_pool | 0.127 | 1.000 | NA |
-| pool_start | 4 | mirai daemons | 0.360 | 2.835 | NA |
-| pool_start | 4 | parallel PSOCK cluster | 0.147 | 1.157 | NA |
-| map_medium | 240 | lapply (serial) | 1.406 | 3.800 | NA |
-| map_medium | 240 | mizu_map .template | 0.370 | 1.000 | TRUE |
-| map_medium | 240 | mirai_map | 0.389 | 1.051 | TRUE |
-| map_medium | 240 | parLapply (PSOCK, chunked) | 0.378 | 1.022 | TRUE |
-| map_medium | 240 | mclapply (fork) | 0.395 | 1.068 | TRUE |
-| map_skewed | 240 | lapply (serial) | 1.432 | 3.809 | NA |
-| map_skewed | 240 | mizu_map .template | 0.376 | 1.000 | TRUE |
-| map_skewed | 240 | mirai_map | 0.398 | 1.059 | TRUE |
-| map_skewed | 240 | mirai_map over W chunks | 0.957 | 2.545 | TRUE |
-| map_skewed | 240 | parLapply (PSOCK, chunked) | 0.983 | 2.614 | TRUE |
-| map_skewed | 240 | parLapplyLB (PSOCK, load-balanced) | 0.670 | 1.782 | TRUE |
-| map_skewed | 240 | mclapply (fork) | 0.427 | 1.136 | TRUE |
-| map_bigconst | 19 | lapply (serial) | 0.190 | 3.333 | NA |
-| map_bigconst | 19 | mizu_map constant | 0.057 | 1.000 | TRUE |
-| map_bigconst | 19 | mirai_map .args (copy per task) | 0.377 | 6.614 | TRUE |
-| map_bigconst | 19 | mirai everywhere + mirai_map (copy per worker) | 0.153 | 2.684 | TRUE |
-| map_bigconst | 19 | mori::share + mirai_map | 0.061 | 1.070 | TRUE |
-| map_bigconst | 19 | clusterExport + parLapply (copy per worker) | 0.139 | 2.439 | TRUE |
-| map_bigconst | 19 | mclapply (fork) | 0.064 | 1.123 | TRUE |
-| map_tiny | 100000 | lapply (serial) | 0.184 | 3.345 | NA |
-| map_tiny | 100000 | mizu_map .template | 0.055 | 1.000 | TRUE |
-| map_tiny | 100000 | mizu_map list | 0.080 | 1.455 | TRUE |
-| map_tiny | 100000 | mirai_map | 8.103 | 147.300 | TRUE |
-| map_tiny | 100000 | mirai_map over W chunks | 0.071 | 1.291 | TRUE |
-| map_tiny | 100000 | parLapply (PSOCK, chunked) | 0.068 | 1.236 | TRUE |
-| map_tiny | 100000 | mclapply (fork) | 0.101 | 1.836 | TRUE |
-| in_target_main | 500000 | lapply (serial) | 1.032 | 2.137 | NA |
-| in_target_main | 500000 | mizu pool in target | 0.483 | 1.000 | TRUE |
-| in_target_main | 500000 | mirai daemons in target, W chunks | 0.721 | 1.493 | TRUE |
-| in_target_crew_worker | 500000 | lapply (serial) | 1.147 | 2.120 | NA |
-| in_target_crew_worker | 500000 | mizu pool in target | 0.541 | 1.000 | TRUE |
-| in_target_crew_worker | 500000 | mirai daemons in target, W chunks | 0.753 | 1.392 | TRUE |
+| pool_start | 4 | mizu_pool | 0.152 | 1.007 | NA |
+| pool_start | 4 | mirai daemons | 0.405 | 2.682 | NA |
+| pool_start | 4 | parallel PSOCK cluster | 0.151 | 1.000 | NA |
+| map_medium | 240 | lapply (serial) | 1.420 | 3.859 | NA |
+| map_medium | 240 | mizu_map .template | 0.368 | 1.000 | TRUE |
+| map_medium | 240 | mirai_map | 0.397 | 1.079 | TRUE |
+| map_medium | 240 | parLapply (PSOCK, chunked) | 0.378 | 1.027 | TRUE |
+| map_medium | 240 | mclapply (fork) | 0.412 | 1.120 | TRUE |
+| map_skewed | 240 | lapply (serial) | 1.410 | 3.643 | NA |
+| map_skewed | 240 | mizu_map .template | 0.387 | 1.000 | TRUE |
+| map_skewed | 240 | mirai_map | 0.417 | 1.078 | TRUE |
+| map_skewed | 240 | mirai_map over W chunks | 0.978 | 2.527 | TRUE |
+| map_skewed | 240 | parLapply (PSOCK, chunked) | 0.965 | 2.494 | TRUE |
+| map_skewed | 240 | parLapplyLB (PSOCK, load-balanced) | 0.675 | 1.744 | TRUE |
+| map_skewed | 240 | mclapply (fork) | 0.426 | 1.101 | TRUE |
+| map_bigconst | 19 | lapply (serial) | 0.182 | 3.309 | NA |
+| map_bigconst | 19 | mizu_map constant | 0.055 | 1.000 | TRUE |
+| map_bigconst | 19 | mirai_map .args (copy per task) | 0.365 | 6.636 | TRUE |
+| map_bigconst | 19 | mirai everywhere + mirai_map (copy per worker) | 0.145 | 2.636 | TRUE |
+| map_bigconst | 19 | mori::share + mirai_map | 0.059 | 1.073 | TRUE |
+| map_bigconst | 19 | clusterExport + parLapply (copy per worker) | 0.137 | 2.491 | TRUE |
+| map_bigconst | 19 | mclapply (fork) | 0.062 | 1.127 | TRUE |
+| map_tiny | 100000 | lapply (serial) | 0.180 | 3.750 | NA |
+| map_tiny | 100000 | mizu_map .template | 0.048 | 1.000 | TRUE |
+| map_tiny | 100000 | mizu_map list | 0.076 | 1.583 | TRUE |
+| map_tiny | 100000 | mirai_map | 8.432 | 175.700 | TRUE |
+| map_tiny | 100000 | mirai_map over W chunks | 0.068 | 1.417 | TRUE |
+| map_tiny | 100000 | parLapply (PSOCK, chunked) | 0.061 | 1.271 | TRUE |
+| map_tiny | 100000 | mclapply (fork) | 0.096 | 2.000 | TRUE |
+| in_target_main | 500000 | lapply (serial) | 0.986 | 2.216 | NA |
+| in_target_main | 500000 | mizu pool in target | 0.445 | 1.000 | TRUE |
+| in_target_main | 500000 | mirai daemons in target, W chunks | 0.686 | 1.542 | TRUE |
+| in_target_crew_worker | 500000 | lapply (serial) | 1.077 | 2.367 | NA |
+| in_target_crew_worker | 500000 | mizu pool in target | 0.455 | 1.000 | TRUE |
+| in_target_crew_worker | 500000 | mirai daemons in target, W chunks | 0.693 | 1.523 | TRUE |
 
 </details>
 

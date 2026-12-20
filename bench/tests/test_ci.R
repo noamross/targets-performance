@@ -154,3 +154,15 @@ stopifnot(is.null(attr(res, "status")), any(grepl("1 skipped", res)))
 lg <- utils::read.csv(rlog, stringsAsFactors = FALSE)
 stopifnot(lg$status == -1, grepl("cores", lg$reason))
 cat("ok\n")
+
+# A new commit of a GitHub-installed package counts as a change
+v$remote_sha <- c("", "abc1234")
+utils::write.csv(v, file.path(tmp, "v3.csv"), row.names = FALSE)
+v$remote_sha[2] <- "def5678"
+utils::write.csv(v, file.path(tmp, "v4.csv"), row.names = FALSE)
+stopifnot(
+  diff_out(file.path(tmp, "v3.csv"), file.path(tmp, "v3.csv")) == "changed=false",
+  diff_out(file.path(tmp, "v3.csv"), file.path(tmp, "v4.csv")) == "changed=true",
+  diff_out(file.path(tmp, "v2.csv"), file.path(tmp, "v3.csv")) == "changed=true"
+)
+cat("ok versions sha\n")

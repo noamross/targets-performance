@@ -57,27 +57,27 @@ The benchmark ran the same loop with 4 workers under mizu (a shared-memory task 
 
 | method | tiny | medium | uneven | big input |
 |:---|:---|:---|:---|:---|
-| serial `lapply` | 184 ms | 1.4 s | 1.4 s | 190 ms |
-| `mizu_map` | 55 ms | 370 ms | 376 ms | 57 ms |
-| `mirai_map`, one task per element | 8.1 s | 389 ms | 398 ms | 377 ms |
-| `mirai_map`, one chunk per worker | 71 ms |  | 957 ms |  |
-| `mirai_map`, input exported to each worker first |  |  |  | 153 ms |
-| `mirai_map`, input in `mori::share()` |  |  |  | 61 ms |
-| `parLapply` (PSOCK cluster, one chunk per worker) | 68 ms | 378 ms | 983 ms | 139 ms |
-| `parLapplyLB` (PSOCK cluster, load-balanced) |  |  | 670 ms |  |
-| `mclapply` (fork; Unix only) | 101 ms | 395 ms | 427 ms | 64 ms |
+| serial `lapply` | 180 ms | 1.4 s | 1.4 s | 182 ms |
+| `mizu_map` | 48 ms | 368 ms | 387 ms | 55 ms |
+| `mirai_map`, one task per element | 8.4 s | 397 ms | 417 ms | 365 ms |
+| `mirai_map`, one chunk per worker | 68 ms |  | 978 ms |  |
+| `mirai_map`, input exported to each worker first |  |  |  | 145 ms |
+| `mirai_map`, input in `mori::share()` |  |  |  | 59 ms |
+| `parLapply` (PSOCK cluster, one chunk per worker) | 61 ms | 378 ms | 965 ms | 137 ms |
+| `parLapplyLB` (PSOCK cluster, load-balanced) |  |  | 675 ms |  |
+| `mclapply` (fork; Unix only) | 96 ms | 412 ms | 426 ms | 62 ms |
 
 Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20). Tiny: 1e5 elements of about 1.8 µs each. Medium: 240 elements of about 5.9 ms each. Uneven: 240 elements whose cost grows with the cube of the index. Big input: 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions).
 
 What the rows say:
 
-- **Elements of a few milliseconds: the framework does not matter.** Every pool gave about the same time (3.8x faster than serial with mizu, 3.6x with `mirai_map`). Use what the project already has.
-- **Tiny elements: never send one task per element over sockets.** `mirai_map` with one task per element was 44x *slower than the serial loop*. The same work in one chunk per worker was 2.6x faster than serial, as was chunked `parLapply`. `mizu_map` does the chunking itself (3.3x faster than serial): workers claim ranges of elements from shared memory and take over each other's queued work[^3]. mizu's own benchmark reports 40x against mirai on 2,000 tasks of 10 µs[^4].
-- **Uneven elements: contiguous fixed chunks leave workers idle.** The benchmark is the worst case for them: cost rises with the index, so the last chunk holds most of the work. One contiguous chunk per worker took 2.5x as long as `mizu_map`, which rebalances while running. One task per element (`mirai_map`) balanced equally well because the elements were large enough, and so did `mclapply`, which deals elements out in turn (427 ms). Without mizu, shuffle or interleave the elements before chunking, or use more chunks than workers.
-- **A big read-only input: share it, do not copy it.** Passing the data frame through `mirai_map(.args = )` copies it once per task (6.6x as long as mizu); exporting it to each worker first copies it once per worker (2.7x). mizu passes vectors and data frames as views of shared memory[^5]; `mori::share()` with mirai did the same (61 ms vs 57 ms; see `sharing-mori.md`).
-- **Starting a pool costs a fraction of a second**: 127 ms for mizu, 360 ms for mirai daemons and 147 ms for a PSOCK cluster, including a first task and shutdown. A target pays it on every build, so the loop must take well over that to gain.
+- **Elements of a few milliseconds: the framework does not matter.** Every pool gave about the same time (3.9x faster than serial with mizu, 3.6x with `mirai_map`). Use what the project already has.
+- **Tiny elements: never send one task per element over sockets.** `mirai_map` with one task per element was 47x *slower than the serial loop*. The same work in one chunk per worker was 2.6x faster than serial, as was chunked `parLapply`. `mizu_map` does the chunking itself (3.7x faster than serial): workers claim ranges of elements from shared memory and take over each other's queued work[^3]. mizu's own benchmark reports 40x against mirai on 2,000 tasks of 10 µs[^4].
+- **Uneven elements: contiguous fixed chunks leave workers idle.** The benchmark is the worst case for them: cost rises with the index, so the last chunk holds most of the work. One contiguous chunk per worker took 2.5x as long as `mizu_map`, which rebalances while running. One task per element (`mirai_map`) balanced equally well because the elements were large enough, and so did `mclapply`, which deals elements out in turn (426 ms). Without mizu, shuffle or interleave the elements before chunking, or use more chunks than workers.
+- **A big read-only input: share it, do not copy it.** Passing the data frame through `mirai_map(.args = )` copies it once per task (6.6x as long as mizu); exporting it to each worker first copies it once per worker (2.6x). mizu passes vectors and data frames as views of shared memory[^5]; `mori::share()` with mirai did the same (59 ms vs 55 ms; see `sharing-mori.md`).
+- **Starting a pool costs a fraction of a second**: 152 ms for mizu, 405 ms for mirai daemons and 151 ms for a PSOCK cluster, including a first task and shutdown. A target pays it on every build, so the loop must take well over that to gain.
 
-Inside a pipeline, a target that mapped 5e5 tiny elements took 1.0 s with `lapply`, 483 ms with a mizu pool started and stopped inside the target, and 721 ms with chunked mirai daemons under their own compute profile. The same targets on a crew worker took 1.1 s, 541 ms and 753 ms: an inner pool works inside a crew worker[^6], but each crew worker then starts its own pool, so count crew workers × pool size against the cores.
+Inside a pipeline, a target that mapped 5e5 tiny elements took 986 ms with `lapply`, 445 ms with a mizu pool started and stopped inside the target, and 686 ms with chunked mirai daemons under their own compute profile. The same targets on a crew worker took 1.1 s, 455 ms and 693 ms: an inner pool works inside a crew worker[^6], but each crew worker then starts its own pool, so count crew workers × pool size against the cores.
 
 ``` r
 # R/score_all.R: a mizu pool that lives for one target build

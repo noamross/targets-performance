@@ -34,14 +34,14 @@ Where base R is already optimal, swaps gain nothing: `rowSums()`/`rowMeans()` ma
 | `match(dbl)` | `collapse::fmatch` | 1e7 | 3.2x | `Rfast::Match` is not a drop-in |
 | `table(dbl)` | `collapse::fcount` | 1e7 | 107x | returns a data frame, not a table |
 | `table(chr)` | `kit::countOccur` | 2e6 | 42x | returns a data frame |
-| `left_join` m:1 (dplyr) | `collapse::join(x, y)` | 2e6 | 7.6x | **first match only by default** |
-| same (dplyr) | data.table `y[x, on = ]` | 2e6 | 3.4x | column order, class differ |
+| `left_join` m:1 (dplyr) | `collapse::join(x, y)` | 2e6 | 7.3x | **first match only by default** |
+| same (dplyr) | data.table `y[x, on = ]` | 2e6 | 1.6x | column order, class differ |
 | `ifelse()` | `kit::iif` / `data.table::fifelse` | 1e7 | 13x | strict types; keeps attributes |
 | nested `ifelse`, 3 cases | `kit::nif` / `fcase` / `case_when` | 1e7 | 5.7x | fcase evaluates every branch |
 | grouped lag (`ave`) | `collapse::flag(x, g = g)` | 1e7 | 69x | name `g =`; needs sorted data or `t =` |
 | grouped cumsum (`ave`) | `collapse::fcumsum(x, g)` | 1e7 | 42x | skips NA instead of propagating |
 
-Source: benchmark results `fastfns/b1_grouped.csv`, `fastfns/b2_matrix.csv`, `fastfns/b3_sortuniq.csv`, `fastfns/b4_join.csv`, `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `fastfns/b1_grouped.csv`, `fastfns/b2_matrix.csv`, `fastfns/b3_sortuniq.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03); `fastfns/b4_join.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20); `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-03, 2026-12-20).
 
 Small inputs: at 1e3 rows collapse beat dplyr by 143x on a grouped mean and `kit::countOccur` beat `table()` by 20x, while data.table's `unique()` was slower than base (0.09x of base speed). For small data called often, collapse and kit win; data.table and dplyr pay their per-call setup.
 
