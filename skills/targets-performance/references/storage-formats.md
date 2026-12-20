@@ -46,9 +46,43 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 - **zap** (GitHub only, needs R ≥ 4.5; its current release needed a patch to build on R 4.6) round-trips everything qs2 does with slightly smaller files; keep it experimental.
 - **fst** failed to load on the macOS test machine (OpenMP symbol missing); no numbers.
 
+## Model objects: store less of them
+
+A fitted model often carries more than the fit. A formula created inside a function keeps that function's whole frame alive (the data, intermediates), and the model stores its own copy of the model frame[^1]. All of it is serialized with the target, saved once and loaded by every downstream target that predicts from it. The benchmark fits an `lm` and a `glm` on 200000 rows inside a function that also holds the prepared data and one scratch vector, then stores the fit five ways (qs2):
+
+| how the fit is stored | lm file | glm file | lm read | glm read | predict() identical | summary() works | fitted() works |
+|:---|:---|:---|:---|:---|:---|:---|:---|
+| as fitted inside the function | 31 MB | 40 MB | 26.1 ms | 34.9 ms | yes | yes | yes |
+| `butcher::axe_env(fit)` | 16 MB | 40 MB | 15.6 ms | 34.4 ms | yes | yes | yes |
+| `butcher::butcher(fit)` | 15 MB | 32 MB | 14.1 ms | 30.8 ms | yes | no | no |
+| formula built with a clean environment | 16 MB | 25 MB | 15.2 ms | 22.1 ms | yes | yes | yes |
+| clean environment and `model = FALSE` | 9.4 MB | 19 MB | 12.3 ms | 19.2 ms | yes | yes | yes |
+
+Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
+
+- **The cheapest fix needs no package.** Build the formula with an environment that is not the function's frame, and the frame is not stored: the `lm` file fell from 31 MB to 16 MB, the same as `butcher::axe_env()`. Adding `model = FALSE` (the fit then holds no copy of the model frame) brought it to 9.4 MB, and `summary()`, `fitted()` and `residuals()` still worked. Not tested: code that needs the model frame later (`model.frame()`, `update()`, some packages' post-fit tools) has to find the data again and will not in a new session; check what downstream targets call before dropping it.
+- **`axe_env()` is not enough for every class.** On the `glm` it left the file at 40 MB (as fitted: 40 MB); full `butcher()` reached 32 MB, and the clean-environment fit 25 MB. Measure the result; do not assume.
+- **`butcher()` changes what the target can do.** It removes the call, controls, training data, environments and fitted values[^2], adds a `butchered` class and lists what stopped working[^3]: here print() summary() fitted() for `lm` and print() summary() fitted() residuals() for `glm`. `predict()` on new data stayed identical. That is an output change: report it as one, and expect `tar_snapshot.R compare` to flag the target.
+- **Where butcher earns its place:** model classes whose constructor you do not control (its methods are per class[^4]; tidymodels workflows, xgboost and others were not benchmarked here), and `butcher::weigh(fit)` as a diagnostic that lists the size of each component of a stored model (see `diagnose.md`).
+
+``` r
+# R/fit_model.R: nothing but the fit reaches the store
+fit_model <- function(raw) {
+  d <- prepare(raw)
+  f <- stats::as.formula("y ~ x1 + x2", env = globalenv())  # not this function's frame
+  lm(f, data = d, model = FALSE)
+}
+```
+
+In a pipeline:
+
+- Compute what needs the full object (`summary()`, `broom::tidy()`, diagnostics, plots of residuals) in the fitting target or a sibling target, and give prediction targets the small object.
+- Butcher in the function that returns the target, never in a separate downstream target: that would store both the big and the small object.
+- A list of models that share one data frame is a different problem; see the rws section below.
+
 ## rws: shared data written once (experimental)
 
-rws is a new serializer for any R object, like qs2. Its distinguishing feature: data shared between parts of an object is written once and is still shared after loading[^1], and with default compression identical copies are stored once too[^2]. Its README names lists of models or plots that each keep the same data frame as the case it is made for; the benchmark below uses the ideal form of that case (one data frame held by ten list elements), not real model objects. Same-run comparison with qs2 (1 and 4 threads; `rws_write()` has no thread setting[^3]):
+rws is a new serializer for any R object, like qs2. Its distinguishing feature: data shared between parts of an object is written once and is still shared after loading[^5], and with default compression identical copies are stored once too[^6]. Its README names lists of models or plots that each keep the same data frame as the case it is made for; the benchmark below uses the ideal form of that case (one data frame held by ten list elements), not real model objects. Same-run comparison with qs2 (1 and 4 threads; `rws_write()` has no thread setting[^7]):
 
 | object | write qs2 1t | write qs2 4t | write rws | read qs2 1t | read qs2 4t | read rws | MB qs2 / rws |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -76,8 +110,8 @@ tar_target(fits, fit_all(data), format = format_rws)
 
 Before proposing it:
 
-- It is not on CRAN and its file format may still change, after which a newer rws may not read an existing store[^4][^5]. Use it only for targets that can be rebuilt, pin the installed commit, and expect one rebuild when rws is upgraded. Ask before installing.
-- Since targets 1.12.1, `tar_read()`, `tar_load()` and `tar_workspace()` on a store with `tar_format()` targets ask for confirmation, and stop in a non-interactive session (`Rscript`, CI) unless `TAR_ASK=false` is set; a running pipeline never asks[^6].
+- It is not on CRAN and its file format may still change, after which a newer rws may not read an existing store[^8][^9]. Use it only for targets that can be rebuilt, pin the installed commit, and expect one rebuild when rws is upgraded. Ask before installing.
+- Since targets 1.12.1, `tar_read()`, `tar_load()` and `tar_workspace()` on a store with `tar_format()` targets ask for confirmation, and stop in a non-interactive session (`Rscript`, CI) unless `TAR_ASK=false` is set; a running pipeline never asks[^10].
 - Numbers here are from one machine and one rws commit; `benchmarks.md` has the other platforms once CI has run it.
 
 ## Parquet: partial reads
@@ -128,6 +162,7 @@ A qs2 target cannot be read partially: `retrieval = "none"` + `qs_read()` only m
 | Object | Format |
 |----|----|
 | Anything (models, lists, closures, S4) | `"qs"`; `tar_resources_qs(nthreads = k)` on big targets when cores are free |
+| Fitted models | `"qs"`, after keeping the function frame and the model frame out of the object (clean formula environment, `model = FALSE`, or `butcher`) |
 | Big data frame read whole | `"qs"`; parquet only for interop |
 | Big data frame, consumers need few columns or rows | parquet (`tar_format_nanoparquet()`, `format = "file"`), sorted by the main filter column |
 | Larger than available memory | `format = "file"` parquet (or a partitioned directory), read with duckdb with `memory_limit` set |
@@ -140,7 +175,7 @@ Changing a target's format invalidates it and everything downstream once. `tar_f
 
 ## Traps
 
-- Since targets 1.12.1, non-interactive scripts that `tar_read()` or `tar_load()` from a store holding any `tar_format()` target stop unless `TAR_ASK=false` is set; `tar_make()` itself is not affected[^7]. The benchmark script that failed read a store with a `tarchetypes::tar_format_nanoparquet()` target.
+- Since targets 1.12.1, non-interactive scripts that `tar_read()` or `tar_load()` from a store holding any `tar_format()` target stop unless `TAR_ASK=false` is set; `tar_make()` itself is not affected[^11]. The benchmark script that failed read a store with a `tarchetypes::tar_format_nanoparquet()` target.
 - `tar_meta()$seconds` excludes saving; estimate it from bytes (`tar_profile.R` does) or time `tar_make()`.
 - nanoparquet's zstd default produced larger files than snappy on these data (866 MB vs 430 MB on text); check sizes before choosing.
 - `arrow::set_io_thread_count(1)` can hang reads; for single-threaded arrow use `set_cpu_count(1)` only. Single-threaded arrow reads were several times slower; nanoparquet is single-threaded by design and fast.
@@ -148,16 +183,24 @@ Changing a target's format invalidates it and everything downstream once. `tar_f
 - `tar_path_target(big)` without `store = tar_path_store()` points to the default store even when `tar_make(store = )` uses another one. `tar_read()` inside a command errors. A hard-coded store path has no dependency edge.
 - Parquet files cannot be appended (arrow). Cloud-store targets have no local file; use `format = "file"`.
 
-[^1]: Source: <https://github.com/kevinushey/rws/blob/b0b1bcc21101a05e2980bc4d1ea55e5d3cebf0ee/README.md> (retrieved 2026-12-20; rws writes shared data once. Base R's `save()` and `saveRDS()` write it again for every object that uses it, and loading their files gives each object its own copy.).
+[^1]: Source: <https://github.com/tidymodels/butcher/blob/fd35471f9ac69d5c9309e69cba0160779be96ed9/README.md> (retrieved 2026-12-20; Heavy usage of formulas and closures that capture the enclosing environment in model training ... Lack of selectivity in the construction of the model object itself).
 
-[^2]: Source: <https://github.com/kevinushey/rws/blob/b0b1bcc21101a05e2980bc4d1ea55e5d3cebf0ee/README.md> (retrieved 2026-12-20; With the default compression, rws also stores identical copies once, even when they don't share memory.).
+[^2]: Source: <https://github.com/tidymodels/butcher/blob/fd35471f9ac69d5c9309e69cba0160779be96ed9/README.md> (retrieved 2026-12-20; `axe_call()`: To remove the call object. `axe_ctrl()`: To remove controls associated with training. `axe_data()`: To remove the original training data. `axe_env()`: To remove environments. `axe_fitted()`: To remove fitted values. When you run `butcher()`, you execute all of these axing functions at once.).
 
-[^3]: Source: <https://github.com/kevinushey/rws/blob/b0b1bcc21101a05e2980bc4d1ea55e5d3cebf0ee/R/rws.R> (retrieved 2026-12-20; rws_write \<- function(x, file, compress = TRUE); rws_read \<- function(file)).
+[^3]: Source: <https://github.com/tidymodels/butcher/blob/fd35471f9ac69d5c9309e69cba0160779be96ed9/README.md> (retrieved 2026-12-20; append a butchered class to the current model object class(es) as well as a new attribute named `butcher_disabled` that lists any post-fit estimation functions that are disabled as a result).
 
-[^4]: Source: <https://github.com/kevinushey/rws/blob/b0b1bcc21101a05e2980bc4d1ea55e5d3cebf0ee/README.md> (retrieved 2026-12-20; The file format may change before the first CRAN release, and a later build may not be able to read what you save now.).
+[^4]: Source: <https://github.com/tidymodels/butcher/blob/fd35471f9ac69d5c9309e69cba0160779be96ed9/README.md> (retrieved 2026-12-20; Check out the `vignette("available-axe-methods")` to see butcher's current coverage.).
 
-[^5]: Source: <https://github.com/kevinushey/rws/blob/b0b1bcc21101a05e2980bc4d1ea55e5d3cebf0ee/README.md> (retrieved 2026-12-20; To install the development version from GitHub, you'll need a C compiler and the `remotes` package.).
+[^5]: Source: <https://github.com/kevinushey/rws/blob/b0b1bcc21101a05e2980bc4d1ea55e5d3cebf0ee/README.md> (retrieved 2026-12-20; rws writes shared data once. Base R's `save()` and `saveRDS()` write it again for every object that uses it, and loading their files gives each object its own copy.).
 
-[^6]: Source: <https://github.com/ropensci/targets/blob/main/NEWS.md> (retrieved 2026-12-20; targets 1.12.1: Non-interactive scripts that read custom-format or CAS targets from outside the pipeline now need `TAR_ASK = "false"`. ... They never ask inside a running pipeline or during `R CMD check`. (Seen in CI run 49230096691, storage/s5_targets.R.)).
+[^6]: Source: <https://github.com/kevinushey/rws/blob/b0b1bcc21101a05e2980bc4d1ea55e5d3cebf0ee/README.md> (retrieved 2026-12-20; With the default compression, rws also stores identical copies once, even when they don't share memory.).
 
-[^7]: Source: <https://github.com/ropensci/targets/blob/main/NEWS.md> (retrieved 2026-12-20; targets 1.12.1: Non-interactive scripts that read custom-format or CAS targets from outside the pipeline now need `TAR_ASK = "false"`. ... They never ask inside a running pipeline or during `R CMD check`. (Seen in CI run 49230096691, storage/s5_targets.R.)).
+[^7]: Source: <https://github.com/kevinushey/rws/blob/b0b1bcc21101a05e2980bc4d1ea55e5d3cebf0ee/R/rws.R> (retrieved 2026-12-20; rws_write \<- function(x, file, compress = TRUE); rws_read \<- function(file)).
+
+[^8]: Source: <https://github.com/kevinushey/rws/blob/b0b1bcc21101a05e2980bc4d1ea55e5d3cebf0ee/README.md> (retrieved 2026-12-20; The file format may change before the first CRAN release, and a later build may not be able to read what you save now.).
+
+[^9]: Source: <https://github.com/kevinushey/rws/blob/b0b1bcc21101a05e2980bc4d1ea55e5d3cebf0ee/README.md> (retrieved 2026-12-20; To install the development version from GitHub, you'll need a C compiler and the `remotes` package.).
+
+[^10]: Source: <https://github.com/ropensci/targets/blob/main/NEWS.md> (retrieved 2026-12-20; targets 1.12.1: Non-interactive scripts that read custom-format or CAS targets from outside the pipeline now need `TAR_ASK = "false"`. ... They never ask inside a running pipeline or during `R CMD check`. (Seen in CI run 49230096691, storage/s5_targets.R.)).
+
+[^11]: Source: <https://github.com/ropensci/targets/blob/main/NEWS.md> (retrieved 2026-12-20; targets 1.12.1: Non-interactive scripts that read custom-format or CAS targets from outside the pipeline now need `TAR_ASK = "false"`. ... They never ask inside a running pipeline or during `R CMD check`. (Seen in CI run 49230096691, storage/s5_targets.R.)).

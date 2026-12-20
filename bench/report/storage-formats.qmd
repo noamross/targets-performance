@@ -23,6 +23,8 @@ r <- function(method, obj = "a_numdf", sizes = big_n) pk(obj, "read", method, "m
 f_mb <- function(method, obj = "a_numdf", sizes = big_n) pk(obj, "write", method, "file_mb", sizes)
 tsr <- function(method, col = "wall_tar_make_s") pick(csv(ts), method = method, col = col)
 net <- function(task, method) pick(csv(rss), task = task, method = method, col = "net_rss_mb")
+mo <- "storage/results/models.csv"
+mof <- function(kind, method, col = "file_mb", op = "write") pick(csv(mo), task = paste0(kind, "_", op), method = method, col = col)
 ```
 
 **When this matters.** `tar_profile.R` shows big targets in `rds` format, a large share of build time that is not in `tar_meta()` seconds, or big objects read by many targets. Saving and loading are hidden costs: `tar_meta()$seconds` times the command only. In a test the save of a `r mb(tsr("sav_qs", "bytes_meta") / 1e6)` target showed `r tsr("sav_qs", "seconds_meta")` s in `tar_meta()` while `tar_make()` took `r secs(tsr("sav_qs"))`.
@@ -73,6 +75,48 @@ tbl(wide[c("feature", "rds", "qs2", "rws", "zap", "qd", "nanoparquet", "arrow", 
 - **duckdb** returns factors as character.
 - **zap** (GitHub only, needs R ≥ 4.5; its current release needed a patch to build on R 4.6) round-trips everything qs2 does with slightly smaller files; keep it experimental.
 - **fst** failed to load on the macOS test machine (OpenMP symbol missing); no numbers.
+
+## Model objects: store less of them
+
+A fitted model often carries more than the fit. A formula created inside a function keeps that function's whole frame alive (the data, intermediates), and the model stores its own copy of the model frame`r ffn("butcher_cause")`. All of it is serialized with the target, saved once and loaded by every downstream target that predicts from it. The benchmark fits an `lm` and a `glm` on `r sci(pick(csv(mo), task = "lm_write", method = "as_fitted", col = "n"))` rows inside a function that also holds the prepared data and one scratch vector, then stores the fit five ways (qs2):
+
+```{r}
+vars <- c(as_fitted = "as fitted inside the function", axe_env = "`butcher::axe_env(fit)`", butcher = "`butcher::butcher(fit)`",
+          clean_formula_env = "formula built with a clean environment", clean_formula_env_model_FALSE = "clean environment and `model = FALSE`")
+yes <- function(v) ifelse(v, "yes", "no")
+tbl(data.frame(
+  `how the fit is stored` = unname(vars),
+  `lm file` = mb(vapply(names(vars), \(m) mof("lm", m), 0)),
+  `glm file` = mb(vapply(names(vars), \(m) mof("glm", m), 0)),
+  `lm read` = ms(vapply(names(vars), \(m) mof("lm", m, "median_s", "read"), 0)),
+  `glm read` = ms(vapply(names(vars), \(m) mof("glm", m, "median_s", "read"), 0)),
+  `predict() identical` = yes(vapply(names(vars), \(m) mof("lm", m, "identical_to_ref") && mof("glm", m, "identical_to_ref"), NA)),
+  `summary() works` = yes(vapply(names(vars), \(m) mof("lm", m, "summary_works") && mof("glm", m, "summary_works"), NA)),
+  `fitted() works` = yes(vapply(names(vars), \(m) mof("lm", m, "fitted_works") && mof("glm", m, "fitted_works"), NA)),
+  check.names = FALSE))
+```
+
+`r src_line(mo)`
+
+- **The cheapest fix needs no package.** Build the formula with an environment that is not the function's frame, and the frame is not stored: the `lm` file fell from `r mb(mof("lm", "as_fitted"))` to `r mb(mof("lm", "clean_formula_env"))`, the same as `butcher::axe_env()`. Adding `model = FALSE` (the fit then holds no copy of the model frame) brought it to `r mb(mof("lm", "clean_formula_env_model_FALSE"))`, and `summary()`, `fitted()` and `residuals()` still worked. Not tested: code that needs the model frame later (`model.frame()`, `update()`, some packages' post-fit tools) has to find the data again and will not in a new session; check what downstream targets call before dropping it.
+- **`axe_env()` is not enough for every class.** On the `glm` it left the file at `r mb(mof("glm", "axe_env"))` (as fitted: `r mb(mof("glm", "as_fitted"))`); full `butcher()` reached `r mb(mof("glm", "butcher"))`, and the clean-environment fit `r mb(mof("glm", "clean_formula_env"))`. Measure the result; do not assume.
+- **`butcher()` changes what the target can do.** It removes the call, controls, training data, environments and fitted values`r ffn("butcher_axe_verbs")`, adds a `butchered` class and lists what stopped working`r ffn("butcher_marks_object")`: here `r pick(csv(mo), task = "lm_write", method = "butcher", col = "butcher_disabled")` for `lm` and `r pick(csv(mo), task = "glm_write", method = "butcher", col = "butcher_disabled")` for `glm`. `predict()` on new data stayed identical. That is an output change: report it as one, and expect `tar_snapshot.R compare` to flag the target.
+- **Where butcher earns its place:** model classes whose constructor you do not control (its methods are per class`r ffn("butcher_coverage")`; tidymodels workflows, xgboost and others were not benchmarked here), and `butcher::weigh(fit)` as a diagnostic that lists the size of each component of a stored model (see `diagnose.md`).
+
+```r
+# R/fit_model.R: nothing but the fit reaches the store
+fit_model <- function(raw) {
+  d <- prepare(raw)
+  f <- stats::as.formula("y ~ x1 + x2", env = globalenv())  # not this function's frame
+  lm(f, data = d, model = FALSE)
+}
+```
+
+In a pipeline:
+
+- Compute what needs the full object (`summary()`, `broom::tidy()`, diagnostics, plots of residuals) in the fitting target or a sibling target, and give prediction targets the small object.
+- Butcher in the function that returns the target, never in a separate downstream target: that would store both the big and the small object.
+- A list of models that share one data frame is a different problem; see the rws section below.
 
 ## rws: shared data written once (experimental)
 
@@ -165,6 +209,7 @@ A qs2 target cannot be read partially: `retrieval = "none"` + `qs_read()` only m
 | Object | Format |
 |---|---|
 | Anything (models, lists, closures, S4) | `"qs"`; `tar_resources_qs(nthreads = k)` on big targets when cores are free |
+| Fitted models | `"qs"`, after keeping the function frame and the model frame out of the object (clean formula environment, `model = FALSE`, or `butcher`) |
 | Big data frame read whole | `"qs"`; parquet only for interop |
 | Big data frame, consumers need few columns or rows | parquet (`tar_format_nanoparquet()`, `format = "file"`), sorted by the main filter column |
 | Larger than available memory | `format = "file"` parquet (or a partitioned directory), read with duckdb with `memory_limit` set |

@@ -26,20 +26,21 @@ Versions of the benchmark library (source repository `bench/rproj.toml`, lock fi
 
 | package     | version    | package   | version    |
 |:------------|:-----------|:----------|:-----------|
-| targets     | 1.12.0     | kit       | 0.0.21     |
-| tarchetypes | 0.14.1     | Rfast     | 2.1.5.2    |
-| crew        | 1.3.3      | Rfast2    | 0.1.5.6    |
-| mirai       | 2.7.3      | fastverse | 0.3.4      |
-| qs2         | 0.3.1      | fst       | 0.9.8      |
-| mori        | 0.2.2      | stringi   | 1.8.9      |
-| zap         | 0.1.1.9002 | vctrs     | 0.7.3      |
-| nanoparquet | 0.5.2      | purrr     | 1.2.2      |
-| arrow       | 26.0.0     | dplyr     | 1.2.1      |
-| duckdb      | 2.0.0      | curl      | 8.1.0      |
-| duckplyr    | 1.2.2      | httr2     | 1.3.0      |
-| dbplyr      | 2.6.0      | bench     | 1.1.4      |
-| collapse    | 2.1.8      | mizu      | 0.1.1.9000 |
-| data.table  | 1.18.6.1   | rws       | 0.2.0      |
+| targets     | 1.12.0     | Rfast     | 2.1.5.2    |
+| tarchetypes | 0.14.1     | Rfast2    | 0.1.5.6    |
+| crew        | 1.3.3      | fastverse | 0.3.4      |
+| mirai       | 2.7.3      | fst       | 0.9.8      |
+| qs2         | 0.3.1      | stringi   | 1.8.9      |
+| mori        | 0.2.2      | vctrs     | 0.7.3      |
+| zap         | 0.1.1.9002 | purrr     | 1.2.2      |
+| nanoparquet | 0.5.2      | dplyr     | 1.2.1      |
+| arrow       | 26.0.0     | curl      | 8.1.0      |
+| duckdb      | 2.0.0      | httr2     | 1.3.0      |
+| duckplyr    | 1.2.2      | bench     | 1.1.4      |
+| dbplyr      | 2.6.0      | mizu      | 0.1.1.9000 |
+| collapse    | 2.1.8      | rws       | 0.2.0      |
+| data.table  | 1.18.6.1   | butcher   | 0.4.0      |
+| kit         | 0.0.21     |           |            |
 
 The Linux container used P3M binaries of the same CRAN versions, except where its rows' `packages` column says otherwise (e.g. qs2 and mirai patch releases).
 
@@ -1699,6 +1700,38 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 | fidelity_environment       |   1 | nanoparquet | ERROR     |
 | fidelity_environment       |   1 | arrow       | ERROR     |
 | fidelity_environment       |   1 | duckdb      | ERROR     |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20) 20 rows
+</summary>
+
+| task | n | method | median_s | ratio_to_fastest | file_mb | identical_to_ref |
+|:---|---:|:---|---:|---:|---:|:---|
+| lm_write | 2e+05 | as_fitted | 0.06991 | 2.677 | 30.95 | TRUE |
+| lm_write | 2e+05 | axe_env | 0.04416 | 1.691 | 16.11 | TRUE |
+| lm_write | 2e+05 | butcher | 0.03676 | 1.408 | 14.82 | TRUE |
+| lm_write | 2e+05 | clean_formula_env | 0.04092 | 1.567 | 16.11 | TRUE |
+| lm_write | 2e+05 | clean_formula_env_model_FALSE | 0.02611 | 1.000 | 9.36 | TRUE |
+| lm_read | 2e+05 | as_fitted | 0.02606 | 2.120 | 30.95 | TRUE |
+| lm_read | 2e+05 | axe_env | 0.01555 | 1.265 | 16.11 | TRUE |
+| lm_read | 2e+05 | butcher | 0.01410 | 1.147 | 14.82 | TRUE |
+| lm_read | 2e+05 | clean_formula_env | 0.01520 | 1.236 | 16.11 | TRUE |
+| lm_read | 2e+05 | clean_formula_env_model_FALSE | 0.01230 | 1.000 | 9.36 | TRUE |
+| glm_write | 2e+05 | as_fitted | 0.10250 | 2.335 | 39.54 | TRUE |
+| glm_write | 2e+05 | axe_env | 0.10120 | 2.306 | 39.59 | TRUE |
+| glm_write | 2e+05 | butcher | 0.08469 | 1.929 | 31.65 | TRUE |
+| glm_write | 2e+05 | clean_formula_env | 0.05145 | 1.172 | 24.67 | TRUE |
+| glm_write | 2e+05 | clean_formula_env_model_FALSE | 0.04390 | 1.000 | 19.27 | TRUE |
+| glm_read | 2e+05 | as_fitted | 0.03489 | 1.816 | 39.54 | TRUE |
+| glm_read | 2e+05 | axe_env | 0.03444 | 1.792 | 39.59 | TRUE |
+| glm_read | 2e+05 | butcher | 0.03085 | 1.605 | 31.65 | TRUE |
+| glm_read | 2e+05 | clean_formula_env | 0.02212 | 1.151 | 24.67 | TRUE |
+| glm_read | 2e+05 | clean_formula_env_model_FALSE | 0.01922 | 1.000 | 19.27 | TRUE |
 
 </details>
 
