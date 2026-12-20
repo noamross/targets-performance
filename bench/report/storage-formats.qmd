@@ -76,7 +76,7 @@ tbl(wide[c("feature", "rds", "qs2", "rws", "zap", "qd", "nanoparquet", "arrow", 
 - **zap** (GitHub only, needs R ≥ 4.5; its current release needed a patch to build on R 4.6) round-trips everything qs2 does with slightly smaller files; keep it experimental.
 - **fst** failed to load on the macOS test machine (OpenMP symbol missing); no numbers.
 
-## Model objects: store less of them
+## Models and plots: store less of them
 
 A fitted model often carries more than the fit. A formula created inside a function keeps that function's whole frame alive (the data, intermediates), and the model stores its own copy of the model frame`r ffn("butcher_cause")`. All of it is serialized with the target, saved once and loaded by every downstream target that predicts from it. The benchmark fits an `lm` and a `glm` on `r sci(pick(csv(mo), task = "lm_write", method = "as_fitted", col = "n"))` rows inside a function that also holds the prepared data and one scratch vector, then stores the fit five ways (qs2):
 
@@ -117,6 +117,44 @@ In a pipeline:
 - Compute what needs the full object (`summary()`, `broom::tidy()`, diagnostics, plots of residuals) in the fitting target or a sibling target, and give prediction targets the small object.
 - Butcher in the function that returns the target, never in a separate downstream target: that would store both the big and the small object.
 - A list of models that share one data frame is a different problem; see the rws section below.
+
+**ggplots and similar objects.** The same rule applies to any object that remembers where it was made: ggplots, closures from function factories, R6 objects, formulas, quosures. A ggplot stores its data and the environment it was created in. Built inside a function that also prepares the data, the plot's environment held `r paste0("`", strsplit(sub(".*plot_env holds: ", "", pick(csv(mo), task = "ggmeans_write", method = "plot_built_in_data_function", col = "notes")), " ")[[1]], "`", collapse = ", ")` (the raw and prepared data, the summary, a scratch vector and an argument) in the benchmark, and all of it went to the store:
+
+```{r}
+small <- function(v) ifelse(v < 0.01, sprintf("%.1f kB", v * 1024), mb(v))
+gv <- c(plot_built_in_data_function = "ggplot built inside the data-preparation function", plot_built_by_small_function = "ggplot built by a small plotting function given only its data",
+        plot_data_only_drawn_later = "plot data only; the plot is drawn at the last step", png_file = "PNG file (`format = \"file\"`)")
+gcell <- function(kind, m, col, op) { d <- csv(mo); v <- d[[col]][d$task == paste0(kind, "_", op) & d$method == m]; if (length(v) == 1) v else NA }
+tbl(data.frame(
+  `what the target holds` = unname(gv),
+  `bar chart of 5 group means` = small(vapply(names(gv), \(m) gcell("ggmeans", m, "file_mb", "write"), 0)),
+  `scatter of all rows` = small(vapply(names(gv), \(m) gcell("ggpoints", m, "file_mb", "write"), 0)),
+  `scatter: time to store` = ms(vapply(names(gv), \(m) gcell("ggpoints", m, "median_s", "write"), 0)),
+  `scatter: time to load` = vapply(names(gv), \(m) { v <- gcell("ggpoints", m, "median_s", "read"); if (is.na(v)) "" else ms(v) }, ""),
+  check.names = FALSE))
+```
+
+`r src_line(mo)` Same `r sci(pick(csv(mo), task = "ggmeans_write", method = "plot_built_in_data_function", col = "n"))` rows as the model benchmark. The layer data from `ggplot_build()` was identical in every case, so the picture is the same.
+
+- **Write a small plotting function and pass it only the data it draws.** The bar chart went from `r small(mof("ggmeans", "plot_built_in_data_function"))` to `r small(mof("ggmeans", "plot_built_by_small_function"))`. The scatter still weighed `r small(mof("ggpoints", "plot_built_by_small_function"))` for `r small(mof("ggpoints", "plot_data_only_drawn_later"))` of data, because the plot holds its data and its environment holds the function's argument.
+- **Better: keep the plot out of the store and draw it at the last step.** Make the target the plot data (a summary, or only the plotted columns), and call the plotting function where the picture is consumed: in a chunk of the Quarto or R Markdown report (`plot_means(tar_read(group_means))`), or in a `format = "file"` target that writes the image. The store then holds `r small(mof("ggmeans", "plot_data_only_drawn_later"))` for the bar chart, and nothing downstream loads a plot object.
+- **An image file target moves the drawing cost into the pipeline**: `ggsave()` of the scatter took `r secs(mof("ggpoints", "png_file", "median_s"))` for a `r small(mof("ggpoints", "png_file"))` file. That is right when the image is the deliverable, and it is then rebuilt only when its data or the plotting function changes.
+- Summarise or thin the data before plotting when the picture allows it; a ggplot target can never be smaller than the data it draws.
+
+```r
+# R/plot_means.R: a small function, called late
+plot_means <- function(group_means) {
+  ggplot2::ggplot(group_means, ggplot2::aes(g, y)) + ggplot2::geom_col()
+}
+
+# _targets.R: the store holds data and files, not plot objects
+tar_target(group_means, summarise_groups(clean_data)),
+tar_target(means_png, {
+  ggplot2::ggsave("figures/means.png", plot_means(group_means), width = 6, height = 4)
+  "figures/means.png"
+}, format = "file"),
+tarchetypes::tar_quarto(report, "report.qmd")  # report.qmd calls plot_means(tar_read(group_means))
+```
 
 ## rws: shared data written once (experimental)
 
@@ -210,6 +248,7 @@ A qs2 target cannot be read partially: `retrieval = "none"` + `qs_read()` only m
 |---|---|
 | Anything (models, lists, closures, S4) | `"qs"`; `tar_resources_qs(nthreads = k)` on big targets when cores are free |
 | Fitted models | `"qs"`, after keeping the function frame and the model frame out of the object (clean formula environment, `model = FALSE`, or `butcher`) |
+| Plots (ggplot and similar) | store the plot data, and draw in the report or in a `format = "file"` image target; if a plot object must be a target, build it in a small function |
 | Big data frame read whole | `"qs"`; parquet only for interop |
 | Big data frame, consumers need few columns or rows | parquet (`tar_format_nanoparquet()`, `format = "file"`), sorted by the main filter column |
 | Larger than available memory | `format = "file"` parquet (or a partitioned directory), read with duckdb with `memory_limit` set |

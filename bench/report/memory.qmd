@@ -77,6 +77,6 @@ When over budget: fewer workers for the memory-heavy part (a separate small cont
 - `memory = "persistent"` with worker or default (`"auto"`) retrieval does not prevent reads by ordinary consumers; it only keeps copies in memory longer.
 - Main retrieval multiplies memory by the number of tasks in flight.
 - With `retrieval = "worker"`, dynamic branches over a big stored table load the whole table in every branch. The default `"auto"` loads it once in main instead, so main must hold it (`branching.md`).
-- A fitted model read by many prediction branches costs its full stored size in every worker that loads it, captured environments and training data included. Shrink the object where it is created (`storage-formats.md`, "Model objects").
+- A fitted model read by many prediction branches, or a ggplot read by a report, costs its full stored size in every process that loads it, captured environments and data included. Shrink the object where it is created, or store plot data instead of plots (`storage-formats.md`, "Models and plots").
 - `/dev/shm` in Docker defaults to 64 MB; shared-memory objects need `--shm-size` (`sharing-mori.md`).
 - Older targets (< 1.11) had other defaults (e.g. `garbage_collection` 1000 in the book); check `targets::tar_option_get()` rather than trusting old advice.

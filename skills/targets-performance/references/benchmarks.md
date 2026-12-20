@@ -40,7 +40,7 @@ Versions of the benchmark library (source repository `bench/rproj.toml`, lock fi
 | dbplyr      | 2.6.0      | mizu      | 0.1.1.9000 |
 | collapse    | 2.1.8      | rws       | 0.2.0      |
 | data.table  | 1.18.6.1   | butcher   | 0.4.0      |
-| kit         | 0.0.21     |           |            |
+| kit         | 0.0.21     | ggplot2   | 4.0.5      |
 
 The Linux container used P3M binaries of the same CRAN versions, except where its rows' `packages` column says otherwise (e.g. qs2 and mirai patch releases).
 
@@ -1707,31 +1707,45 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 
 <summary>
 
-Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20) 20 rows
+Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20) 34 rows
 </summary>
 
 | task | n | method | median_s | ratio_to_fastest | file_mb | identical_to_ref |
 |:---|---:|:---|---:|---:|---:|:---|
-| lm_write | 2e+05 | as_fitted | 0.06991 | 2.677 | 30.95 | TRUE |
-| lm_write | 2e+05 | axe_env | 0.04416 | 1.691 | 16.11 | TRUE |
-| lm_write | 2e+05 | butcher | 0.03676 | 1.408 | 14.82 | TRUE |
-| lm_write | 2e+05 | clean_formula_env | 0.04092 | 1.567 | 16.11 | TRUE |
-| lm_write | 2e+05 | clean_formula_env_model_FALSE | 0.02611 | 1.000 | 9.36 | TRUE |
-| lm_read | 2e+05 | as_fitted | 0.02606 | 2.120 | 30.95 | TRUE |
-| lm_read | 2e+05 | axe_env | 0.01555 | 1.265 | 16.11 | TRUE |
-| lm_read | 2e+05 | butcher | 0.01410 | 1.147 | 14.82 | TRUE |
-| lm_read | 2e+05 | clean_formula_env | 0.01520 | 1.236 | 16.11 | TRUE |
-| lm_read | 2e+05 | clean_formula_env_model_FALSE | 0.01230 | 1.000 | 9.36 | TRUE |
-| glm_write | 2e+05 | as_fitted | 0.10250 | 2.335 | 39.54 | TRUE |
-| glm_write | 2e+05 | axe_env | 0.10120 | 2.306 | 39.59 | TRUE |
-| glm_write | 2e+05 | butcher | 0.08469 | 1.929 | 31.65 | TRUE |
-| glm_write | 2e+05 | clean_formula_env | 0.05145 | 1.172 | 24.67 | TRUE |
-| glm_write | 2e+05 | clean_formula_env_model_FALSE | 0.04390 | 1.000 | 19.27 | TRUE |
-| glm_read | 2e+05 | as_fitted | 0.03489 | 1.816 | 39.54 | TRUE |
-| glm_read | 2e+05 | axe_env | 0.03444 | 1.792 | 39.59 | TRUE |
-| glm_read | 2e+05 | butcher | 0.03085 | 1.605 | 31.65 | TRUE |
-| glm_read | 2e+05 | clean_formula_env | 0.02212 | 1.151 | 24.67 | TRUE |
-| glm_read | 2e+05 | clean_formula_env_model_FALSE | 0.01922 | 1.000 | 19.27 | TRUE |
+| lm_write | 2e+05 | as_fitted | 0.0706100 | 2.769 | 30.950 | TRUE |
+| lm_write | 2e+05 | axe_env | 0.0455000 | 1.785 | 16.110 | TRUE |
+| lm_write | 2e+05 | butcher | 0.0363700 | 1.427 | 14.820 | TRUE |
+| lm_write | 2e+05 | clean_formula_env | 0.0398300 | 1.562 | 16.110 | TRUE |
+| lm_write | 2e+05 | clean_formula_env_model_FALSE | 0.0255000 | 1.000 | 9.360 | TRUE |
+| lm_read | 2e+05 | as_fitted | 0.0249300 | 2.164 | 30.950 | TRUE |
+| lm_read | 2e+05 | axe_env | 0.0151600 | 1.316 | 16.110 | TRUE |
+| lm_read | 2e+05 | butcher | 0.0140400 | 1.219 | 14.820 | TRUE |
+| lm_read | 2e+05 | clean_formula_env | 0.0149000 | 1.294 | 16.110 | TRUE |
+| lm_read | 2e+05 | clean_formula_env_model_FALSE | 0.0115200 | 1.000 | 9.360 | TRUE |
+| glm_write | 2e+05 | as_fitted | 0.1023000 | 2.366 | 39.540 | TRUE |
+| glm_write | 2e+05 | axe_env | 0.0998900 | 2.310 | 39.590 | TRUE |
+| glm_write | 2e+05 | butcher | 0.0801600 | 1.854 | 31.650 | TRUE |
+| glm_write | 2e+05 | clean_formula_env | 0.0483500 | 1.118 | 24.670 | TRUE |
+| glm_write | 2e+05 | clean_formula_env_model_FALSE | 0.0432400 | 1.000 | 19.270 | TRUE |
+| glm_read | 2e+05 | as_fitted | 0.0319200 | 1.732 | 39.540 | TRUE |
+| glm_read | 2e+05 | axe_env | 0.0324400 | 1.760 | 39.590 | TRUE |
+| glm_read | 2e+05 | butcher | 0.0272900 | 1.481 | 31.650 | TRUE |
+| glm_read | 2e+05 | clean_formula_env | 0.0226700 | 1.230 | 24.670 | TRUE |
+| glm_read | 2e+05 | clean_formula_env_model_FALSE | 0.0184300 | 1.000 | 19.270 | TRUE |
+| ggmeans_write | 2e+05 | plot_built_in_data_function | 0.0518200 | 830.500 | 15.170 | TRUE |
+| ggmeans_write | 2e+05 | plot_built_by_small_function | 0.0048360 | 77.510 | 0.103 | TRUE |
+| ggmeans_write | 2e+05 | plot_data_only_drawn_later | 0.0000624 | 1.000 | 0.000 | TRUE |
+| ggmeans_write | 2e+05 | png_file | 0.0425600 | 682.100 | 0.009 | NA |
+| ggmeans_read | 2e+05 | plot_built_in_data_function | 0.0280200 | 1256.000 | 15.170 | TRUE |
+| ggmeans_read | 2e+05 | plot_built_by_small_function | 0.0024400 | 109.400 | 0.103 | TRUE |
+| ggmeans_read | 2e+05 | plot_data_only_drawn_later | 0.0000223 | 1.000 | 0.000 | TRUE |
+| ggpoints_write | 2e+05 | plot_built_in_data_function | 0.0998800 | 18.540 | 29.020 | TRUE |
+| ggpoints_write | 2e+05 | plot_built_by_small_function | 0.0236600 | 4.392 | 8.262 | TRUE |
+| ggpoints_write | 2e+05 | plot_data_only_drawn_later | 0.0053870 | 1.000 | 2.711 | TRUE |
+| ggpoints_write | 2e+05 | png_file | 1.0780000 | 200.000 | 0.179 | NA |
+| ggpoints_read | 2e+05 | plot_built_in_data_function | 0.0510500 | 35.290 | 29.020 | TRUE |
+| ggpoints_read | 2e+05 | plot_built_by_small_function | 0.0070930 | 4.903 | 8.262 | TRUE |
+| ggpoints_read | 2e+05 | plot_data_only_drawn_later | 0.0014470 | 1.000 | 2.711 | TRUE |
 
 </details>
 

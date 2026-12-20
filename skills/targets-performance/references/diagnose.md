@@ -26,7 +26,7 @@ Run them from the project root with the project's R (`Rscript path/to/scripts/<n
 
 Why the hidden part matters: saving a 61 MB table as `rds` took 4.4 s of `tar_make()` wall time while `tar_meta()` recorded 0 s. Throughput differs by format and object: for a numeric table, qs2 (1 thread) saved at 306 MB/s vs 17 MB/s for `rds`; for a character table 78 vs 15 MB/s. Source: benchmark results `storage/targets_store.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
 
-A large target that holds a fitted model is often large for reasons other than the fit: a captured function frame or a copy of the training data. `butcher::weigh(tar_read(fit))` lists the size of each component (read-only; butcher is an extra package, so ask before installing). `storage-formats.md` has the fixes and what each one costs.
+A large target that holds a fitted model or a ggplot is often large for reasons other than the fit or the picture: a captured function frame or a copy of the data. `butcher::weigh(tar_read(fit))` lists the size of each component (read-only; butcher is an extra package, so ask before installing). `storage-formats.md` has the fixes and what each one costs.
 
 ## Reading `tar_dag.R`
 

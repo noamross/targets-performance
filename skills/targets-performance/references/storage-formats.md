@@ -46,17 +46,17 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 - **zap** (GitHub only, needs R ≥ 4.5; its current release needed a patch to build on R 4.6) round-trips everything qs2 does with slightly smaller files; keep it experimental.
 - **fst** failed to load on the macOS test machine (OpenMP symbol missing); no numbers.
 
-## Model objects: store less of them
+## Models and plots: store less of them
 
 A fitted model often carries more than the fit. A formula created inside a function keeps that function's whole frame alive (the data, intermediates), and the model stores its own copy of the model frame[^1]. All of it is serialized with the target, saved once and loaded by every downstream target that predicts from it. The benchmark fits an `lm` and a `glm` on 200000 rows inside a function that also holds the prepared data and one scratch vector, then stores the fit five ways (qs2):
 
 | how the fit is stored | lm file | glm file | lm read | glm read | predict() identical | summary() works | fitted() works |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| as fitted inside the function | 31 MB | 40 MB | 26.1 ms | 34.9 ms | yes | yes | yes |
-| `butcher::axe_env(fit)` | 16 MB | 40 MB | 15.6 ms | 34.4 ms | yes | yes | yes |
-| `butcher::butcher(fit)` | 15 MB | 32 MB | 14.1 ms | 30.8 ms | yes | no | no |
-| formula built with a clean environment | 16 MB | 25 MB | 15.2 ms | 22.1 ms | yes | yes | yes |
-| clean environment and `model = FALSE` | 9.4 MB | 19 MB | 12.3 ms | 19.2 ms | yes | yes | yes |
+| as fitted inside the function | 31 MB | 40 MB | 24.9 ms | 31.9 ms | yes | yes | yes |
+| `butcher::axe_env(fit)` | 16 MB | 40 MB | 15.2 ms | 32.4 ms | yes | yes | yes |
+| `butcher::butcher(fit)` | 15 MB | 32 MB | 14.0 ms | 27.3 ms | yes | no | no |
+| formula built with a clean environment | 16 MB | 25 MB | 14.9 ms | 22.7 ms | yes | yes | yes |
+| clean environment and `model = FALSE` | 9.4 MB | 19 MB | 11.5 ms | 18.4 ms | yes | yes | yes |
 
 Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
 
@@ -79,6 +79,37 @@ In a pipeline:
 - Compute what needs the full object (`summary()`, `broom::tidy()`, diagnostics, plots of residuals) in the fitting target or a sibling target, and give prediction targets the small object.
 - Butcher in the function that returns the target, never in a separate downstream target: that would store both the big and the small object.
 - A list of models that share one data frame is a different problem; see the rws section below.
+
+**ggplots and similar objects.** The same rule applies to any object that remembers where it was made: ggplots, closures from function factories, R6 objects, formulas, quosures. A ggplot stores its data and the environment it was created in. Built inside a function that also prepares the data, the plot's environment held d kind raw s scratch in the benchmark, and all of it went to the store:
+
+| what the target holds | bar chart of 5 group means | scatter of all rows | scatter: time to store | scatter: time to load |
+|:---|:---|:---|:---|:---|
+| ggplot built inside the data-preparation function | 15 MB | 29 MB | 99.9 ms | 51.1 ms |
+| ggplot built by a small plotting function given only its data | 0.1 MB | 8.3 MB | 23.7 ms | 7.1 ms |
+| plot data only; the plot is drawn at the last step | 0.0 kB | 2.7 MB | 5.4 ms | 1.4 ms |
+| PNG file (`format = "file"`) | 9.2 kB | 0.2 MB | 1077.7 ms |  |
+
+Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20). Same 200000 rows as the model benchmark. The layer data from `ggplot_build()` was identical in every case, so the picture is the same.
+
+- **Write a small plotting function and pass it only the data it draws.** The bar chart went from 15 MB to 0.1 MB. The scatter still weighed 8.3 MB for 2.7 MB of data, because the plot holds its data and its environment holds the function's argument.
+- **Better: keep the plot out of the store and draw it at the last step.** Make the target the plot data (a summary, or only the plotted columns), and call the plotting function where the picture is consumed: in a chunk of the Quarto or R Markdown report (`plot_means(tar_read(group_means))`), or in a `format = "file"` target that writes the image. The store then holds 0.0 kB for the bar chart, and nothing downstream loads a plot object.
+- **An image file target moves the drawing cost into the pipeline**: `ggsave()` of the scatter took 1.1 s for a 0.2 MB file. That is right when the image is the deliverable, and it is then rebuilt only when its data or the plotting function changes.
+- Summarise or thin the data before plotting when the picture allows it; a ggplot target can never be smaller than the data it draws.
+
+``` r
+# R/plot_means.R: a small function, called late
+plot_means <- function(group_means) {
+  ggplot2::ggplot(group_means, ggplot2::aes(g, y)) + ggplot2::geom_col()
+}
+
+# _targets.R: the store holds data and files, not plot objects
+tar_target(group_means, summarise_groups(clean_data)),
+tar_target(means_png, {
+  ggplot2::ggsave("figures/means.png", plot_means(group_means), width = 6, height = 4)
+  "figures/means.png"
+}, format = "file"),
+tarchetypes::tar_quarto(report, "report.qmd")  # report.qmd calls plot_means(tar_read(group_means))
+```
 
 ## rws: shared data written once (experimental)
 
@@ -163,6 +194,7 @@ A qs2 target cannot be read partially: `retrieval = "none"` + `qs_read()` only m
 |----|----|
 | Anything (models, lists, closures, S4) | `"qs"`; `tar_resources_qs(nthreads = k)` on big targets when cores are free |
 | Fitted models | `"qs"`, after keeping the function frame and the model frame out of the object (clean formula environment, `model = FALSE`, or `butcher`) |
+| Plots (ggplot and similar) | store the plot data, and draw in the report or in a `format = "file"` image target; if a plot object must be a target, build it in a small function |
 | Big data frame read whole | `"qs"`; parquet only for interop |
 | Big data frame, consumers need few columns or rows | parquet (`tar_format_nanoparquet()`, `format = "file"`), sorted by the main filter column |
 | Larger than available memory | `format = "file"` parquet (or a partitioned directory), read with duckdb with `memory_limit` set |

@@ -31,7 +31,7 @@
 | 2026-12-20 | Add rws (GitHub-only workspace serializer) to the storage benchmarks as optional methods `rws`, `rws_fast`, `rws_compact`, `rws_none`, a shared-data object (`f_shared10`), a fidelity column and a `tar_format()` target in `s5_targets.R`; reference presents it as experimental beside `"qs"` | agreed | user, session 2026-12-20 |
 | 2026-12-20 | `tested-versions.csv` and CI `versions.csv` gain a `remote_sha` column for GitHub installs (mizu, rws); a new upstream commit counts as a version change and reruns the matrix at the next weekly check | agreed | session 2026-12-20; `bench/ci_versions_diff.R` |
 | 2026-12-20 | `store` job replaces `latest/<label>` per topic directory, so a shard that uploaded nothing keeps its previous results; `latest/<label>` can therefore mix runs, and topics removed from the suite are not pruned | proposed | `.github/workflows/benchmarks.yml` |
-| 2026-12-20 | Add a model-object benchmark (`bench/storage/s6_models.R`, lm and glm, as fitted vs butcher vs clean formula environment) and a "Model objects" section in `storage-formats.md`; butcher is presented as one option beside the dependency-free fix | agreed | user, session 2026-12-20 |
+| 2026-12-20 | Add a model-object benchmark (`bench/storage/s6_models.R`, lm and glm, as fitted vs butcher vs clean formula environment; ggplots built in a large function, a small function, as data only and as PNG; ggplot2 is now a benchmark dependency as well as a site one) and a "Models and plots" section in `storage-formats.md`; butcher is presented as one option beside the dependency-free fix | agreed | user, session 2026-12-20 |
 
 ## Open questions
 

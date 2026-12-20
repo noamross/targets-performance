@@ -56,7 +56,7 @@ Then size workers × threads ≤ allowed cores and workers × peak per worker �
 | Long text, many regexes or terms; `gsub`/`grepl`/`stri_*` in profiles | fixed prefilter, compute on unique values, lowercase once, charclass, compute once and share | `vectorization.md`, `case-study.md` |
 | Filters, joins, aggregates on big tables; big intermediate targets | filter/select early, aggregate before join, distinct first, filter upstream | `query-order.md` |
 | Hidden I/O large (wall ≫ sum of target seconds); big `rds` targets; consumers need few columns | `format = "qs"`, qs2 threads, parquet partial reads, `retrieval = "none"`, file targets | `storage-formats.md` |
-| Large targets that hold fitted models; prediction branches slow to start or heavy in memory | keep the function frame and model frame out of the fit (clean formula environment, `model = FALSE`), `butcher`, `butcher::weigh()` to find what is big | `storage-formats.md` |
+| Large targets that hold fitted models, ggplots or other objects that capture their environment; prediction branches or reports slow to load them | small fitting and plotting functions, clean formula environment, `model = FALSE`, `butcher`; store plot data and draw plots at the last step (report chunk or `format = "file"` image) | `storage-formats.md` |
 | Many tiny branches; wall ≫ work | batch (`tar_rep`, `tar_group_count`), fewer bigger branches, `deployment = "main"` | `branching.md` |
 | Adding/removing branches at all | weigh organization and incremental caching first | `branching.md` |
 | Idle cores; wide DAG; speedup bound well above 1 | crew sized by env var; threads in a single bottleneck target | `parallelism.md` |
