@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Vectorization – targets-performance benchmarks</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">targets-performance benchmarks</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Overview</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./fastfns.html"> 
+<span class="menu-text">Fast functions</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./vectorize.html" aria-current="page"> 
+<span class="menu-text">Vectorization</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./storage.html"> 
+<span class="menu-text">Storage formats</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./targets_mech.html"> 
+<span class="menu-text">Pipeline mechanics</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./remote.html"> 
+<span class="menu-text">Query order</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./blas.html"> 
+<span class="menu-text">BLAS</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./status.html"> 
+<span class="menu-text">Run status</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#stacking-many-data-frames" id="toc-stacking-many-data-frames" class="nav-link active" data-scroll-target="#stacking-many-data-frames">Stacking many data frames</a></li>
+  <li><a href="#group-means-by-splitting-or-grouping" id="toc-group-means-by-splitting-or-grouping" class="nav-link" data-scroll-target="#group-means-by-splitting-or-grouping">Group means by splitting or grouping</a></li>
+  <li><a href="#loops-over-elements-versus-vector-operations" id="toc-loops-over-elements-versus-vector-operations" class="nav-link" data-scroll-target="#loops-over-elements-versus-vector-operations">Loops over elements versus vector operations</a></li>
+  <li><a href="#pairwise-min-flattening-and-recoding" id="toc-pairwise-min-flattening-and-recoding" class="nav-link" data-scroll-target="#pairwise-min-flattening-and-recoding">Pairwise min, flattening and recoding</a></li>
+  <li><a href="#searching-and-replacing-many-terms-in-text" id="toc-searching-and-replacing-many-terms-in-text" class="nav-link" data-scroll-target="#searching-and-replacing-many-terms-in-text">Searching and replacing many terms in text</a></li>
+  <li><a href="#text-matching-shortcuts-on-larger-documents" id="toc-text-matching-shortcuts-on-larger-documents" class="nav-link" data-scroll-target="#text-matching-shortcuts-on-larger-documents">Text-matching shortcuts on larger documents</a></li>
+  <li><a href="#combining-many-tables-by-key" id="toc-combining-many-tables-by-key" class="nav-link" data-scroll-target="#combining-many-tables-by-key">Combining many tables by key</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Vectorization</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>R-level loops (lapply, map, apply, Reduce, do.call(rbind)) against vectorized equivalents, plus text-processing shortcuts.</p>
+<p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method’s time divided by the fastest method’s time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
+<p>† This method’s output was not identical to the reference method’s on at least one platform (for example different attributes, ordering, type or rounding), so it is not a drop-in replacement; the skill’s reference pages say what differs.</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</p>
+<section id="stacking-many-data-frames" class="level2">
+<h2 class="anchored" data-anchor-id="stacking-many-data-frames">Stacking many data frames</h2>
+<p>Times combining a list of data frames with the same three columns into one, in several shapes: 100, 1000 or 10000 frames of 10 rows, 100 frames of 1000 rows, 10 of 1e5 rows and 5 of 1e6 rows (task names read rbind &lt;frames&gt; dfs x &lt;rows&gt; rows). Methods compare do.call(rbind), Reduce(rbind), purrr list_rbind, vctrs vec_rbind, data.table rbindlist and collapse rowbind or unlist2d; _1thread rows run on one thread.</p>
+<p>Time is the median of repeated runs on 9 platforms. Results file <code>vectorize/results/b1_rbind.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 8%">
+<col style="width: 28%">
+<col style="width: 25%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">rbind 100 dfs x 10 rows</td>
+<td style="text-align: left;">1,000</td>
+<td style="text-align: left;">collapse_rbind (fastest on 9 of 9)</td>
+<td style="text-align: left;">collapse_rowbind, 1.1x</td>
+<td style="text-align: left;">Reduce_rbind, 158x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rbind 1000 dfs x 10 rows</td>
+<td style="text-align: left;">10,000</td>
+<td style="text-align: left;">collapse_rbind (fastest on 3 of 9)</td>
+<td style="text-align: left;">collapse_rowbind, 1.0x</td>
+<td style="text-align: left;">Reduce_rbind, 515x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">rbind 10000 dfs x 10 rows</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">collapse_rbind (fastest on 5 of 9)</td>
+<td style="text-align: left;">collapse_rowbind, 1.0x</td>
+<td style="text-align: left;">vec_rbind, 97x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rbind 100 dfs x 1000 rows</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">collapse_rbind (fastest on 4 of 9)</td>
+<td style="text-align: left;">collapse_rowbind_1thread, 1.0x</td>
+<td style="text-align: left;">Reduce_rbind, 988x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">rbind 10 dfs x 100000 rows</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">collapse_rbind (fastest on 5 of 9)</td>
+<td style="text-align: left;">collapse_rowbind, 1.0x</td>
+<td style="text-align: left;">Reduce_rbind, 79x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rbind 5 dfs x 1e+06 rows</td>
+<td style="text-align: left;">5,000,000</td>
+<td style="text-align: left;">collapse_rbind (fastest on 5 of 9)</td>
+<td style="text-align: left;">collapse_rowbind, 1.0x</td>
+<td style="text-align: left;">Reduce_rbind, 19x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/vectorize-results-b1_rbind-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b1_rbind.csv"></p>
+<figcaption>Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="group-means-by-splitting-or-grouping" class="level2">
+<h2 class="anchored" data-anchor-id="group-means-by-splitting-or-grouping">Group means by splitting or grouping</h2>
+<p>Times the mean of a random column by group, for 1e3, 1e5 and 1e6 rows with either 10 groups or n/10 groups (task names read group mean, &lt;rows&gt; rows, &lt;groups&gt; groups). Methods compare splitting approaches (split then lapply, split of the data frame then purrr map_dbl), tapply, rowsum, and grouped functions from collapse, data.table and dplyr; _1thread and _4threads rows fix the thread count.</p>
+<p>Time is the median of repeated runs on 9 platforms. Results file <code>vectorize/results/b2_groups.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 7%">
+<col style="width: 31%">
+<col style="width: 21%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">group mean, 1000 rows, 10 groups</td>
+<td style="text-align: left;">1,000</td>
+<td style="text-align: left;">collapse_fmean_3threads (fastest on 2 of 9)</td>
+<td style="text-align: left;">collapse_fmean, 1.0x</td>
+<td style="text-align: left;">dplyr_by, 157x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">group mean, 1000 rows, 100 groups</td>
+<td style="text-align: left;">1,000</td>
+<td style="text-align: left;">collapse_fmean_4threads (fastest on 2 of 9)</td>
+<td style="text-align: left;">collapse_fmean_1thread, 1.0x</td>
+<td style="text-align: left;">split_df_map, 191x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">group mean, 100000 rows, 10 groups</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">collapse_fmean (fastest on 3 of 9)</td>
+<td style="text-align: left;">collapse_fmean_1thread, 1.0x</td>
+<td style="text-align: left;">split_df_map, 18x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">group mean, 100000 rows, 10000 groups</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">collapse_fmean_4threads (fastest on 3 of 9)</td>
+<td style="text-align: left;">collapse_fmean_3threads, 1.0x</td>
+<td style="text-align: left;">dplyr_by, 103x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">group mean, 1e+06 rows, 10 groups</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">collapse_fmean (fastest on 6 of 9)</td>
+<td style="text-align: left;">collapse_fmean_4threads, 1.0x</td>
+<td style="text-align: left;">split_df_map, 16x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">group mean, 1e+06 rows, 100000 groups</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">collapse_fmean_GRP (fastest on 7 of 9)</td>
+<td style="text-align: left;">collapse_fmean_3threads, 1.0x</td>
+<td style="text-align: left;">dplyr_by, 67x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/vectorize-results-b2_groups-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b2_groups.csv"></p>
+<figcaption>Group means by splitting or grouping. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="loops-over-elements-versus-vector-operations" class="level2">
+<h2 class="anchored" data-anchor-id="loops-over-elements-versus-vector-operations">Loops over elements versus vector operations</h2>
+<p>Times four element-wise tasks at 1e3, 1e5 and 1e6 elements: applying a small if/else function to each value of a vector, sqrt over a vector, and the row mean/sum and row variance of a matrix with 10 columns. Methods range from per-element loops (sapply, vapply, purrr map_dbl, lapply with unlist, apply over rows) to vectorised forms (ifelse, data.table fifelse, plain arithmetic, rowMeans, Rfast, collapse).</p>
+<p>Time is the median of repeated runs on 9 platforms. Results file <code>vectorize/results/b3_elementwise.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 8%">
+<col style="width: 30%">
+<col style="width: 18%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">scalar op over vector</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">vec_fifelse (fastest on 9 of 9)</td>
+<td style="text-align: left;">vec_arith, 3.7x</td>
+<td style="text-align: left;">sapply, 115x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sqrt over vector</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">vectorized (fastest on 9 of 9)</td>
+<td style="text-align: left;">map_dbl, 15x</td>
+<td style="text-align: left;">lapply_unlist, 36x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">row mean/sum of 10-col matrix</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">Rfast_rowmeans (fastest on 7 of 9)</td>
+<td style="text-align: left;">rowMeans, 2.7x</td>
+<td style="text-align: left;">apply_mean, 616x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">row var of 10-col matrix</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">Rfast_rowVars (fastest on 9 of 9)</td>
+<td style="text-align: left;">vector_formula, 3.3x</td>
+<td style="text-align: left;">apply_var, 343x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/vectorize-results-b3_elementwise-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from vectorize/results/b3_elementwise.csv"></p>
+<figcaption>Loops over elements versus vector operations. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="pairwise-min-flattening-and-recoding" class="level2">
+<h2 class="anchored" data-anchor-id="pairwise-min-flattening-and-recoding">Pairwise min, flattening and recoding</h2>
+<p>Times four tasks at 1e3, 1e5 and 1e6 elements: the pairwise minimum of two vectors (mapply, purrr map2_dbl, pmin, ifelse, fifelse, kit iif), flattening a list of single numbers (do.call(c), unlist, vctrs list_unchop, purrr list_c, sapply), and recoding a 3-level text vector (switch via sapply, case_when, fcase, a named lookup vector, match indexing). Large sizes skip the slowest methods.</p>
+<p>Time is the median of repeated runs on 9 platforms. Results file <code>vectorize/results/b4_pairs.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 8%">
+<col style="width: 32%">
+<col style="width: 14%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">pairwise min</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">kit_iif_4threads (fastest on 4 of 9)</td>
+<td style="text-align: left;">fifelse, 1.2x</td>
+<td style="text-align: left;">ifelse, 7.9x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">pairwise min (map2 1e6 incl)</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">pmin (fastest on 9 of 9)</td>
+<td style="text-align: left;">map2_dbl, 37x</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">flatten list of scalars</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">unlist (fastest on 9 of 9)</td>
+<td style="text-align: left;">do_call_c, 6.1x</td>
+<td style="text-align: left;">sapply_identity, 19x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">recode 3 levels</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">match_idx (fastest on 9 of 9)</td>
+<td style="text-align: left;">lookup, 1.3x</td>
+<td style="text-align: left;">sapply_switch, 22x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/vectorize-results-b4_pairs-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from vectorize/results/b4_pairs.csv"></p>
+<figcaption>Pairwise min, flattening and recoding. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="searching-and-replacing-many-terms-in-text" class="level2">
+<h2 class="anchored" data-anchor-id="searching-and-replacing-many-terms-in-text">Searching and replacing many terms in text</h2>
+<p>Times text operations on random documents of 40 lowercase words each (1e3, 1e4 and 1e5 documents) with a list of terms: detecting whether any of 10 terms occurs, counting occurrences of 200 terms, and replacing a 200-term dictionary. Methods compare looping over terms with stringi or stringr fixed matching, one combined regex alternation, base grepl or gsub with fixed = TRUE, a per-document map, and stringi vectorised over all terms.</p>
+<p>Time is the median of repeated runs on 9 platforms. Results file <code>vectorize/results/b5_text.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 5%">
+<col style="width: 31%">
+<col style="width: 20%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">replace 200-term dictionary</td>
+<td style="text-align: left;">10,000</td>
+<td style="text-align: left;">vectorize_all_FALSE (fastest on 9 of 9)</td>
+<td style="text-align: left;">base_gsub_fixed_loop, 1.2x</td>
+<td style="text-align: left;">loop, 1.3x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">any of 10 terms in text</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">base_grepl_fixed_loop (fastest on 6 of 9)</td>
+<td style="text-align: left;">map_stri_fixed, 1.2x</td>
+<td style="text-align: left;">alternation_regex, 7.4x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">count 200 terms (per-term totals)</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">one_collapsed_text (fastest on 9 of 9)</td>
+<td style="text-align: left;">loop_count, 3.6x</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/vectorize-results-b5_text-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 3 tasks from vectorize/results/b5_text.csv"></p>
+<figcaption>Searching and replacing many terms in text. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="text-matching-shortcuts-on-larger-documents" class="level2">
+<h2 class="anchored" data-anchor-id="text-matching-shortcuts-on-larger-documents">Text-matching shortcuts on larger documents</h2>
+<p>Times pre-filtering and pre-processing tricks for stringi text matching on 1e4 and 1e5 random documents of about 230 words. The G prefixes label the trick: G1 filters with a fixed-string search before running a regex (for a rare or a common literal), G2 runs the regex only in a window around a rare token, G4 lowercases once instead of matching case-insensitively per term, G5 applies a function to unique strings and maps back (at 10%, 50% and 90% duplicated strings, with stri_trans_general or an R-level function), G6 removes characters with a character class, fixed string or regex, and G9 handles non-ASCII text with a fixed table first. Each task compares the plain approach with the trick.</p>
+<p>Methods are the plain approach (for example regex_only, full_regex, regex_case_insensitive) against the trick (for example fixed_prefilter, windowed, lowercase_once); a lower time means the trick pays off.</p>
+<p>Time is the median of repeated runs on 9 platforms. Results file <code>vectorize/results/b6_text_tricks.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 31%">
+<col style="width: 4%">
+<col style="width: 27%">
+<col style="width: 20%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">G1 fixed prefilter, rare literal (hit ~1%)</td>
+<td style="text-align: left;">10,000</td>
+<td style="text-align: left;">fixed_prefilter (fastest on 9 of 9)</td>
+<td style="text-align: left;">regex_only, 8.5x</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G1 fixed prefilter, common literal (hit ~50-90%)</td>
+<td style="text-align: left;">10,000</td>
+<td style="text-align: left;">fixed_prefilter (fastest on 6 of 9)</td>
+<td style="text-align: left;">regex_only, 1.0x</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G2 windowed regex anchored on rare token</td>
+<td style="text-align: left;">10,000</td>
+<td style="text-align: left;">windowed (fastest on 9 of 9)</td>
+<td style="text-align: left;">full_regex, 6.4x</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G4 lowercase once vs case_insensitive per term</td>
+<td style="text-align: left;">10,000</td>
+<td style="text-align: left;">lowercase_once † (fastest on 9 of 9)</td>
+<td style="text-align: left;">lowercase_once_base_tolower †, 1.4x</td>
+<td style="text-align: left;">fixed_case_insensitive, 18x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G5 unique-then-match, dup rate 10% stri_trans_general</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">unique_match (fastest on 9 of 9)</td>
+<td style="text-align: left;">direct, 1.1x</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G5 unique-then-match, dup rate 10% R-level per-string fn</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">unique_match (fastest on 9 of 9)</td>
+<td style="text-align: left;">direct, 1.1x</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G5 unique-then-match, dup rate 50% stri_trans_general</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">unique_match (fastest on 9 of 9)</td>
+<td style="text-align: left;">direct, 1.9x</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G5 unique-then-match, dup rate 50% R-level per-string fn</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">unique_match (fastest on 9 of 9)</td>
+<td style="text-align: left;">direct, 1.9x</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G5 unique-then-match, dup rate 90% stri_trans_general</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">unique_match (fastest on 9 of 9)</td>
+<td style="text-align: left;">direct, 8.9x</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G5 unique-then-match, dup rate 90% R-level per-string fn</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">unique_match (fastest on 9 of 9)</td>
+<td style="text-align: left;">direct, 9.0x</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G6 remove punct+digits: charclass vs regex</td>
+<td style="text-align: left;">50,000</td>
+<td style="text-align: left;">charclass (fastest on 9 of 9)</td>
+<td style="text-align: left;">regex_posix, 1.8x</td>
+<td style="text-align: left;">regex, 1.8x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex</td>
+<td style="text-align: left;">50,000</td>
+<td style="text-align: left;">fixed (fastest on 9 of 9)</td>
+<td style="text-align: left;">base_gsub, 1.5x</td>
+<td style="text-align: left;">regex, 3.1x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G6 collapse whitespace runs: charclass vs regex</td>
+<td style="text-align: left;">50,000</td>
+<td style="text-align: left;">charclass_merge (fastest on 9 of 9)</td>
+<td style="text-align: left;">regex_trim, 1.9x</td>
+<td style="text-align: left;">regex, 2.7x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G9 to_ascii: fixed table first, trans only on remaining</td>
+<td style="text-align: left;">50,000</td>
+<td style="text-align: left;">fixed_then_trans_on_remaining (fastest on 9 of 9)</td>
+<td style="text-align: left;">trans_general_all, 53x</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/vectorize-results-b6_text_tricks-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from vectorize/results/b6_text_tricks.csv"></p>
+<figcaption>Text-matching shortcuts on larger documents, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/vectorize-results-b6_text_tricks-2.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b6_text_tricks.csv"></p>
+<figcaption>Text-matching shortcuts on larger documents, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="combining-many-tables-by-key" class="level2">
+<h2 class="anchored" data-anchor-id="combining-many-tables-by-key">Combining many tables by key</h2>
+<p>Times building one wide table from several tables that share an id column and each hold one value column. Tasks read combine &lt;tables&gt; tables x &lt;keys&gt; keys, from 5 tables of 1000 keys to 100 tables of 10000 keys. Methods compare repeated merge or left_join with Reduce (base, dplyr, data.table, collapse::join), stacking and reshaping with dcast, and binding columns directly (cbind, unlist of columns, vctrs vec_cbind) when the keys are in the same order.</p>
+<p>Time is the median of repeated runs on 9 platforms. Results file <code>vectorize/results/b7_join_cbind.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 8%">
+<col style="width: 26%">
+<col style="width: 17%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">combine 5 tables x 1000 keys</td>
+<td style="text-align: left;">5,000</td>
+<td style="text-align: left;">vec_cbind (fastest on 5 of 9)</td>
+<td style="text-align: left;">collapse_join, 1.2x</td>
+<td style="text-align: left;">reduce_dt_merge, 42x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">combine 5 tables x 100000 keys</td>
+<td style="text-align: left;">500,000</td>
+<td style="text-align: left;">cbind_cols (fastest on 9 of 9)</td>
+<td style="text-align: left;">vec_cbind, 2.5x</td>
+<td style="text-align: left;">reduce_merge, 4,286x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">combine 20 tables x 10000 keys</td>
+<td style="text-align: left;">200,000</td>
+<td style="text-align: left;">cbind_cols (fastest on 8 of 9)</td>
+<td style="text-align: left;">vec_cbind, 1.3x</td>
+<td style="text-align: left;">reduce_merge, 299x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">combine 100 tables x 1000 keys</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">vec_cbind (fastest on 7 of 9)</td>
+<td style="text-align: left;">cbind_cols, 1.1x</td>
+<td style="text-align: left;">reduce_left_join, 85x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">combine 100 tables x 10000 keys</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">cbind_cols (fastest on 9 of 9)</td>
+<td style="text-align: left;">vec_cbind, 1.6x</td>
+<td style="text-align: left;">reduce_dt_merge, 175x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/vectorize-results-b7_join_cbind-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 5 tasks from vectorize/results/b7_join_cbind.csv"></p>
+<figcaption>Combining many tables by key. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

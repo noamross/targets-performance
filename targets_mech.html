@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Pipeline mechanics – targets-performance benchmarks</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">targets-performance benchmarks</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Overview</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./fastfns.html"> 
+<span class="menu-text">Fast functions</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./vectorize.html"> 
+<span class="menu-text">Vectorization</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./storage.html"> 
+<span class="menu-text">Storage formats</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./targets_mech.html" aria-current="page"> 
+<span class="menu-text">Pipeline mechanics</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./remote.html"> 
+<span class="menu-text">Query order</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./blas.html"> 
+<span class="menu-text">BLAS</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./status.html"> 
+<span class="menu-text">Run status</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#worker-count-and-per-target-overhead" id="toc-worker-count-and-per-target-overhead" class="nav-link active" data-scroll-target="#worker-count-and-per-target-overhead">Worker count and per-target overhead</a></li>
+  <li><a href="#parallel-maps-inside-one-target-with-mizu" id="toc-parallel-maps-inside-one-target-with-mizu" class="nav-link" data-scroll-target="#parallel-maps-inside-one-target-with-mizu">Parallel maps inside one target with mizu</a></li>
+  <li><a href="#worker-start-up-and-package-loading" id="toc-worker-start-up-and-package-loading" class="nav-link" data-scroll-target="#worker-start-up-and-package-loading">Worker start-up and package loading</a></li>
+  <li><a href="#memory-settings-and-where-data-is-loaded" id="toc-memory-settings-and-where-data-is-loaded" class="nav-link" data-scroll-target="#memory-settings-and-where-data-is-loaded">Memory settings and where data is loaded</a></li>
+  <li><a href="#garbage-collection-frequency-in-targets" id="toc-garbage-collection-frequency-in-targets" class="nav-link" data-scroll-target="#garbage-collection-frequency-in-targets">Garbage collection frequency in targets</a></li>
+  <li><a href="#sharing-big-targets-between-workers-with-mori" id="toc-sharing-big-targets-between-workers-with-mori" class="nav-link" data-scroll-target="#sharing-big-targets-between-workers-with-mori">Sharing big targets between workers with mori</a></li>
+  <li><a href="#cost-of-dynamic-branching" id="toc-cost-of-dynamic-branching" class="nav-link" data-scroll-target="#cost-of-dynamic-branching">Cost of dynamic branching</a></li>
+  <li><a href="#batching-simulations-with-tar_rep" id="toc-batching-simulations-with-tar_rep" class="nav-link" data-scroll-target="#batching-simulations-with-tar_rep">Batching simulations with tar_rep</a></li>
+  <li><a href="#mapping-over-a-big-table" id="toc-mapping-over-a-big-table" class="nav-link" data-scroll-target="#mapping-over-a-big-table">Mapping over a big table</a></li>
+  <li><a href="#static-versus-dynamic-branching-overhead" id="toc-static-versus-dynamic-branching-overhead" class="nav-link" data-scroll-target="#static-versus-dynamic-branching-overhead">Static versus dynamic branching overhead</a></li>
+  <li><a href="#threads-inside-a-target-versus-branches" id="toc-threads-inside-a-target-versus-branches" class="nav-link" data-scroll-target="#threads-inside-a-target-versus-branches">Threads inside a target versus branches</a></li>
+  <li><a href="#loading-only-part-of-a-stored-target" id="toc-loading-only-part-of-a-stored-target" class="nav-link" data-scroll-target="#loading-only-part-of-a-stored-target">Loading only part of a stored target</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Pipeline mechanics</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Small targets pipelines built end to end, where the methods are mostly pipeline settings (worker counts, memory and storage options, branching and batching) and the time is the wall time of one build; plus parallel loops inside a single target.</p>
+<p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method’s time divided by the fastest method’s time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</p>
+<section id="worker-count-and-per-target-overhead" class="level2">
+<h2 class="anchored" data-anchor-id="worker-count-and-per-target-overhead">Worker count and per-target overhead</h2>
+<p>Times a whole tar_make() on pipelines of many targets: 24 targets of 2 s of CPU each (24x2s) and 200 targets of 20 ms each (200x20ms), both ending in a combine target. Methods vary the number of workers (nproc, using crew) against a serial run, and for the tiny targets whether targets run on a worker or in the main process (deployment).</p>
+<p>Each method is a pipeline configuration (serial or a number of crew workers, with or without main-process deployment), and the time is the wall-clock time of tar_make(); a lower time means a faster pipeline.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Results file <code>targets_mech/results/c1_nproc.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/parallelism.md">parallelism</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 3%">
+<col style="width: 41%">
+<col style="width: 17%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">24x2s</td>
+<td style="text-align: left;">24</td>
+<td style="text-align: left;">nproc=4 (crew) (fastest on 7 of 9)</td>
+<td style="text-align: left;">nproc=3 (crew), 1.0x</td>
+<td style="text-align: left;">nproc=1 crew 1 worker, 2.9x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">200x20ms</td>
+<td style="text-align: left;">200</td>
+<td style="text-align: left;">crew nproc=4 deployment worker (fastest on 4 of 9)</td>
+<td style="text-align: left;">serial, 1.1x</td>
+<td style="text-align: left;">crew 1 worker deployment worker, 1.6x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/targets_mech-results-c1_nproc-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c1_nproc.csv"></p>
+<figcaption>Worker count and per-target overhead. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="parallel-maps-inside-one-target-with-mizu" class="level2">
+<h2 class="anchored" data-anchor-id="parallel-maps-inside-one-target-with-mizu">Parallel maps inside one target with mizu</h2>
+<p>Times parallel loops on one machine with up to 4 workers, comparing mizu (shared-memory pool) with mirai, a PSOCK cluster, forking (mclapply) and serial lapply. Tasks: pool_start (start workers, run trivial tasks, stop), map_tiny (1e5 elements of a few microseconds), map_medium and map_skewed (240 elements; the skewed ones cost more at higher index), map_bigconst (16 tasks that each scan a big data frame, with several ways of passing the data), and in_target_main and in_target_crew_worker (500000 tiny elements inside one target, run in the main process or on a crew worker).</p>
+<p>Methods are the tools and the way data is passed to workers, not pipeline settings; a lower time means a faster loop, and serial lapply is the baseline.</p>
+<p>Time is the median of repeated runs on 9 platforms. Results file <code>targets_mech/results/c10_mizu.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/parallelism.md">parallelism</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 5%">
+<col style="width: 27%">
+<col style="width: 27%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">pool_start</td>
+<td style="text-align: left;">3 to 4</td>
+<td style="text-align: left;">mizu_pool (fastest on 6 of 9)</td>
+<td style="text-align: left;">parallel PSOCK cluster, 1.0x</td>
+<td style="text-align: left;">mirai daemons, 2.1x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">map_medium</td>
+<td style="text-align: left;">240</td>
+<td style="text-align: left;">mizu_map .template (fastest on 6 of 9)</td>
+<td style="text-align: left;">parLapply (PSOCK, chunked), 1.0x</td>
+<td style="text-align: left;">lapply (serial), 2.4x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">map_skewed</td>
+<td style="text-align: left;">240</td>
+<td style="text-align: left;">mizu_map .template (fastest on 7 of 9)</td>
+<td style="text-align: left;">mirai_map, 1.0x</td>
+<td style="text-align: left;">lapply (serial), 2.3x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">map_bigconst</td>
+<td style="text-align: left;">19</td>
+<td style="text-align: left;">mizu_map constant (fastest on 6 of 9)</td>
+<td style="text-align: left;">mori::share + mirai_map, 1.1x</td>
+<td style="text-align: left;">mirai_map .args (copy per task), 2.6x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">map_tiny</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">mizu_map .template (fastest on 6 of 7)</td>
+<td style="text-align: left;">mizu_map list, 1.2x</td>
+<td style="text-align: left;">mirai_map, 86x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">in_target_main</td>
+<td style="text-align: left;">500,000</td>
+<td style="text-align: left;">mizu pool in target (fastest on 7 of 7)</td>
+<td style="text-align: left;">mirai daemons in target, W chunks, 1.4x</td>
+<td style="text-align: left;">lapply (serial), 1.7x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">in_target_crew_worker</td>
+<td style="text-align: left;">500,000</td>
+<td style="text-align: left;">mizu pool in target (fastest on 7 of 7)</td>
+<td style="text-align: left;">mirai daemons in target, W chunks, 1.4x</td>
+<td style="text-align: left;">lapply (serial), 1.7x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/targets_mech-results-c10_mizu-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 7 tasks from targets_mech/results/c10_mizu.csv"></p>
+<figcaption>Parallel maps inside one target with mizu. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="worker-start-up-and-package-loading" class="level2">
+<h2 class="anchored" data-anchor-id="worker-start-up-and-package-loading">Worker start-up and package loading</h2>
+<p>Times a tar_make() with 4 crew workers on 22 independent targets plus two targets that use dplyr or arrow, where each target takes 2 s or 0.2 s (task names 24x2s_nproc4 and 24x0.2s_nproc4). Methods vary whether six heavy packages are loaded globally in every worker or only in the two targets that need them, and whether workers are long-lived (tasks_max Inf) or fresh for every target (tasks_max 1).</p>
+<p>Each method is a pipeline configuration for package loading and worker lifetime, and the time is the wall-clock time of tar_make(); a lower time means less start-up cost.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Results file <code>targets_mech/results/c2_startup.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/parallelism.md">parallelism</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 8%">
+<col style="width: 1%">
+<col style="width: 36%">
+<col style="width: 28%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">24x2s_nproc4</td>
+<td style="text-align: left;">24</td>
+<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 7 of 7)</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.0x</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 1.8x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">24x0.2s_nproc4</td>
+<td style="text-align: left;">24</td>
+<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 7 of 7)</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.1x</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 3.6x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">24x2s_nproc3</td>
+<td style="text-align: left;">24</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max Inf (fastest on 1 of 2)</td>
+<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf, 1.0x</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 1.6x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">24x0.2s_nproc3</td>
+<td style="text-align: left;">24</td>
+<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 1 of 2)</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.0x</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 3.2x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/targets_mech-results-c2_startup-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from targets_mech/results/c2_startup.csv"></p>
+<figcaption>Worker start-up and package loading. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="memory-settings-and-where-data-is-loaded" class="level2">
+<h2 class="anchored" data-anchor-id="memory-settings-and-where-data-is-loaded">Memory settings and where data is loaded</h2>
+<p>Times a tar_make() in which one big numeric data frame target (300 MB or 100 MB, task names big300_6consumers and big100_6consumers) is read by 6 consumer targets. Methods are combinations of serial or 3 workers, memory (transient, persistent or auto) and whether storage and retrieval happen on the workers, in the main process, or are set automatically.</p>
+<p>Each method is a pipeline configuration (run mode, memory policy, storage and retrieval placement), and the time is the wall-clock time of tar_make(); a lower time means a faster pipeline, and the peak memory column shows the cost in memory.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Results file <code>targets_mech/results/c3_memory.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/memory.md">memory</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 9%">
+<col style="width: 2%">
+<col style="width: 34%">
+<col style="width: 27%">
+<col style="width: 27%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">big300_6consumers</td>
+<td style="text-align: left;">300</td>
+<td style="text-align: left;">serial memory=persistent storage/retrieval=main (fastest on 9 of 9)</td>
+<td style="text-align: left;">serial memory=transient storage/retrieval=worker, 1.6x</td>
+<td style="text-align: left;">nproc=3 memory=auto storage/retrieval=auto, 1.9x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">big100_6consumers</td>
+<td style="text-align: left;">100</td>
+<td style="text-align: left;">serial memory=persistent storage/retrieval=main (fastest on 9 of 9)</td>
+<td style="text-align: left;">serial memory=auto storage/retrieval=main, 1.5x</td>
+<td style="text-align: left;">nproc=3 memory=transient storage/retrieval=main, 2.5x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/targets_mech-results-c3_memory-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c3_memory.csv"></p>
+<figcaption>Memory settings and where data is loaded. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="garbage-collection-frequency-in-targets" class="level2">
+<h2 class="anchored" data-anchor-id="garbage-collection-frequency-in-targets">Garbage collection frequency in targets</h2>
+<p>Times the same 300 MB big-table pipeline with 6 consumers (big300_gc) with the garbage_collection option set to 0, 1 or 10, run serially and with 3 workers, repeated three times (rep1 to rep3).</p>
+<p>Each method is a pipeline configuration (serial or 3 workers, garbage_collection setting, repetition number), and the time is the wall-clock time of tar_make(); a lower time means a faster pipeline.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Results file <code>targets_mech/results/c4_gc.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/memory.md">memory</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 4%">
+<col style="width: 38%">
+<col style="width: 24%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">big300_gc</td>
+<td style="text-align: left;">300</td>
+<td style="text-align: left;">serial gc=10 rep2 (fastest on 5 of 9)</td>
+<td style="text-align: left;">serial gc=10 rep3, 1.0x</td>
+<td style="text-align: left;">nproc=3 gc=1 rep2, 1.2x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/targets_mech-results-c4_gc-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c4_gc.csv"></p>
+<figcaption>Garbage collection frequency in targets. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="sharing-big-targets-between-workers-with-mori" class="level2">
+<h2 class="anchored" data-anchor-id="sharing-big-targets-between-workers-with-mori">Sharing big targets between workers with mori</h2>
+<p>Times pipelines where a big data frame target is read by 6 consumer targets on 3 workers, with and without the mori shared-memory formats. Tasks: a_big100_nproc3 and a_big300_nproc3 (100 MB and 300 MB, with and without mori, worker or main retrieval), b_rerun_big100 and b_rerun_big300 (a second tar_make with everything up to date), c_guard (reading a modified result in a fresh session), d_antipattern (a share() target with cue always) and e_parquet (parquet-based shared formats). The c, d and e tasks check that the pipeline works, not speed.</p>
+<p>Each method is a pipeline configuration (mori or not, worker or main retrieval), and the time is the wall-clock time of tar_make(); a lower time means a faster pipeline.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 8 platforms. Results file <code>targets_mech/results/c5_mori.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/sharing-mori.md">sharing-mori</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 2%">
+<col style="width: 42%">
+<col style="width: 23%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">a_big100_nproc3</td>
+<td style="text-align: left;">100</td>
+<td style="text-align: left;">mori format_qs_shared, main retrieval (fastest on 7 of 8)</td>
+<td style="text-align: left;">no mori, main retrieval (qs2), 1.1x</td>
+<td style="text-align: left;">no mori, worker retrieval, 1.4x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">b_rerun_big100</td>
+<td style="text-align: left;">100</td>
+<td style="text-align: left;">mori format_qs_shared: 2nd tar_make (fastest on 8 of 8)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">a_big300_nproc3</td>
+<td style="text-align: left;">300</td>
+<td style="text-align: left;">mori format_qs_shared, main retrieval (fastest on 8 of 8)</td>
+<td style="text-align: left;">no mori, main retrieval (qs2), 1.2x</td>
+<td style="text-align: left;">no mori, worker retrieval, 1.5x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">b_rerun_big300</td>
+<td style="text-align: left;">300</td>
+<td style="text-align: left;">mori format_qs_shared: 2nd tar_make (fastest on 8 of 8)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">c_guard</td>
+<td style="text-align: left;">20</td>
+<td style="text-align: left;">mutate(big,z=1) result read in fresh session (fastest on 8 of 8)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">d_antipattern</td>
+<td style="text-align: left;">20</td>
+<td style="text-align: left;">share() target cue always, memory=persistent (fastest on 8 of 8)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">e_parquet</td>
+<td style="text-align: left;">20</td>
+<td style="text-align: left;">format_parquet_shared / unshared (fastest on 8 of 8)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/targets_mech-results-c5_mori-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 7 tasks from targets_mech/results/c5_mori.csv"></p>
+<figcaption>Sharing big targets between workers with mori. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="cost-of-dynamic-branching" class="level2">
+<h2 class="anchored" data-anchor-id="cost-of-dynamic-branching">Cost of dynamic branching</h2>
+<p>Times processing a 1e4-row table at 0.5 ms of CPU per row (5 s in total) either as one target or as B branches (B = 10, 100 or 1000), serially and with 4 workers. Branches come from tar_group_count on the table (group) or from a list of chunks (list).</p>
+<p>Each method is a pipeline configuration (serial or 4 workers, one target or B branches of a kind), and the time is the wall-clock time of tar_make(); a lower time means a faster pipeline.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Results file <code>targets_mech/results/c6_branching.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/branching.md">branching</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 5%">
+<col style="width: 34%">
+<col style="width: 23%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1e4rows_0.5ms</td>
+<td style="text-align: left;">1,000</td>
+<td style="text-align: left;">serial list B=1000 (fastest on 5 of 9)</td>
+<td style="text-align: left;">nproc=4 list B=1000, 1.0x</td>
+<td style="text-align: left;">nproc=3 group B=1000, 1.3x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/targets_mech-results-c6_branching-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6_branching.csv"></p>
+<figcaption>Cost of dynamic branching. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="batching-simulations-with-tar_rep" class="level2">
+<h2 class="anchored" data-anchor-id="batching-simulations-with-tar_rep">Batching simulations with tar_rep</h2>
+<p>Times 1000 simulation reps of 20 ms each (1000reps_20ms) with tarchetypes::tar_rep, split into different numbers of batches (batches x reps per batch = 1000), serially and with 4 workers, plus one tar_map_rep run of 2 values x 10 batches x 50 reps.</p>
+<p>Each method is a pipeline configuration (serial or 4 workers, batch count and reps per batch), and the time is the wall-clock time of tar_make(); a lower time means less overhead.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Results file <code>targets_mech/results/c6b_tar_rep.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/branching.md">branching</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 8%">
+<col style="width: 3%">
+<col style="width: 35%">
+<col style="width: 26%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1000reps_20ms</td>
+<td style="text-align: left;">1,000</td>
+<td style="text-align: left;">nproc=4 tar_rep batches=1000 reps=1 (fastest on 7 of 9)</td>
+<td style="text-align: left;">nproc=3 tar_rep batches=1000 reps=1, 1.0x</td>
+<td style="text-align: left;">serial tar_rep batches=1000 reps=1, 1.6x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/targets_mech-results-c6b_tar_rep-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6b_tar_rep.csv"></p>
+<figcaption>Batching simulations with tar_rep. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="mapping-over-a-big-table" class="level2">
+<h2 class="anchored" data-anchor-id="mapping-over-a-big-table">Mapping over a big table</h2>
+<p>Times a map over 6 branches that each do about 0.5 s of work on a 200 MB table (6branches_200MB), arranged four ways: A maps over a group-iterated table target, B maps over a target holding a list of chunks, C gives every branch the whole table as a dependency, and D builds each chunk inside its branch. Run serially and with 3 workers, with retrieval set to worker or auto.</p>
+<p>Each method is a pipeline layout (A to D) plus run mode and retrieval setting, and the time is the wall-clock time of tar_make(); a lower time means a faster pipeline.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Results file <code>targets_mech/results/c6c_bigmap.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/branching.md">branching</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 5%">
+<col style="width: 1%">
+<col style="width: 34%">
+<col style="width: 29%">
+<col style="width: 29%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">6branches_200MB</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">nproc=3 [retrieval=auto]: D chunks produced per branch (dynamic chunk target) (fastest on 8 of 9)</td>
+<td style="text-align: left;">serial [retrieval=auto]: D chunks produced per branch (dynamic chunk target), 1.1x</td>
+<td style="text-align: left;">nproc=3 [retrieval=auto]: C branches use the whole table as static dependency, 1.7x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/targets_mech-results-c6c_bigmap-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6c_bigmap.csv"></p>
+<figcaption>Mapping over a big table. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="static-versus-dynamic-branching-overhead" class="level2">
+<h2 class="anchored" data-anchor-id="static-versus-dynamic-branching-overhead">Static versus dynamic branching overhead</h2>
+<p>Times a serial pipeline of 6, 60 or 300 targets that each do 50 ms of work (n_x_50ms_serial), built with static branching (tar_map) or dynamic branching (pattern = map), each run twice (rep1, rep2).</p>
+<p>Each method is a branching style and repetition, and the time is the wall-clock time of tar_make(); a lower time means less per-target overhead.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Results file <code>targets_mech/results/c7_static.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/branching.md">branching</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 3%">
+<col style="width: 34%">
+<col style="width: 21%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">n_x_50ms_serial</td>
+<td style="text-align: left;">300</td>
+<td style="text-align: left;">dynamic map rep1 (fastest on 4 of 9)</td>
+<td style="text-align: left;">dynamic map rep2, 1.0x</td>
+<td style="text-align: left;">static tar_map rep1, 1.0x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/targets_mech-results-c7_static-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c7_static.csv"></p>
+<figcaption>Static versus dynamic branching overhead. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="threads-inside-a-target-versus-branches" class="level2">
+<h2 class="anchored" data-anchor-id="threads-inside-a-target-versus-branches">Threads inside a target versus branches</h2>
+<p>Times 6 data.table jobs (grouped sum, mean and max on 4e6 rows with 4e5 groups, plus a sort) run as one target with 6 threads or 1 thread, or as 6 branches on up to 6 workers (fewer on runners with fewer cores) with several data.table thread counts each, including more threads in total than cores. Each is run twice (rep1, rep2).</p>
+<p>Each method is a choice of where to parallelise (threads in one target or branches on workers) and the thread count, and the time is the wall-clock time of tar_make(); a lower time means better use of the cores.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Results file <code>targets_mech/results/c8_level.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/parallelism.md">parallelism</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 4%">
+<col style="width: 3%">
+<col style="width: 35%">
+<col style="width: 28%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">dt_6jobs</td>
+<td style="text-align: left;">6 to 8</td>
+<td style="text-align: left;">6 branches x 8 threads, NPROC=4 (32 threads) rep2 (fastest on 4 of 9)</td>
+<td style="text-align: left;">6 branches x 8 threads, NPROC=4 (32 threads) rep1, 1.0x</td>
+<td style="text-align: left;">6 branches x 6 threads, NPROC=3 (18 threads) rep1, 1.2x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/targets_mech-results-c8_level-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c8_level.csv"></p>
+<figcaption>Threads inside a target versus branches. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+</section>
+<section id="loading-only-part-of-a-stored-target" class="level2">
+<h2 class="anchored" data-anchor-id="loading-only-part-of-a-stored-target">Loading only part of a stored target</h2>
+<p>Times consumer targets that read only part of a stored big table by using retrieval = none and the store file path, against normal retrieval followed by subsetting. Tasks: a_dependency (how the dependency is declared, on a small table), b_serial_300MB and c_nproc3_300MB (reading two columns or a 1% row filter from a 300 MB target, serially and with 3 workers, using nanoparquet, arrow, duckdb or qs2), d_file_target_300MB and d_file_target_300MB_uptodate (a file-format target, including an up-to-date rebuild that rehashes the file), and t_store_arg (a custom store path).</p>
+<p>Each method is a way of loading the data in a pipeline target (normal retrieval or retrieval none with a reader), and the time is the wall-clock time of tar_make(); a lower time means less loading work.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Results file <code>targets_mech/results/c9_partial.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/storage-formats.md">storage-formats</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 1%">
+<col style="width: 35%">
+<col style="width: 27%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">a_dependency</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">if (FALSE) big (fastest on 5 of 9)</td>
+<td style="text-align: left;">tar_target_raw(deps = ‘big’), 1.0x</td>
+<td style="text-align: left;">path via tar_path_target(big) symbol, 1.0x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">b_serial_300MB</td>
+<td style="text-align: left;">300</td>
+<td style="text-align: left;">retrieval none + duckdb filter x1 &lt; 0.01 (fastest on 5 of 9)</td>
+<td style="text-align: left;">retrieval none + duckdb sum(x1),sum(x2), 1.0x</td>
+<td style="text-align: left;">qs2 format big: normal retrieval then subset, 1.6x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">c_nproc3_300MB</td>
+<td style="text-align: left;">300</td>
+<td style="text-align: left;">nproc=3 retrieval=none storage=main, nanoparquet col_select (fastest on 6 of 9)</td>
+<td style="text-align: left;">nproc=3 retrieval=none storage=worker, nanoparquet col_select, 1.0x</td>
+<td style="text-align: left;">nproc=3 normal retrieval=main (big shipped by main), 1.8x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">d_file_target_300MB</td>
+<td style="text-align: left;">300</td>
+<td style="text-align: left;">format = file parquet target; consumer reads path with col_select (fastest on 9 of 9)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">d_file_target_300MB_uptodate</td>
+<td style="text-align: left;">300</td>
+<td style="text-align: left;">format = file: up-to-date make (rehashes file) (fastest on 6 of 9)</td>
+<td style="text-align: left;">format parquet (nanoparquet) store target: up-to-date make, 1.0x</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">t_store_arg</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">tar_make(store = ‘alt_store’): tar_path_target(big) inside command (fastest on 9 of 9)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/targets_mech-results-c9_partial-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from targets_mech/results/c9_partial.csv"></p>
+<figcaption>Loading only part of a stored target. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+</figure>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
