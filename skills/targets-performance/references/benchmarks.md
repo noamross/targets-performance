@@ -12,6 +12,7 @@
 | Darwin arm64  |    12 | 4.6.2 |
 | Linux aarch64 |    12 | 4.6.2 |
 | Linux aarch64 |    NA | 4.6.2 |
+| Darwin arm64  |    12 | 4.6.1 |
 
 Two local machines contributed most of the rows the other references quote; they are informational, not the platforms the skill assumes. Cross-platform evidence is in the next section.
 
@@ -21,23 +22,24 @@ Two local machines contributed most of the rows the other references quote; they
 
 ## Package versions
 
-Versions of the benchmark library (source repository `bench/rproj.toml`, lock file `bench/rproj.lock`), as recorded in `tested-versions.csv` (tested 2026-11-03 on R 4.6.2, aarch64-apple-darwin23):
+Versions of the benchmark library (source repository `bench/rproj.toml`, lock file `bench/rproj.lock`), as recorded in `tested-versions.csv` (tested 2026-11-03, 2026-12-20 on R 4.6.2, 4.6.1, aarch64-apple-darwin23):
 
-| package     | version    | package    | version  |
-|:------------|:-----------|:-----------|:---------|
-| targets     | 1.12.0     | data.table | 1.18.6.1 |
-| tarchetypes | 0.14.1     | kit        | 0.0.21   |
-| crew        | 1.3.3      | Rfast      | 2.1.5.2  |
-| mirai       | 2.7.3      | Rfast2     | 0.1.5.6  |
-| qs2         | 0.3.1      | fastverse  | 0.3.4    |
-| mori        | 0.2.2      | fst        | 0.9.8    |
-| zap         | 0.1.1.9002 | stringi    | 1.8.9    |
-| nanoparquet | 0.5.2      | vctrs      | 0.7.3    |
-| arrow       | 26.0.0     | purrr      | 1.2.2    |
-| duckdb      | 2.0.0      | dplyr      | 1.2.1    |
-| duckplyr    | 1.2.2      | curl       | 8.1.0    |
-| dbplyr      | 2.6.0      | httr2      | 1.3.0    |
-| collapse    | 2.1.8      | bench      | 1.1.4    |
+| package     | version    | package   | version    |
+|:------------|:-----------|:----------|:-----------|
+| targets     | 1.12.0     | kit       | 0.0.21     |
+| tarchetypes | 0.14.1     | Rfast     | 2.1.5.2    |
+| crew        | 1.3.3      | Rfast2    | 0.1.5.6    |
+| mirai       | 2.7.3      | fastverse | 0.3.4      |
+| qs2         | 0.3.1      | fst       | 0.9.8      |
+| mori        | 0.2.2      | stringi   | 1.8.9      |
+| zap         | 0.1.1.9002 | vctrs     | 0.7.3      |
+| nanoparquet | 0.5.2      | purrr     | 1.2.2      |
+| arrow       | 26.0.0     | dplyr     | 1.2.1      |
+| duckdb      | 2.0.0      | curl      | 8.1.0      |
+| duckplyr    | 1.2.2      | httr2     | 1.3.0      |
+| dbplyr      | 2.6.0      | bench     | 1.1.4      |
+| collapse    | 2.1.8      | mizu      | 0.1.1.9000 |
+| data.table  | 1.18.6.1   |           |            |
 
 The Linux container used P3M binaries of the same CRAN versions, except where its rows' `packages` column says otherwise (e.g. qs2 and mirai patch releases).
 
@@ -2031,6 +2033,53 @@ Source: benchmark results `targets_mech/c1_nproc.csv` (Darwin arm64, 12 cores, R
 | 200x20ms | 200 | crew nproc=6 deployment worker | 3.223 | 1574.0 | 0 |
 | 200x20ms | 200 | crew nproc=4, deployment main for tiny targets | 5.244 | 339.7 | 0 |
 | 200x20ms | 200 | crew 1 worker deployment worker | 7.124 | 555.9 | 0 |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20) 35 rows
+</summary>
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| pool_start | 4 | mizu_pool | 0.126 | 1.000 | NA |
+| pool_start | 4 | mirai daemons | 0.361 | 2.865 | NA |
+| pool_start | 4 | parallel PSOCK cluster | 0.145 | 1.151 | NA |
+| map_medium | 240 | lapply (serial) | 1.472 | 3.989 | NA |
+| map_medium | 240 | mizu_map .template | 0.382 | 1.035 | TRUE |
+| map_medium | 240 | mirai_map | 0.384 | 1.041 | TRUE |
+| map_medium | 240 | parLapply (PSOCK, chunked) | 0.369 | 1.000 | TRUE |
+| map_medium | 240 | mclapply (fork) | 0.393 | 1.065 | TRUE |
+| map_skewed | 240 | lapply (serial) | 1.424 | 3.838 | NA |
+| map_skewed | 240 | mizu_map .template | 0.371 | 1.000 | TRUE |
+| map_skewed | 240 | mirai_map | 0.392 | 1.057 | TRUE |
+| map_skewed | 240 | mirai_map over W chunks | 0.975 | 2.628 | TRUE |
+| map_skewed | 240 | parLapply (PSOCK, chunked) | 0.983 | 2.650 | TRUE |
+| map_skewed | 240 | parLapplyLB (PSOCK, load-balanced) | 0.666 | 1.795 | TRUE |
+| map_skewed | 240 | mclapply (fork) | 0.417 | 1.124 | TRUE |
+| map_bigconst | 19 | lapply (serial) | 0.182 | 3.250 | NA |
+| map_bigconst | 19 | mizu_map constant | 0.056 | 1.000 | TRUE |
+| map_bigconst | 19 | mirai_map .args (copy per task) | 0.345 | 6.161 | TRUE |
+| map_bigconst | 19 | mirai everywhere + mirai_map (copy per worker) | 0.136 | 2.429 | TRUE |
+| map_bigconst | 19 | mori::share + mirai_map | 0.057 | 1.018 | TRUE |
+| map_bigconst | 19 | clusterExport + parLapply (copy per worker) | 0.123 | 2.196 | TRUE |
+| map_bigconst | 19 | mclapply (fork) | 0.065 | 1.161 | TRUE |
+| map_tiny | 100000 | lapply (serial) | 0.180 | 3.462 | NA |
+| map_tiny | 100000 | mizu_map .template | 0.052 | 1.000 | TRUE |
+| map_tiny | 100000 | mizu_map list | 0.074 | 1.423 | TRUE |
+| map_tiny | 100000 | mirai_map | 8.438 | 162.300 | TRUE |
+| map_tiny | 100000 | mirai_map over W chunks | 0.066 | 1.269 | TRUE |
+| map_tiny | 100000 | parLapply (PSOCK, chunked) | 0.062 | 1.192 | TRUE |
+| map_tiny | 100000 | mclapply (fork) | 0.092 | 1.769 | TRUE |
+| in_target_main | 500000 | lapply (serial) | 1.019 | 2.168 | NA |
+| in_target_main | 500000 | mizu pool in target | 0.470 | 1.000 | TRUE |
+| in_target_main | 500000 | mirai daemons in target, W chunks | 0.748 | 1.591 | TRUE |
+| in_target_crew_worker | 500000 | lapply (serial) | 1.018 | 2.356 | NA |
+| in_target_crew_worker | 500000 | mizu pool in target | 0.432 | 1.000 | TRUE |
+| in_target_crew_worker | 500000 | mirai daemons in target, W chunks | 0.703 | 1.627 | TRUE |
 
 </details>
 

@@ -59,6 +59,7 @@ Then size workers × threads ≤ allowed cores and workers × peak per worker �
 | Many tiny branches; wall ≫ work | batch (`tar_rep`, `tar_group_count`), fewer bigger branches, `deployment = "main"` | `branching.md` |
 | Adding/removing branches at all | weigh organization and incremental caching first | `branching.md` |
 | Idle cores; wide DAG; speedup bound well above 1 | crew sized by env var; threads in a single bottleneck target | `parallelism.md` |
+| One target is a long R-level loop over independent elements that cannot be vectorized; cores idle | parallel map inside the target: mizu pool or chunked mirai, zero-copy inputs, one task per element only when elements take milliseconds | `parallelism.md` |
 | Parallel run slower than predicted | oversubscription, thread env vars, start-up, dispatch floor | `parallelism.md` |
 | Killed / swapping / OOM; big object × many workers | memory budget, retrieval settings, partial reads, fewer workers for heavy targets | `memory.md` |
 | Big read-only object read by many parallel targets | mori shared formats, or consumers in main | `sharing-mori.md` |

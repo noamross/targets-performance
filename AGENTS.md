@@ -51,6 +51,8 @@ Rscript bench/refresh_outputs.R                  # from the repo root; needs Qua
 
 - zap (coolbutuseless/zap 0d4101d, 0.1.1.9002) fails to build on R 4.6.2 (`Rf_findVar` removed from the R API). A local patched build can go in `bench/.extralib/` (gitignored), which `_common.R` adds to the library path. Storage scripts skip zap and fst when they are missing or fail to load.
 
+- mizu (experimental) is benchmarked at its development version: `pak::pkg_install("shikokuchuo/mizu")` locally, `github::shikokuchuo/mizu` in CI. `targets_mech/c10_mizu.R` skips when it is missing.
+
 ## Don't
 
 - Don't commit anything that names the maintainer's other projects, or code copied from them. Exceptions agreed for `context/`: duckspending example code. Other private material stays in `notes/` (gitignored).

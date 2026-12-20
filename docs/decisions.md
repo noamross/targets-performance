@@ -27,6 +27,7 @@
 | 2026-11-09 | CI matrix sharded by topic (3 shards: `targets_mech`; `vectorize,remote,blas`; `fastfns,storage,startup`) via `run_suite.R topics=`; whole topics per shard because scripts in one topic share result CSVs. Artifacts `bench-<label>-s<k>`; `store` merges shards into one `<label>/` and concatenates run logs; a shard with no selected scripts exits 0 | agreed | user (plan) |
 | 2026-11-09 | rocker containers run with `--shm-size=4g` (Docker default 64 MB `/dev/shm` breaks mori) | agreed | user (plan) |
 | 2026-11-09 | Results site `bench/site/` (Quarto website, ggplot2): status grid, suite time per run, ratio heatmaps per topic, `ci_results.R` flags, versions; built by the `site` job from the bench-results branch and pushed to `gh-pages` | agreed | user |
+| 2026-12-20 | Benchmark mizu (shared-memory pools) for parallel maps inside one target (`bench/targets_mech/c10_mizu.R`), at its GitHub development version, in the CI matrix; advice goes in `parallelism.md` as an option beside chunked mirai, not as a replacement for crew | agreed | user, session 2026-12-20 |
 
 ## Open questions
 

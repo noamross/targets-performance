@@ -28,6 +28,7 @@ concurrency:
 env:
   # bench/rproj.toml [dependencies] without fst (fails to load on macOS) and
   # zap (needs a patched build on R >= 4.6); plus packages used by scripts.
+  # mizu: development version (see docs/decisions.md).
   BENCH_PACKAGES: |
     any::targets
     any::tarchetypes
@@ -35,6 +36,7 @@ env:
     any::mirai
     any::qs2
     any::mori
+    github::shikokuchuo/mizu
     any::Rfast
     any::Rfast2
     any::collapse

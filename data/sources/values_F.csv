@@ -20,3 +20,4 @@ oversub_1thread,1.55,s,local bench/startup/results/oversubscribe.csv,2026-11-03,
 oversub_allcpu,9.46,s,local bench/startup/results/oversubscribe.csv,2026-11-03,6 daemons x 12 threads,capped rerun: 6.1x slower than 1 thread; 4.6x slower than default (replaces 89.2 s uncapped / 2.6x)
 dt_default_threads_local,6,threads,local getDTthreads(),2026-11-03,12 logical CPUs,50% default
 arrow_cpu_count_local,12,threads,local arrow::cpu_count(),2026-11-03,io_thread_count 8,
+mizu_readme_map_speedup,40,x speedup,https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/README.md,2026-12-20,"Parallel map of 2,000 ~10 µs tasks, 4 workers | 5.0 ms | 198 ms | 40x","vendor benchmark against mirai, M4 Pro; dev/bench/mizu-mirai-bench.R"
