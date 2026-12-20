@@ -10,21 +10,23 @@ NULL
 $timeout
 [1] FALSE
 
-         name seconds     bytes
-1        base   1.791  52725748
-2        noop   0.000        47
-3      sav_qs   0.000  52725748
-4     sav_qs4   0.000  52725748
-5  sav_qs4_l1   0.000  58940028
-6     sav_rds   0.000  61305780
-7      sav_np   0.000  90195339
-8  sav_fmt_np   0.000 181576291
-9        d_qs   0.000        49
-10      d_qs4   0.000        49
-11   d_qs4_l1   0.000        49
-12      d_rds   0.000        49
-13       d_np   0.000        49
-14   d_fmt_np   0.000        49
+          name seconds     bytes
+1         base   1.839  52725748
+2         noop   0.000        47
+3       sav_qs   0.000  52725748
+4      sav_qs4   0.001  52725748
+5   sav_qs4_l1   0.000  58940028
+6      sav_rds   0.001  61305780
+7       sav_np   0.000  90195339
+8   sav_fmt_np   0.001 181576291
+9  sav_fmt_rws   0.000   7864775
+10        d_qs   0.000        49
+11       d_qs4   0.000        49
+12    d_qs4_l1   0.000        49
+13       d_rds   0.000        49
+14        d_np   0.000        49
+15    d_fmt_np   0.000        49
+16   d_fmt_rws   0.000        49
                                                                                                                                                                                                                                                                                       format
 1                                                                                                                                                                                                                                                                                         qs
 2                                                                                                                                                                                                                                                                                        rds
@@ -34,43 +36,51 @@ $timeout
 6                                                                                                                                                                                                                                                                                        rds
 7  format_custom&read=dGFyY2hldHlwZXM6OnRhcl9uYW5vcGFycXVldF9yZWFkKHBhdGgsICJ0YmwiKQ&write=dGFyY2hldHlwZXM6OnRhcl9uYW5vcGFycXVldF93cml0ZShvYmplY3QsIHBhdGgsICJzbmFwcHkiKQ&marshal=&unmarshal=&convert=dGFyY2hldHlwZXM6OnRhcl9uYW5vcGFycXVldF9jb252ZXJ0KG9iamVjdCwgInRibCIp&copy=&repository=
 8     format_custom&read=dGFyY2hldHlwZXM6OnRhcl9uYW5vcGFycXVldF9yZWFkKHBhdGgsICJ0YmwiKQ&write=dGFyY2hldHlwZXM6OnRhcl9uYW5vcGFycXVldF93cml0ZShvYmplY3QsIHBhdGgsICJ6c3RkIik&marshal=&unmarshal=&convert=dGFyY2hldHlwZXM6OnRhcl9uYW5vcGFycXVldF9jb252ZXJ0KG9iamVjdCwgInRibCIp&copy=&repository=
-9                                                                                                                                                                                                                                                                                        rds
+9                                                                                                                                                  format_custom&read=cndzOjpyd3NfcmVhZChwYXRoKQ&write=cndzOjpyd3Nfd3JpdGUob2JqZWN0LCBwYXRoKQ&marshal=&unmarshal=&convert=&copy=&repository=
 10                                                                                                                                                                                                                                                                                       rds
 11                                                                                                                                                                                                                                                                                       rds
 12                                                                                                                                                                                                                                                                                       rds
 13                                                                                                                                                                                                                                                                                       rds
 14                                                                                                                                                                                                                                                                                       rds
-      base       noop     sav_qs    sav_qs4 sav_qs4_l1    sav_rds     sav_np 
-     2.876      0.036      1.224      0.805      0.727      5.593      1.113 
-sav_fmt_np       d_qs      d_qs4   d_qs4_l1      d_rds       d_np   d_fmt_np 
-     0.606      0.440      0.345      0.350      1.063      0.619      0.544 
-    qs    qs4 qs4_l1    rds     np fmt_np 
- 0.401  0.399  0.401  1.024  0.583  0.514 
-     topic            task     n     method seconds_meta bytes_meta
-1  storage b_targets_store 2e+05       noop            0         47
-2  storage b_targets_store 2e+05     sav_qs            0   52725748
-3  storage b_targets_store 2e+05    sav_qs4            0   52725748
-4  storage b_targets_store 2e+05 sav_qs4_l1            0   58940028
-5  storage b_targets_store 2e+05    sav_rds            0   61305780
-6  storage b_targets_store 2e+05     sav_np            0   90195339
-7  storage b_targets_store 2e+05 sav_fmt_np            0  181576291
-8  storage b_targets_store 2e+05       d_qs            0         49
-9  storage b_targets_store 2e+05      d_qs4            0         49
-10 storage b_targets_store 2e+05   d_qs4_l1            0         49
-11 storage b_targets_store 2e+05      d_rds            0         49
-12 storage b_targets_store 2e+05       d_np            0         49
-13 storage b_targets_store 2e+05   d_fmt_np            0         49
+15                                                                                                                                                                                                                                                                                       rds
+16                                                                                                                                                                                                                                                                                       rds
+       base        noop      sav_qs     sav_qs4  sav_qs4_l1     sav_rds 
+      3.032       0.039       1.324       0.826       0.742       6.193 
+     sav_np  sav_fmt_np sav_fmt_rws        d_qs       d_qs4    d_qs4_l1 
+      1.075       0.612       0.571       0.457       0.364       0.370 
+      d_rds        d_np    d_fmt_np   d_fmt_rws 
+      1.017       0.623       0.563       0.115 
+     qs     qs4  qs4_l1     rds      np  fmt_np fmt_rws 
+  0.409   0.410   0.408   0.972   0.589   0.519   0.071 
+     topic            task     n      method seconds_meta bytes_meta
+1  storage b_targets_store 2e+05        noop        0.000         47
+2  storage b_targets_store 2e+05      sav_qs        0.000   52725748
+3  storage b_targets_store 2e+05     sav_qs4        0.001   52725748
+4  storage b_targets_store 2e+05  sav_qs4_l1        0.000   58940028
+5  storage b_targets_store 2e+05     sav_rds        0.001   61305780
+6  storage b_targets_store 2e+05      sav_np        0.000   90195339
+7  storage b_targets_store 2e+05  sav_fmt_np        0.001  181576291
+8  storage b_targets_store 2e+05 sav_fmt_rws        0.000    7864775
+9  storage b_targets_store 2e+05        d_qs        0.000         49
+10 storage b_targets_store 2e+05       d_qs4        0.000         49
+11 storage b_targets_store 2e+05    d_qs4_l1        0.000         49
+12 storage b_targets_store 2e+05       d_rds        0.000         49
+13 storage b_targets_store 2e+05        d_np        0.000         49
+14 storage b_targets_store 2e+05    d_fmt_np        0.000         49
+15 storage b_targets_store 2e+05   d_fmt_rws        0.000         49
    wall_tar_make_s tar_read_s
-1            0.036         NA
-2            1.224      0.401
-3            0.805      0.399
-4            0.727      0.401
-5            5.593      1.024
-6            1.113      0.583
-7            0.606      0.514
-8            0.440         NA
-9            0.345         NA
-10           0.350         NA
-11           1.063         NA
-12           0.619         NA
-13           0.544         NA
+1            0.039         NA
+2            1.324      0.409
+3            0.826      0.410
+4            0.742      0.408
+5            6.193      0.972
+6            1.075      0.589
+7            0.612      0.519
+8            0.571      0.071
+9            0.457         NA
+10           0.364         NA
+11           0.370         NA
+12           1.017         NA
+13           0.623         NA
+14           0.563         NA
+15           0.115         NA

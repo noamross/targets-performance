@@ -1,22 +1,22 @@
 ! Project is not synced. Run: rig proj sync
 n 10000 mean nchar 1654.902 
                                        task     n          method  median_s
- G1 fixed prefilter, rare literal (hit ~1%) 10000      regex_only 1.1527210
- G1 fixed prefilter, rare literal (hit ~1%) 10000 fixed_prefilter 0.0725025
+ G1 fixed prefilter, rare literal (hit ~1%) 10000      regex_only 0.9065001
+ G1 fixed prefilter, rare literal (hit ~1%) 10000 fixed_prefilter 0.0754144
  ratio_to_fastest identical_to_ref
-         15.89905             TRUE
+         12.02025             TRUE
           1.00000             TRUE
                                              task     n          method
  G1 fixed prefilter, common literal (hit ~50-90%) 10000      regex_only
  G1 fixed prefilter, common literal (hit ~50-90%) 10000 fixed_prefilter
  median_s ratio_to_fastest identical_to_ref
- 1.732508         1.031366             TRUE
- 1.679819         1.000000             TRUE
+ 1.314343         1.000000             TRUE
+ 1.328707         1.010928             TRUE
                                      task     n     method  median_s
- G2 windowed regex anchored on rare token 10000 full_regex 1.1687305
- G2 windowed regex anchored on rare token 10000   windowed 0.1186174
+ G2 windowed regex anchored on rare token 10000 full_regex 0.9005672
+ G2 windowed regex anchored on rare token 10000   windowed 0.1036658
  ratio_to_fastest identical_to_ref
-         9.852943             TRUE
+         8.687216             TRUE
          1.000000             TRUE
 G4 mismatch cells (doc x term) vs fixed ci: stri_tolower 9971 base tolower 194 regex ci 0 of 900000 
 ASCII-only docs: 22 mismatch there (stri_tolower): 0 
@@ -27,7 +27,7 @@ terms with mismatch: σaσ
  G4 lowercase once vs case_insensitive per term 10000
  G4 lowercase once vs case_insensitive per term 10000
                       method  median_s ratio_to_fastest identical_to_ref
-      fixed_case_insensitive 8.3766847        28.853003             TRUE
-              lowercase_once 0.2903228         1.000000            FALSE
- lowercase_once_base_tolower 0.5158480         1.776808            FALSE
-      regex_case_insensitive 5.4760077        18.861790             TRUE
+      fixed_case_insensitive 7.1578095        27.296442             TRUE
+              lowercase_once 0.2622250         1.000000            FALSE
+ lowercase_once_base_tolower 0.5335582         2.034734            FALSE
+      regex_case_insensitive 4.5986944        17.537208             TRUE

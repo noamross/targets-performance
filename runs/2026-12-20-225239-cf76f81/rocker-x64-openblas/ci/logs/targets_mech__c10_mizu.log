@@ -1,0 +1,108 @@
+ task                  n      method                                        
+ pool_start                 4 mizu_pool                                     
+ pool_start                 4 mirai daemons                                 
+ pool_start                 4 parallel PSOCK cluster                        
+ map_medium               240 lapply (serial)                               
+ map_medium               240 mizu_map .template                            
+ map_medium               240 mirai_map                                     
+ map_medium               240 parLapply (PSOCK, chunked)                    
+ map_medium               240 mclapply (fork)                               
+ map_skewed               240 lapply (serial)                               
+ map_skewed               240 mizu_map .template                            
+ map_skewed               240 mirai_map                                     
+ map_skewed               240 mirai_map over W chunks                       
+ map_skewed               240 parLapply (PSOCK, chunked)                    
+ map_skewed               240 parLapplyLB (PSOCK, load-balanced)            
+ map_skewed               240 mclapply (fork)                               
+ map_bigconst              19 lapply (serial)                               
+ map_bigconst              19 mizu_map constant                             
+ map_bigconst              19 mirai_map .args (copy per task)               
+ map_bigconst              19 mirai everywhere + mirai_map (copy per worker)
+ map_bigconst              19 mori::share + mirai_map                       
+ map_bigconst              19 clusterExport + parLapply (copy per worker)   
+ map_bigconst              19 mclapply (fork)                               
+ map_tiny              100000 lapply (serial)                               
+ map_tiny              100000 mizu_map .template                            
+ map_tiny              100000 mizu_map list                                 
+ map_tiny              100000 mirai_map                                     
+ map_tiny              100000 mirai_map over W chunks                       
+ map_tiny              100000 parLapply (PSOCK, chunked)                    
+ map_tiny              100000 mclapply (fork)                               
+ in_target_main        500000 lapply (serial)                               
+ in_target_main        500000 mizu pool in target                           
+ in_target_main        500000 mirai daemons in target, W chunks             
+ in_target_crew_worker 500000 lapply (serial)                               
+ in_target_crew_worker 500000 mizu pool in target                           
+ in_target_crew_worker 500000 mirai daemons in target, W chunks             
+ median_s ratio_to_fastest identical_to_ref
+  0.367    1.000000          NA            
+  0.684    1.863760          NA            
+  0.374    1.019074          NA            
+  3.423    2.395381          NA            
+  1.429    1.000000        TRUE            
+  1.535    1.074178        TRUE            
+  1.501    1.050385        TRUE            
+  1.588    1.111267        TRUE            
+  3.423    2.349348          NA            
+  1.457    1.000000        TRUE            
+  1.525    1.046671        TRUE            
+  2.362    1.621139        TRUE            
+  2.421    1.661633        TRUE            
+  1.839    1.262183        TRUE            
+  1.622    1.113246        TRUE            
+  0.489    2.004098          NA            
+  0.244    1.000000        TRUE            
+  0.593    2.430328        TRUE            
+  0.362    1.483607        TRUE            
+  0.270    1.106557        TRUE            
+  0.410    1.680328        TRUE            
+  0.247    1.012295        TRUE            
+  0.434    2.225641          NA            
+  0.195    1.000000        TRUE            
+  0.230    1.179487        TRUE            
+ 16.404   84.123077        TRUE            
+  0.232    1.189744        TRUE            
+  0.286    1.466667        TRUE            
+  0.371    1.902564        TRUE            
+  2.425    1.581866          NA            
+  1.533    1.000000        TRUE            
+  1.912    1.247228        TRUE            
+  2.563    1.648232          NA            
+  1.555    1.000000        TRUE            
+  1.899    1.221222        TRUE            
+ notes                                                                                        
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+                                                                                              
+                                                                                              
+                                                                                              
+ 1 repetition (slow); others 5                                                                
+                                                                                              
+                                                                                              
+                                                                                              
+ target seconds from tar_meta                                                                 
+ target seconds from tar_meta; includes starting and stopping the inner pool                  
+ target seconds from tar_meta; includes starting and stopping the inner pool                  
+ target seconds from tar_meta                                                                 
+ target seconds from tar_meta; includes starting and stopping the inner pool                  
+ target seconds from tar_meta; includes starting and stopping the inner pool                  

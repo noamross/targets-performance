@@ -39,50 +39,50 @@ c: nproc=3 qs2 big, retrieval=none, qs_read whole then subset
 22 d_file_target_300MB_uptodate 300
 23                  t_store_arg   5
                                                                method wall_s
-1                                path via tar_path_target(big) symbol  0.779
-2                                                      if (FALSE) big  0.793
-3                                        tar_target_raw(deps = 'big')  0.801
+1                                path via tar_path_target(big) symbol  1.026
+2                                                      if (FALSE) big  1.006
+3                                        tar_target_raw(deps = 'big')  1.026
 4                                tar_read(big) in command (loads all)     NA
 5                                       path string only (undeclared)     NA
-6           normal retrieval, then subset 2 cols (nanoparquet format)  1.560
-7                      retrieval none + nanoparquet col_select 2 cols  1.257
-8                   retrieval none + arrow open_dataset select 2 cols  1.373
-9                             retrieval none + duckdb sum(x1),sum(x2)  1.004
-10                  normal retrieval, then filter x1 < 0.01 (1% rows)  1.577
-11                            retrieval none + arrow filter x1 < 0.01  1.236
-12                           retrieval none + duckdb filter x1 < 0.01  0.968
-13                       qs2 format big: normal retrieval then subset  1.773
-14    qs2 format big: retrieval none + qs2::qs_read whole then subset  1.848
-15                                    nproc=3 normal retrieval=worker  3.383
-16                nproc=3 normal retrieval=main (big shipped by main)  5.253
-17      nproc=3 retrieval=none storage=worker, nanoparquet col_select  3.231
-18        nproc=3 retrieval=none storage=main, nanoparquet col_select  3.211
-19         nproc=3 qs2 big, retrieval=none, qs_read whole then subset  3.654
-20  format = file parquet target; consumer reads path with col_select  1.293
-21                     format = file: up-to-date make (rehashes file)  0.787
-22         format parquet (nanoparquet) store target: up-to-date make  0.705
-23 tar_make(store = 'alt_store'): tar_path_target(big) inside command  0.742
+6           normal retrieval, then subset 2 cols (nanoparquet format)  1.819
+7                      retrieval none + nanoparquet col_select 2 cols  1.437
+8                   retrieval none + arrow open_dataset select 2 cols  1.672
+9                             retrieval none + duckdb sum(x1),sum(x2)  1.223
+10                  normal retrieval, then filter x1 < 0.01 (1% rows)  1.776
+11                            retrieval none + arrow filter x1 < 0.01  1.526
+12                           retrieval none + duckdb filter x1 < 0.01  1.249
+13                       qs2 format big: normal retrieval then subset  2.060
+14    qs2 format big: retrieval none + qs2::qs_read whole then subset  2.083
+15                                    nproc=3 normal retrieval=worker  4.116
+16                nproc=3 normal retrieval=main (big shipped by main)  6.433
+17      nproc=3 retrieval=none storage=worker, nanoparquet col_select  3.702
+18        nproc=3 retrieval=none storage=main, nanoparquet col_select  3.622
+19         nproc=3 qs2 big, retrieval=none, qs_read whole then subset  4.375
+20  format = file parquet target; consumer reads path with col_select  1.435
+21                     format = file: up-to-date make (rehashes file)  0.941
+22         format parquet (nanoparquet) store target: up-to-date make  0.917
+23 tar_make(store = 'alt_store'): tar_path_target(big) inside command  1.017
    sum_meta_s loads load_s peak_rss_mb sys_peak_mb
-1       0.016     0      0    285.8047    77.78906
-2       0.016     0      0    287.2344   226.06250
-3       0.016     0      0    283.1680   177.21094
+1       0.021     0      0    286.9766    109.5273
+2       0.022     0      0    287.6211    291.2305
+3       0.021     0      0    267.7148    151.7109
 4          NA    NA     NA          NA          NA
 5          NA    NA     NA          NA          NA
-6       1.000     0      0    555.4531  1096.13281
-7       1.418     0      0    383.2539   896.52344
-8       1.499     0      0    576.6797   637.05078
-9       1.090     0      0    384.9844   808.21875
-10      1.014     0      0    554.6133   724.50391
-11      1.249     0      0    806.6719   800.42578
-12      1.073     0      0    388.2578   678.72266
-13      1.028     0      0    614.7266   795.64844
-14      1.940     0      0    551.5977   613.42188
-15      1.360     0      0   1624.4688  1239.93750
-16      1.493     0      0   3481.5508  2580.38281
-17      3.226     0      0   1000.2773   646.08984
-18      3.182     0      0   1018.6797   778.61719
-19      4.510     0      0   1392.9844   743.80469
-20      2.487     0      0    282.1016   487.25391
-21      2.106     0      0    965.6133   669.39844
-22      0.844     0      0    964.8945   797.69141
-23      0.009     0      0    264.7734    94.35938
+6       1.156     0      0    559.0508    662.2148
+7       1.511     0      0    383.4102    849.3633
+8       1.754     0      0    572.8008    622.3281
+9       1.285     0      0    386.1914    799.6289
+10      1.152     0      0    569.4102    614.7852
+11      1.530     0      0    838.6484    734.1797
+12      1.296     0      0    390.8203    931.4570
+13      1.163     0      0    615.4766    832.4727
+14      2.180     0      0    558.3438    758.0391
+15      1.447     0      0   1724.1914   1206.3398
+16      1.853     0      0   3416.9414   2960.8320
+17      3.179     0      0   1000.1875    447.7617
+18      3.195     0      0    893.0820    796.3203
+19      5.555     0      0   1446.7773    898.1641
+20      3.050     0      0    321.8516    589.1836
+21      2.781     0      0    965.7539    794.2500
+22      1.041     0      0    965.2344    656.6133
+23      0.015     0      0    263.5195    140.9961

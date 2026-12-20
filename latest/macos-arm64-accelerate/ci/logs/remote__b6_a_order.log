@@ -2,34 +2,34 @@ fact: 224.1 Mb
 [1] 0
 a1_mutate_filter rows=100095 same: dplyr_bad,dplyr_good,dt_bad,dt_good,duckplyr_bad,duckplyr_good,dbplyr_bad,dbplyr_good | DIFF/FAIL: 
     dplyr_bad    dplyr_good        dt_bad       dt_good  duckplyr_bad 
-        0.903         0.060         0.840         0.055         0.036 
+        0.956         0.067         0.984         0.082         0.067 
 duckplyr_good    dbplyr_bad   dbplyr_good 
-        0.035         0.087         0.087 
+        0.046         0.125         0.102 
 a2a_join_filter_fact rows=20038 same: dplyr_bad,dplyr_good,dt_bad,dt_good,duckplyr_bad,duckplyr_good,dbplyr_bad,dbplyr_good | DIFF/FAIL: 
     dplyr_bad    dplyr_good        dt_bad       dt_good  duckplyr_bad 
-        0.128         0.014         0.148         0.008         0.017 
+        0.138         0.016         0.206         0.009         0.022 
 duckplyr_good    dbplyr_bad   dbplyr_good 
-        0.019         0.039         0.041 
+        0.024         0.075         0.063 
 a2b_join_filter_dim rows=100051 same: dplyr_bad,dplyr_good,dplyr_semi,dt_bad,dt_good,duckplyr_bad,duckplyr_good,dbplyr_bad,dbplyr_good | DIFF/FAIL: 
     dplyr_bad    dplyr_good    dplyr_semi        dt_bad       dt_good 
-        0.121         0.035         0.034         0.179         0.030 
+        0.161         0.049         0.041         0.246         0.037 
  duckplyr_bad duckplyr_good    dbplyr_bad   dbplyr_good 
-        0.022         0.022         0.050         0.046 
+        0.026         0.023         0.053         0.058 
 a2c_join_agg rows=1000 same: dplyr_bad,dplyr_good,dt_bad,dt_good,duckplyr_bad,duckplyr_good,dbplyr_bad,dbplyr_good | DIFF/FAIL: 
     dplyr_bad    dplyr_good        dt_bad       dt_good  duckplyr_bad 
-        0.130         0.033         0.205         0.037         0.028 
+        0.193         0.040         0.263         0.046         0.041 
 duckplyr_good    dbplyr_bad   dbplyr_good 
-        0.020         0.037         0.035 
+        0.029         0.055         0.046 
 a3a_arrange_early rows=100095 same: dplyr_bad,dplyr_good,dt_bad,dt_good,duckplyr_bad,duckplyr_good,dbplyr_bad,dbplyr_good | DIFF/FAIL: 
     dplyr_bad    dplyr_good        dt_bad       dt_good  duckplyr_bad 
-        0.246         0.073         0.247         0.060         0.057 
+        0.321         0.088         0.297         0.067         0.089 
 duckplyr_good    dbplyr_bad   dbplyr_good 
-        0.041         0.056         0.056 
+        0.062         0.075         0.080 
 a3b_distinct_first rows=20000 same: dplyr_bad,dplyr_good,dt_bad,dt_good,duckplyr_bad,duckplyr_good,dbplyr_bad,dbplyr_good | DIFF/FAIL: 
     dplyr_bad    dplyr_good        dt_bad       dt_good  duckplyr_bad 
-        0.404         0.015         0.469         0.047         0.137 
+        0.512         0.022         0.529         0.059         0.195 
 duckplyr_good    dbplyr_bad   dbplyr_good 
-        0.034         0.151         0.051 
+        0.051         0.203         0.075 
 Warning message:
 Missing values are always removed in SQL aggregation functions.
 Use `na.rm = TRUE` to silence this warning
