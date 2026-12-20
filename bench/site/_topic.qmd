@@ -1,0 +1,50 @@
+```{r}
+source("_data.R")
+res <- read_results()
+res <- res[res$dir == topic_dir, ]
+about <- topics$about[topics$dir == topic_dir]
+```
+
+`r about`
+
+**How to read the charts.** Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method's time divided by the fastest method's time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds. `r src`
+
+```{r}
+#| output: asis
+dir.create("figures", showWarnings = FALSE)
+if (!nrow(res)) cat("No results stored for this topic yet.\n")
+for (f in sort(unique(res$file))) {
+  d <- res[res$file == f, ]
+  info <- file_info(f)
+  cat("\n\n## ", info$title, "\n\n", sep = "")
+  esc <- \(x) gsub("([<>*_])", "\\\\\\1", x)  # descriptions are plain text
+  if (nzchar(info$compares)) cat(esc(info$compares), "\n\n")
+  if (nzchar(info$read_as)) cat(esc(info$read_as), "\n\n")
+  np <- length(unique(d$label))
+  cat(sprintf("%s on %d platform%s. Results file `%s`%s.\n\n",
+              if (d$measure[1] == "wall_s") "Time is the wall time of one `tar_make()`" else "Time is the median of repeated runs",
+              np, if (np == 1) "" else "s", f,
+              if (nzchar(ref_link(info$reference))) paste0("; advice drawn from it is in ", ref_link(info$reference)) else ""))
+  platform_mode <- by_platform(f)
+  tab <- if (platform_mode) platform_table(d) else summary_table(d)
+  cat(if (platform_mode) "Fastest and slowest platform per task:\n\n" else
+    "Fastest method per task, with the median time of the next fastest and the slowest relative to it:\n\n")
+  print(knitr::kable(tab, row.names = FALSE))
+  cat("\n\n")
+  tasks <- unique(d$task)
+  groups <- split(tasks, ceiling(seq_along(tasks) / 8))
+  for (g in seq_along(groups)) {
+    dg <- d[d$task %in% groups[[g]], ]
+    png <- file.path("figures", sprintf("%s-%d.png", sub("\\.csv$", "", gsub("/", "-", f)), g))
+    if (platform_mode) {
+      ggsave(png, plot_platforms(dg), width = 10, height = 1 + ceiling(length(groups[[g]]) / 2) * (0.7 + 0.2 * nrow(unique(dg[, c("label", "method")]))), dpi = 120, limitsize = FALSE)
+      alt <- sprintf("Seconds per platform for %d tasks from %s", length(groups[[g]]), f)
+    } else {
+      ggsave(png, plot_methods(dg), width = 10, height = plot_height(dg), dpi = 120, limitsize = FALSE)
+      alt <- sprintf("Dot plots of method time relative to the fastest method, by platform, for %d tasks from %s", length(groups[[g]]), f)
+    }
+    cat(sprintf("![%s%s. %s](%s){fig-alt=\"%s\"}\n\n", info$title,
+                if (length(groups) > 1) sprintf(", part %d of %d", g, length(groups)) else "", src, png, alt))
+  }
+}
+```

@@ -171,6 +171,7 @@ jobs:
           Rscript ../skills/targets-performance/scripts/machine_profile.R | tee ci/machine_profile.txt
           Rscript write_tested_versions.R out=ci/versions.csv
       - name: Clear committed results
+        id: clear
         # Results files key rows without the machine; start empty so the
         # artifact holds only this runner's rows.
         run: find bench -path '*/results/*' -type f -delete
@@ -181,7 +182,9 @@ jobs:
           TOPICS: ${{ matrix.shard.topics }}
         run: Rscript run_suite.R ci=TRUE timeout_min=30 "topics=$TOPICS" ${SCRIPTS:+scripts=$SCRIPTS}
       - uses: actions/upload-artifact@v4
-        if: always()
+        # Not when setup failed before the clear step: the committed results
+        # would be stored under this runner's label.
+        if: always() && steps.clear.outcome == 'success'
         with:
           name: bench-${{ matrix.label }}-s${{ matrix.shard.id }}
           path: |

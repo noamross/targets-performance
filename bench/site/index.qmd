@@ -1,89 +1,53 @@
 ---
-title: "Run status"
+title: "Benchmark results"
 ---
 
 ```{r}
 source("_data.R")
-logs <- do.call(rbind, lapply(labels, \(l) read_runlog(file.path(br, "latest", l), l)))
-logs$result <- status_name(logs$status, logs$killed)
-status_height <- max(4, 0.22 * length(unique(logs$script)) + 1.5)
-cap_status <- paste("Exit status of each benchmark script in the latest full run per platform. Skipped = machine below the script's min_cores / min_ram_gb, or unix-only on Windows.", src)
-cap_hist <- paste0("Sum of script wall times (minutes) per platform and run, full and partial runs. Source: bench-results branch, runs/ and index.csv; latest run ", max(index$date), ".")
+res <- read_results()
+n_files <- tapply(res$file, res$dir, \(f) length(unique(f)))
+n_tasks <- tapply(paste(res$file, res$task), res$dir, \(t) length(unique(t)))
 ```
 
-Weekly CI runs of the benchmark suite (`bench/suite.csv`, `ci == TRUE`) on each platform, from the [targets-performance](https://github.com/noamross/targets-performance) repository. `r src`
+These pages show how fast alternative ways of doing the same job in R are, measured on `r length(labels)` platforms (Linux, macOS and Windows; x64 and arm64; several BLAS libraries; R release and devel). They are the evidence behind the [targets-performance](https://github.com/noamross/targets-performance) skill for speeding up {targets} pipelines. The suite reruns weekly when a package version changes. `r src`
 
-## Latest status per script and platform
-
-```{r}
-#| fig-height: !expr status_height
-#| fig-width: 10
-#| fig-cap: !expr cap_status
-cols <- c("ok" = "#3b8a4a", "skipped" = "#b8b8b8", "killed: memory" = "#d08a1e",
-          "killed: timeout" = "#8e5ac8", "failed" = "#c23b3b")
-ggplot(logs, aes(label, script, fill = result)) +
-  geom_tile(colour = "white") +
-  scale_fill_manual(values = cols, drop = FALSE) +
-  labs(x = NULL, y = NULL, fill = NULL) +
-  theme_minimal() +
-  theme(axis.text.x = element_text(angle = 30, hjust = 1), legend.position = "top")
-```
+## What is compared
 
 ```{r}
 #| output: asis
-bad <- logs[!logs$result %in% c("ok", "skipped"), c("label", "script", "result", "peak_mb", "cap_mb")]
-if (nrow(bad)) {
-  cat("Failed or killed (logs: `latest/<label>/ci/logs/` on the bench-results branch):\n\n")
-  print(knitr::kable(bad, row.names = FALSE))
-} else {
-  cat("Every script that ran passed.\n")
-}
+tp <- topics[topics$dir %in% names(n_files), ]
+print(knitr::kable(data.frame(
+  Topic = sprintf("[%s](%s.qmd)", tp$title, tp$dir),
+  `What it compares` = tp$about,
+  Benchmarks = as.integer(n_files[tp$dir]),
+  Tasks = as.integer(n_tasks[tp$dir]),
+  check.names = FALSE), row.names = FALSE))
 ```
 
-## Suite time per run
+A *task* is one job on one data shape (for example a grouped mean over a million rows). A *method* is one way to do it (for example `dplyr`, `data.table` or `collapse`). Every method's output is checked against a reference before it is timed.
+
+## How to read the results
+
+Runners are shared virtual machines of different speeds, so the pages compare **ratios**, not seconds: each method's time divided by the fastest method's time for the same task on the same platform. 1x is the fastest; 10x took ten times as long. A method that is fastest on every platform is a safe choice; a method whose rank changes between platforms is not.
+
+## Largest gaps between methods
+
+The tasks where the choice of method matters most: the slowest method's median time across platforms, relative to the fastest.
 
 ```{r}
-#| fig-height: 4
-#| fig-width: 10
-#| fig-cap: !expr cap_hist
-hist <- do.call(rbind, lapply(seq_len(nrow(index)), function(i) {
-  d <- read_runlog(file.path(br, "runs", index$run[i], index$label[i]), index$label[i])
-  if (is.null(d)) return(NULL)
-  data.frame(run = index$run[i], date = as.Date(index$date[i]), label = index$label[i],
-             scope = index$scope[i], minutes = sum(d$seconds, na.rm = TRUE) / 60)
+#| output: asis
+multi <- res[!res$file %in% Filter(by_platform, unique(res$file)), ]
+st <- do.call(rbind, lapply(split(multi, multi$file), \(d) cbind(file = d$file[1], method_stats(d))))
+gap <- do.call(rbind, lapply(split(st, paste(st$file, st$task)), function(s) {
+  s <- s[order(s$ratio, -s$wins), ]
+  data.frame(dir = sub("/.*", "", s$file[1]), Task = s$task[1], Fastest = s$method[1],
+             Slowest = s$method[nrow(s)], gap = s$ratio[nrow(s)])
 }))
-ggplot(hist, aes(date, minutes, colour = label, shape = scope)) +
-  geom_point(size = 2.5) +
-  geom_line(data = hist[hist$scope == "full", ]) +
-  labs(x = "Run date", y = "Suite minutes", colour = NULL, shape = NULL) +
-  theme_minimal()
+gap <- gap[order(-gap$gap), ][seq_len(min(15, nrow(gap))), ]
+print(knitr::kable(data.frame(
+  Topic = sprintf("[%s](%s.qmd)", topics$title[match(gap$dir, topics$dir)], gap$dir),
+  Task = gap$Task, Fastest = gap$Fastest, Slowest = gap$Slowest, `Slowest / fastest` = fmt_x(gap$gap),
+  check.names = FALSE), row.names = FALSE, align = "lllll"))
 ```
 
-## Changes since the previous run
-
-```{r}
-#| output: asis
-ff <- Sys.getenv("CI_FLAGS")
-if (nzchar(ff) && file.exists(ff)) {
-  flags <- utils::read.csv(ff, stringsAsFactors = FALSE)
-  if (nrow(flags)) {
-    cat("From `bench/ci_results.R`: timings that moved by more than its threshold, changed fastest methods, and failed scripts.\n\n")
-    print(knitr::kable(flags, row.names = FALSE))
-  } else {
-    cat("No flagged changes.\n")
-  }
-} else {
-  cat("Flags not available for this build.\n")
-}
-```
-
-## Package versions tested
-
-```{r}
-#| output: asis
-vf <- file.path(br, "latest", "versions.csv")
-if (file.exists(vf)) {
-  v <- utils::read.csv(vf, stringsAsFactors = FALSE)
-  print(knitr::kable(v, row.names = FALSE))
-}
-```
+Whether every script ran on every platform, and what changed since the previous run, is on the [run status](status.qmd) page.
