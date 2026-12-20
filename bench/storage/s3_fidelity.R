@@ -21,10 +21,12 @@ fmts <- list(
   qs2 = list(w = \(x, p) qs2::qs_save(x, p), r = qs2::qs_read),
   qd = list(w = \(x, p) qs2::qd_save(x, p, warn_unsupported_types = FALSE), r = qs2::qd_read),
   zap = list(w = \(x, p) zap::zap_write(x, p), r = \(p) zap::zap_read(p)),
+  rws = list(w = \(x, p) rws::rws_write(x, p), r = \(p) rws::rws_read(p)),
   nanoparquet = list(w = \(x, p) nanoparquet::write_parquet(x, p), r = nanoparquet::read_parquet),
   arrow = list(w = \(x, p) arrow::write_parquet(x, p), r = arrow::read_parquet),
   duckdb = list(w = \(x, p) duck_write(x, p), r = duck_read))
 if (!"zap" %in% STORAGE_PKGS) fmts$zap <- NULL
+if (!"rws" %in% STORAGE_PKGS) fmts$rws <- NULL
 rows <- list()
 for (on in names(objs)) for (fn in names(fmts)) {
   p <- file.path(SCRATCH, "fid.bin"); x <- objs[[on]]

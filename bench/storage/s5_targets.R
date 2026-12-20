@@ -3,7 +3,8 @@ if (!fits(160, 6)) { message("skipping s5: memory budget too small"); quit(save 
 S5 <- file.path(SCRATCH, "s5"); unlink(S5, recursive = TRUE); dir.create(S5)
 MT <- bench_cores() >= 4  # the 4-thread qs variants need 4 cores
 if (!MT) message("skipping sav_qs4 variants: fewer than 4 cores")
-VARS <- c("qs", if (MT) c("qs4", "qs4_l1"), "rds", "np", "fmt_np")
+RWS <- requireNamespace("rws", quietly = TRUE)
+VARS <- c("qs", if (MT) c("qs4", "qs4_l1"), "rds", "np", "fmt_np", if (RWS) "fmt_rws")
 mk_src <- paste(c("library(targets); library(tarchetypes)",
   paste("make_b <-", paste(deparse(make_b), collapse = "\n")),
   'tar_option_set(packages = c("tibble"))',
@@ -17,6 +18,7 @@ mk_src <- paste(c("library(targets); library(tarchetypes)",
   "  tar_nanoparquet(sav_np, identity(base)),",
   "  tar_target(sav_fmt_np, identity(base), format = tar_format_nanoparquet(compression = 'zstd')),",
   paste0("  tar_target(d_qs, nrow(sav_qs)), ", if (MT) "tar_target(d_qs4, nrow(sav_qs4)), tar_target(d_qs4_l1, nrow(sav_qs4_l1)), ", "tar_target(d_rds, nrow(sav_rds)),"),
+  if (RWS) "  tar_target(sav_fmt_rws, identity(base), format = tar_format(read = function(path) rws::rws_read(path), write = function(object, path) rws::rws_write(object, path))), tar_target(d_fmt_rws, nrow(sav_fmt_rws)),",
   "  tar_target(d_np, nrow(sav_np)), tar_target(d_fmt_np, nrow(sav_fmt_np))",
   ")"), collapse = "\n")
 writeLines(mk_src, file.path(S5, "_targets.R"))

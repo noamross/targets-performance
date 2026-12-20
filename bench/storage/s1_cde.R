@@ -1,5 +1,5 @@
 source("storage/_storage.R")
-core <- c("rds_gzip", "rds_none", "qs2_t1", "qs2_t4", "qs2_t1_l1", "qs2_t4_l1", "qd_t1", "qd_t4", "zap")
+core <- c("rds_gzip", "rds_none", "qs2_t1", "qs2_t4", "qs2_t1_l1", "qs2_t4_l1", "qd_t1", "qd_t4", "zap", "rws", "rws_fast", "rws_compact", "rws_none")
 pq <- c("np_zstd", "arrow_zstd", "duck_zstd", "fst")
 
 # (c) nested list of 1e5 small data frames, and list-column tibble
@@ -36,7 +36,7 @@ chk <- function(x, res) {
     is.environment(res$e) && isTRUE(all.equal(res$e$cache, x$e$cache)) && inherits(res$fit, "lm")
 }
 M_ALL$qd_t1$w  # unchanged
-bench_object(obj, "e_model", c("rds_gzip", "rds_none", "qs2_t1", "qs2_t4", "qd_t1", "zap", "np_zstd", "arrow_zstd"), 1,
+bench_object(obj, "e_model", c("rds_gzip", "rds_none", "qs2_t1", "qs2_t4", "qd_t1", "zap", "rws", "np_zstd", "arrow_zstd"), 1,
   check = chk, notes = "list(lm fit, closure, environment); identical_to_ref = functional check (coef, closure, env contents), not identical()")
 # What does each return?
 for (m in c("qd_t1", "zap", "qs2_t1")) {
@@ -44,4 +44,13 @@ for (m in c("qd_t1", "zap", "qs2_t1")) {
   r <- tryCatch(M_ALL[[m]]$r(p), error = \(e) { message(m, " READ ERR: ", conditionMessage(e)); NULL })
   if (!is.null(r)) message(m, ": classes = ", paste(names(r), vapply(r, \(z) class(z)[1], ""), sep = "=", collapse = ", "), "; fit$terms env: ", tryCatch(class(environment(r$fit$terms)), error = \(e) "NA"))
   unlink(p)
+}
+
+# (f) one data frame held by many list elements, as in a list of models or plots that keep their data
+if (fits_or_skip(30, 40, "f_shared10")) {
+set.seed(7); d <- data.frame(y = rnorm(1e6), x1 = rnorm(1e6), x2 = rnorm(1e6), g = sample.int(100L, 1e6, TRUE))
+shared <- lapply(1:10, \(i) list(id = i, data = d))
+bench_object(shared, "f_shared10", c("rds_none", "qs2_t1", "qs2_t4", "qd_t1", "zap", "rws", "rws_fast", "rws_none"), 1e6,
+  notes = "list of 10 elements that each hold the same 1e6 x 4 data frame (28 MB in memory, held once)")
+rm(d, shared); gc()
 }

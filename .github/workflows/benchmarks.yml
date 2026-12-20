@@ -28,7 +28,7 @@ concurrency:
 env:
   # bench/rproj.toml [dependencies] without fst (fails to load on macOS) and
   # zap (needs a patched build on R >= 4.6); plus packages used by scripts.
-  # mizu: development version (see docs/decisions.md).
+  # mizu and rws are installed from GitHub in their own steps (see docs/decisions.md).
   BENCH_PACKAGES: |
     any::targets
     any::tarchetypes
@@ -36,7 +36,6 @@ env:
     any::mirai
     any::qs2
     any::mori
-    github::shikokuchuo/mizu
     any::Rfast
     any::Rfast2
     any::collapse
@@ -80,6 +79,12 @@ jobs:
         with:
           packages: ${{ env.BENCH_PACKAGES }}
           install-quarto: false
+      - name: GitHub-only packages (mizu, rws)
+        # Experimental packages: a failed build must not stop the suite;
+        # their scripts and methods skip when the package is missing.
+        continue-on-error: true
+        run: |
+          Rscript -e 'for (p in c("shikokuchuo/mizu", "kevinushey/rws")) try(pak::pkg_install(p, ask = FALSE, upgrade = FALSE))'
       - name: Versions now
         working-directory: bench
         run: Rscript write_tested_versions.R out=ci/versions-now.csv
@@ -146,6 +151,12 @@ jobs:
         with:
           packages: ${{ env.BENCH_PACKAGES }}
           install-quarto: false
+      - name: GitHub-only packages (mizu, rws)
+        # Experimental packages: a failed build must not stop the suite;
+        # their scripts and methods skip when the package is missing.
+        continue-on-error: true
+        run: |
+          Rscript -e 'for (p in c("shikokuchuo/mizu", "kevinushey/rws")) try(pak::pkg_install(p, ask = FALSE, upgrade = FALSE))'
       - name: Switch BLAS (macOS Accelerate)
         if: matrix.blas == 'accelerate'
         run: |
@@ -240,8 +251,13 @@ jobs:
               done
             done
             if [ "$scope" = full ]; then
-              rm -rf "store/latest/$label"; mkdir -p "store/latest"
-              cp -R "$dest" "store/latest/$label"
+              # Replace only what this run produced: a shard that uploaded
+              # nothing keeps its topics from the previous run.
+              mkdir -p "store/latest/$label"
+              for d in "$dest"/*/; do
+                rm -rf "store/latest/$label/$(basename "$d")"
+                cp -R "$d" "store/latest/$label/$(basename "$d")"
+              done
             fi
             echo "$run,$label,$SHA,$(date -u +%Y-%m-%d),$(find "$dest" -type f | wc -l | tr -d ' '),$scope" >> store/index.csv
           done

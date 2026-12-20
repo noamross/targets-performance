@@ -24,22 +24,22 @@ Two local machines contributed most of the rows the other references quote; they
 
 Versions of the benchmark library (source repository `bench/rproj.toml`, lock file `bench/rproj.lock`), as recorded in `tested-versions.csv` (tested 2026-11-03, 2026-12-20 on R 4.6.2, 4.6.1, aarch64-apple-darwin23):
 
-| package     | version    | package   | version    |
-|:------------|:-----------|:----------|:-----------|
-| targets     | 1.12.0     | kit       | 0.0.21     |
-| tarchetypes | 0.14.1     | Rfast     | 2.1.5.2    |
-| crew        | 1.3.3      | Rfast2    | 0.1.5.6    |
-| mirai       | 2.7.3      | fastverse | 0.3.4      |
-| qs2         | 0.3.1      | fst       | 0.9.8      |
-| mori        | 0.2.2      | stringi   | 1.8.9      |
-| zap         | 0.1.1.9002 | vctrs     | 0.7.3      |
-| nanoparquet | 0.5.2      | purrr     | 1.2.2      |
-| arrow       | 26.0.0     | dplyr     | 1.2.1      |
-| duckdb      | 2.0.0      | curl      | 8.1.0      |
-| duckplyr    | 1.2.2      | httr2     | 1.3.0      |
-| dbplyr      | 2.6.0      | bench     | 1.1.4      |
-| collapse    | 2.1.8      | mizu      | 0.1.1.9000 |
-| data.table  | 1.18.6.1   |           |            |
+| package     | version    | package   | version            |
+|:------------|:-----------|:----------|:-------------------|
+| targets     | 1.12.0     | kit       | 0.0.21             |
+| tarchetypes | 0.14.1     | Rfast     | 2.1.5.2            |
+| crew        | 1.3.3      | Rfast2    | 0.1.5.6            |
+| mirai       | 2.7.3      | fastverse | 0.3.4              |
+| qs2         | 0.3.1      | fst       | 0.9.8              |
+| mori        | 0.2.2      | stringi   | 1.8.9              |
+| zap         | 0.1.1.9002 | vctrs     | 0.7.3              |
+| nanoparquet | 0.5.2      | purrr     | 1.2.2              |
+| arrow       | 26.0.0     | dplyr     | 1.2.1              |
+| duckdb      | 2.0.0      | curl      | 8.1.0              |
+| duckplyr    | 1.2.2      | httr2     | 1.3.0              |
+| dbplyr      | 2.6.0      | bench     | 1.1.4              |
+| collapse    | 2.1.8      | mizu      | 0.1.1.9000-b7d1330 |
+| data.table  | 1.18.6.1   | rws       | 0.2.0-b0b1bcc      |
 
 The Linux container used P3M binaries of the same CRAN versions, except where its rows' `packages` column says otherwise (e.g. qs2 and mirai patch releases).
 
@@ -1594,7 +1594,7 @@ Source: benchmark results `startup/pkg_load_time.csv` (R 4.6.2; run 2026-11-03) 
 
 <summary>
 
-Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03) 70 rows
+Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20) 80 rows
 </summary>
 
 | task                       |   n | method      | status    |
@@ -1603,6 +1603,7 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 | fidelity_df_rownames_attrs |   1 | qs2         | identical |
 | fidelity_df_rownames_attrs |   1 | qd          | identical |
 | fidelity_df_rownames_attrs |   1 | zap         | identical |
+| fidelity_df_rownames_attrs |   1 | rws         | identical |
 | fidelity_df_rownames_attrs |   1 | nanoparquet | lossy     |
 | fidelity_df_rownames_attrs |   1 | arrow       | lossy     |
 | fidelity_df_rownames_attrs |   1 | duckdb      | lossy     |
@@ -1610,6 +1611,7 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 | fidelity_tibble            |   1 | qs2         | identical |
 | fidelity_tibble            |   1 | qd          | identical |
 | fidelity_tibble            |   1 | zap         | identical |
+| fidelity_tibble            |   1 | rws         | identical |
 | fidelity_tibble            |   1 | nanoparquet | lossy     |
 | fidelity_tibble            |   1 | arrow       | identical |
 | fidelity_tibble            |   1 | duckdb      | lossy     |
@@ -1617,6 +1619,7 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 | fidelity_list_col          |   1 | qs2         | identical |
 | fidelity_list_col          |   1 | qd          | identical |
 | fidelity_list_col          |   1 | zap         | identical |
+| fidelity_list_col          |   1 | rws         | identical |
 | fidelity_list_col          |   1 | nanoparquet | ERROR     |
 | fidelity_list_col          |   1 | arrow       | ERROR     |
 | fidelity_list_col          |   1 | duckdb      | ERROR     |
@@ -1624,6 +1627,7 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 | fidelity_grouped_df        |   1 | qs2         | identical |
 | fidelity_grouped_df        |   1 | qd          | identical |
 | fidelity_grouped_df        |   1 | zap         | identical |
+| fidelity_grouped_df        |   1 | rws         | identical |
 | fidelity_grouped_df        |   1 | nanoparquet | lossy     |
 | fidelity_grouped_df        |   1 | arrow       | identical |
 | fidelity_grouped_df        |   1 | duckdb      | lossy     |
@@ -1631,6 +1635,7 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 | fidelity_difftime_cplx_raw |   1 | qs2         | identical |
 | fidelity_difftime_cplx_raw |   1 | qd          | identical |
 | fidelity_difftime_cplx_raw |   1 | zap         | identical |
+| fidelity_difftime_cplx_raw |   1 | rws         | identical |
 | fidelity_difftime_cplx_raw |   1 | nanoparquet | ERROR     |
 | fidelity_difftime_cplx_raw |   1 | arrow       | ERROR     |
 | fidelity_difftime_cplx_raw |   1 | duckdb      | ERROR     |
@@ -1638,6 +1643,7 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 | fidelity_named_list        |   1 | qs2         | identical |
 | fidelity_named_list        |   1 | qd          | identical |
 | fidelity_named_list        |   1 | zap         | identical |
+| fidelity_named_list        |   1 | rws         | identical |
 | fidelity_named_list        |   1 | nanoparquet | ERROR     |
 | fidelity_named_list        |   1 | arrow       | ERROR     |
 | fidelity_named_list        |   1 | duckdb      | lossy     |
@@ -1645,6 +1651,7 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 | fidelity_s4_object         |   1 | qs2         | identical |
 | fidelity_s4_object         |   1 | qd          | lossy     |
 | fidelity_s4_object         |   1 | zap         | identical |
+| fidelity_s4_object         |   1 | rws         | identical |
 | fidelity_s4_object         |   1 | nanoparquet | ERROR     |
 | fidelity_s4_object         |   1 | arrow       | ERROR     |
 | fidelity_s4_object         |   1 | duckdb      | ERROR     |
@@ -1652,6 +1659,7 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 | fidelity_formula           |   1 | qs2         | identical |
 | fidelity_formula           |   1 | qd          | lossy     |
 | fidelity_formula           |   1 | zap         | identical |
+| fidelity_formula           |   1 | rws         | identical |
 | fidelity_formula           |   1 | nanoparquet | ERROR     |
 | fidelity_formula           |   1 | arrow       | ERROR     |
 | fidelity_formula           |   1 | duckdb      | ERROR     |
@@ -1659,6 +1667,7 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 | fidelity_closure           |   1 | qs2         | identical |
 | fidelity_closure           |   1 | qd          | lossy     |
 | fidelity_closure           |   1 | zap         | identical |
+| fidelity_closure           |   1 | rws         | identical |
 | fidelity_closure           |   1 | nanoparquet | ERROR     |
 | fidelity_closure           |   1 | arrow       | ERROR     |
 | fidelity_closure           |   1 | duckdb      | ERROR     |
@@ -1666,6 +1675,7 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 | fidelity_environment       |   1 | qs2         | lossy     |
 | fidelity_environment       |   1 | qd          | lossy     |
 | fidelity_environment       |   1 | zap         | lossy     |
+| fidelity_environment       |   1 | rws         | lossy     |
 | fidelity_environment       |   1 | nanoparquet | ERROR     |
 | fidelity_environment       |   1 | arrow       | ERROR     |
 | fidelity_environment       |   1 | duckdb      | ERROR     |
@@ -1720,7 +1730,7 @@ Source: benchmark results `storage/storage_rss.csv` (Darwin arm64, 12 cores, R 4
 
 <summary>
 
-Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-02, 2026-11-03) 259 rows
+Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-02, 2026-11-03, 2026-12-20) 383 rows
 </summary>
 
 | task | n | method | median_s | ratio_to_fastest | file_mb | identical_to_ref |
@@ -1787,89 +1797,7 @@ Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2
 | b_chartbl_read | 1.0e+06 | duck_zstd | 1.566e+00 | 2.985 | 56.33 | FALSE |
 | b_chartbl_write | 1.0e+06 | fst | NA | NA | NA | NA |
 | b_chartbl_write | 1.0e+06 | fst_c0 | NA | NA | NA | NA |
-| c_listdf_write | 1.0e+05 | rds_gzip | 9.649e-01 | 12.530 | 11.29 | TRUE |
-| c_listdf_write | 1.0e+05 | rds_none | 2.469e-01 | 3.206 | 33.09 | TRUE |
-| c_listdf_write | 1.0e+05 | qs2_t1 | 1.532e-01 | 1.989 | 10.38 | TRUE |
-| c_listdf_write | 1.0e+05 | qs2_t4 | 9.194e-02 | 1.194 | 10.38 | TRUE |
-| c_listdf_write | 1.0e+05 | qs2_t1_l1 | 1.410e-01 | 1.831 | 10.52 | TRUE |
-| c_listdf_write | 1.0e+05 | qs2_t4_l1 | 1.035e-01 | 1.344 | 10.52 | TRUE |
-| c_listdf_write | 1.0e+05 | qd_t1 | 1.330e-01 | 1.728 | 8.95 | TRUE |
-| c_listdf_write | 1.0e+05 | qd_t4 | 7.701e-02 | 1.000 | 8.95 | TRUE |
-| c_listdf_write | 1.0e+05 | zap | 5.454e-01 | 7.082 | 10.08 | TRUE |
-| c_listdf_read | 1.0e+05 | rds_gzip | 3.671e-01 | 4.605 | 11.29 | TRUE |
-| c_listdf_read | 1.0e+05 | rds_none | 5.016e-01 | 6.291 | 33.09 | TRUE |
-| c_listdf_read | 1.0e+05 | qs2_t1 | 1.014e-01 | 1.272 | 10.38 | TRUE |
-| c_listdf_read | 1.0e+05 | qs2_t4 | 3.499e-01 | 4.389 | 10.38 | TRUE |
-| c_listdf_read | 1.0e+05 | qs2_t1_l1 | 1.022e-01 | 1.282 | 10.52 | TRUE |
-| c_listdf_read | 1.0e+05 | qs2_t4_l1 | 2.776e-01 | 3.482 | 10.52 | TRUE |
-| c_listdf_read | 1.0e+05 | qd_t1 | 1.247e-01 | 1.564 | 8.95 | TRUE |
-| c_listdf_read | 1.0e+05 | qd_t4 | 7.973e-02 | 1.000 | 8.95 | TRUE |
-| c_listdf_read | 1.0e+05 | zap | 4.508e-01 | 5.655 | 10.08 | TRUE |
-| c_listcol_write | 1.0e+05 | rds_gzip | 9.951e-01 | 12.500 | 11.29 | TRUE |
-| c_listcol_write | 1.0e+05 | rds_none | 2.850e-01 | 3.580 | 33.09 | TRUE |
-| c_listcol_write | 1.0e+05 | qs2_t1 | 1.746e-01 | 2.194 | 10.38 | TRUE |
-| c_listcol_write | 1.0e+05 | qs2_t4 | 8.997e-02 | 1.130 | 10.38 | TRUE |
-| c_listcol_write | 1.0e+05 | qs2_t1_l1 | 1.461e-01 | 1.835 | 10.52 | TRUE |
-| c_listcol_write | 1.0e+05 | qs2_t4_l1 | 8.773e-02 | 1.102 | 10.52 | TRUE |
-| c_listcol_write | 1.0e+05 | qd_t1 | 1.166e-01 | 1.464 | 9.20 | TRUE |
-| c_listcol_write | 1.0e+05 | qd_t4 | 7.960e-02 | 1.000 | 9.20 | TRUE |
-| c_listcol_write | 1.0e+05 | zap | 5.812e-01 | 7.301 | 10.08 | TRUE |
-| c_listcol_write | 1.0e+05 | arrow_zstd | 1.973e-01 | 2.479 | 9.44 | FALSE |
-| c_listcol_write | 1.0e+05 | duck_zstd | 1.473e+00 | 18.500 | 8.99 | FALSE |
-| c_listcol_read | 1.0e+05 | rds_gzip | 5.090e-01 | 4.654 | 11.29 | TRUE |
-| c_listcol_read | 1.0e+05 | rds_none | 6.244e-01 | 5.708 | 33.09 | TRUE |
-| c_listcol_read | 1.0e+05 | qs2_t1 | 1.518e-01 | 1.388 | 10.38 | TRUE |
-| c_listcol_read | 1.0e+05 | qs2_t4 | 3.984e-01 | 3.643 | 10.38 | TRUE |
-| c_listcol_read | 1.0e+05 | qs2_t1_l1 | 1.334e-01 | 1.219 | 10.52 | TRUE |
-| c_listcol_read | 1.0e+05 | qs2_t4_l1 | 1.094e-01 | 1.000 | 10.52 | TRUE |
-| c_listcol_read | 1.0e+05 | qd_t1 | 1.201e-01 | 1.098 | 9.20 | TRUE |
-| c_listcol_read | 1.0e+05 | qd_t4 | 1.535e-01 | 1.404 | 9.20 | TRUE |
-| c_listcol_read | 1.0e+05 | zap | 7.703e-01 | 7.042 | 10.08 | TRUE |
-| c_listcol_read | 1.0e+05 | arrow_zstd | 2.951e+00 | 26.970 | 9.44 | FALSE |
-| c_listcol_read | 1.0e+05 | duck_zstd | 1.581e+00 | 14.450 | 8.99 | FALSE |
-| c_listcol_write | 1.0e+05 | np_zstd | NA | NA | NA | NA |
 | c_listcol_write | 1.0e+05 | fst | NA | NA | NA | NA |
-| d_matrix_write | 2.5e+07 | rds_gzip | 5.367e+00 | 40.600 | 183.10 | TRUE |
-| d_matrix_write | 2.5e+07 | rds_none | 1.668e-01 | 1.262 | 190.70 | TRUE |
-| d_matrix_write | 2.5e+07 | qs2_t1 | 2.242e-01 | 1.696 | 168.10 | TRUE |
-| d_matrix_write | 2.5e+07 | qs2_t4 | 1.357e-01 | 1.026 | 168.10 | TRUE |
-| d_matrix_write | 2.5e+07 | qs2_t1_l1 | 2.746e-01 | 2.078 | 168.20 | TRUE |
-| d_matrix_write | 2.5e+07 | qs2_t4_l1 | 1.500e-01 | 1.135 | 168.20 | TRUE |
-| d_matrix_write | 2.5e+07 | qd_t1 | 3.511e-01 | 2.656 | 168.10 | TRUE |
-| d_matrix_write | 2.5e+07 | qd_t4 | 1.322e-01 | 1.000 | 168.10 | TRUE |
-| d_matrix_write | 2.5e+07 | zap | 6.664e-01 | 5.042 | 170.00 | TRUE |
-| d_matrix_write | 2.5e+07 | np_zstd_df | 1.966e+00 | 14.870 | 191.50 | FALSE |
-| d_matrix_write | 2.5e+07 | arrow_zstd_df | 1.216e+00 | 9.203 | 222.40 | FALSE |
-| d_matrix_read | 2.5e+07 | rds_gzip | 1.130e+00 | 15.030 | 183.10 | TRUE |
-| d_matrix_read | 2.5e+07 | rds_none | 2.128e-01 | 2.831 | 190.70 | TRUE |
-| d_matrix_read | 2.5e+07 | qs2_t1 | 1.399e-01 | 1.861 | 168.10 | TRUE |
-| d_matrix_read | 2.5e+07 | qs2_t4 | 7.564e-02 | 1.006 | 168.10 | TRUE |
-| d_matrix_read | 2.5e+07 | qs2_t1_l1 | 1.481e-01 | 1.971 | 168.20 | TRUE |
-| d_matrix_read | 2.5e+07 | qs2_t4_l1 | 7.517e-02 | 1.000 | 168.20 | TRUE |
-| d_matrix_read | 2.5e+07 | qd_t1 | 1.039e-01 | 1.382 | 168.10 | TRUE |
-| d_matrix_read | 2.5e+07 | qd_t4 | 9.685e-02 | 1.288 | 168.10 | TRUE |
-| d_matrix_read | 2.5e+07 | zap | 2.050e-01 | 2.727 | 170.00 | TRUE |
-| d_matrix_read | 2.5e+07 | np_zstd_df | 1.413e-01 | 1.880 | 191.50 | FALSE |
-| d_matrix_read | 2.5e+07 | arrow_zstd_df | 4.748e-01 | 6.316 | 222.40 | FALSE |
-| e_model_write | 1.0e+00 | rds_gzip | 4.283e+00 | 29.400 | 94.69 | TRUE |
-| e_model_write | 1.0e+00 | rds_none | 1.805e-01 | 1.239 | 114.40 | TRUE |
-| e_model_write | 1.0e+00 | qs2_t1 | 2.520e-01 | 1.730 | 86.72 | TRUE |
-| e_model_write | 1.0e+00 | qs2_t4 | 1.457e-01 | 1.000 | 86.72 | TRUE |
-| e_model_write | 1.0e+00 | qd_t1 | 1.979e-01 | 1.358 | 33.77 | FALSE |
-| e_model_write | 1.0e+00 | zap | 3.254e-01 | 2.233 | 87.62 | TRUE |
-| e_model_read | 1.0e+00 | rds_gzip | 3.746e-01 | 3.911 | 94.69 | TRUE |
-| e_model_read | 1.0e+00 | rds_none | 1.727e-01 | 1.803 | 114.40 | TRUE |
-| e_model_read | 1.0e+00 | qs2_t1 | 1.656e-01 | 1.728 | 86.72 | TRUE |
-| e_model_read | 1.0e+00 | qs2_t4 | 1.530e-01 | 1.597 | 86.72 | TRUE |
-| e_model_read | 1.0e+00 | qd_t1 | 9.579e-02 | 1.000 | 33.77 | FALSE |
-| e_model_read | 1.0e+00 | zap | 1.419e-01 | 1.481 | 87.62 | TRUE |
-| e_model_write | 1.0e+00 | np_zstd | NA | NA | NA | NA |
-| e_model_write | 1.0e+00 | arrow_zstd | NA | NA | NA | NA |
-| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read | 4.571e-01 | 1.080 | NA | NA |
-| altrep_qd_b2e5 | 2.0e+05 | qd_noalt_read | 4.379e-01 | 1.035 | NA | NA |
-| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read_then_touch | 5.910e-01 | 1.397 | NA | NA |
-| altrep_qd_b2e5 | 2.0e+05 | qd_noalt_read_then_touch | 5.872e-01 | 1.388 | NA | NA |
-| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read_touch_1pct | 4.232e-01 | 1.000 | NA | NA |
 | a_numdf_threads_write | 2.5e+06 | qs2_t1 | 2.990e-01 | 3.106 | 94.06 | TRUE |
 | a_numdf_threads_write | 2.5e+06 | qs2_t4 | 9.626e-02 | 1.000 | 94.06 | TRUE |
 | a_numdf_threads_write | 2.5e+06 | qd_t1 | 3.079e-01 | 3.199 | 94.09 | TRUE |
@@ -1984,6 +1912,212 @@ Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2
 | b_partial_filter_rg1000000_sorted | 1.5e+05 | duck_where | 2.974e-02 | 1.006 | NA | TRUE |
 | b_partial_filter_rg1000000_sorted | 1.5e+05 | duck_where_1t | 2.956e-02 | 1.000 | NA | TRUE |
 | b_partial_filter_rg1000000_sorted | 1.5e+05 | np_full_then_filter | 5.531e-02 | 1.871 | NA | TRUE |
+| c_listdf_write | 1.0e+05 | rds_gzip | 9.451e-01 | 13.380 | 11.29 | TRUE |
+| c_listdf_write | 1.0e+05 | rds_none | 2.455e-01 | 3.475 | 33.09 | TRUE |
+| c_listdf_write | 1.0e+05 | qs2_t1 | 1.510e-01 | 2.137 | 10.38 | TRUE |
+| c_listdf_write | 1.0e+05 | qs2_t4 | 8.452e-02 | 1.196 | 10.38 | TRUE |
+| c_listdf_write | 1.0e+05 | qs2_t1_l1 | 1.370e-01 | 1.939 | 10.52 | TRUE |
+| c_listdf_write | 1.0e+05 | qs2_t4_l1 | 8.231e-02 | 1.165 | 10.52 | TRUE |
+| c_listdf_write | 1.0e+05 | qd_t1 | 1.066e-01 | 1.509 | 8.95 | TRUE |
+| c_listdf_write | 1.0e+05 | qd_t4 | 7.065e-02 | 1.000 | 8.95 | TRUE |
+| c_listdf_write | 1.0e+05 | zap | 5.300e-01 | 7.501 | 10.08 | TRUE |
+| c_listdf_write | 1.0e+05 | rws | 1.356e-01 | 1.919 | 8.34 | TRUE |
+| c_listdf_write | 1.0e+05 | rws_fast | 1.105e-01 | 1.564 | 10.14 | TRUE |
+| c_listdf_write | 1.0e+05 | rws_compact | 1.608e-01 | 2.276 | 8.34 | TRUE |
+| c_listdf_write | 1.0e+05 | rws_none | 7.752e-02 | 1.097 | 15.45 | TRUE |
+| c_listdf_read | 1.0e+05 | rds_gzip | 3.181e-01 | 7.442 | 11.29 | TRUE |
+| c_listdf_read | 1.0e+05 | rds_none | 4.586e-01 | 10.730 | 33.09 | TRUE |
+| c_listdf_read | 1.0e+05 | qs2_t1 | 1.078e-01 | 2.522 | 10.38 | TRUE |
+| c_listdf_read | 1.0e+05 | qs2_t4 | 3.306e-01 | 7.735 | 10.38 | TRUE |
+| c_listdf_read | 1.0e+05 | qs2_t1_l1 | 1.025e-01 | 2.398 | 10.52 | TRUE |
+| c_listdf_read | 1.0e+05 | qs2_t4_l1 | 3.008e-01 | 7.038 | 10.52 | TRUE |
+| c_listdf_read | 1.0e+05 | qd_t1 | 7.368e-02 | 1.724 | 8.95 | TRUE |
+| c_listdf_read | 1.0e+05 | qd_t4 | 3.386e-01 | 7.924 | 8.95 | TRUE |
+| c_listdf_read | 1.0e+05 | zap | 4.355e-01 | 10.190 | 10.08 | TRUE |
+| c_listdf_read | 1.0e+05 | rws | 4.546e-02 | 1.064 | 8.34 | TRUE |
+| c_listdf_read | 1.0e+05 | rws_fast | 6.518e-02 | 1.525 | 10.14 | TRUE |
+| c_listdf_read | 1.0e+05 | rws_compact | 4.274e-02 | 1.000 | 8.34 | TRUE |
+| c_listdf_read | 1.0e+05 | rws_none | 5.564e-02 | 1.302 | 15.45 | TRUE |
+| c_listcol_write | 1.0e+05 | rds_gzip | 9.569e-01 | 10.820 | 11.29 | TRUE |
+| c_listcol_write | 1.0e+05 | rds_none | 2.487e-01 | 2.811 | 33.09 | TRUE |
+| c_listcol_write | 1.0e+05 | qs2_t1 | 1.595e-01 | 1.803 | 10.38 | TRUE |
+| c_listcol_write | 1.0e+05 | qs2_t4 | 9.035e-02 | 1.021 | 10.38 | TRUE |
+| c_listcol_write | 1.0e+05 | qs2_t1_l1 | 1.392e-01 | 1.573 | 10.52 | TRUE |
+| c_listcol_write | 1.0e+05 | qs2_t4_l1 | 9.280e-02 | 1.049 | 10.52 | TRUE |
+| c_listcol_write | 1.0e+05 | qd_t1 | 1.213e-01 | 1.372 | 9.20 | TRUE |
+| c_listcol_write | 1.0e+05 | qd_t4 | 8.846e-02 | 1.000 | 9.20 | TRUE |
+| c_listcol_write | 1.0e+05 | zap | 5.232e-01 | 5.914 | 10.08 | TRUE |
+| c_listcol_write | 1.0e+05 | rws | 1.348e-01 | 1.524 | 8.34 | TRUE |
+| c_listcol_write | 1.0e+05 | rws_fast | 1.045e-01 | 1.182 | 10.14 | TRUE |
+| c_listcol_write | 1.0e+05 | rws_compact | 1.426e-01 | 1.612 | 8.34 | TRUE |
+| c_listcol_write | 1.0e+05 | rws_none | 9.039e-02 | 1.022 | 15.45 | TRUE |
+| c_listcol_write | 1.0e+05 | arrow_zstd | 1.970e-01 | 2.227 | 9.44 | FALSE |
+| c_listcol_write | 1.0e+05 | duck_zstd | 1.368e+00 | 15.470 | 8.99 | FALSE |
+| c_listcol_read | 1.0e+05 | rds_gzip | 3.349e-01 | 7.064 | 11.29 | TRUE |
+| c_listcol_read | 1.0e+05 | rds_none | 3.271e-01 | 6.899 | 33.09 | TRUE |
+| c_listcol_read | 1.0e+05 | qs2_t1 | 3.360e-01 | 7.088 | 10.38 | TRUE |
+| c_listcol_read | 1.0e+05 | qs2_t4 | 7.686e-02 | 1.621 | 10.38 | TRUE |
+| c_listcol_read | 1.0e+05 | qs2_t1_l1 | 3.720e-01 | 7.846 | 10.52 | TRUE |
+| c_listcol_read | 1.0e+05 | qs2_t4_l1 | 8.155e-02 | 1.720 | 10.52 | TRUE |
+| c_listcol_read | 1.0e+05 | qd_t1 | 3.503e-01 | 7.388 | 9.20 | TRUE |
+| c_listcol_read | 1.0e+05 | qd_t4 | 8.564e-02 | 1.806 | 9.20 | TRUE |
+| c_listcol_read | 1.0e+05 | zap | 6.264e-01 | 13.210 | 10.08 | TRUE |
+| c_listcol_read | 1.0e+05 | rws | 1.526e-01 | 3.217 | 8.34 | TRUE |
+| c_listcol_read | 1.0e+05 | rws_fast | 4.756e-02 | 1.003 | 10.14 | TRUE |
+| c_listcol_read | 1.0e+05 | rws_compact | 4.741e-02 | 1.000 | 8.34 | TRUE |
+| c_listcol_read | 1.0e+05 | rws_none | 6.131e-02 | 1.293 | 15.45 | TRUE |
+| c_listcol_read | 1.0e+05 | arrow_zstd | 1.496e+00 | 31.550 | 9.44 | FALSE |
+| c_listcol_read | 1.0e+05 | duck_zstd | 2.940e-01 | 6.201 | 8.99 | FALSE |
+| c_listcol_write | 1.0e+05 | np_zstd | NA | NA | NA | NA |
+| d_matrix_write | 2.5e+07 | rds_gzip | 5.494e+00 | 109.400 | 183.10 | TRUE |
+| d_matrix_write | 2.5e+07 | rds_none | 1.583e-01 | 3.152 | 190.70 | TRUE |
+| d_matrix_write | 2.5e+07 | qs2_t1 | 3.005e-01 | 5.983 | 168.10 | TRUE |
+| d_matrix_write | 2.5e+07 | qs2_t4 | 1.337e-01 | 2.662 | 168.10 | TRUE |
+| d_matrix_write | 2.5e+07 | qs2_t1_l1 | 2.950e-01 | 5.874 | 168.20 | TRUE |
+| d_matrix_write | 2.5e+07 | qs2_t4_l1 | 1.475e-01 | 2.937 | 168.20 | TRUE |
+| d_matrix_write | 2.5e+07 | qd_t1 | 3.450e-01 | 6.870 | 168.10 | TRUE |
+| d_matrix_write | 2.5e+07 | qd_t4 | 1.579e-01 | 3.145 | 168.10 | TRUE |
+| d_matrix_write | 2.5e+07 | zap | 4.091e-01 | 8.145 | 170.00 | TRUE |
+| d_matrix_write | 2.5e+07 | rws | 1.502e-01 | 2.991 | 168.30 | TRUE |
+| d_matrix_write | 2.5e+07 | rws_fast | 1.765e-01 | 3.514 | 168.30 | TRUE |
+| d_matrix_write | 2.5e+07 | rws_compact | 3.092e-01 | 6.157 | 168.30 | TRUE |
+| d_matrix_write | 2.5e+07 | rws_none | 5.022e-02 | 1.000 | 190.70 | TRUE |
+| d_matrix_write | 2.5e+07 | np_zstd_df | 1.252e+00 | 24.920 | 191.50 | FALSE |
+| d_matrix_write | 2.5e+07 | arrow_zstd_df | 1.199e+00 | 23.860 | 222.40 | FALSE |
+| d_matrix_read | 2.5e+07 | rds_gzip | 5.207e-01 | 13.180 | 183.10 | TRUE |
+| d_matrix_read | 2.5e+07 | rds_none | 1.253e-01 | 3.173 | 190.70 | TRUE |
+| d_matrix_read | 2.5e+07 | qs2_t1 | 1.006e-01 | 2.548 | 168.10 | TRUE |
+| d_matrix_read | 2.5e+07 | qs2_t4 | 4.682e-02 | 1.185 | 168.10 | TRUE |
+| d_matrix_read | 2.5e+07 | qs2_t1_l1 | 1.003e-01 | 2.539 | 168.20 | TRUE |
+| d_matrix_read | 2.5e+07 | qs2_t4_l1 | 5.020e-02 | 1.271 | 168.20 | TRUE |
+| d_matrix_read | 2.5e+07 | qd_t1 | 9.566e-02 | 2.422 | 168.10 | TRUE |
+| d_matrix_read | 2.5e+07 | qd_t4 | 5.223e-02 | 1.322 | 168.10 | TRUE |
+| d_matrix_read | 2.5e+07 | zap | 1.442e-01 | 3.652 | 170.00 | TRUE |
+| d_matrix_read | 2.5e+07 | rws | 7.573e-02 | 1.917 | 168.30 | TRUE |
+| d_matrix_read | 2.5e+07 | rws_fast | 7.444e-02 | 1.885 | 168.30 | TRUE |
+| d_matrix_read | 2.5e+07 | rws_compact | 7.552e-02 | 1.912 | 168.30 | TRUE |
+| d_matrix_read | 2.5e+07 | rws_none | 3.950e-02 | 1.000 | 190.70 | TRUE |
+| d_matrix_read | 2.5e+07 | np_zstd_df | 1.285e-01 | 3.253 | 191.50 | FALSE |
+| d_matrix_read | 2.5e+07 | arrow_zstd_df | 4.054e-01 | 10.260 | 222.40 | FALSE |
+| e_model_write | 1.0e+00 | rds_gzip | 3.080e+00 | 46.050 | 94.69 | TRUE |
+| e_model_write | 1.0e+00 | rds_none | 1.508e-01 | 2.255 | 114.40 | TRUE |
+| e_model_write | 1.0e+00 | qs2_t1 | 1.646e-01 | 2.461 | 86.72 | TRUE |
+| e_model_write | 1.0e+00 | qs2_t4 | 6.688e-02 | 1.000 | 86.72 | TRUE |
+| e_model_write | 1.0e+00 | qd_t1 | 1.250e-01 | 1.868 | 33.77 | FALSE |
+| e_model_write | 1.0e+00 | zap | 1.605e-01 | 2.400 | 87.62 | TRUE |
+| e_model_write | 1.0e+00 | rws | 1.301e-01 | 1.946 | 39.94 | TRUE |
+| e_model_read | 1.0e+00 | rds_gzip | 3.433e-01 | 16.070 | 94.69 | TRUE |
+| e_model_read | 1.0e+00 | rds_none | 1.422e-01 | 6.655 | 114.40 | TRUE |
+| e_model_read | 1.0e+00 | qs2_t1 | 8.186e-02 | 3.832 | 86.72 | TRUE |
+| e_model_read | 1.0e+00 | qs2_t4 | 3.752e-02 | 1.756 | 86.72 | TRUE |
+| e_model_read | 1.0e+00 | qd_t1 | 8.076e-02 | 3.780 | 33.77 | FALSE |
+| e_model_read | 1.0e+00 | zap | 1.009e-01 | 4.723 | 87.62 | TRUE |
+| e_model_read | 1.0e+00 | rws | 2.136e-02 | 1.000 | 39.94 | TRUE |
+| e_model_write | 1.0e+00 | np_zstd | NA | NA | NA | NA |
+| e_model_write | 1.0e+00 | arrow_zstd | NA | NA | NA | NA |
+| f_shared10_write | 1.0e+06 | rds_none | 2.035e-01 | 30.520 | 267.00 | TRUE |
+| f_shared10_write | 1.0e+06 | qs2_t1 | 3.643e-01 | 54.640 | 210.40 | TRUE |
+| f_shared10_write | 1.0e+06 | qs2_t4 | 1.549e-01 | 23.230 | 210.40 | TRUE |
+| f_shared10_write | 1.0e+06 | qd_t1 | 3.398e-01 | 50.960 | 209.70 | TRUE |
+| f_shared10_write | 1.0e+06 | zap | 3.519e-01 | 52.780 | 213.00 | TRUE |
+| f_shared10_write | 1.0e+06 | rws | 2.031e-02 | 3.046 | 21.00 | TRUE |
+| f_shared10_write | 1.0e+06 | rws_fast | 1.976e-02 | 2.964 | 21.00 | TRUE |
+| f_shared10_write | 1.0e+06 | rws_none | 6.667e-03 | 1.000 | 26.70 | TRUE |
+| f_shared10_read | 1.0e+06 | rds_none | 2.342e-01 | 20.290 | 267.00 | TRUE |
+| f_shared10_read | 1.0e+06 | qs2_t1 | 1.731e-01 | 15.000 | 210.40 | TRUE |
+| f_shared10_read | 1.0e+06 | qs2_t4 | 8.183e-02 | 7.090 | 210.40 | TRUE |
+| f_shared10_read | 1.0e+06 | qd_t1 | 2.170e-01 | 18.800 | 209.70 | TRUE |
+| f_shared10_read | 1.0e+06 | zap | 2.849e-01 | 24.690 | 213.00 | TRUE |
+| f_shared10_read | 1.0e+06 | rws | 2.902e-02 | 2.515 | 21.00 | TRUE |
+| f_shared10_read | 1.0e+06 | rws_fast | 3.088e-02 | 2.675 | 21.00 | TRUE |
+| f_shared10_read | 1.0e+06 | rws_none | 1.154e-02 | 1.000 | 26.70 | TRUE |
+| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read | 3.698e-01 | 1.000 | NA | NA |
+| altrep_qd_b2e5 | 2.0e+05 | qd_noalt_read | 3.785e-01 | 1.024 | NA | NA |
+| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read_then_touch | 4.680e-01 | 1.266 | NA | NA |
+| altrep_qd_b2e5 | 2.0e+05 | qd_noalt_read_then_touch | 4.682e-01 | 1.267 | NA | NA |
+| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read_touch_1pct | 3.697e-01 | 1.000 | NA | NA |
+| a_numdf_write | 2.5e+06 | rds_gzip | 6.164e+00 | 224.900 | 101.90 | TRUE |
+| a_numdf_write | 2.5e+06 | rds_none | 1.031e-01 | 3.763 | 133.50 | TRUE |
+| a_numdf_write | 2.5e+06 | qs2_t1 | 3.171e-01 | 11.570 | 94.06 | TRUE |
+| a_numdf_write | 2.5e+06 | qs2_t4 | 1.075e-01 | 3.922 | 94.06 | TRUE |
+| a_numdf_write | 2.5e+06 | qs2_t1_l1 | 2.103e-01 | 7.675 | 96.65 | TRUE |
+| a_numdf_write | 2.5e+06 | qs2_t4_l1 | 7.477e-02 | 2.728 | 96.65 | TRUE |
+| a_numdf_write | 2.5e+06 | qd_t1 | 3.244e-01 | 11.840 | 94.09 | TRUE |
+| a_numdf_write | 2.5e+06 | qd_t4 | 1.065e-01 | 3.886 | 94.09 | TRUE |
+| a_numdf_write | 2.5e+06 | zap | 1.957e-01 | 7.143 | 90.60 | TRUE |
+| a_numdf_write | 2.5e+06 | rws | 8.701e-02 | 3.175 | 88.11 | TRUE |
+| a_numdf_write | 2.5e+06 | rws_fast | 8.514e-02 | 3.107 | 88.11 | TRUE |
+| a_numdf_write | 2.5e+06 | rws_compact | 3.365e-01 | 12.280 | 88.11 | TRUE |
+| a_numdf_write | 2.5e+06 | rws_none | 2.740e-02 | 1.000 | 133.50 | TRUE |
+| a_numdf_write | 2.5e+06 | np_snappy | 3.942e-01 | 14.380 | 122.00 | FALSE |
+| a_numdf_write | 2.5e+06 | np_zstd | 3.316e-01 | 12.100 | 127.30 | FALSE |
+| a_numdf_write | 2.5e+06 | arrow_snappy | 3.507e-01 | 12.800 | 130.60 | FALSE |
+| a_numdf_write | 2.5e+06 | arrow_zstd | 4.286e-01 | 15.640 | 117.10 | FALSE |
+| a_numdf_write | 2.5e+06 | duck_zstd | 5.007e-01 | 18.270 | 106.30 | TRUE |
+| a_numdf_write | 2.5e+06 | arrow_zstd_1t | 4.334e-01 | 15.820 | 117.10 | FALSE |
+| a_numdf_write | 2.5e+06 | duck_zstd_1t | 4.944e-01 | 18.040 | 106.30 | TRUE |
+| a_numdf_read | 2.5e+06 | rds_gzip | 3.283e-01 | 15.840 | 101.90 | TRUE |
+| a_numdf_read | 2.5e+06 | rds_none | 8.935e-02 | 4.312 | 133.50 | TRUE |
+| a_numdf_read | 2.5e+06 | qs2_t1 | 1.067e-01 | 5.151 | 94.06 | TRUE |
+| a_numdf_read | 2.5e+06 | qs2_t4 | 4.065e-02 | 1.961 | 94.06 | TRUE |
+| a_numdf_read | 2.5e+06 | qs2_t1_l1 | 9.323e-02 | 4.499 | 96.65 | TRUE |
+| a_numdf_read | 2.5e+06 | qs2_t4_l1 | 3.627e-02 | 1.750 | 96.65 | TRUE |
+| a_numdf_read | 2.5e+06 | qd_t1 | 1.110e-01 | 5.356 | 94.09 | TRUE |
+| a_numdf_read | 2.5e+06 | qd_t4 | 4.164e-02 | 2.009 | 94.09 | TRUE |
+| a_numdf_read | 2.5e+06 | zap | 9.626e-02 | 4.645 | 90.60 | TRUE |
+| a_numdf_read | 2.5e+06 | rws | 4.841e-02 | 2.336 | 88.11 | TRUE |
+| a_numdf_read | 2.5e+06 | rws_fast | 4.874e-02 | 2.352 | 88.11 | TRUE |
+| a_numdf_read | 2.5e+06 | rws_compact | 4.673e-02 | 2.255 | 88.11 | TRUE |
+| a_numdf_read | 2.5e+06 | rws_none | 2.740e-02 | 1.322 | 133.50 | TRUE |
+| a_numdf_read | 2.5e+06 | np_snappy | 5.879e-02 | 2.837 | 122.00 | FALSE |
+| a_numdf_read | 2.5e+06 | np_zstd | 3.451e-02 | 1.665 | 127.30 | FALSE |
+| a_numdf_read | 2.5e+06 | arrow_snappy | 2.072e-02 | 1.000 | 130.60 | FALSE |
+| a_numdf_read | 2.5e+06 | arrow_zstd | 2.597e-02 | 1.253 | 117.10 | FALSE |
+| a_numdf_read | 2.5e+06 | duck_zstd | 1.618e-01 | 7.808 | 106.30 | TRUE |
+| a_numdf_read | 2.5e+06 | arrow_zstd_1t | 1.202e-01 | 5.798 | 117.10 | FALSE |
+| a_numdf_read | 2.5e+06 | duck_zstd_1t | 1.603e-01 | 7.736 | 106.30 | TRUE |
+| b_chartbl_write | 1.0e+05 | rds_gzip | 1.930e+00 | 160.200 | 29.26 | TRUE |
+| b_chartbl_write | 1.0e+05 | rds_none | 8.656e-02 | 7.185 | 87.92 | TRUE |
+| b_chartbl_write | 1.0e+05 | qs2_t1 | 3.428e-01 | 28.460 | 25.18 | TRUE |
+| b_chartbl_write | 1.0e+05 | qs2_t4 | 1.107e-01 | 9.191 | 25.18 | TRUE |
+| b_chartbl_write | 1.0e+05 | qs2_t1_l1 | 2.612e-01 | 21.680 | 28.13 | TRUE |
+| b_chartbl_write | 1.0e+05 | qs2_t4_l1 | 7.853e-02 | 6.518 | 28.13 | TRUE |
+| b_chartbl_write | 1.0e+05 | qd_t1 | 3.296e-01 | 27.360 | 25.00 | TRUE |
+| b_chartbl_write | 1.0e+05 | qd_t4 | 9.152e-02 | 7.597 | 25.00 | TRUE |
+| b_chartbl_write | 1.0e+05 | qd_t1_noalt | 3.357e-01 | 27.860 | 25.00 | TRUE |
+| b_chartbl_write | 1.0e+05 | zap | 3.461e-01 | 28.730 | 22.51 | TRUE |
+| b_chartbl_write | 1.0e+05 | rws | 5.945e-02 | 4.935 | 6.46 | TRUE |
+| b_chartbl_write | 1.0e+05 | rws_fast | 5.376e-02 | 4.463 | 6.58 | TRUE |
+| b_chartbl_write | 1.0e+05 | rws_compact | 1.423e+00 | 118.100 | 5.58 | TRUE |
+| b_chartbl_write | 1.0e+05 | rws_none | 1.205e-02 | 1.000 | 19.42 | TRUE |
+| b_chartbl_write | 1.0e+05 | np_snappy | 2.309e-01 | 19.170 | 43.03 | FALSE |
+| b_chartbl_write | 1.0e+05 | np_zstd | 8.866e-02 | 7.359 | 86.60 | FALSE |
+| b_chartbl_write | 1.0e+05 | arrow_snappy | 2.730e-01 | 22.660 | 42.74 | TRUE |
+| b_chartbl_write | 1.0e+05 | arrow_zstd | 3.606e-01 | 29.930 | 28.40 | TRUE |
+| b_chartbl_write | 1.0e+05 | duck_zstd | 1.632e-01 | 13.540 | 6.19 | FALSE |
+| b_chartbl_write | 1.0e+05 | arrow_zstd_1t | 3.657e-01 | 30.350 | 28.40 | TRUE |
+| b_chartbl_write | 1.0e+05 | duck_zstd_1t | 1.637e-01 | 13.590 | 6.19 | FALSE |
+| b_chartbl_read | 1.0e+05 | rds_gzip | 3.171e-01 | 11.160 | 29.26 | TRUE |
+| b_chartbl_read | 1.0e+05 | rds_none | 1.364e-01 | 4.800 | 87.92 | TRUE |
+| b_chartbl_read | 1.0e+05 | qs2_t1 | 1.876e-01 | 6.604 | 25.18 | TRUE |
+| b_chartbl_read | 1.0e+05 | qs2_t4 | 1.079e-01 | 3.797 | 25.18 | TRUE |
+| b_chartbl_read | 1.0e+05 | qs2_t1_l1 | 1.751e-01 | 6.162 | 28.13 | TRUE |
+| b_chartbl_read | 1.0e+05 | qs2_t4_l1 | 1.053e-01 | 3.708 | 28.13 | TRUE |
+| b_chartbl_read | 1.0e+05 | qd_t1 | 1.739e-01 | 6.120 | 25.00 | TRUE |
+| b_chartbl_read | 1.0e+05 | qd_t4 | 1.051e-01 | 3.700 | 25.00 | TRUE |
+| b_chartbl_read | 1.0e+05 | qd_t1_noalt | 1.759e-01 | 6.193 | 25.00 | TRUE |
+| b_chartbl_read | 1.0e+05 | zap | 1.991e-01 | 7.009 | 22.51 | TRUE |
+| b_chartbl_read | 1.0e+05 | rws | 4.007e-02 | 1.410 | 6.46 | TRUE |
+| b_chartbl_read | 1.0e+05 | rws_fast | 3.881e-02 | 1.366 | 6.58 | TRUE |
+| b_chartbl_read | 1.0e+05 | rws_compact | 5.517e-02 | 1.942 | 5.58 | TRUE |
+| b_chartbl_read | 1.0e+05 | rws_none | 2.841e-02 | 1.000 | 19.42 | TRUE |
+| b_chartbl_read | 1.0e+05 | np_snappy | 1.622e-01 | 5.709 | 43.03 | FALSE |
+| b_chartbl_read | 1.0e+05 | np_zstd | 1.208e-01 | 4.253 | 86.60 | FALSE |
+| b_chartbl_read | 1.0e+05 | arrow_snappy | 4.130e-02 | 1.454 | 42.74 | TRUE |
+| b_chartbl_read | 1.0e+05 | arrow_zstd | 6.049e-02 | 2.129 | 28.40 | TRUE |
+| b_chartbl_read | 1.0e+05 | duck_zstd | 1.534e-01 | 5.400 | 6.19 | FALSE |
+| b_chartbl_read | 1.0e+05 | arrow_zstd_1t | 6.285e-02 | 2.212 | 28.40 | TRUE |
+| b_chartbl_read | 1.0e+05 | duck_zstd_1t | 1.469e-01 | 5.170 | 6.19 | FALSE |
 
 </details>
 
@@ -1991,24 +2125,26 @@ Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 <summary>
 
-Source: benchmark results `storage/targets_store.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03) 13 rows
+Source: benchmark results `storage/targets_store.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20) 15 rows
 </summary>
 
-| task            |     n | method     |
-|:----------------|------:|:-----------|
-| b_targets_store | 2e+05 | noop       |
-| b_targets_store | 2e+05 | sav_qs     |
-| b_targets_store | 2e+05 | sav_qs4    |
-| b_targets_store | 2e+05 | sav_qs4_l1 |
-| b_targets_store | 2e+05 | sav_rds    |
-| b_targets_store | 2e+05 | sav_np     |
-| b_targets_store | 2e+05 | sav_fmt_np |
-| b_targets_store | 2e+05 | d_qs       |
-| b_targets_store | 2e+05 | d_qs4      |
-| b_targets_store | 2e+05 | d_qs4_l1   |
-| b_targets_store | 2e+05 | d_rds      |
-| b_targets_store | 2e+05 | d_np       |
-| b_targets_store | 2e+05 | d_fmt_np   |
+| task            |     n | method      |
+|:----------------|------:|:------------|
+| b_targets_store | 2e+05 | noop        |
+| b_targets_store | 2e+05 | sav_qs      |
+| b_targets_store | 2e+05 | sav_qs4     |
+| b_targets_store | 2e+05 | sav_qs4_l1  |
+| b_targets_store | 2e+05 | sav_rds     |
+| b_targets_store | 2e+05 | sav_np      |
+| b_targets_store | 2e+05 | sav_fmt_np  |
+| b_targets_store | 2e+05 | sav_fmt_rws |
+| b_targets_store | 2e+05 | d_qs        |
+| b_targets_store | 2e+05 | d_qs4       |
+| b_targets_store | 2e+05 | d_qs4_l1    |
+| b_targets_store | 2e+05 | d_rds       |
+| b_targets_store | 2e+05 | d_np        |
+| b_targets_store | 2e+05 | d_fmt_np    |
+| b_targets_store | 2e+05 | d_fmt_rws   |
 
 </details>
 
@@ -2045,41 +2181,41 @@ Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| pool_start | 4 | mizu_pool | 0.126 | 1.000 | NA |
-| pool_start | 4 | mirai daemons | 0.361 | 2.865 | NA |
-| pool_start | 4 | parallel PSOCK cluster | 0.145 | 1.151 | NA |
-| map_medium | 240 | lapply (serial) | 1.472 | 3.989 | NA |
-| map_medium | 240 | mizu_map .template | 0.382 | 1.035 | TRUE |
-| map_medium | 240 | mirai_map | 0.384 | 1.041 | TRUE |
-| map_medium | 240 | parLapply (PSOCK, chunked) | 0.369 | 1.000 | TRUE |
-| map_medium | 240 | mclapply (fork) | 0.393 | 1.065 | TRUE |
-| map_skewed | 240 | lapply (serial) | 1.424 | 3.838 | NA |
-| map_skewed | 240 | mizu_map .template | 0.371 | 1.000 | TRUE |
-| map_skewed | 240 | mirai_map | 0.392 | 1.057 | TRUE |
-| map_skewed | 240 | mirai_map over W chunks | 0.975 | 2.628 | TRUE |
-| map_skewed | 240 | parLapply (PSOCK, chunked) | 0.983 | 2.650 | TRUE |
-| map_skewed | 240 | parLapplyLB (PSOCK, load-balanced) | 0.666 | 1.795 | TRUE |
-| map_skewed | 240 | mclapply (fork) | 0.417 | 1.124 | TRUE |
-| map_bigconst | 19 | lapply (serial) | 0.182 | 3.250 | NA |
-| map_bigconst | 19 | mizu_map constant | 0.056 | 1.000 | TRUE |
-| map_bigconst | 19 | mirai_map .args (copy per task) | 0.345 | 6.161 | TRUE |
-| map_bigconst | 19 | mirai everywhere + mirai_map (copy per worker) | 0.136 | 2.429 | TRUE |
-| map_bigconst | 19 | mori::share + mirai_map | 0.057 | 1.018 | TRUE |
-| map_bigconst | 19 | clusterExport + parLapply (copy per worker) | 0.123 | 2.196 | TRUE |
-| map_bigconst | 19 | mclapply (fork) | 0.065 | 1.161 | TRUE |
-| map_tiny | 100000 | lapply (serial) | 0.180 | 3.462 | NA |
-| map_tiny | 100000 | mizu_map .template | 0.052 | 1.000 | TRUE |
-| map_tiny | 100000 | mizu_map list | 0.074 | 1.423 | TRUE |
-| map_tiny | 100000 | mirai_map | 8.438 | 162.300 | TRUE |
-| map_tiny | 100000 | mirai_map over W chunks | 0.066 | 1.269 | TRUE |
-| map_tiny | 100000 | parLapply (PSOCK, chunked) | 0.062 | 1.192 | TRUE |
-| map_tiny | 100000 | mclapply (fork) | 0.092 | 1.769 | TRUE |
-| in_target_main | 500000 | lapply (serial) | 1.019 | 2.168 | NA |
-| in_target_main | 500000 | mizu pool in target | 0.470 | 1.000 | TRUE |
-| in_target_main | 500000 | mirai daemons in target, W chunks | 0.748 | 1.591 | TRUE |
-| in_target_crew_worker | 500000 | lapply (serial) | 1.018 | 2.356 | NA |
-| in_target_crew_worker | 500000 | mizu pool in target | 0.432 | 1.000 | TRUE |
-| in_target_crew_worker | 500000 | mirai daemons in target, W chunks | 0.703 | 1.627 | TRUE |
+| pool_start | 4 | mizu_pool | 0.127 | 1.000 | NA |
+| pool_start | 4 | mirai daemons | 0.360 | 2.835 | NA |
+| pool_start | 4 | parallel PSOCK cluster | 0.147 | 1.157 | NA |
+| map_medium | 240 | lapply (serial) | 1.406 | 3.800 | NA |
+| map_medium | 240 | mizu_map .template | 0.370 | 1.000 | TRUE |
+| map_medium | 240 | mirai_map | 0.389 | 1.051 | TRUE |
+| map_medium | 240 | parLapply (PSOCK, chunked) | 0.378 | 1.022 | TRUE |
+| map_medium | 240 | mclapply (fork) | 0.395 | 1.068 | TRUE |
+| map_skewed | 240 | lapply (serial) | 1.432 | 3.809 | NA |
+| map_skewed | 240 | mizu_map .template | 0.376 | 1.000 | TRUE |
+| map_skewed | 240 | mirai_map | 0.398 | 1.059 | TRUE |
+| map_skewed | 240 | mirai_map over W chunks | 0.957 | 2.545 | TRUE |
+| map_skewed | 240 | parLapply (PSOCK, chunked) | 0.983 | 2.614 | TRUE |
+| map_skewed | 240 | parLapplyLB (PSOCK, load-balanced) | 0.670 | 1.782 | TRUE |
+| map_skewed | 240 | mclapply (fork) | 0.427 | 1.136 | TRUE |
+| map_bigconst | 19 | lapply (serial) | 0.190 | 3.333 | NA |
+| map_bigconst | 19 | mizu_map constant | 0.057 | 1.000 | TRUE |
+| map_bigconst | 19 | mirai_map .args (copy per task) | 0.377 | 6.614 | TRUE |
+| map_bigconst | 19 | mirai everywhere + mirai_map (copy per worker) | 0.153 | 2.684 | TRUE |
+| map_bigconst | 19 | mori::share + mirai_map | 0.061 | 1.070 | TRUE |
+| map_bigconst | 19 | clusterExport + parLapply (copy per worker) | 0.139 | 2.439 | TRUE |
+| map_bigconst | 19 | mclapply (fork) | 0.064 | 1.123 | TRUE |
+| map_tiny | 100000 | lapply (serial) | 0.184 | 3.345 | NA |
+| map_tiny | 100000 | mizu_map .template | 0.055 | 1.000 | TRUE |
+| map_tiny | 100000 | mizu_map list | 0.080 | 1.455 | TRUE |
+| map_tiny | 100000 | mirai_map | 8.103 | 147.300 | TRUE |
+| map_tiny | 100000 | mirai_map over W chunks | 0.071 | 1.291 | TRUE |
+| map_tiny | 100000 | parLapply (PSOCK, chunked) | 0.068 | 1.236 | TRUE |
+| map_tiny | 100000 | mclapply (fork) | 0.101 | 1.836 | TRUE |
+| in_target_main | 500000 | lapply (serial) | 1.032 | 2.137 | NA |
+| in_target_main | 500000 | mizu pool in target | 0.483 | 1.000 | TRUE |
+| in_target_main | 500000 | mirai daemons in target, W chunks | 0.721 | 1.493 | TRUE |
+| in_target_crew_worker | 500000 | lapply (serial) | 1.147 | 2.120 | NA |
+| in_target_crew_worker | 500000 | mizu pool in target | 0.541 | 1.000 | TRUE |
+| in_target_crew_worker | 500000 | mirai daemons in target, W chunks | 0.753 | 1.392 | TRUE |
 
 </details>
 

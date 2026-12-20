@@ -4,8 +4,8 @@ suppressPackageStartupMessages({library(bench); library(tibble)})
 
 SCRATCH <- bench_scratch("b3")
 dir.create(SCRATCH, showWarnings = FALSE, recursive = TRUE)
-STORAGE_PKGS <- c("qs2", "zap", "fst", "nanoparquet", "arrow", "duckdb", "bench")
-# zap needs a patched build on R >= 4.6 and fst may fail to load; run without them.
+STORAGE_PKGS <- c("qs2", "zap", "rws", "fst", "nanoparquet", "arrow", "duckdb", "bench")
+# zap needs a patched build on R >= 4.6, rws is GitHub-only and fst may fail to load; run without them.
 STORAGE_PKGS <- STORAGE_PKGS[vapply(STORAGE_PKGS, requireNamespace, logical(1), quietly = TRUE)]
 RES <- "storage/results/storage.csv"
 ITER <- 3L
@@ -51,6 +51,10 @@ M_ALL <- list(
   qd_t4      = list(w = \(x, p) qs2::qd_save(x, p, nthreads = 4), r = \(p) qs2::qd_read(p, nthreads = 4), ext = "qdata"),
   qd_t1_noalt = list(w = \(x, p) qs2::qd_save(x, p, nthreads = 1), r = \(p) qs2::qd_read(p, use_alt_rep = FALSE, nthreads = 1), ext = "qdata"),
   zap        = list(w = \(x, p) zap::zap_write(x, p), r = \(p) zap::zap_read(p), ext = "zap"),
+  rws        = list(w = \(x, p) rws::rws_write(x, p), r = \(p) rws::rws_read(p), ext = "rws"),
+  rws_fast   = list(w = \(x, p) rws::rws_write(x, p, compress = "fast"), r = \(p) rws::rws_read(p), ext = "rws"),
+  rws_compact = list(w = \(x, p) rws::rws_write(x, p, compress = "compact"), r = \(p) rws::rws_read(p), ext = "rws"),
+  rws_none   = list(w = \(x, p) rws::rws_write(x, p, compress = FALSE), r = \(p) rws::rws_read(p), ext = "rws"),
   fst        = list(w = \(x, p) fst::write_fst(x, p), r = \(p) fst::read_fst(p), ext = "fst"),
   fst_c0     = list(w = \(x, p) fst::write_fst(x, p, compress = 0), r = \(p) fst::read_fst(p), ext = "fst"),
   np_snappy  = list(w = \(x, p) nanoparquet::write_parquet(x, p, compression = "snappy"), r = \(p) nanoparquet::read_parquet(p), ext = "parquet"),
@@ -63,7 +67,7 @@ M_ALL <- list(
   duck_zstd_1t = list(w = \(x, p) duck_write(x, p, threads = 1), r = \(p) duck_read(p, threads = 1), ext = "parquet")
 )
 # Drop methods whose package is missing (scripts pass method names, so filter there too).
-method_pkg <- function(m) if (startsWith(m, "zap")) "zap" else if (startsWith(m, "fst")) "fst" else NA
+method_pkg <- function(m) if (startsWith(m, "zap")) "zap" else if (startsWith(m, "rws")) "rws" else if (startsWith(m, "fst")) "fst" else NA
 available_methods <- function(methods) {
   keep <- vapply(methods, \(m) (is.na(method_pkg(m)) || method_pkg(m) %in% STORAGE_PKGS) &&
                  (!grepl("_t4", m) || bench_cores() >= NT4), logical(1))

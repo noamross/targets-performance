@@ -24,7 +24,7 @@ Run them from the project root with the project's R (`Rscript path/to/scripts/<n
 - **Big objects with ≥ 3 direct downstream targets.** Candidates for partial reads, splitting, or sharing (`storage-formats.md`, `sharing-mori.md`).
 - **Hidden I/O.** Estimated save time, time per read, and total load time from stored bytes and measured format throughput (`format-throughput.csv`). `downstream` counts direct downstream targets (as in `tar_dag.R`); `loads` counts each branch of a dynamic-branching reader once, which is what worker retrieval pays (the default `retrieval = "auto"` loads a target that a pattern maps over once, in main). Calibrate with `measure=name`, which times one real `tar_read()`: shared-memory formats, custom formats and character-heavy tables can load slower than the estimate.
 
-Why the hidden part matters: saving a 61 MB table as `rds` took 4.4 s of `tar_make()` wall time while `tar_meta()` recorded 0 s. Throughput differs by format and object: for a numeric table, qs2 (1 thread) saved at 306 MB/s vs 17 MB/s for `rds`; for a character table 78 vs 15 MB/s. Source: benchmark results `storage/targets_store.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Why the hidden part matters: saving a 61 MB table as `rds` took 4.4 s of `tar_make()` wall time while `tar_meta()` recorded 0 s. Throughput differs by format and object: for a numeric table, qs2 (1 thread) saved at 306 MB/s vs 17 MB/s for `rds`; for a character table 78 vs 15 MB/s. Source: benchmark results `storage/targets_store.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
 
 ## Reading `tar_dag.R`
 

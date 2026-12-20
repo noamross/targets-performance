@@ -28,6 +28,7 @@
 | 2026-11-09 | rocker containers run with `--shm-size=4g` (Docker default 64 MB `/dev/shm` breaks mori) | agreed | user (plan) |
 | 2026-11-09 | Results site `bench/site/` (Quarto website, ggplot2): status grid, suite time per run, ratio heatmaps per topic, `ci_results.R` flags, versions; built by the `site` job from the bench-results branch and pushed to `gh-pages` | agreed | user |
 | 2026-12-20 | Benchmark mizu (shared-memory pools) for parallel maps inside one target (`bench/targets_mech/c10_mizu.R`), at its GitHub development version, in the CI matrix; advice goes in `parallelism.md` as an option beside chunked mirai, not as a replacement for crew | agreed | user, session 2026-12-20 |
+| 2026-12-20 | Add rws (GitHub-only workspace serializer) to the storage benchmarks as optional methods `rws`, `rws_fast`, `rws_compact`, `rws_none`, a shared-data object (`f_shared10`), a fidelity column and a `tar_format()` target in `s5_targets.R`; reference presents it as experimental beside `"qs"` | agreed | user, session 2026-12-20 |
 
 ## Open questions
 
