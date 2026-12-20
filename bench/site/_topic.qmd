@@ -7,7 +7,16 @@ about <- topics$about[topics$dir == topic_dir]
 
 `r about`
 
-**How to read the charts.** Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method's time divided by the fastest method's time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds. `r src`
+```{r}
+#| output: asis
+if (any(!vapply(unique(res$file), by_platform, NA))) {
+  cat("**How to read the charts.** Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method's time divided by the fastest method's time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.\n\n")
+} else {
+  cat("**How to read the charts.** Each panel is one task and each row is one platform, with the seconds it took. The runners are shared virtual machines of different speeds, so differences between platforms mix hardware and software.\n\n")
+}
+if (any(grepl(DIFF_MARK, res$method, fixed = TRUE))) cat(diff_note, "\n\n")
+cat(src, "\n")
+```
 
 ```{r}
 #| output: asis

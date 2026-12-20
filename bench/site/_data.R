@@ -48,7 +48,8 @@ read_results <- function() {
       if (is.null(d) || is.na(tcol) || !all(c("topic", "task", "n", "method") %in% names(d))) next
       rows[[length(rows) + 1]] <- data.frame(
         label = label, task = d$task, n = d$n, method = d$method,
-        seconds = d[[tcol]], measure = tcol, file = sub(".*/latest/[^/]+/", "", f)
+        seconds = d[[tcol]], measure = tcol, file = sub(".*/latest/[^/]+/", "", f),
+        same = if ("identical_to_ref" %in% names(d)) as.logical(d$identical_to_ref) else NA
       )
     }
   }
@@ -56,6 +57,9 @@ read_results <- function() {
   d <- d[is.finite(d$seconds) & d$seconds > 0, ]
   d$method[is.na(d$method) | !nzchar(d$method)] <- "(unnamed)"
   d$n[is.na(d$n)] <- 0
+  # Mark methods whose output was recorded as not identical to the reference on any platform.
+  differs <- stats::ave(d$same %in% FALSE, d$file, d$task, d$n, d$method, FUN = any)
+  d$method <- paste0(d$method, ifelse(differs, DIFF_MARK, ""))
   d <- d[d$n == stats::ave(d$n, d$label, d$task, d$file, FUN = max), ]
   key <- paste(d$label, d$task, d$file)
   d$ratio <- d$seconds / stats::ave(d$seconds, key, FUN = min)
@@ -63,6 +67,9 @@ read_results <- function() {
   d$os <- os_family(d$label)
   d
 }
+
+DIFF_MARK <- " †"
+diff_note <- "† This method's output was not identical to the reference method's on at least one platform (for example different attributes, ordering, type or rounding), so it is not a drop-in replacement; the skill's reference pages say what differs."
 
 os_family <- function(label) {
   factor(ifelse(grepl("^macos", label), "macOS", ifelse(grepl("^windows", label), "Windows", "Linux")),

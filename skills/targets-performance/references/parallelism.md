@@ -57,32 +57,32 @@ The benchmark ran the same loop with 4 workers under mizu (a shared-memory task 
 
 | method | tiny | medium | uneven | big input |
 |:---|:---|:---|:---|:---|
-| serial `lapply` | 180 ms | 1.5 s | 1.4 s | 182 ms |
-| `mizu_map` | 52 ms | 382 ms | 371 ms | 56 ms |
-| `mirai_map`, one task per element | 8.4 s | 384 ms | 392 ms | 345 ms |
-| `mirai_map`, one chunk per worker | 66 ms |  | 975 ms |  |
-| `mirai_map`, input exported to each worker first |  |  |  | 136 ms |
-| `mirai_map`, input in `mori::share()` |  |  |  | 57 ms |
-| `parLapply` (PSOCK cluster, one chunk per worker) | 62 ms | 369 ms | 983 ms | 123 ms |
-| `parLapplyLB` (PSOCK cluster, load-balanced) |  |  | 666 ms |  |
-| `mclapply` (fork; Unix only) | 92 ms | 393 ms | 417 ms | 65 ms |
+| serial `lapply` | 184 ms | 1.4 s | 1.4 s | 190 ms |
+| `mizu_map` | 55 ms | 370 ms | 376 ms | 57 ms |
+| `mirai_map`, one task per element | 8.1 s | 389 ms | 398 ms | 377 ms |
+| `mirai_map`, one chunk per worker | 71 ms |  | 957 ms |  |
+| `mirai_map`, input exported to each worker first |  |  |  | 153 ms |
+| `mirai_map`, input in `mori::share()` |  |  |  | 61 ms |
+| `parLapply` (PSOCK cluster, one chunk per worker) | 68 ms | 378 ms | 983 ms | 139 ms |
+| `parLapplyLB` (PSOCK cluster, load-balanced) |  |  | 670 ms |  |
+| `mclapply` (fork; Unix only) | 101 ms | 395 ms | 427 ms | 64 ms |
 
-Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20). Tiny: 1e5 elements of about 1.8 ms per thousand. Medium: 240 elements of about 6.1 ms each. Uneven: 240 elements whose cost grows with the cube of the index. Big input: 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions).
+Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20). Tiny: 1e5 elements of about 1.8 µs each. Medium: 240 elements of about 5.9 ms each. Uneven: 240 elements whose cost grows with the cube of the index. Big input: 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions).
 
 What the rows say:
 
-- **Elements of a few milliseconds: the framework does not matter.** Every pool gave about the same time (3.9x faster than serial with mizu, 3.8x with `mirai_map`). Use what the project already has.
-- **Tiny elements: never send one task per element over sockets.** `mirai_map` with one task per element was 47x *slower than the serial loop*. The same work in one chunk per worker was 2.7x faster than serial, as was chunked `parLapply`. `mizu_map` needs no chunking (3.5x faster than serial) because its per-task cost is far lower; mizu's own benchmark reports 40x against mirai on 2,000 tasks of 10 µs[^3].
-- **Uneven elements: fixed chunks leave workers idle.** One chunk per worker took 2.6x as long as `mizu_map`, which lets idle workers take over queued elements. One task per element (`mirai_map`) balanced equally well here because the elements were large enough.
-- **A big read-only input: share it, do not copy it.** Passing the data frame through `mirai_map(.args = )` copies it once per task (6.2x as long as mizu); exporting it to each worker first copies it once per worker (2.4x). mizu passes vectors and data frames as views of shared memory; `mori::share()` with mirai did the same (57 ms vs 56 ms; see `sharing-mori.md`).
-- **Starting a pool costs a fraction of a second**: 126 ms for mizu, 361 ms for mirai daemons and 145 ms for a PSOCK cluster, including a first task and shutdown. A target pays it on every build, so the loop must take well over that to gain.
+- **Elements of a few milliseconds: the framework does not matter.** Every pool gave about the same time (3.8x faster than serial with mizu, 3.6x with `mirai_map`). Use what the project already has.
+- **Tiny elements: never send one task per element over sockets.** `mirai_map` with one task per element was 44x *slower than the serial loop*. The same work in one chunk per worker was 2.6x faster than serial, as was chunked `parLapply`. `mizu_map` does the chunking itself (3.3x faster than serial): workers claim ranges of elements from shared memory and take over each other's queued work[^3]. mizu's own benchmark reports 40x against mirai on 2,000 tasks of 10 µs[^4].
+- **Uneven elements: contiguous fixed chunks leave workers idle.** The benchmark is the worst case for them: cost rises with the index, so the last chunk holds most of the work. One contiguous chunk per worker took 2.5x as long as `mizu_map`, which rebalances while running. One task per element (`mirai_map`) balanced equally well because the elements were large enough, and so did `mclapply`, which deals elements out in turn (427 ms). Without mizu, shuffle or interleave the elements before chunking, or use more chunks than workers.
+- **A big read-only input: share it, do not copy it.** Passing the data frame through `mirai_map(.args = )` copies it once per task (6.6x as long as mizu); exporting it to each worker first copies it once per worker (2.7x). mizu passes vectors and data frames as views of shared memory[^5]; `mori::share()` with mirai did the same (61 ms vs 57 ms; see `sharing-mori.md`).
+- **Starting a pool costs a fraction of a second**: 127 ms for mizu, 360 ms for mirai daemons and 147 ms for a PSOCK cluster, including a first task and shutdown. A target pays it on every build, so the loop must take well over that to gain.
 
-Inside a pipeline, a target that mapped 5e5 tiny elements took 1.0 s with `lapply`, 470 ms with a mizu pool started and stopped inside the target, and 748 ms with chunked mirai daemons under their own compute profile. The same targets on a crew worker took 1.0 s, 432 ms and 703 ms: an inner pool works inside a crew worker[^4], but each crew worker then starts its own pool, so count crew workers × pool size against the cores.
+Inside a pipeline, a target that mapped 5e5 tiny elements took 1.0 s with `lapply`, 483 ms with a mizu pool started and stopped inside the target, and 721 ms with chunked mirai daemons under their own compute profile. The same targets on a crew worker took 1.1 s, 541 ms and 753 ms: an inner pool works inside a crew worker[^6], but each crew worker then starts its own pool, so count crew workers × pool size against the cores.
 
 ``` r
 # R/score_all.R: a mizu pool that lives for one target build
 score_all <- function(ids, lookup, n_workers = as.integer(Sys.getenv("NPROC_INNER", "1"))) {
-  if (n_workers < 2L) return(vapply(ids, score_one, 0, lookup = lookup))
+  if (n_workers < 2L) return(vapply(ids, score_one, 0, lookup = lookup, USE.NAMES = FALSE))
   pool <- mizu::mizu_pool(n_workers = n_workers)
   on.exit(mizu::mizu_pool_stop(pool))
   mizu::mizu_collect(mizu::mizu_map(pool, ids, score_one, lookup = lookup, .template = numeric(1)))
@@ -91,10 +91,10 @@ score_all <- function(ids, lookup, n_workers = as.integer(Sys.getenv("NPROC_INNE
 
 Rules that differ from crew and mirai:
 
-- A task sees only what is passed by name (`lookup = lookup` above); there is no detection of globals[^5]. Workers attach only base packages and mizu: write `pkg::fn()` inside the mapped function. A helper the mapped function calls must be an argument or be defined inside it.
-- Always stop the pool (`on.exit()`); otherwise its workers outlive the target[^6].
-- `.template` (like `vapply()`'s `FUN.VALUE`) writes results into shared memory without serializing them.
-- Linux containers need a larger `/dev/shm` (`docker run --shm-size=4g`) and kernel 5.3 or later[^7].
+- A task sees only what is passed by name (`lookup = lookup` above); there is no detection of globals[^7]. Workers attach only base packages and mizu: write `pkg::fn()` inside the mapped function. A helper the mapped function calls must be an argument or be defined inside it.
+- Always stop the pool (`on.exit()`); otherwise its workers outlive the target[^8].
+- `.template` (like `vapply()`'s `FUN.VALUE`) writes results straight into shared memory[^9].
+- Linux containers need a larger `/dev/shm` (`docker run --shm-size=4g`) and kernel 5.3 or later[^10].
 - mizu is a new dependency with an unstable API: ask before installing it, pin its version, and keep the serial fallback shown above. Where a new dependency is not wanted, chunked `mirai_map` (one chunk per worker, or more chunks when element costs are uneven) plus `mori::share()` for big inputs gets most of the gain.
 
 ## Oversubscription
@@ -143,7 +143,7 @@ So:
 
 ## Traps
 
-- **Nested parallel frameworks.** `mirai::daemons(n)` inside a target that already runs on a mirai/crew worker fails under the default compute profile; `purrr::in_parallel()` or `furrr` inside workers multiplies processes, and so does an inner pool that does start (a mizu pool, or mirai daemons under their own `.compute` profile; see "A parallel map inside one target"). Pick one level, or budget crew workers × inner workers.
+- **Nested parallel frameworks.** `mirai::daemons(n)` inside a target that already runs on a mirai/crew worker is documented to fail[^11]; `purrr::in_parallel()` or `furrr` inside workers multiplies processes, and so does an inner pool that does start (a mizu pool, or mirai daemons under their own `.compute` profile, both of which ran inside a crew worker in the benchmarks; see "A parallel map inside one target"). Pick one level, or budget crew workers × inner workers.
 - **Forking after OpenMP.** With the OpenMP build of OpenBLAS, `parallel::mclapply()` children hung when they called BLAS after the parent had used BLAS or data.table threads. crew, mirai and callr start fresh processes and are not affected.
 - **Detached workers escape monitoring.** crew and mirai workers are not children of the R session in the process tree (their launcher exits and they lose the parent link; on macOS they reparent to `launchd`). Measure pipeline memory with system available memory or by summing all R processes, not the session's own RSS.
 - **`detectCores()` lies in containers** (reports host CPUs). Read the cgroup quota; `machine_profile.R` prints it, and `parallelly::availableCores()` respects it.
@@ -153,12 +153,20 @@ So:
 
 [^2]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; mizu has no remote launcher and cannot reach another host).
 
-[^3]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/README.md> (retrieved 2026-12-20; Parallel map of 2,000 ~10 µs tasks, 4 workers \| 5.0 ms \| 198 ms \| 40x).
+[^3]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; then workers claim contiguous ranges of elements from a shared cursor and balance by stealing).
 
-[^4]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; mirai fans out across nodes; a mizu pool inside each mirai daemon is ordinary R code).
+[^4]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/README.md> (retrieved 2026-12-20; Parallel map of 2,000 ~10 µs tasks, 4 workers \| 5.0 ms \| 198 ms \| 40x).
 
-[^5]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; Nothing from your session is visible and there is no automatic globals detection: what crosses is exactly what you name).
+[^5]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; large vectors and data frames arrive as zero-copy views instead of copies).
 
-[^6]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; Stop every pool you create: in a function with `on.exit(mizu_pool_stop(p))`).
+[^6]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; mirai fans out across nodes; a mizu pool inside each mirai daemon is ordinary R code).
 
-[^7]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/vignettes/operations.qmd> (retrieved 2026-12-20; mizu requires Linux kernel 5.3 or later. ... Container runtimes set it to 64 MB by default. Use `docker run --shm-size=4g`).
+[^7]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; Nothing from your session is visible and there is no automatic globals detection: what crosses is exactly what you name).
+
+[^8]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; Stop every pool you create: in a function with `on.exit(mizu_pool_stop(p))`).
+
+[^9]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; results are written straight into a shared output area).
+
+[^10]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/vignettes/operations.qmd> (retrieved 2026-12-20; mizu requires Linux kernel 5.3 or later. ... Container runtimes set it to 64 MB by default. Use `docker run --shm-size=4g`).
+
+[^11]: Source: <https://mirai.r-lib.org/articles/v01-reference.html> (retrieved 2026-11-03; via web search summary; purrr in_parallel docs https://purrr.tidyverse.org/reference/in_parallel.html).

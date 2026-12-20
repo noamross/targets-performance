@@ -24,7 +24,7 @@ print(knitr::kable(data.frame(
   check.names = FALSE), row.names = FALSE))
 ```
 
-A *task* is one job on one data shape (for example a grouped mean over a million rows). A *method* is one way to do it (for example `dplyr`, `data.table` or `collapse`). Every method's output is checked against a reference before it is timed.
+A *task* is one job on one data shape (for example a grouped mean over a million rows). A *method* is one way to do it (for example `dplyr`, `data.table` or `collapse`). Where a task has a reference method, the benchmark records whether each other method returned an identical result. Methods marked † did not on at least one platform; the pipeline benchmarks have no such check.
 
 ## How to read the results
 
@@ -48,6 +48,11 @@ print(knitr::kable(data.frame(
   Topic = sprintf("[%s](%s.qmd)", topics$title[match(gap$dir, topics$dir)], gap$dir),
   Task = gap$Task, Fastest = gap$Fastest, Slowest = gap$Slowest, `Slowest / fastest` = fmt_x(gap$gap),
   check.names = FALSE), row.names = FALSE, align = "lllll"))
+```
+
+```{r}
+#| output: asis
+if (any(grepl(DIFF_MARK, c(gap$Fastest, gap$Slowest), fixed = TRUE))) cat(diff_note, "\n\n")
 ```
 
 Whether every script ran on every platform, and what changed since the previous run, is on the [run status](status.qmd) page.
