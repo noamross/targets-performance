@@ -48,7 +48,7 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 
 ## Models and plots: store less of them
 
-A fitted model often carries more than the fit. A formula created inside a function keeps that function's whole frame alive (the data, intermediates), and the model stores its own copy of the model frame[^1]. All of it is serialized with the target, saved once and loaded by every downstream target that predicts from it. The benchmark fits an `lm` and a `glm` on 200000 rows inside a function that also holds the prepared data and one scratch vector, then stores the fit five ways (qs2):
+A fitted model often carries more than the fit. A formula created inside a function keeps that function's whole frame alive (the data, intermediates), and the model stores its own copy of the model frame[^1]. All of it is serialized with the target, saved once and loaded by every downstream target that predicts from it. The benchmark fits an `lm` and a `glm` on 200000 rows inside a function that also holds the raw input, the prepared data and one scratch vector, then stores the fit five ways (qs2):
 
 | how the fit is stored | lm file | glm file | lm read | glm read | predict() identical | summary() works | fitted() works |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -60,7 +60,7 @@ A fitted model often carries more than the fit. A formula created inside a funct
 
 Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
 
-- **The cheapest fix needs no package.** Build the formula with an environment that is not the function's frame, and the frame is not stored: the `lm` file fell from 31 MB to 16 MB, the same as `butcher::axe_env()`. Adding `model = FALSE` (the fit then holds no copy of the model frame) brought it to 9.4 MB, and `summary()`, `fitted()` and `residuals()` still worked. Not tested: code that needs the model frame later (`model.frame()`, `update()`, some packages' post-fit tools) has to find the data again and will not in a new session; check what downstream targets call before dropping it.
+- **The cheapest fix needs no package.** Build the formula with an environment that is not the function's frame, and the frame is not stored: the `lm` file fell from 31 MB to 16 MB, the same as `butcher::axe_env()`. Adding `model = FALSE` (the fit then holds no copy of the model frame) brought it to 9.4 MB, and `summary()`, `fitted()` and `residuals()` still worked. Two costs (checked with `lm` on R 4.6.1). Everything the formula and the `weights`, `subset` and `offset` arguments use must be a column of `data`: a variable local to the function is no longer found and the fit errors. And code that rebuilds the model frame later fails (`update()` and `model.frame()`: `object 'd' not found`), while `predict()` on new data and `anova()` still work; check what downstream targets call before dropping it. A `glm` with `model = FALSE` still keeps `$data` and `$y`, which is why it shrinks less.
 - **`axe_env()` is not enough for every class.** On the `glm` it left the file at 40 MB (as fitted: 40 MB); full `butcher()` reached 32 MB, and the clean-environment fit 25 MB. Measure the result; do not assume.
 - **`butcher()` changes what the target can do.** It removes the call, controls, training data, environments and fitted values[^2], adds a `butchered` class and lists what stopped working[^3]: here print() summary() fitted() for `lm` and print() summary() fitted() residuals() for `glm`. `predict()` on new data stayed identical. That is an output change: report it as one, and expect `tar_snapshot.R compare` to flag the target.
 - **Where butcher earns its place:** model classes whose constructor you do not control (its methods are per class[^4]; tidymodels workflows, xgboost and others were not benchmarked here), and `butcher::weigh(fit)` as a diagnostic that lists the size of each component of a stored model (see `diagnose.md`).
@@ -76,7 +76,7 @@ fit_model <- function(raw) {
 
 In a pipeline:
 
-- Compute what needs the full object (`summary()`, `broom::tidy()`, diagnostics, plots of residuals) in the fitting target or a sibling target, and give prediction targets the small object.
+- Compute what needs the full object (`summary()`, `broom::tidy()`, diagnostics, plots of residuals) in the function that fits, returned alongside the small object or as a list, and give prediction targets the small object.
 - Butcher in the function that returns the target, never in a separate downstream target: that would store both the big and the small object.
 - A list of models that share one data frame is a different problem; see the rws section below.
 
@@ -89,9 +89,9 @@ In a pipeline:
 | plot data only; the plot is drawn at the last step | 0.2 kB | 2.7 MB | 5.8 ms | 1.5 ms |
 | PNG file (`format = "file"`) | 9.2 kB | 0.2 MB | 1073.7 ms |  |
 
-Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20). Same 200000 rows as the model benchmark. The layer data from `ggplot_build()` was identical in every case, so the picture is the same.
+Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20). Same 200000 rows as the model benchmark. The layer data from `ggplot_build()` was identical for every stored plot, so the picture is the same. Timings are medians of a few runs on one machine: read the file sizes first.
 
-- **Write a small plotting function and pass it only the data it draws.** The bar chart went from 15 MB to 0.1 MB. The scatter still weighed 8.3 MB for 2.7 MB of data, because the plot holds its data and its environment holds the function's argument.
+- **Write a small plotting function and pass it only the data it draws.** The bar chart went from 15 MB to 0.1 MB. The scatter still weighed 8.3 MB for 2.7 MB of data, because the plot holds its data, and its mapping and layers hold the function's frame too.
 - **Better: keep the plot out of the store and draw it at the last step.** Make the target the plot data (a summary, or only the plotted columns), and call the plotting function where the picture is consumed: in a chunk of the Quarto or R Markdown report (`plot_means(tar_read(group_means))`), or in a `format = "file"` target that writes the image. The store then holds 0.2 kB for the bar chart, and nothing downstream loads a plot object.
 - **An image file target moves the drawing cost into the pipeline**: `ggsave()` of the scatter took 1.1 s for a 0.2 MB file. That is right when the image is the deliverable, and it is then rebuilt only when its data or the plotting function changes.
 - Summarise or thin the data before plotting when the picture allows it; a ggplot target can never be smaller than the data it draws.
@@ -105,10 +105,12 @@ plot_means <- function(group_means) {
 # _targets.R: the store holds data and files, not plot objects
 tar_target(group_means, summarise_groups(clean_data)),
 tar_target(means_png, {
-  ggplot2::ggsave("figures/means.png", plot_means(group_means), width = 6, height = 4)
+  ggplot2::ggsave("figures/means.png", plot_means(group_means), width = 6, height = 4, create.dir = TRUE)
   "figures/means.png"
 }, format = "file"),
-tarchetypes::tar_quarto(report, "report.qmd")  # report.qmd calls plot_means(tar_read(group_means))
+# report.qmd sources R/plot_means.R and calls plot_means(tar_read(group_means));
+# extra_files reruns it when the plotting function changes
+tarchetypes::tar_quarto(report, "report.qmd", extra_files = "R/plot_means.R")
 ```
 
 ## rws: shared data written once (experimental)

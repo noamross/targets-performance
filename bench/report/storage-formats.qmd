@@ -80,7 +80,7 @@ tbl(wide[c("feature", "rds", "qs2", "rws", "zap", "qd", "nanoparquet", "arrow", 
 
 ## Models and plots: store less of them
 
-A fitted model often carries more than the fit. A formula created inside a function keeps that function's whole frame alive (the data, intermediates), and the model stores its own copy of the model frame`r ffn("butcher_cause")`. All of it is serialized with the target, saved once and loaded by every downstream target that predicts from it. The benchmark fits an `lm` and a `glm` on `r sci(pick(csv(mo), task = "lm_write", method = "as_fitted", col = "n"))` rows inside a function that also holds the prepared data and one scratch vector, then stores the fit five ways (qs2):
+A fitted model often carries more than the fit. A formula created inside a function keeps that function's whole frame alive (the data, intermediates), and the model stores its own copy of the model frame`r ffn("butcher_cause")`. All of it is serialized with the target, saved once and loaded by every downstream target that predicts from it. The benchmark fits an `lm` and a `glm` on `r sci(pick(csv(mo), task = "lm_write", method = "as_fitted", col = "n"))` rows inside a function that also holds the raw input, the prepared data and one scratch vector, then stores the fit five ways (qs2):
 
 ```{r}
 vars <- c(as_fitted = "as fitted inside the function", axe_env = "`butcher::axe_env(fit)`", butcher = "`butcher::butcher(fit)`",
@@ -100,7 +100,7 @@ tbl(data.frame(
 
 `r src_line(mo)`
 
-- **The cheapest fix needs no package.** Build the formula with an environment that is not the function's frame, and the frame is not stored: the `lm` file fell from `r mb(mof("lm", "as_fitted"))` to `r mb(mof("lm", "clean_formula_env"))`, the same as `butcher::axe_env()`. Adding `model = FALSE` (the fit then holds no copy of the model frame) brought it to `r mb(mof("lm", "clean_formula_env_model_FALSE"))`, and `summary()`, `fitted()` and `residuals()` still worked. Not tested: code that needs the model frame later (`model.frame()`, `update()`, some packages' post-fit tools) has to find the data again and will not in a new session; check what downstream targets call before dropping it.
+- **The cheapest fix needs no package.** Build the formula with an environment that is not the function's frame, and the frame is not stored: the `lm` file fell from `r mb(mof("lm", "as_fitted"))` to `r mb(mof("lm", "clean_formula_env"))`, the same as `butcher::axe_env()`. Adding `model = FALSE` (the fit then holds no copy of the model frame) brought it to `r mb(mof("lm", "clean_formula_env_model_FALSE"))`, and `summary()`, `fitted()` and `residuals()` still worked. Two costs (checked with `lm` on R 4.6.1). Everything the formula and the `weights`, `subset` and `offset` arguments use must be a column of `data`: a variable local to the function is no longer found and the fit errors. And code that rebuilds the model frame later fails (`update()` and `model.frame()`: `object 'd' not found`), while `predict()` on new data and `anova()` still work; check what downstream targets call before dropping it. A `glm` with `model = FALSE` still keeps `$data` and `$y`, which is why it shrinks less.
 - **`axe_env()` is not enough for every class.** On the `glm` it left the file at `r mb(mof("glm", "axe_env"))` (as fitted: `r mb(mof("glm", "as_fitted"))`); full `butcher()` reached `r mb(mof("glm", "butcher"))`, and the clean-environment fit `r mb(mof("glm", "clean_formula_env"))`. Measure the result; do not assume.
 - **`butcher()` changes what the target can do.** It removes the call, controls, training data, environments and fitted values`r ffn("butcher_axe_verbs")`, adds a `butchered` class and lists what stopped working`r ffn("butcher_marks_object")`: here `r pick(csv(mo), task = "lm_write", method = "butcher", col = "butcher_disabled")` for `lm` and `r pick(csv(mo), task = "glm_write", method = "butcher", col = "butcher_disabled")` for `glm`. `predict()` on new data stayed identical. That is an output change: report it as one, and expect `tar_snapshot.R compare` to flag the target.
 - **Where butcher earns its place:** model classes whose constructor you do not control (its methods are per class`r ffn("butcher_coverage")`; tidymodels workflows, xgboost and others were not benchmarked here), and `butcher::weigh(fit)` as a diagnostic that lists the size of each component of a stored model (see `diagnose.md`).
@@ -116,7 +116,7 @@ fit_model <- function(raw) {
 
 In a pipeline:
 
-- Compute what needs the full object (`summary()`, `broom::tidy()`, diagnostics, plots of residuals) in the fitting target or a sibling target, and give prediction targets the small object.
+- Compute what needs the full object (`summary()`, `broom::tidy()`, diagnostics, plots of residuals) in the function that fits, returned alongside the small object or as a list, and give prediction targets the small object.
 - Butcher in the function that returns the target, never in a separate downstream target: that would store both the big and the small object.
 - A list of models that share one data frame is a different problem; see the rws section below.
 
@@ -136,9 +136,9 @@ tbl(data.frame(
   check.names = FALSE))
 ```
 
-`r src_line(mo)` Same `r sci(pick(csv(mo), task = "ggmeans_write", method = "plot_built_in_data_function", col = "n"))` rows as the model benchmark. The layer data from `ggplot_build()` was identical in every case, so the picture is the same.
+`r src_line(mo)` Same `r sci(pick(csv(mo), task = "ggmeans_write", method = "plot_built_in_data_function", col = "n"))` rows as the model benchmark. The layer data from `ggplot_build()` was identical for every stored plot, so the picture is the same. Timings are medians of a few runs on one machine: read the file sizes first.
 
-- **Write a small plotting function and pass it only the data it draws.** The bar chart went from `r small(mof("ggmeans", "plot_built_in_data_function"))` to `r small(mof("ggmeans", "plot_built_by_small_function"))`. The scatter still weighed `r small(mof("ggpoints", "plot_built_by_small_function"))` for `r small(mof("ggpoints", "plot_data_only_drawn_later"))` of data, because the plot holds its data and its environment holds the function's argument.
+- **Write a small plotting function and pass it only the data it draws.** The bar chart went from `r small(mof("ggmeans", "plot_built_in_data_function"))` to `r small(mof("ggmeans", "plot_built_by_small_function"))`. The scatter still weighed `r small(mof("ggpoints", "plot_built_by_small_function"))` for `r small(mof("ggpoints", "plot_data_only_drawn_later"))` of data, because the plot holds its data, and its mapping and layers hold the function's frame too.
 - **Better: keep the plot out of the store and draw it at the last step.** Make the target the plot data (a summary, or only the plotted columns), and call the plotting function where the picture is consumed: in a chunk of the Quarto or R Markdown report (`plot_means(tar_read(group_means))`), or in a `format = "file"` target that writes the image. The store then holds `r small(mof("ggmeans", "plot_data_only_drawn_later"))` for the bar chart, and nothing downstream loads a plot object.
 - **An image file target moves the drawing cost into the pipeline**: `ggsave()` of the scatter took `r secs(mof("ggpoints", "png_file", "median_s"))` for a `r small(mof("ggpoints", "png_file"))` file. That is right when the image is the deliverable, and it is then rebuilt only when its data or the plotting function changes.
 - Summarise or thin the data before plotting when the picture allows it; a ggplot target can never be smaller than the data it draws.
@@ -152,10 +152,12 @@ plot_means <- function(group_means) {
 # _targets.R: the store holds data and files, not plot objects
 tar_target(group_means, summarise_groups(clean_data)),
 tar_target(means_png, {
-  ggplot2::ggsave("figures/means.png", plot_means(group_means), width = 6, height = 4)
+  ggplot2::ggsave("figures/means.png", plot_means(group_means), width = 6, height = 4, create.dir = TRUE)
   "figures/means.png"
 }, format = "file"),
-tarchetypes::tar_quarto(report, "report.qmd")  # report.qmd calls plot_means(tar_read(group_means))
+# report.qmd sources R/plot_means.R and calls plot_means(tar_read(group_means));
+# extra_files reruns it when the plotting function changes
+tarchetypes::tar_quarto(report, "report.qmd", extra_files = "R/plot_means.R")
 ```
 
 ## rws: shared data written once (experimental)
