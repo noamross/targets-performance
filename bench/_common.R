@@ -2,6 +2,11 @@
 
 .libPaths(c(.libPaths(), ".extralib"))
 
+# targets >= 1.12 asks before reading a store that holds tar_format() code,
+# and errors when it cannot ask. The toy stores here are our own; child
+# processes inherit this.
+Sys.setenv(TAR_ASK = "false")
+
 # Scratch space for big temporary files and toy stores, outside the repo.
 # Set BENCH_SCRATCH to choose it (CI sets it to the runner's temp dir).
 bench_scratch <- function(sub) {

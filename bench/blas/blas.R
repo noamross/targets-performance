@@ -5,6 +5,7 @@
 # results/blas_diffs.csv (how far outputs differ from other variants run here).
 source("_common.R")
 blas <- if (grepl("vecLib|Accelerate", sessionInfo()$BLAS)) "accelerate" else basename(sessionInfo()$BLAS)
+if (!nzchar(blas)) blas <- "default"  # Windows reports no BLAS path
 set.seed(1)
 n <- 2000
 check_fits(n^2 * 8 / 2^20, copies = 8, "blas matrices")

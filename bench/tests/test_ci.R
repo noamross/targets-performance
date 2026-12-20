@@ -30,6 +30,12 @@ timing <- function(a, b) {
 put("runs/2026-01-01-aaaaaaa/linux-x64/fastfns/results/t.csv", timing(1, 2))
 put("runs/2026-01-08-bbbbbbb/linux-x64/fastfns/results/t.csv", timing(3, 2))
 put("latest/linux-x64/fastfns/results/t.csv", timing(3, 2))
+# A task with no method name (NA) must not break the fastest-method comparison
+no_method <- function(s) {
+  data.frame(topic = "blas", task = "chol", n = 1, method = NA, median_s = s)
+}
+put("runs/2026-01-01-aaaaaaa/linux-x64/blas/results/b.csv", no_method(1))
+put("runs/2026-01-08-bbbbbbb/linux-x64/blas/results/b.csv", no_method(1.1))
 put(
   "latest/linux-x64/ci/run_log.csv",
   data.frame(

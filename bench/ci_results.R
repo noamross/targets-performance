@@ -195,7 +195,8 @@ for (label in labels) {
   fn <- fastest(
     m[, c(key_cols, "median_s_new")] |> setNames(c(key_cols, "median_s"))
   )
-  for (k in names(fo)[fo != fn[names(fo)]]) {
+  # which() drops tasks with no method name (NA)
+  for (k in names(fo)[which(fo != fn[names(fo)])]) {
     parts <- strsplit(k, "\r")[[1]]
     add_flag(
       label,

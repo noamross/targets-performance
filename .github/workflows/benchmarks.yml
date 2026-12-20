@@ -137,6 +137,9 @@ jobs:
         with:
           r-version: ${{ matrix.r }}
           use-public-rspm: true
+          # qpdf and ghostscript are for R CMD check; their Homebrew install
+          # timed out on macos-x64.
+          install-macos-utils: false
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           packages: ${{ env.BENCH_PACKAGES }}
