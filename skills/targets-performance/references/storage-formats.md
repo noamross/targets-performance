@@ -52,11 +52,11 @@ A fitted model often carries more than the fit. A formula created inside a funct
 
 | how the fit is stored | lm file | glm file | lm read | glm read | predict() identical | summary() works | fitted() works |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| as fitted inside the function | 31 MB | 40 MB | 24.9 ms | 31.9 ms | yes | yes | yes |
-| `butcher::axe_env(fit)` | 16 MB | 40 MB | 15.2 ms | 32.4 ms | yes | yes | yes |
-| `butcher::butcher(fit)` | 15 MB | 32 MB | 14.0 ms | 27.3 ms | yes | no | no |
-| formula built with a clean environment | 16 MB | 25 MB | 14.9 ms | 22.7 ms | yes | yes | yes |
-| clean environment and `model = FALSE` | 9.4 MB | 19 MB | 11.5 ms | 18.4 ms | yes | yes | yes |
+| as fitted inside the function | 31 MB | 40 MB | 27.5 ms | 33.9 ms | yes | yes | yes |
+| `butcher::axe_env(fit)` | 16 MB | 40 MB | 15.8 ms | 33.2 ms | yes | yes | yes |
+| `butcher::butcher(fit)` | 15 MB | 32 MB | 13.8 ms | 27.8 ms | yes | no | no |
+| formula built with a clean environment | 16 MB | 25 MB | 15.2 ms | 22.2 ms | yes | yes | yes |
+| clean environment and `model = FALSE` | 9.4 MB | 19 MB | 12.0 ms | 19.4 ms | yes | yes | yes |
 
 Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
 
@@ -80,19 +80,19 @@ In a pipeline:
 - Butcher in the function that returns the target, never in a separate downstream target: that would store both the big and the small object.
 - A list of models that share one data frame is a different problem; see the rws section below.
 
-**ggplots and similar objects.** The same rule applies to any object that remembers where it was made: ggplots, closures from function factories, R6 objects, formulas, quosures. A ggplot stores its data and the environment it was created in. Built inside a function that also prepares the data, the plot's environment held d kind raw s scratch in the benchmark, and all of it went to the store:
+**ggplots and similar objects.** The same rule applies to any object that remembers where it was made: ggplots, closures from function factories, R6 objects, formulas, quosures. A ggplot stores its data and the environment it was created in. Built inside a function that also prepares the data, the plot's environment held `d`, `kind`, `raw`, `s`, `scratch` (the raw and prepared data, the summary, a scratch vector and an argument) in the benchmark, and all of it went to the store:
 
 | what the target holds | bar chart of 5 group means | scatter of all rows | scatter: time to store | scatter: time to load |
 |:---|:---|:---|:---|:---|
-| ggplot built inside the data-preparation function | 15 MB | 29 MB | 99.9 ms | 51.1 ms |
-| ggplot built by a small plotting function given only its data | 0.1 MB | 8.3 MB | 23.7 ms | 7.1 ms |
-| plot data only; the plot is drawn at the last step | 0.0 kB | 2.7 MB | 5.4 ms | 1.4 ms |
-| PNG file (`format = "file"`) | 9.2 kB | 0.2 MB | 1077.7 ms |  |
+| ggplot built inside the data-preparation function | 15 MB | 29 MB | 109.2 ms | 51.6 ms |
+| ggplot built by a small plotting function given only its data | 0.1 MB | 8.3 MB | 25.1 ms | 7.2 ms |
+| plot data only; the plot is drawn at the last step | 0.2 kB | 2.7 MB | 5.8 ms | 1.5 ms |
+| PNG file (`format = "file"`) | 9.2 kB | 0.2 MB | 1073.7 ms |  |
 
 Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20). Same 200000 rows as the model benchmark. The layer data from `ggplot_build()` was identical in every case, so the picture is the same.
 
 - **Write a small plotting function and pass it only the data it draws.** The bar chart went from 15 MB to 0.1 MB. The scatter still weighed 8.3 MB for 2.7 MB of data, because the plot holds its data and its environment holds the function's argument.
-- **Better: keep the plot out of the store and draw it at the last step.** Make the target the plot data (a summary, or only the plotted columns), and call the plotting function where the picture is consumed: in a chunk of the Quarto or R Markdown report (`plot_means(tar_read(group_means))`), or in a `format = "file"` target that writes the image. The store then holds 0.0 kB for the bar chart, and nothing downstream loads a plot object.
+- **Better: keep the plot out of the store and draw it at the last step.** Make the target the plot data (a summary, or only the plotted columns), and call the plotting function where the picture is consumed: in a chunk of the Quarto or R Markdown report (`plot_means(tar_read(group_means))`), or in a `format = "file"` target that writes the image. The store then holds 0.2 kB for the bar chart, and nothing downstream loads a plot object.
 - **An image file target moves the drawing cost into the pipeline**: `ggsave()` of the scatter took 1.1 s for a 0.2 MB file. That is right when the image is the deliverable, and it is then rebuilt only when its data or the plotting function changes.
 - Summarise or thin the data before plotting when the picture allows it; a ggplot target can never be smaller than the data it draws.
 

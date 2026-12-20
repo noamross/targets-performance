@@ -25,6 +25,8 @@ tsr <- function(method, col = "wall_tar_make_s") pick(csv(ts), method = method, 
 net <- function(task, method) pick(csv(rss), task = task, method = method, col = "net_rss_mb")
 mo <- "storage/results/models.csv"
 mof <- function(kind, method, col = "file_mb", op = "write") pick(csv(mo), task = paste0(kind, "_", op), method = method, col = col)
+# Names of the objects in the environment of the ggplot built inside the data function, as code
+env_held <- paste0("`", strsplit(sub(".*plot_env holds: ", "", mof("ggmeans", "plot_built_in_data_function", "notes")), " ")[[1]], "`", collapse = ", ")
 ```
 
 **When this matters.** `tar_profile.R` shows big targets in `rds` format, a large share of build time that is not in `tar_meta()` seconds, or big objects read by many targets. Saving and loading are hidden costs: `tar_meta()$seconds` times the command only. In a test the save of a `r mb(tsr("sav_qs", "bytes_meta") / 1e6)` target showed `r tsr("sav_qs", "seconds_meta")` s in `tar_meta()` while `tar_make()` took `r secs(tsr("sav_qs"))`.
@@ -118,7 +120,7 @@ In a pipeline:
 - Butcher in the function that returns the target, never in a separate downstream target: that would store both the big and the small object.
 - A list of models that share one data frame is a different problem; see the rws section below.
 
-**ggplots and similar objects.** The same rule applies to any object that remembers where it was made: ggplots, closures from function factories, R6 objects, formulas, quosures. A ggplot stores its data and the environment it was created in. Built inside a function that also prepares the data, the plot's environment held `r paste0("`", strsplit(sub(".*plot_env holds: ", "", pick(csv(mo), task = "ggmeans_write", method = "plot_built_in_data_function", col = "notes")), " ")[[1]], "`", collapse = ", ")` (the raw and prepared data, the summary, a scratch vector and an argument) in the benchmark, and all of it went to the store:
+**ggplots and similar objects.** The same rule applies to any object that remembers where it was made: ggplots, closures from function factories, R6 objects, formulas, quosures. A ggplot stores its data and the environment it was created in. Built inside a function that also prepares the data, the plot's environment held `r env_held` (the raw and prepared data, the summary, a scratch vector and an argument) in the benchmark, and all of it went to the store:
 
 ```{r}
 small <- function(v) ifelse(v < 0.01, sprintf("%.1f kB", v * 1024), mb(v))
