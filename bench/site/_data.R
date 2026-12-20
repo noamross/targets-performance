@@ -85,9 +85,13 @@ file_info <- function(file) {
   if (nrow(hit) == 1) return(as.list(hit))
   list(file = file, title = sub("\\.csv$", "", basename(file)), compares = "", read_as = "", reference = "", by_platform = FALSE)
 }
+repo_url <- "https://github.com/noamross/targets-performance"
+# Links to the benchmark scripts' folder and to a results file as stored for one platform.
+scripts_link <- function(file) sprintf("[`bench/%s/`](%s/tree/main/bench/%s)", sub("/.*", "", file), repo_url, sub("/.*", "", file))
+results_link <- function(file, label) sprintf("[`%s`](%s/blob/bench-results/latest/%s/%s)", file, repo_url, label, file)
 ref_link <- function(ref) {
   if (is.na(ref) || !nzchar(ref)) return("")
-  sprintf("[%s](https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/%s.md)", ref, ref)
+  sprintf("[%s](%s/blob/main/skills/targets-performance/references/%s.md)", ref, repo_url, ref)
 }
 
 fmt_x <- function(r) ifelse(r < 9.95, sprintf("%.1fx", r), paste0(format(round(r), big.mark = ",", trim = TRUE), "x"))

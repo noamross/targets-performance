@@ -30,9 +30,9 @@ for (f in sort(unique(res$file))) {
   if (nzchar(info$compares)) cat(esc(info$compares), "\n\n")
   if (nzchar(info$read_as)) cat(esc(info$read_as), "\n\n")
   np <- length(unique(d$label))
-  cat(sprintf("%s on %d platform%s. Results file `%s`%s.\n\n",
+  cat(sprintf("%s on %d platform%s. Scripts: %s. Results file %s (shown for %s; one copy per platform)%s.\n\n",
               if (d$measure[1] == "wall_s") "Time is the wall time of one `tar_make()`" else "Time is the median of repeated runs",
-              np, if (np == 1) "" else "s", f,
+              np, if (np == 1) "" else "s", scripts_link(f), results_link(f, sort(unique(d$label))[1]), sort(unique(d$label))[1],
               if (nzchar(ref_link(info$reference))) paste0("; advice drawn from it is in ", ref_link(info$reference)) else ""))
   platform_mode <- by_platform(f)
   tab <- if (platform_mode) platform_table(d) else summary_table(d)
