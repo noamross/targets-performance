@@ -46,7 +46,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-52ffe4dbadc2eabe6ae1d1383f2786ac.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -120,8 +120,6 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#blas" id="toc-blas" class="nav-link active" data-scroll-target="#blas">blas</a></li>
-  <li><a href="#blas_dt" id="toc-blas_dt" class="nav-link" data-scroll-target="#blas_dt">blas_dt</a></li>
-  <li><a href="#blas_workers" id="toc-blas_workers" class="nav-link" data-scroll-target="#blas_workers">blas_workers</a></li>
   <li><a href="#fastfns" id="toc-fastfns" class="nav-link" data-scroll-target="#fastfns">fastfns</a></li>
   <li><a href="#ordering" id="toc-ordering" class="nav-link" data-scroll-target="#ordering">ordering</a></li>
   <li><a href="#storage" id="toc-storage" class="nav-link" data-scroll-target="#storage">storage</a></li>
@@ -152,31 +150,13 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>For each task at the largest size each platform ran (memory-limited runners may skip the biggest), each tile is one method’s time relative to the fastest method on that platform (1 = fastest; darker = slower). Timing is <code>median_s</code> (bench::mark median) or, for <code>targets_mech</code>, <code>wall_s</code> (one <code>tar_make()</code>). Read across a row to see whether a method’s rank holds on every platform; absolute times differ between runners. Source: bench-results branch, latest/ (runs 2026-11-09; commits c8ccd93).</p>
+<p>For each task at the largest size each platform ran (memory-limited runners may skip the biggest), each tile is one method’s time relative to the fastest method on that platform (1 = fastest; darker = slower). Timing is <code>median_s</code> (bench::mark median) or, for <code>targets_mech</code>, <code>wall_s</code> (one <code>tar_make()</code>). Read across a row to see whether a method’s rank holds on every platform; absolute times differ between runners. Source: bench-results branch, latest/ (runs 2026-12-20; commits 5c70069).</p>
 <section id="blas" class="level2">
 <h2 class="anchored" data-anchor-id="blas">blas</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/blas.png" class="img-fluid figure-img" alt="Heatmap of method time ratios by platform for topic blas"></p>
-<figcaption>Time relative to the fastest method per task (largest n), by platform, topic blas. Source: bench-results branch, latest/ (runs 2026-11-09; commits c8ccd93).</figcaption>
-</figure>
-</div>
-</section>
-<section id="blas_dt" class="level2">
-<h2 class="anchored" data-anchor-id="blas_dt">blas_dt</h2>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="figures/blas_dt.png" class="img-fluid figure-img" alt="Heatmap of method time ratios by platform for topic blas_dt"></p>
-<figcaption>Time relative to the fastest method per task (largest n), by platform, topic blas_dt. Source: bench-results branch, latest/ (runs 2026-11-09; commits c8ccd93).</figcaption>
-</figure>
-</div>
-</section>
-<section id="blas_workers" class="level2">
-<h2 class="anchored" data-anchor-id="blas_workers">blas_workers</h2>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="figures/blas_workers.png" class="img-fluid figure-img" alt="Heatmap of method time ratios by platform for topic blas_workers"></p>
-<figcaption>Time relative to the fastest method per task (largest n), by platform, topic blas_workers. Source: bench-results branch, latest/ (runs 2026-11-09; commits c8ccd93).</figcaption>
+<figcaption>Time relative to the fastest method per task (largest n), by platform, topic blas. Source: bench-results branch, latest/ (runs 2026-12-20; commits 5c70069).</figcaption>
 </figure>
 </div>
 </section>
@@ -185,7 +165,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/fastfns.png" class="img-fluid figure-img" alt="Heatmap of method time ratios by platform for topic fastfns"></p>
-<figcaption>Time relative to the fastest method per task (largest n), by platform, topic fastfns. Source: bench-results branch, latest/ (runs 2026-11-09; commits c8ccd93).</figcaption>
+<figcaption>Time relative to the fastest method per task (largest n), by platform, topic fastfns. Source: bench-results branch, latest/ (runs 2026-12-20; commits 5c70069).</figcaption>
 </figure>
 </div>
 </section>
@@ -194,7 +174,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/ordering.png" class="img-fluid figure-img" alt="Heatmap of method time ratios by platform for topic ordering"></p>
-<figcaption>Time relative to the fastest method per task (largest n), by platform, topic ordering. Source: bench-results branch, latest/ (runs 2026-11-09; commits c8ccd93).</figcaption>
+<figcaption>Time relative to the fastest method per task (largest n), by platform, topic ordering. Source: bench-results branch, latest/ (runs 2026-12-20; commits 5c70069).</figcaption>
 </figure>
 </div>
 </section>
@@ -203,7 +183,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/storage.png" class="img-fluid figure-img" alt="Heatmap of method time ratios by platform for topic storage"></p>
-<figcaption>Time relative to the fastest method per task (largest n), by platform, topic storage. Source: bench-results branch, latest/ (runs 2026-11-09; commits c8ccd93).</figcaption>
+<figcaption>Time relative to the fastest method per task (largest n), by platform, topic storage. Source: bench-results branch, latest/ (runs 2026-12-20; commits 5c70069).</figcaption>
 </figure>
 </div>
 </section>
@@ -212,7 +192,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/targets_mech.png" class="img-fluid figure-img" alt="Heatmap of method time ratios by platform for topic targets_mech"></p>
-<figcaption>Time relative to the fastest method per task (largest n), by platform, topic targets_mech. Source: bench-results branch, latest/ (runs 2026-11-09; commits c8ccd93).</figcaption>
+<figcaption>Time relative to the fastest method per task (largest n), by platform, topic targets_mech. Source: bench-results branch, latest/ (runs 2026-12-20; commits 5c70069).</figcaption>
 </figure>
 </div>
 </section>
@@ -221,7 +201,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/vectorize.png" class="img-fluid figure-img" alt="Heatmap of method time ratios by platform for topic vectorize"></p>
-<figcaption>Time relative to the fastest method per task (largest n), by platform, topic vectorize. Source: bench-results branch, latest/ (runs 2026-11-09; commits c8ccd93).</figcaption>
+<figcaption>Time relative to the fastest method per task (largest n), by platform, topic vectorize. Source: bench-results branch, latest/ (runs 2026-12-20; commits 5c70069).</figcaption>
 </figure>
 </div>
 
