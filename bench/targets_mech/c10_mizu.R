@@ -27,6 +27,7 @@ rows <- list()
 # Time f() `reps` times; keep the median and whether the value equals `ref`.
 add <- function(task, n, method, f, ref = NULL, reps = REPS, notes = "") {
   val <- NULL
+  message(sprintf("%s / %s", task, method))  # so a killed run's log shows where it stopped
   s <- tryCatch(vapply(seq_len(reps), \(k) system.time(val <<- f())[["elapsed"]], 0), error = function(e) conditionMessage(e))
   failed <- is.character(s)
   if (failed) message(sprintf("  %s / %s failed: %s", task, method, s))
@@ -111,6 +112,7 @@ if (fits(big_mb, 3 * W + 4)) {
   note <- sprintf("%d tasks; data frame of %d MB sent with each call (not cached on workers between repetitions)", K, n_mb)
   ref <- add("map_bigconst", n_mb, "lapply (serial)", \() vapply(x, from_big, 0, big = big), reps = 3L, notes = note)
   section("map_bigconst (mizu, copy per task)", function() {
+    if (UNIX) add("map_bigconst", n_mb, "mclapply (fork)", \() unlist(parallel::mclapply(x, from_big, big = big, mc.cores = W)), ref, notes = note)
     add("map_bigconst", n_mb, "mizu_map constant", \() mcollect(mizu::mizu_map(p, x, from_big, big = big, .template = numeric(1))), ref, notes = note)
     add("map_bigconst", n_mb, "mirai_map .args (copy per task)", \() unlist(mirai::mirai_map(x, from_big, .args = list(big = big))[]), ref, reps = 3L, notes = note)
   })
@@ -120,23 +122,26 @@ if (fits(big_mb, 3 * W + 4)) {
   if (requireNamespace("mori", quietly = TRUE)) section("map_bigconst (mori)", function() {
     add("map_bigconst", n_mb, "mori::share + mirai_map", \() { sb <- mori::share(big); unlist(mirai::mirai_map(x, from_big, .args = list(big = sb))[]) }, ref, reps = 3L, notes = note)
   })
-  section("map_bigconst (PSOCK, fork)", function() {
+  section("map_bigconst (PSOCK)", function() {
     add("map_bigconst", n_mb, "clusterExport + parLapply (copy per worker)", \() { parallel::clusterExport(cl, "big"); unlist(parallel::parLapply(cl, x, from_big_global)) }, ref, reps = 3L, notes = note)
-    if (UNIX) add("map_bigconst", n_mb, "mclapply (fork)", \() unlist(parallel::mclapply(x, from_big, big = big, mc.cores = W)), ref, notes = note)
   })
   rm(big); invisible(gc())
 } else message("skipping map_bigconst: memory budget too small")
 
 # Last: 1e5 mirai tasks leave the main process several hundred MB larger.
+# In every section the fork row runs before the rows that grow the main
+# process: each forked child shares the parent's pages, and the process-tree
+# RSS that the memory cap watches counts them once per child (the linux-arm64
+# runner was killed at 5.8 GB that way, run 50683189413).
 section("map_tiny", function() {
   x <- seq_len(N)
   ref <- add("map_tiny", N, "lapply (serial)", \() vapply(x, tiny, 0))
+  if (UNIX) add("map_tiny", N, "mclapply (fork)", \() unlist(parallel::mclapply(x, tiny, mc.cores = W)), ref)
   add("map_tiny", N, "mizu_map .template", \() mcollect(mizu::mizu_map(p, x, tiny, .template = numeric(1))), ref)
   add("map_tiny", N, "mizu_map list", \() unlist(mcollect(mizu::mizu_map(p, x, tiny))), ref)
   add("map_tiny", N, "mirai_map", \() unlist(mirai::mirai_map(x, tiny)[]), ref, reps = 1L, notes = "1 repetition (slow); others 5")
   add("map_tiny", N, "mirai_map over W chunks", \() unlist(mirai::mirai_map(chunks(x, W), \(ch, f) vapply(ch, f, 0), .args = list(f = tiny))[]), ref)
   add("map_tiny", N, "parLapply (PSOCK, chunked)", \() unlist(parallel::parLapply(cl, x, tiny)), ref)
-  if (UNIX) add("map_tiny", N, "mclapply (fork)", \() unlist(parallel::mclapply(x, tiny, mc.cores = W)), ref)
 })
 
 # --- inside a target ---------------------------------------------------------

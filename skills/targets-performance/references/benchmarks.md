@@ -2201,41 +2201,41 @@ Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| pool_start | 4 | mizu_pool | 0.152 | 1.007 | NA |
-| pool_start | 4 | mirai daemons | 0.405 | 2.682 | NA |
-| pool_start | 4 | parallel PSOCK cluster | 0.151 | 1.000 | NA |
-| map_medium | 240 | lapply (serial) | 1.420 | 3.859 | NA |
-| map_medium | 240 | mizu_map .template | 0.368 | 1.000 | TRUE |
-| map_medium | 240 | mirai_map | 0.397 | 1.079 | TRUE |
-| map_medium | 240 | parLapply (PSOCK, chunked) | 0.378 | 1.027 | TRUE |
-| map_medium | 240 | mclapply (fork) | 0.412 | 1.120 | TRUE |
-| map_skewed | 240 | lapply (serial) | 1.410 | 3.643 | NA |
-| map_skewed | 240 | mizu_map .template | 0.387 | 1.000 | TRUE |
-| map_skewed | 240 | mirai_map | 0.417 | 1.078 | TRUE |
-| map_skewed | 240 | mirai_map over W chunks | 0.978 | 2.527 | TRUE |
-| map_skewed | 240 | parLapply (PSOCK, chunked) | 0.965 | 2.494 | TRUE |
-| map_skewed | 240 | parLapplyLB (PSOCK, load-balanced) | 0.675 | 1.744 | TRUE |
-| map_skewed | 240 | mclapply (fork) | 0.426 | 1.101 | TRUE |
-| map_bigconst | 19 | lapply (serial) | 0.182 | 3.309 | NA |
-| map_bigconst | 19 | mizu_map constant | 0.055 | 1.000 | TRUE |
-| map_bigconst | 19 | mirai_map .args (copy per task) | 0.365 | 6.636 | TRUE |
-| map_bigconst | 19 | mirai everywhere + mirai_map (copy per worker) | 0.145 | 2.636 | TRUE |
-| map_bigconst | 19 | mori::share + mirai_map | 0.059 | 1.073 | TRUE |
-| map_bigconst | 19 | clusterExport + parLapply (copy per worker) | 0.137 | 2.491 | TRUE |
-| map_bigconst | 19 | mclapply (fork) | 0.062 | 1.127 | TRUE |
-| map_tiny | 100000 | lapply (serial) | 0.180 | 3.750 | NA |
-| map_tiny | 100000 | mizu_map .template | 0.048 | 1.000 | TRUE |
-| map_tiny | 100000 | mizu_map list | 0.076 | 1.583 | TRUE |
-| map_tiny | 100000 | mirai_map | 8.432 | 175.700 | TRUE |
-| map_tiny | 100000 | mirai_map over W chunks | 0.068 | 1.417 | TRUE |
-| map_tiny | 100000 | parLapply (PSOCK, chunked) | 0.061 | 1.271 | TRUE |
-| map_tiny | 100000 | mclapply (fork) | 0.096 | 2.000 | TRUE |
-| in_target_main | 500000 | lapply (serial) | 0.986 | 2.216 | NA |
-| in_target_main | 500000 | mizu pool in target | 0.445 | 1.000 | TRUE |
-| in_target_main | 500000 | mirai daemons in target, W chunks | 0.686 | 1.542 | TRUE |
-| in_target_crew_worker | 500000 | lapply (serial) | 1.077 | 2.367 | NA |
-| in_target_crew_worker | 500000 | mizu pool in target | 0.455 | 1.000 | TRUE |
-| in_target_crew_worker | 500000 | mirai daemons in target, W chunks | 0.693 | 1.523 | TRUE |
+| pool_start | 4 | mizu_pool | 0.196 | 1.000 | NA |
+| pool_start | 4 | mirai daemons | 0.391 | 1.995 | NA |
+| pool_start | 4 | parallel PSOCK cluster | 0.208 | 1.061 | NA |
+| map_medium | 240 | lapply (serial) | 1.458 | 3.847 | NA |
+| map_medium | 240 | mizu_map .template | 0.385 | 1.016 | TRUE |
+| map_medium | 240 | mirai_map | 0.408 | 1.077 | TRUE |
+| map_medium | 240 | parLapply (PSOCK, chunked) | 0.379 | 1.000 | TRUE |
+| map_medium | 240 | mclapply (fork) | 0.432 | 1.140 | TRUE |
+| map_skewed | 240 | lapply (serial) | 1.427 | 3.736 | NA |
+| map_skewed | 240 | mizu_map .template | 0.382 | 1.000 | TRUE |
+| map_skewed | 240 | mirai_map | 0.400 | 1.047 | TRUE |
+| map_skewed | 240 | mirai_map over W chunks | 0.977 | 2.558 | TRUE |
+| map_skewed | 240 | parLapply (PSOCK, chunked) | 0.974 | 2.550 | TRUE |
+| map_skewed | 240 | parLapplyLB (PSOCK, load-balanced) | 0.656 | 1.717 | TRUE |
+| map_skewed | 240 | mclapply (fork) | 0.428 | 1.120 | TRUE |
+| map_bigconst | 19 | lapply (serial) | 0.187 | 3.400 | NA |
+| map_bigconst | 19 | mclapply (fork) | 0.063 | 1.145 | TRUE |
+| map_bigconst | 19 | mizu_map constant | 0.056 | 1.018 | TRUE |
+| map_bigconst | 19 | mirai_map .args (copy per task) | 0.344 | 6.255 | TRUE |
+| map_bigconst | 19 | mirai everywhere + mirai_map (copy per worker) | 0.139 | 2.527 | TRUE |
+| map_bigconst | 19 | mori::share + mirai_map | 0.055 | 1.000 | TRUE |
+| map_bigconst | 19 | clusterExport + parLapply (copy per worker) | 0.132 | 2.400 | TRUE |
+| map_tiny | 100000 | lapply (serial) | 0.182 | 3.434 | NA |
+| map_tiny | 100000 | mclapply (fork) | 0.079 | 1.491 | TRUE |
+| map_tiny | 100000 | mizu_map .template | 0.053 | 1.000 | TRUE |
+| map_tiny | 100000 | mizu_map list | 0.074 | 1.396 | TRUE |
+| map_tiny | 100000 | mirai_map | 8.400 | 158.500 | TRUE |
+| map_tiny | 100000 | mirai_map over W chunks | 0.066 | 1.245 | TRUE |
+| map_tiny | 100000 | parLapply (PSOCK, chunked) | 0.065 | 1.226 | TRUE |
+| in_target_main | 500000 | lapply (serial) | 0.990 | 2.152 | NA |
+| in_target_main | 500000 | mizu pool in target | 0.460 | 1.000 | TRUE |
+| in_target_main | 500000 | mirai daemons in target, W chunks | 0.710 | 1.543 | TRUE |
+| in_target_crew_worker | 500000 | lapply (serial) | 1.078 | 2.214 | NA |
+| in_target_crew_worker | 500000 | mizu pool in target | 0.487 | 1.000 | TRUE |
+| in_target_crew_worker | 500000 | mirai daemons in target, W chunks | 0.705 | 1.448 | TRUE |
 
 </details>
 
