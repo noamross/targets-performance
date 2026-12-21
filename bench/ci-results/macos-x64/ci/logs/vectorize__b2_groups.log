@@ -1,0 +1,171 @@
+
+Attaching package: ‘data.table’
+
+The following object is masked from ‘package:base’:
+
+    %notin%
+
+                             task    n             method     median_s
+ group mean, 1000 rows, 10 groups 1000       split_lapply 0.0002804715
+ group mean, 1000 rows, 10 groups 1000             tapply 0.0003542290
+ group mean, 1000 rows, 10 groups 1000       split_df_map 0.0013232205
+ group mean, 1000 rows, 10 groups 1000    rowsum_tabulate 0.0001349370
+ group mean, 1000 rows, 10 groups 1000     collapse_fmean 0.0000272865
+ group mean, 1000 rows, 10 groups 1000 collapse_fmean_GRP 0.0000564245
+ group mean, 1000 rows, 10 groups 1000              dt_by 0.0009750205
+ group mean, 1000 rows, 10 groups 1000           dplyr_by 0.0047263915
+ ratio_to_fastest identical_to_ref
+        10.278764             TRUE
+        12.981841             TRUE
+        48.493596             TRUE
+         4.945193             TRUE
+         1.000000             TRUE
+         2.067854             TRUE
+        35.732707             TRUE
+       173.213549             TRUE
+                             task    n                 method    median_s
+ group mean, 1000 rows, 10 groups 1000          dt_by_1thread 0.001007566
+ group mean, 1000 rows, 10 groups 1000 collapse_fmean_1thread 0.000028318
+ ratio_to_fastest identical_to_ref
+         35.58043             TRUE
+          1.00000             TRUE
+                             task    n                  method    median_s
+ group mean, 1000 rows, 10 groups 1000 collapse_fmean_4threads 2.75065e-05
+ ratio_to_fastest identical_to_ref
+                1             TRUE
+                              task    n             method     median_s
+ group mean, 1000 rows, 100 groups 1000       split_lapply 0.0006081090
+ group mean, 1000 rows, 100 groups 1000             tapply 0.0006602125
+ group mean, 1000 rows, 100 groups 1000       split_df_map 0.0059581585
+ group mean, 1000 rows, 100 groups 1000    rowsum_tabulate 0.0001439730
+ group mean, 1000 rows, 100 groups 1000     collapse_fmean 0.0000443960
+ group mean, 1000 rows, 100 groups 1000 collapse_fmean_GRP 0.0000649415
+ group mean, 1000 rows, 100 groups 1000              dt_by 0.0010106320
+ group mean, 1000 rows, 100 groups 1000           dplyr_by 0.0058237670
+ ratio_to_fastest identical_to_ref
+        13.697383             TRUE
+        14.870991             TRUE
+       134.204850             TRUE
+         3.242927             TRUE
+         1.000000             TRUE
+         1.462778             TRUE
+        22.764033             TRUE
+       131.177741             TRUE
+                              task    n                 method    median_s
+ group mean, 1000 rows, 100 groups 1000          dt_by_1thread 0.001176373
+ group mean, 1000 rows, 100 groups 1000 collapse_fmean_1thread 0.000032794
+ ratio_to_fastest identical_to_ref
+         35.87159             TRUE
+          1.00000             TRUE
+                              task    n                  method    median_s
+ group mean, 1000 rows, 100 groups 1000 collapse_fmean_4threads 2.95825e-05
+ ratio_to_fastest identical_to_ref
+                1             TRUE
+                               task     n             method    median_s
+ group mean, 100000 rows, 10 groups 1e+05       split_lapply 0.006137819
+ group mean, 100000 rows, 10 groups 1e+05             tapply 0.010088023
+ group mean, 100000 rows, 10 groups 1e+05       split_df_map 0.018487548
+ group mean, 100000 rows, 10 groups 1e+05    rowsum_tabulate 0.005519705
+ group mean, 100000 rows, 10 groups 1e+05     collapse_fmean 0.000967659
+ group mean, 100000 rows, 10 groups 1e+05 collapse_fmean_GRP 0.001220579
+ group mean, 100000 rows, 10 groups 1e+05              dt_by 0.004295843
+ group mean, 100000 rows, 10 groups 1e+05           dplyr_by 0.007278843
+ ratio_to_fastest identical_to_ref
+         6.342957             TRUE
+        10.425184             TRUE
+        19.105437             TRUE
+         5.704184             TRUE
+         1.000000             TRUE
+         1.261373             TRUE
+         4.439419             TRUE
+         7.522116             TRUE
+                               task     n                 method    median_s
+ group mean, 100000 rows, 10 groups 1e+05          dt_by_1thread 0.003738442
+ group mean, 100000 rows, 10 groups 1e+05 collapse_fmean_1thread 0.000861064
+ ratio_to_fastest identical_to_ref
+         4.341654             TRUE
+         1.000000             TRUE
+                               task     n                  method   median_s
+ group mean, 100000 rows, 10 groups 1e+05 collapse_fmean_4threads 0.00075528
+ ratio_to_fastest identical_to_ref
+                1             TRUE
+                                  task     n             method    median_s
+ group mean, 100000 rows, 10000 groups 1e+05       split_lapply 0.084325690
+ group mean, 100000 rows, 10000 groups 1e+05             tapply 0.093924989
+ group mean, 100000 rows, 10000 groups 1e+05    rowsum_tabulate 0.015397937
+ group mean, 100000 rows, 10000 groups 1e+05     collapse_fmean 0.001580098
+ group mean, 100000 rows, 10000 groups 1e+05 collapse_fmean_GRP 0.001719429
+ group mean, 100000 rows, 10000 groups 1e+05              dt_by 0.003494503
+ group mean, 100000 rows, 10000 groups 1e+05           dplyr_by 0.159857446
+ ratio_to_fastest identical_to_ref
+        53.367379             TRUE
+        59.442509             TRUE
+         9.744925             TRUE
+         1.000000             TRUE
+         1.088179             TRUE
+         2.211573             TRUE
+       101.169324             TRUE
+                                  task     n                 method    median_s
+ group mean, 100000 rows, 10000 groups 1e+05          dt_by_1thread 0.005146310
+ group mean, 100000 rows, 10000 groups 1e+05 collapse_fmean_1thread 0.001558756
+ ratio_to_fastest identical_to_ref
+         3.301549             TRUE
+         1.000000             TRUE
+                                  task     n                  method
+ group mean, 100000 rows, 10000 groups 1e+05 collapse_fmean_4threads
+    median_s ratio_to_fastest identical_to_ref
+ 0.001828625                1             TRUE
+                              task     n             method    median_s
+ group mean, 1e+06 rows, 10 groups 1e+06       split_lapply 0.045378598
+ group mean, 1e+06 rows, 10 groups 1e+06             tapply 0.079811761
+ group mean, 1e+06 rows, 10 groups 1e+06       split_df_map 0.123148064
+ group mean, 1e+06 rows, 10 groups 1e+06    rowsum_tabulate 0.042540898
+ group mean, 1e+06 rows, 10 groups 1e+06     collapse_fmean 0.005168322
+ group mean, 1e+06 rows, 10 groups 1e+06 collapse_fmean_GRP 0.009123460
+ group mean, 1e+06 rows, 10 groups 1e+06              dt_by 0.070759848
+ group mean, 1e+06 rows, 10 groups 1e+06           dplyr_by 0.045804902
+ ratio_to_fastest identical_to_ref
+         8.780141             TRUE
+        15.442490             TRUE
+        23.827475             TRUE
+         8.231085             TRUE
+         1.000000             TRUE
+         1.765265             TRUE
+        13.691068             TRUE
+         8.862625             TRUE
+                              task     n                 method    median_s
+ group mean, 1e+06 rows, 10 groups 1e+06          dt_by_1thread 0.031761849
+ group mean, 1e+06 rows, 10 groups 1e+06 collapse_fmean_1thread 0.006568815
+ ratio_to_fastest identical_to_ref
+         4.835248             TRUE
+         1.000000             TRUE
+                              task     n                  method    median_s
+ group mean, 1e+06 rows, 10 groups 1e+06 collapse_fmean_4threads 0.005971067
+ ratio_to_fastest identical_to_ref
+                1             TRUE
+                                  task     n             method   median_s
+ group mean, 1e+06 rows, 100000 groups 1e+06       split_lapply 0.99737201
+ group mean, 1e+06 rows, 100000 groups 1e+06             tapply 1.19122485
+ group mean, 1e+06 rows, 100000 groups 1e+06    rowsum_tabulate 0.27107046
+ group mean, 1e+06 rows, 100000 groups 1e+06     collapse_fmean 0.02368066
+ group mean, 1e+06 rows, 100000 groups 1e+06 collapse_fmean_GRP 0.02136110
+ group mean, 1e+06 rows, 100000 groups 1e+06              dt_by 0.05112891
+ group mean, 1e+06 rows, 100000 groups 1e+06           dplyr_by 1.27921991
+ ratio_to_fastest identical_to_ref
+        46.691044             TRUE
+        55.766084             TRUE
+        12.689911             TRUE
+         1.108588             TRUE
+         1.000000             TRUE
+         2.393552             TRUE
+        59.885492             TRUE
+                                  task     n                 method   median_s
+ group mean, 1e+06 rows, 100000 groups 1e+06          dt_by_1thread 0.07117746
+ group mean, 1e+06 rows, 100000 groups 1e+06 collapse_fmean_1thread 0.02410262
+ ratio_to_fastest identical_to_ref
+           2.9531             TRUE
+           1.0000             TRUE
+                                  task     n                  method   median_s
+ group mean, 1e+06 rows, 100000 groups 1e+06 collapse_fmean_4threads 0.02546329
+ ratio_to_fastest identical_to_ref
+                1             TRUE
