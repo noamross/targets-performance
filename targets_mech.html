@@ -188,7 +188,7 @@ ul.task-list li input[type="checkbox"] {
 
 <p>Small targets pipelines built end to end, where the methods are mostly pipeline settings (worker counts, memory and storage options, branching and batching) and the time is the wall time of one build; plus parallel loops inside a single target.</p>
 <p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method’s time divided by the fastest method’s time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
-<p>Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
 <section id="worker-count-and-per-target-overhead" class="level2">
 <h2 class="anchored" data-anchor-id="worker-count-and-per-target-overhead">Worker count and per-target overhead</h2>
 <p>Times a whole tar_make() on pipelines of many targets: 24 targets of 2 s of CPU each (24x2s) and 200 targets of 20 ms each (200x20ms), both ending in a combine target. Methods vary the number of workers (nproc, using crew) against a serial run, and for the tiny targets whether targets run on a worker or in the main process (deployment).</p>
@@ -223,16 +223,16 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td style="text-align: left;">200x20ms</td>
 <td style="text-align: left;">200</td>
-<td style="text-align: left;">crew nproc=4 deployment worker (fastest on 4 of 9)</td>
+<td style="text-align: left;">crew nproc=4 deployment worker (fastest on 5 of 9)</td>
 <td style="text-align: left;">serial, 1.1x</td>
-<td style="text-align: left;">crew 1 worker deployment worker, 1.6x</td>
+<td style="text-align: left;">crew 1 worker deployment worker, 1.7x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/targets_mech-results-c1_nproc-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c1_nproc.csv"></p>
-<figcaption>Worker count and per-target overhead. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Worker count and per-target overhead. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -246,8 +246,8 @@ ul.task-list li input[type="checkbox"] {
 <colgroup>
 <col style="width: 14%">
 <col style="width: 5%">
-<col style="width: 27%">
-<col style="width: 27%">
+<col style="width: 28%">
+<col style="width: 26%">
 <col style="width: 25%">
 </colgroup>
 <thead>
@@ -263,50 +263,50 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">pool_start</td>
 <td style="text-align: left;">3 to 4</td>
-<td style="text-align: left;">mizu_pool (fastest on 6 of 9)</td>
-<td style="text-align: left;">parallel PSOCK cluster, 1.0x</td>
-<td style="text-align: left;">mirai daemons, 2.1x</td>
+<td style="text-align: left;">parallel PSOCK cluster (fastest on 6 of 9)</td>
+<td style="text-align: left;">mizu_pool, 1.0x</td>
+<td style="text-align: left;">mirai daemons, 2.3x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">map_medium</td>
 <td style="text-align: left;">240</td>
-<td style="text-align: left;">mizu_map .template (fastest on 6 of 9)</td>
+<td style="text-align: left;">mizu_map .template (fastest on 7 of 9)</td>
 <td style="text-align: left;">parLapply (PSOCK, chunked), 1.0x</td>
-<td style="text-align: left;">lapply (serial), 2.4x</td>
+<td style="text-align: left;">lapply (serial), 2.3x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">map_skewed</td>
 <td style="text-align: left;">240</td>
-<td style="text-align: left;">mizu_map .template (fastest on 7 of 9)</td>
-<td style="text-align: left;">mirai_map, 1.0x</td>
-<td style="text-align: left;">lapply (serial), 2.3x</td>
+<td style="text-align: left;">mizu_map .template (fastest on 6 of 9)</td>
+<td style="text-align: left;">mirai_map, 1.1x</td>
+<td style="text-align: left;">lapply (serial), 2.4x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">map_bigconst</td>
 <td style="text-align: left;">19</td>
-<td style="text-align: left;">mizu_map constant (fastest on 6 of 9)</td>
+<td style="text-align: left;">mizu_map constant (fastest on 7 of 9)</td>
 <td style="text-align: left;">mori::share + mirai_map, 1.1x</td>
-<td style="text-align: left;">mirai_map .args (copy per task), 2.6x</td>
+<td style="text-align: left;">mirai_map .args (copy per task), 2.4x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">map_tiny</td>
 <td style="text-align: left;">100,000</td>
-<td style="text-align: left;">mizu_map .template (fastest on 6 of 7)</td>
-<td style="text-align: left;">mizu_map list, 1.2x</td>
-<td style="text-align: left;">mirai_map, 86x</td>
+<td style="text-align: left;">mizu_map .template (fastest on 9 of 9)</td>
+<td style="text-align: left;">mirai_map over W chunks, 1.3x</td>
+<td style="text-align: left;">mirai_map, 81x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">in_target_main</td>
 <td style="text-align: left;">500,000</td>
-<td style="text-align: left;">mizu pool in target (fastest on 7 of 7)</td>
-<td style="text-align: left;">mirai daemons in target, W chunks, 1.4x</td>
+<td style="text-align: left;">mizu pool in target (fastest on 9 of 9)</td>
+<td style="text-align: left;">mirai daemons in target, W chunks, 1.3x</td>
 <td style="text-align: left;">lapply (serial), 1.7x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">in_target_crew_worker</td>
 <td style="text-align: left;">500,000</td>
-<td style="text-align: left;">mizu pool in target (fastest on 7 of 7)</td>
-<td style="text-align: left;">mirai daemons in target, W chunks, 1.4x</td>
+<td style="text-align: left;">mizu pool in target (fastest on 9 of 9)</td>
+<td style="text-align: left;">mirai daemons in target, W chunks, 1.3x</td>
 <td style="text-align: left;">lapply (serial), 1.7x</td>
 </tr>
 </tbody>
@@ -314,7 +314,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/targets_mech-results-c10_mizu-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 7 tasks from targets_mech/results/c10_mizu.csv"></p>
-<figcaption>Parallel maps inside one target with mizu. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Parallel maps inside one target with mizu. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -328,9 +328,9 @@ ul.task-list li input[type="checkbox"] {
 <colgroup>
 <col style="width: 8%">
 <col style="width: 1%">
-<col style="width: 36%">
-<col style="width: 28%">
-<col style="width: 24%">
+<col style="width: 37%">
+<col style="width: 26%">
+<col style="width: 25%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -345,37 +345,37 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">24x2s_nproc4</td>
 <td style="text-align: left;">24</td>
-<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 7 of 7)</td>
+<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 6 of 7)</td>
 <td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.0x</td>
-<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 1.8x</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 1.6x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">24x0.2s_nproc4</td>
 <td style="text-align: left;">24</td>
 <td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 7 of 7)</td>
 <td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.1x</td>
-<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 3.6x</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 3.2x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">24x2s_nproc3</td>
 <td style="text-align: left;">24</td>
-<td style="text-align: left;">packages global(6 heavy); tasks_max Inf (fastest on 1 of 2)</td>
-<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf, 1.0x</td>
-<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 1.6x</td>
+<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 2 of 2)</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.1x</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 1.5x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">24x0.2s_nproc3</td>
 <td style="text-align: left;">24</td>
-<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 1 of 2)</td>
-<td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.0x</td>
-<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 3.2x</td>
+<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 2 of 2)</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.1x</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 3.1x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/targets_mech-results-c2_startup-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from targets_mech/results/c2_startup.csv"></p>
-<figcaption>Worker start-up and package loading. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Worker start-up and package loading. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -387,9 +387,9 @@ ul.task-list li input[type="checkbox"] {
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 9%">
-<col style="width: 2%">
-<col style="width: 34%">
+<col style="width: 8%">
+<col style="width: 1%">
+<col style="width: 33%">
 <col style="width: 27%">
 <col style="width: 27%">
 </colgroup>
@@ -407,22 +407,22 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">big300_6consumers</td>
 <td style="text-align: left;">300</td>
 <td style="text-align: left;">serial memory=persistent storage/retrieval=main (fastest on 9 of 9)</td>
-<td style="text-align: left;">serial memory=transient storage/retrieval=worker, 1.6x</td>
-<td style="text-align: left;">nproc=3 memory=auto storage/retrieval=auto, 1.9x</td>
+<td style="text-align: left;">serial memory=transient storage/retrieval=main, 1.7x</td>
+<td style="text-align: left;">nproc=3 memory=transient storage/retrieval=worker, 1.8x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">big100_6consumers</td>
 <td style="text-align: left;">100</td>
 <td style="text-align: left;">serial memory=persistent storage/retrieval=main (fastest on 9 of 9)</td>
-<td style="text-align: left;">serial memory=auto storage/retrieval=main, 1.5x</td>
-<td style="text-align: left;">nproc=3 memory=transient storage/retrieval=main, 2.5x</td>
+<td style="text-align: left;">serial memory=persistent storage/retrieval=worker, 1.5x</td>
+<td style="text-align: left;">nproc=3 memory=auto storage/retrieval=main, 2.6x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/targets_mech-results-c3_memory-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c3_memory.csv"></p>
-<figcaption>Memory settings and where data is loaded. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Memory settings and where data is loaded. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -436,7 +436,7 @@ ul.task-list li input[type="checkbox"] {
 <colgroup>
 <col style="width: 10%">
 <col style="width: 4%">
-<col style="width: 38%">
+<col style="width: 37%">
 <col style="width: 24%">
 <col style="width: 24%">
 </colgroup>
@@ -453,16 +453,16 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">big300_gc</td>
 <td style="text-align: left;">300</td>
-<td style="text-align: left;">serial gc=10 rep2 (fastest on 5 of 9)</td>
+<td style="text-align: left;">serial gc=0 rep3 (fastest on 2 of 9)</td>
 <td style="text-align: left;">serial gc=10 rep3, 1.0x</td>
-<td style="text-align: left;">nproc=3 gc=1 rep2, 1.2x</td>
+<td style="text-align: left;">nproc=3 gc=1 rep1, 1.2x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/targets_mech-results-c4_gc-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c4_gc.csv"></p>
-<figcaption>Garbage collection frequency in targets. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Garbage collection frequency in targets. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -493,7 +493,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">a_big100_nproc3</td>
 <td style="text-align: left;">100</td>
-<td style="text-align: left;">mori format_qs_shared, main retrieval (fastest on 7 of 8)</td>
+<td style="text-align: left;">mori format_qs_shared, main retrieval (fastest on 8 of 8)</td>
 <td style="text-align: left;">no mori, main retrieval (qs2), 1.1x</td>
 <td style="text-align: left;">no mori, worker retrieval, 1.4x</td>
 </tr>
@@ -544,7 +544,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/targets_mech-results-c5_mori-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 7 tasks from targets_mech/results/c5_mori.csv"></p>
-<figcaption>Sharing big targets between workers with mori. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Sharing big targets between workers with mori. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -575,16 +575,16 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">1e4rows_0.5ms</td>
 <td style="text-align: left;">1,000</td>
-<td style="text-align: left;">serial list B=1000 (fastest on 5 of 9)</td>
-<td style="text-align: left;">nproc=4 list B=1000, 1.0x</td>
-<td style="text-align: left;">nproc=3 group B=1000, 1.3x</td>
+<td style="text-align: left;">serial list B=1000 (fastest on 6 of 9)</td>
+<td style="text-align: left;">serial group B=1000, 1.0x</td>
+<td style="text-align: left;">nproc=3 group B=1000, 1.5x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/targets_mech-results-c6_branching-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6_branching.csv"></p>
-<figcaption>Cost of dynamic branching. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Cost of dynamic branching. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -624,7 +624,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/targets_mech-results-c6b_tar_rep-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6b_tar_rep.csv"></p>
-<figcaption>Batching simulations with tar_rep. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Batching simulations with tar_rep. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -655,7 +655,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">6branches_200MB</td>
 <td style="text-align: left;">6</td>
-<td style="text-align: left;">nproc=3 [retrieval=auto]: D chunks produced per branch (dynamic chunk target) (fastest on 8 of 9)</td>
+<td style="text-align: left;">nproc=3 [retrieval=auto]: D chunks produced per branch (dynamic chunk target) (fastest on 6 of 9)</td>
 <td style="text-align: left;">serial [retrieval=auto]: D chunks produced per branch (dynamic chunk target), 1.1x</td>
 <td style="text-align: left;">nproc=3 [retrieval=auto]: C branches use the whole table as static dependency, 1.7x</td>
 </tr>
@@ -664,7 +664,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/targets_mech-results-c6c_bigmap-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6c_bigmap.csv"></p>
-<figcaption>Mapping over a big table. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Mapping over a big table. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -676,11 +676,11 @@ ul.task-list li input[type="checkbox"] {
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 15%">
+<col style="width: 14%">
 <col style="width: 3%">
-<col style="width: 34%">
+<col style="width: 36%">
+<col style="width: 23%">
 <col style="width: 21%">
-<col style="width: 24%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -695,16 +695,16 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">n_x_50ms_serial</td>
 <td style="text-align: left;">300</td>
-<td style="text-align: left;">dynamic map rep1 (fastest on 4 of 9)</td>
-<td style="text-align: left;">dynamic map rep2, 1.0x</td>
-<td style="text-align: left;">static tar_map rep1, 1.0x</td>
+<td style="text-align: left;">static tar_map rep1 (fastest on 4 of 9)</td>
+<td style="text-align: left;">static tar_map rep2, 1.0x</td>
+<td style="text-align: left;">dynamic map rep1, 1.0x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/targets_mech-results-c7_static-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c7_static.csv"></p>
-<figcaption>Static versus dynamic branching overhead. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Static versus dynamic branching overhead. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -744,7 +744,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/targets_mech-results-c8_level-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c8_level.csv"></p>
-<figcaption>Threads inside a target versus branches. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Threads inside a target versus branches. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -758,9 +758,9 @@ ul.task-list li input[type="checkbox"] {
 <colgroup>
 <col style="width: 11%">
 <col style="width: 1%">
-<col style="width: 35%">
+<col style="width: 33%">
+<col style="width: 25%">
 <col style="width: 27%">
-<col style="width: 23%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -776,21 +776,21 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">a_dependency</td>
 <td style="text-align: left;">5</td>
 <td style="text-align: left;">if (FALSE) big (fastest on 5 of 9)</td>
-<td style="text-align: left;">tar_target_raw(deps = ‘big’), 1.0x</td>
 <td style="text-align: left;">path via tar_path_target(big) symbol, 1.0x</td>
+<td style="text-align: left;">tar_target_raw(deps = ‘big’), 1.0x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">b_serial_300MB</td>
 <td style="text-align: left;">300</td>
-<td style="text-align: left;">retrieval none + duckdb filter x1 &lt; 0.01 (fastest on 5 of 9)</td>
+<td style="text-align: left;">retrieval none + duckdb filter x1 &lt; 0.01 (fastest on 6 of 9)</td>
 <td style="text-align: left;">retrieval none + duckdb sum(x1),sum(x2), 1.0x</td>
-<td style="text-align: left;">qs2 format big: normal retrieval then subset, 1.6x</td>
+<td style="text-align: left;">qs2 format big: retrieval none + qs2::qs_read whole then subset, 1.7x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">c_nproc3_300MB</td>
 <td style="text-align: left;">300</td>
-<td style="text-align: left;">nproc=3 retrieval=none storage=main, nanoparquet col_select (fastest on 6 of 9)</td>
-<td style="text-align: left;">nproc=3 retrieval=none storage=worker, nanoparquet col_select, 1.0x</td>
+<td style="text-align: left;">nproc=3 retrieval=none storage=worker, nanoparquet col_select (fastest on 7 of 9)</td>
+<td style="text-align: left;">nproc=3 retrieval=none storage=main, nanoparquet col_select, 1.0x</td>
 <td style="text-align: left;">nproc=3 normal retrieval=main (big shipped by main), 1.8x</td>
 </tr>
 <tr class="even">
@@ -819,7 +819,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/targets_mech-results-c9_partial-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from targets_mech/results/c9_partial.csv"></p>
-<figcaption>Loading only part of a stored target. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Loading only part of a stored target. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 

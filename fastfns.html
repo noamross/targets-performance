@@ -183,7 +183,7 @@ ul.task-list li input[type="checkbox"] {
 <p>Replacements for common base R and dplyr operations: grouped statistics, matrix row and column statistics, sorting, unique values, matching, joins, conditional and lagged columns, and how the threaded ones scale.</p>
 <p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method’s time divided by the fastest method’s time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
 <p>† This method’s output was not identical to the reference method’s on at least one platform (for example different attributes, ordering, type or rounding), so it is not a drop-in replacement; the skill’s reference pages say what differs.</p>
-<p>Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
 <section id="grouped-sums-means-medians-and-quantiles" class="level2">
 <h2 class="anchored" data-anchor-id="grouped-sums-means-medians-and-quantiles">Grouped sums, means, medians and quantiles</h2>
 <p>Times a grouped statistic (sum, mean, median or 90th percentile) of a random numeric column, on 1e3, 1e5 and 1e7 rows. Task names read grouped_&lt;stat&gt;_&lt;key type&gt;_&lt;groups&gt;: int or chr is whether the grouping key is an integer or a character string; few means 10 groups and many means about n/10 groups. Methods compare base R (rowsum, tapply, aggregate), dplyr, data.table, collapse (also with a precomputed GRP object, and without sorting groups), and Rfast.</p>
@@ -210,113 +210,113 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">grouped_sum_chr_few</td>
 <td style="text-align: left;">100,000</td>
-<td style="text-align: left;">collapse_GRP (fastest on 7 of 7)</td>
-<td style="text-align: left;">collapse, 3.7x</td>
-<td style="text-align: left;">base_aggregate †, 279x</td>
+<td style="text-align: left;">collapse_GRP (fastest on 6 of 7)</td>
+<td style="text-align: left;">collapse, 3.6x</td>
+<td style="text-align: left;">base_aggregate †, 283x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">grouped_mean_chr_few</td>
 <td style="text-align: left;">100,000</td>
 <td style="text-align: left;">collapse_GRP † (fastest on 7 of 7)</td>
-<td style="text-align: left;">collapse †, 3.5x</td>
-<td style="text-align: left;">base_tapply, 41x</td>
+<td style="text-align: left;">collapse †, 3.4x</td>
+<td style="text-align: left;">base_tapply, 38x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">grouped_median_chr_few</td>
 <td style="text-align: left;">100,000</td>
 <td style="text-align: left;">collapse_GRP (fastest on 7 of 7)</td>
-<td style="text-align: left;">collapse, 1.5x</td>
+<td style="text-align: left;">collapse, 1.4x</td>
 <td style="text-align: left;">base_tapply, 4.2x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">grouped_quantile90_chr_few</td>
 <td style="text-align: left;">100,000</td>
 <td style="text-align: left;">collapse_fnth_GRP † (fastest on 7 of 7)</td>
-<td style="text-align: left;">collapse_fnth †, 1.6x</td>
-<td style="text-align: left;">base_tapply, 5.6x</td>
+<td style="text-align: left;">collapse_fnth †, 1.4x</td>
+<td style="text-align: left;">base_tapply, 5.3x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">grouped_sum_chr_many</td>
 <td style="text-align: left;">100,000</td>
 <td style="text-align: left;">collapse_GRP (fastest on 7 of 7)</td>
-<td style="text-align: left;">collapse, 16x</td>
-<td style="text-align: left;">base_aggregate †, 888x</td>
+<td style="text-align: left;">collapse_nosort, 12x</td>
+<td style="text-align: left;">base_aggregate †, 783x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">grouped_mean_chr_many</td>
 <td style="text-align: left;">100,000</td>
 <td style="text-align: left;">collapse_GRP † (fastest on 7 of 7)</td>
-<td style="text-align: left;">collapse †, 13x</td>
-<td style="text-align: left;">dplyr, 461x</td>
+<td style="text-align: left;">collapse †, 14x</td>
+<td style="text-align: left;">base_tapply, 513x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">grouped_median_chr_many</td>
 <td style="text-align: left;">100,000</td>
 <td style="text-align: left;">collapse_GRP (fastest on 7 of 7)</td>
 <td style="text-align: left;">collapse, 2.5x</td>
-<td style="text-align: left;">dplyr, 217x</td>
+<td style="text-align: left;">dplyr, 183x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">grouped_quantile90_chr_many</td>
 <td style="text-align: left;">100,000</td>
 <td style="text-align: left;">collapse_fnth_GRP † (fastest on 7 of 7)</td>
-<td style="text-align: left;">collapse_fnth †, 2.6x</td>
-<td style="text-align: left;">dplyr, 956x</td>
+<td style="text-align: left;">collapse_fnth †, 2.4x</td>
+<td style="text-align: left;">dplyr, 775x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">grouped_sum_int_few</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">collapse_GRP (fastest on 7 of 7)</td>
-<td style="text-align: left;">collapse, 5.0x</td>
-<td style="text-align: left;">base_aggregate †, 344x</td>
+<td style="text-align: left;">collapse, 6.0x</td>
+<td style="text-align: left;">base_aggregate †, 339x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">grouped_mean_int_few</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">collapse_GRP † (fastest on 7 of 7)</td>
-<td style="text-align: left;">collapse †, 5.4x</td>
-<td style="text-align: left;">base_tapply, 59x</td>
+<td style="text-align: left;">collapse †, 5.0x</td>
+<td style="text-align: left;">base_tapply, 43x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">grouped_median_int_few</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">collapse_GRP (fastest on 7 of 7)</td>
-<td style="text-align: left;">collapse, 1.5x</td>
-<td style="text-align: left;">base_tapply, 4.3x</td>
+<td style="text-align: left;">collapse, 1.4x</td>
+<td style="text-align: left;">base_tapply, 3.5x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">grouped_quantile90_int_few</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">collapse_fnth_GRP † (fastest on 7 of 7)</td>
-<td style="text-align: left;">collapse_fnth †, 1.5x</td>
-<td style="text-align: left;">base_tapply, 5.3x</td>
+<td style="text-align: left;">collapse_fnth †, 1.4x</td>
+<td style="text-align: left;">base_tapply, 5.0x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">grouped_sum_int_many</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">collapse_GRP (fastest on 7 of 7)</td>
-<td style="text-align: left;">collapse_nosort, 6.9x</td>
-<td style="text-align: left;">dplyr †, 125x</td>
+<td style="text-align: left;">collapse_nosort, 8.4x</td>
+<td style="text-align: left;">dplyr †, 185x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">grouped_mean_int_many</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">collapse_GRP † (fastest on 7 of 7)</td>
-<td style="text-align: left;">collapse †, 7.4x</td>
-<td style="text-align: left;">dplyr, 266x</td>
+<td style="text-align: left;">collapse †, 8.4x</td>
+<td style="text-align: left;">dplyr, 307x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">grouped_median_int_many</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">collapse_GRP (fastest on 7 of 7)</td>
 <td style="text-align: left;">collapse, 1.7x</td>
-<td style="text-align: left;">dplyr, 99x</td>
+<td style="text-align: left;">dplyr, 70x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">grouped_quantile90_int_many</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">collapse_fnth_GRP † (fastest on 7 of 7)</td>
-<td style="text-align: left;">collapse_fnth †, 1.9x</td>
+<td style="text-align: left;">collapse_fnth †, 1.8x</td>
 <td style="text-align: left;"></td>
 </tr>
 </tbody>
@@ -324,13 +324,13 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/fastfns-results-b1_grouped-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b1_grouped.csv"></p>
-<figcaption>Grouped sums, means, medians and quantiles, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Grouped sums, means, medians and quantiles, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/fastfns-results-b1_grouped-2.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b1_grouped.csv"></p>
-<figcaption>Grouped sums, means, medians and quantiles, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Grouped sums, means, medians and quantiles, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -361,36 +361,36 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">matrix_colMeans_NA</td>
 <td style="text-align: left;">100,000</td>
 <td style="text-align: left;">collapse † (fastest on 8 of 9)</td>
-<td style="text-align: left;">Rfast_nonNA_unsafe †, 1.3x</td>
-<td style="text-align: left;">base, 6.1x</td>
+<td style="text-align: left;">Rfast_nonNA_unsafe †, 1.2x</td>
+<td style="text-align: left;">base, 6.0x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">matrix_rowSums</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">Rfast † (fastest on 9 of 9)</td>
-<td style="text-align: left;">base, 6.2x</td>
-<td style="text-align: left;">kit_psum †, 38x</td>
+<td style="text-align: left;">base, 6.0x</td>
+<td style="text-align: left;">kit_psum †, 39x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">matrix_rowMeans</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">Rfast † (fastest on 7 of 9)</td>
-<td style="text-align: left;">base, 5.9x</td>
+<td style="text-align: left;">base, 5.5x</td>
 <td style="text-align: left;">collapse_t †, 10x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">matrix_colSums</td>
 <td style="text-align: left;">10,000,000</td>
-<td style="text-align: left;">collapse † (fastest on 7 of 9)</td>
-<td style="text-align: left;">Rfast †, 1.5x</td>
-<td style="text-align: left;">base, 5.5x</td>
+<td style="text-align: left;">collapse † (fastest on 9 of 9)</td>
+<td style="text-align: left;">Rfast †, 1.2x</td>
+<td style="text-align: left;">base, 6.2x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">matrix_colMeans</td>
 <td style="text-align: left;">10,000,000</td>
-<td style="text-align: left;">collapse † (fastest on 7 of 9)</td>
-<td style="text-align: left;">Rfast †, 1.2x</td>
-<td style="text-align: left;">base, 5.2x</td>
+<td style="text-align: left;">collapse † (fastest on 6 of 9)</td>
+<td style="text-align: left;">Rfast †, 1.1x</td>
+<td style="text-align: left;">base, 5.8x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">matrix_colVar</td>
@@ -403,35 +403,35 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">matrix_rowVar</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">Rfast † (fastest on 9 of 9)</td>
-<td style="text-align: left;">collapse_t †, 2.9x</td>
-<td style="text-align: left;">base_apply, 35x</td>
+<td style="text-align: left;">collapse_t †, 2.3x</td>
+<td style="text-align: left;">base_apply, 32x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">matrix_colMedian</td>
 <td style="text-align: left;">10,000,000</td>
-<td style="text-align: left;">Rfast (fastest on 6 of 9)</td>
+<td style="text-align: left;">Rfast (fastest on 7 of 9)</td>
 <td style="text-align: left;">collapse, 1.0x</td>
-<td style="text-align: left;">base_apply, 2.7x</td>
+<td style="text-align: left;">base_apply, 2.2x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">matrix_rowMedian</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">Rfast † (fastest on 9 of 9)</td>
 <td style="text-align: left;">collapse_t †, 1.3x</td>
-<td style="text-align: left;">base_apply, 20x</td>
+<td style="text-align: left;">base_apply, 17x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/fastfns-results-b2_matrix-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b2_matrix.csv"></p>
-<figcaption>Row and column statistics of a matrix, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Row and column statistics of a matrix, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/fastfns-results-b2_matrix-2.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from fastfns/results/b2_matrix.csv"></p>
-<figcaption>Row and column statistics of a matrix, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Row and column statistics of a matrix, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -445,8 +445,8 @@ ul.task-list li input[type="checkbox"] {
 <col style="width: 13%">
 <col style="width: 8%">
 <col style="width: 34%">
-<col style="width: 19%">
-<col style="width: 24%">
+<col style="width: 21%">
+<col style="width: 22%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -461,23 +461,23 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">su_order_int</td>
 <td style="text-align: left;">10,000,000</td>
-<td style="text-align: left;">base_radix (fastest on 3 of 9)</td>
+<td style="text-align: left;">base_radix (fastest on 4 of 9)</td>
 <td style="text-align: left;">base, 1.0x</td>
-<td style="text-align: left;">Rfast_Order_stable, 17x</td>
+<td style="text-align: left;">Rfast_Order_stable, 18x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">su_sort_int</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">collapse_idx (fastest on 9 of 9)</td>
-<td style="text-align: left;">base_radix, 1.3x</td>
-<td style="text-align: left;">Rfast_Sort, 2.9x</td>
+<td style="text-align: left;">base, 1.3x</td>
+<td style="text-align: left;">Rfast_Sort, 3.2x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">su_unique_int</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">Rfast_sort_unique_SORTED † (fastest on 9 of 9)</td>
-<td style="text-align: left;">kit_funique, 6.9x</td>
-<td style="text-align: left;">base, 15x</td>
+<td style="text-align: left;">kit_funique, 6.6x</td>
+<td style="text-align: left;">base, 12x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">su_uniqueN_int</td>
@@ -491,14 +491,14 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">kit_fduplicated (fastest on 6 of 9)</td>
 <td style="text-align: left;">collapse_fduplicated, 1.0x</td>
-<td style="text-align: left;">base, 2.1x</td>
+<td style="text-align: left;">base, 2.3x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">su_match_int</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">collapse_fmatch (fastest on 9 of 9)</td>
-<td style="text-align: left;">base, 1.5x</td>
-<td style="text-align: left;">Rfast_Match_NOT_dropin †, 12x</td>
+<td style="text-align: left;">base, 1.4x</td>
+<td style="text-align: left;">Rfast_Match_NOT_dropin †, 13x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">su_in_int</td>
@@ -510,51 +510,51 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td style="text-align: left;">su_count_int</td>
 <td style="text-align: left;">10,000,000</td>
-<td style="text-align: left;">collapse_fcount (fastest on 9 of 9)</td>
+<td style="text-align: left;">collapse_fcount (fastest on 8 of 9)</td>
 <td style="text-align: left;">collapse_qtab, 1.5x</td>
-<td style="text-align: left;">Rfast_Table, 15x</td>
+<td style="text-align: left;">Rfast_Table, 17x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">su_order_dbl</td>
 <td style="text-align: left;">10,000,000</td>
-<td style="text-align: left;">collapse_radixorder † (fastest on 7 of 9)</td>
-<td style="text-align: left;">base, 1.1x</td>
-<td style="text-align: left;">Rfast_Order_stable, 5.1x</td>
+<td style="text-align: left;">collapse_radixorder † (fastest on 5 of 9)</td>
+<td style="text-align: left;">base_radix, 1.1x</td>
+<td style="text-align: left;">Rfast_Order_stable, 5.9x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">su_sort_dbl</td>
 <td style="text-align: left;">10,000,000</td>
-<td style="text-align: left;">collapse_idx (fastest on 5 of 9)</td>
-<td style="text-align: left;">Rfast_Sort, 1.0x</td>
-<td style="text-align: left;">DT_forder_idx, 1.6x</td>
+<td style="text-align: left;">collapse_idx (fastest on 6 of 9)</td>
+<td style="text-align: left;">Rfast_Sort, 1.1x</td>
+<td style="text-align: left;">DT_forder_idx, 1.5x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">su_unique_dbl</td>
 <td style="text-align: left;">10,000,000</td>
-<td style="text-align: left;">kit_funique † (fastest on 7 of 9)</td>
+<td style="text-align: left;">kit_funique † (fastest on 6 of 9)</td>
 <td style="text-align: left;">collapse_funique †, 1.0x</td>
-<td style="text-align: left;">Rfast_sort_unique_SORTED †, 5.3x</td>
+<td style="text-align: left;">DT_unique, 5.5x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">su_uniqueN_dbl</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">collapse_fnunique (fastest on 9 of 9)</td>
-<td style="text-align: left;">kit_uniqLen †, 1.4x</td>
-<td style="text-align: left;">DT_uniqueN, 7.5x</td>
+<td style="text-align: left;">kit_uniqLen †, 1.5x</td>
+<td style="text-align: left;">DT_uniqueN, 7.2x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">su_duplicated_dbl</td>
 <td style="text-align: left;">10,000,000</td>
-<td style="text-align: left;">collapse_fduplicated † (fastest on 5 of 9)</td>
-<td style="text-align: left;">kit_fduplicated †, 1.0x</td>
-<td style="text-align: left;">base, 1.7x</td>
+<td style="text-align: left;">kit_fduplicated † (fastest on 6 of 9)</td>
+<td style="text-align: left;">collapse_fduplicated †, 1.0x</td>
+<td style="text-align: left;">base, 1.6x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">su_match_dbl</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">collapse_fmatch (fastest on 9 of 9)</td>
 <td style="text-align: left;">base, 2.9x</td>
-<td style="text-align: left;">Rfast_Match_NOT_dropin †, 38x</td>
+<td style="text-align: left;">Rfast_Match_NOT_dropin †, 43x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">su_in_dbl</td>
@@ -566,84 +566,84 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td style="text-align: left;">su_count_dbl</td>
 <td style="text-align: left;">10,000,000</td>
-<td style="text-align: left;">collapse_fcount (fastest on 8 of 9)</td>
-<td style="text-align: left;">kit_countOccur †, 1.2x</td>
+<td style="text-align: left;">collapse_fcount (fastest on 9 of 9)</td>
+<td style="text-align: left;">kit_countOccur †, 1.3x</td>
 <td style="text-align: left;">base_table, 44x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">su_order_chr</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">collapse_radixorder † (fastest on 5 of 9)</td>
-<td style="text-align: left;">base_radix †, 1.0x</td>
-<td style="text-align: left;">base, 189x</td>
+<td style="text-align: left;">base_radix † (fastest on 6 of 9)</td>
+<td style="text-align: left;">collapse_radixorder †, 1.1x</td>
+<td style="text-align: left;">base, 206x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">su_sort_chr</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">collapse_idx † (fastest on 4 of 9)</td>
+<td style="text-align: left;">collapse_idx † (fastest on 5 of 9)</td>
 <td style="text-align: left;">base_radix †, 1.0x</td>
-<td style="text-align: left;">base, 68x</td>
+<td style="text-align: left;">base, 74x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">su_unique_chr</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">collapse_funique (fastest on 6 of 9)</td>
+<td style="text-align: left;">collapse_funique (fastest on 5 of 9)</td>
 <td style="text-align: left;">kit_funique, 1.0x</td>
-<td style="text-align: left;">DT_unique, 6.4x</td>
+<td style="text-align: left;">DT_unique, 5.8x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">su_uniqueN_chr</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">kit_uniqLen (fastest on 8 of 9)</td>
+<td style="text-align: left;">kit_uniqLen (fastest on 6 of 9)</td>
 <td style="text-align: left;">collapse_fnunique, 1.1x</td>
 <td style="text-align: left;">DT_uniqueN, 10x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">su_duplicated_chr</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">kit_fduplicated (fastest on 6 of 9)</td>
+<td style="text-align: left;">kit_fduplicated (fastest on 7 of 9)</td>
 <td style="text-align: left;">collapse_fduplicated, 1.0x</td>
-<td style="text-align: left;">base, 4.5x</td>
+<td style="text-align: left;">base, 4.7x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">su_match_chr</td>
 <td style="text-align: left;">2,000,000</td>
 <td style="text-align: left;">collapse_fmatch (fastest on 9 of 9)</td>
 <td style="text-align: left;">DT_chmatch, 1.7x</td>
-<td style="text-align: left;">base, 2.8x</td>
+<td style="text-align: left;">base, 2.9x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">su_in_chr</td>
 <td style="text-align: left;">2,000,000</td>
 <td style="text-align: left;">collapse_fmatch_in (fastest on 9 of 9)</td>
 <td style="text-align: left;">DT_chin, 1.5x</td>
-<td style="text-align: left;">base, 2.6x</td>
+<td style="text-align: left;">base, 2.7x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">su_count_chr</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">collapse_fcount (fastest on 7 of 9)</td>
+<td style="text-align: left;">collapse_fcount (fastest on 9 of 9)</td>
 <td style="text-align: left;">kit_countOccur, 1.1x</td>
-<td style="text-align: left;">base_table, 40x</td>
+<td style="text-align: left;">base_table, 42x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/fastfns-results-b3_sortuniq-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b3_sortuniq.csv"></p>
-<figcaption>Sorting, unique values, matching and counting, part 1 of 3. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Sorting, unique values, matching and counting, part 1 of 3. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/fastfns-results-b3_sortuniq-2.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b3_sortuniq.csv"></p>
-<figcaption>Sorting, unique values, matching and counting, part 2 of 3. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Sorting, unique values, matching and counting, part 2 of 3. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/fastfns-results-b3_sortuniq-3.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b3_sortuniq.csv"></p>
-<figcaption>Sorting, unique values, matching and counting, part 3 of 3. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Sorting, unique values, matching and counting, part 3 of 3. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -673,8 +673,8 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">ifelse2</td>
 <td style="text-align: left;">2,000,000 to 10,000,000</td>
-<td style="text-align: left;">kit_iif (fastest on 6 of 9)</td>
-<td style="text-align: left;">DT_fifelse, 1.1x</td>
+<td style="text-align: left;">dplyr_if_else (fastest on 4 of 9)</td>
+<td style="text-align: left;">kit_iif, 1.0x</td>
 <td style="text-align: left;">base_ifelse, 4.7x</td>
 </tr>
 <tr class="even">
@@ -682,35 +682,35 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">2,000,000 to 10,000,000</td>
 <td style="text-align: left;">kit_nif (fastest on 8 of 9)</td>
 <td style="text-align: left;">dplyr_case_when, 1.1x</td>
-<td style="text-align: left;">base_nested, 5.6x</td>
+<td style="text-align: left;">base_nested, 5.2x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">lag_ungrouped</td>
 <td style="text-align: left;">2,000,000 to 10,000,000</td>
-<td style="text-align: left;">DT_shift (fastest on 8 of 9)</td>
-<td style="text-align: left;">collapse_flag, 1.3x</td>
-<td style="text-align: left;">base, 5.7x</td>
+<td style="text-align: left;">DT_shift (fastest on 6 of 9)</td>
+<td style="text-align: left;">collapse_flag, 1.1x</td>
+<td style="text-align: left;">base, 3.8x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">lag_grouped</td>
 <td style="text-align: left;">2,000,000 to 10,000,000</td>
 <td style="text-align: left;">collapse_flag (fastest on 9 of 9)</td>
-<td style="text-align: left;">DT, 3.5x</td>
+<td style="text-align: left;">DT, 4.3x</td>
 <td style="text-align: left;">dplyr, 44x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">cumsum_grouped</td>
 <td style="text-align: left;">2,000,000 to 10,000,000</td>
 <td style="text-align: left;">collapse_fcumsum † (fastest on 9 of 9)</td>
-<td style="text-align: left;">DT, 2.9x</td>
-<td style="text-align: left;">base_ave_cumsum, 30x</td>
+<td style="text-align: left;">DT, 3.2x</td>
+<td style="text-align: left;">base_ave_cumsum, 27x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/fastfns-results-b4_ifelse_lag-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 5 tasks from fastfns/results/b4_ifelse_lag.csv"></p>
-<figcaption>If-else, case_when, lag and grouped cumsum. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>If-else, case_when, lag and grouped cumsum. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -741,22 +741,22 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">join_left_m1</td>
 <td style="text-align: left;">2,000,000</td>
 <td style="text-align: left;">collapse (fastest on 9 of 9)</td>
-<td style="text-align: left;">DT †, 3.0x</td>
-<td style="text-align: left;">base_merge, 78x</td>
+<td style="text-align: left;">DT †, 3.7x</td>
+<td style="text-align: left;">base_merge, 82x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">join_left_dupkeys</td>
 <td style="text-align: left;">2,000,000</td>
 <td style="text-align: left;">collapse_multiple_TRUE (fastest on 9 of 9)</td>
-<td style="text-align: left;">DT †, 3.6x</td>
-<td style="text-align: left;">dplyr, 5.5x</td>
+<td style="text-align: left;">DT †, 2.9x</td>
+<td style="text-align: left;">dplyr, 5.0x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/fastfns-results-b4_join-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from fastfns/results/b4_join.csv"></p>
-<figcaption>Left joins on one key. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Left joins on one key. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </section>
@@ -788,7 +788,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">DT_groupby_sum</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">threads_4 (fastest on 7 of 9)</td>
-<td style="text-align: left;">threads_3, 1.0x</td>
+<td style="text-align: left;">threads_2, 1.1x</td>
 <td style="text-align: left;">threads_1, 1.7x</td>
 </tr>
 <tr class="even">
@@ -796,12 +796,12 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">threads_4 (fastest on 6 of 9)</td>
 <td style="text-align: left;">threads_3, 1.0x</td>
-<td style="text-align: left;">threads_1, 1.8x</td>
+<td style="text-align: left;">threads_1, 1.7x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">DT_forder_dbl</td>
 <td style="text-align: left;">10,000,000</td>
-<td style="text-align: left;">threads_4 (fastest on 6 of 9)</td>
+<td style="text-align: left;">threads_4 (fastest on 7 of 9)</td>
 <td style="text-align: left;">threads_3, 1.0x</td>
 <td style="text-align: left;">threads_1, 1.4x</td>
 </tr>
@@ -823,21 +823,21 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">collapse_fsum_matrix_cols</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">threads_4 (fastest on 7 of 9)</td>
-<td style="text-align: left;">threads_3, 1.0x</td>
-<td style="text-align: left;">threads_1, 2.0x</td>
+<td style="text-align: left;">threads_3, 1.1x</td>
+<td style="text-align: left;">threads_1, 1.7x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">collapse_fmean_matrix_cols</td>
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">threads_4 (fastest on 6 of 9)</td>
 <td style="text-align: left;">threads_3, 1.0x</td>
-<td style="text-align: left;">threads_1, 2.1x</td>
+<td style="text-align: left;">threads_1, 2.0x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">collapse_fsum_grouped_vec</td>
 <td style="text-align: left;">10,000,000</td>
-<td style="text-align: left;">threads_4 (fastest on 3 of 9)</td>
-<td style="text-align: left;">threads_1, 1.0x</td>
+<td style="text-align: left;">threads_4 (fastest on 5 of 9)</td>
+<td style="text-align: left;">threads_2, 1.0x</td>
 <td style="text-align: left;">threads_3, 1.0x</td>
 </tr>
 <tr class="odd">
@@ -845,7 +845,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">threads_4 (fastest on 7 of 9)</td>
 <td style="text-align: left;">threads_3, 1.0x</td>
-<td style="text-align: left;">threads_1, 1.8x</td>
+<td style="text-align: left;">threads_1, 1.7x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">collapse_fnth90_grouped</td>
@@ -866,14 +866,14 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">threads_4 (fastest on 6 of 9)</td>
 <td style="text-align: left;">threads_3, 1.1x</td>
-<td style="text-align: left;">threads_1, 3.2x</td>
+<td style="text-align: left;">threads_1, 3.1x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">kit_psort_dbl</td>
 <td style="text-align: left;">10,000,000</td>
-<td style="text-align: left;">threads_3 (fastest on 0 of 9)</td>
+<td style="text-align: left;">threads_2 (fastest on 5 of 9)</td>
+<td style="text-align: left;">threads_3, 1.0x</td>
 <td style="text-align: left;">threads_4, 1.0x</td>
-<td style="text-align: left;">threads_1, 1.0x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Rfast_colMedians</td>
@@ -887,27 +887,27 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">10,000,000</td>
 <td style="text-align: left;">threads_4 (fastest on 7 of 9)</td>
 <td style="text-align: left;">threads_3, 1.0x</td>
-<td style="text-align: left;">threads_1, 3.2x</td>
+<td style="text-align: left;">threads_1, 2.8x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Rfast_colsums</td>
 <td style="text-align: left;">10,000,000</td>
-<td style="text-align: left;">threads_4 (fastest on 7 of 9)</td>
+<td style="text-align: left;">threads_4 (fastest on 6 of 9)</td>
 <td style="text-align: left;">threads_3, 1.0x</td>
-<td style="text-align: left;">threads_1, 2.9x</td>
+<td style="text-align: left;">threads_1, 2.3x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/fastfns-results-b6_threads-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b6_threads.csv"></p>
-<figcaption>Thread-count scaling of fast functions, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Thread-count scaling of fast functions, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/fastfns-results-b6_threads-2.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b6_threads.csv"></p>
-<figcaption>Thread-count scaling of fast functions, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Thread-count scaling of fast functions, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 

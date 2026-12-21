@@ -177,7 +177,7 @@ ul.task-list li input[type="checkbox"] {
 
 <p>The same query written in different orders, such as filtering before or after a join, on several back ends.</p>
 <p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method’s time divided by the fastest method’s time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
-<p>Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
 <section id="filter-join-and-aggregate-order-in-pipelines" class="level2">
 <h2 class="anchored" data-anchor-id="filter-join-and-aggregate-order-in-pipelines">Filter, join and aggregate order in pipelines</h2>
 <p>Times pairs of pipelines that give the same result with the steps in a different order, on a synthetic 2e6-row table (an id, a group key, a code, two numbers and a text column) and a 1000-row lookup table. Tasks: a1_mutate_filter (expensive regex mutate before or after a filter), a2a_join_filter_fact and a2b_join_filter_dim (join before or after filtering the fact or the lookup table), a2c_join_agg (join before or after aggregating), a3a_arrange_early (sort before or after filtering) and a3b_distinct_first (compute on all rows or only on distinct values). Each is written for dplyr, data.table, duckplyr and dbplyr on DuckDB.</p>
@@ -186,11 +186,11 @@ ul.task-list li input[type="checkbox"] {
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
+<col style="width: 21%">
+<col style="width: 10%">
+<col style="width: 31%">
 <col style="width: 20%">
-<col style="width: 9%">
-<col style="width: 33%">
-<col style="width: 19%">
-<col style="width: 15%">
+<col style="width: 16%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -205,9 +205,9 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">a1_mutate_filter</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">duckplyr_bad (fastest on 6 of 9)</td>
+<td style="text-align: left;">dt_good (fastest on 5 of 9)</td>
 <td style="text-align: left;">duckplyr_good, 1.0x</td>
-<td style="text-align: left;">dt_bad, 13x</td>
+<td style="text-align: left;">dplyr_bad, 15x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a2a_join_filter_fact</td>
@@ -219,37 +219,37 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">a2b_join_filter_dim</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">dt_good (fastest on 4 of 9)</td>
-<td style="text-align: left;">duckplyr_good, 1.1x</td>
-<td style="text-align: left;">dt_bad, 7.4x</td>
+<td style="text-align: left;">dt_good (fastest on 5 of 9)</td>
+<td style="text-align: left;">duckplyr_bad, 1.1x</td>
+<td style="text-align: left;">dt_bad, 7.5x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a2c_join_agg</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">dt_good (fastest on 7 of 9)</td>
+<td style="text-align: left;">dt_good (fastest on 6 of 9)</td>
 <td style="text-align: left;">duckplyr_good, 1.1x</td>
-<td style="text-align: left;">dt_bad, 7.4x</td>
+<td style="text-align: left;">dt_bad, 7.0x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">a3a_arrange_early</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">duckplyr_good (fastest on 6 of 9)</td>
-<td style="text-align: left;">dt_good, 1.0x</td>
-<td style="text-align: left;">dplyr_bad, 4.9x</td>
+<td style="text-align: left;">dt_good (fastest on 5 of 9)</td>
+<td style="text-align: left;">duckplyr_good, 1.1x</td>
+<td style="text-align: left;">dplyr_bad, 4.8x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a3b_distinct_first</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">dplyr_good (fastest on 9 of 9)</td>
+<td style="text-align: left;">dplyr_good (fastest on 8 of 9)</td>
 <td style="text-align: left;">dt_good, 2.0x</td>
-<td style="text-align: left;">dplyr_bad, 18x</td>
+<td style="text-align: left;">dplyr_bad, 20x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/remote-results-ordering-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from remote/results/ordering.csv"></p>
-<figcaption>Filter, join and aggregate order in pipelines. Source: bench-results branch, latest/ (runs 2026-12-20; commits cf76f81).</figcaption>
+<figcaption>Filter, join and aggregate order in pipelines. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 
