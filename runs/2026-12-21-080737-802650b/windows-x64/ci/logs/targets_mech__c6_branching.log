@@ -1,0 +1,31 @@
+! Project is not synced. Run: rig proj sync
+            task    n               method wall_s sum_meta_s loads load_s
+1  1e4rows_0.5ms    1    serial one target   6.37      5.109     0      0
+2  1e4rows_0.5ms   10     serial list B=10   6.30      5.015     0      0
+3  1e4rows_0.5ms  100    serial list B=100   7.79      4.870     0      0
+4  1e4rows_0.5ms 1000   serial list B=1000  18.98      1.737     0      0
+5  1e4rows_0.5ms   10    serial group B=10   6.14      5.018     0      0
+6  1e4rows_0.5ms  100   serial group B=100   7.67      4.852     0      0
+7  1e4rows_0.5ms 1000  serial group B=1000  18.89      1.706     0      0
+8  1e4rows_0.5ms    1   nproc=4 one target   7.80      5.156     0      0
+9  1e4rows_0.5ms   10    nproc=4 list B=10   5.99      7.046     0      0
+10 1e4rows_0.5ms  100   nproc=4 list B=100   6.79      8.067     0      0
+11 1e4rows_0.5ms 1000  nproc=4 list B=1000  15.98     18.102     0      0
+12 1e4rows_0.5ms   10   nproc=4 group B=10   6.66      7.263     0      0
+13 1e4rows_0.5ms  100  nproc=4 group B=100   7.11      8.277     0      0
+14 1e4rows_0.5ms 1000 nproc=4 group B=1000  16.75     18.703     0      0
+   peak_rss_mb sys_peak_mb
+1     332.9336    285.2070
+2     332.0039    291.2148
+3     333.6094    293.2969
+4     331.9883    299.9883
+5     333.5000    298.6602
+6     335.0977    303.9414
+7     339.2695    293.8867
+8     473.5820    412.8594
+9    1100.8398   1007.8984
+10   1117.0117   1020.9766
+11   1066.5781    970.6680
+12   1093.8945    995.9102
+13   1124.3867   1025.5508
+14   1079.4922    982.3203

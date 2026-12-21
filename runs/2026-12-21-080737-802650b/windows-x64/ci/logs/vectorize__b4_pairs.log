@@ -1,0 +1,104 @@
+! Project is not synced. Run: rig proj sync
+         task    n     method   median_s ratio_to_fastest identical_to_ref
+ pairwise min 1000 mapply_min 0.00087335        89.574359             TRUE
+ pairwise min 1000   map2_dbl 0.00035835        36.753846             TRUE
+ pairwise min 1000       pmin 0.00000975         1.000000             TRUE
+ pairwise min 1000     ifelse 0.00004460         4.574359             TRUE
+ pairwise min 1000    fifelse 0.00001235         1.266667             TRUE
+ pairwise min 1000    kit_iif 0.00001370         1.405128             TRUE
+                         task    n   method  median_s ratio_to_fastest
+ pairwise min (map2 1e6 incl) 1000 map2_dbl 0.0006521         44.36054
+ pairwise min (map2 1e6 incl) 1000     pmin 0.0000147          1.00000
+ identical_to_ref
+             TRUE
+             TRUE
+                    task    n          method  median_s ratio_to_fastest
+ flatten list of scalars 1000       do_call_c 6.590e-05         3.671309
+ flatten list of scalars 1000          unlist 1.795e-05         1.000000
+ flatten list of scalars 1000           vec_c 2.236e-04        12.456825
+ flatten list of scalars 1000    purrr_list_c 2.316e-04        12.902507
+ flatten list of scalars 1000 sapply_identity 5.351e-04        29.810585
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+            task    n        method  median_s ratio_to_fastest identical_to_ref
+ recode 3 levels 1000 sapply_switch 0.0003939        17.200873             TRUE
+ recode 3 levels 1000     case_when 0.0001110         4.847162             TRUE
+ recode 3 levels 1000         fcase 0.0000344         1.502183             TRUE
+ recode 3 levels 1000        lookup 0.0000246         1.074236             TRUE
+ recode 3 levels 1000     match_idx 0.0000229         1.000000             TRUE
+         task     n     method   median_s ratio_to_fastest identical_to_ref
+ pairwise min 1e+05 mapply_min 0.12785730       182.106965             TRUE
+ pairwise min 1e+05   map2_dbl 0.05928685        84.442173             TRUE
+ pairwise min 1e+05       pmin 0.00097750         1.392252             TRUE
+ pairwise min 1e+05     ifelse 0.00357570         5.092864             TRUE
+ pairwise min 1e+05    fifelse 0.00070210         1.000000             TRUE
+ pairwise min 1e+05    kit_iif 0.00078370         1.116223             TRUE
+                         task     n   method  median_s ratio_to_fastest
+ pairwise min (map2 1e6 incl) 1e+05 map2_dbl 0.0376343         44.86149
+ pairwise min (map2 1e6 incl) 1e+05     pmin 0.0008389          1.00000
+ identical_to_ref
+             TRUE
+             TRUE
+                    task     n          method   median_s ratio_to_fastest
+ flatten list of scalars 1e+05       do_call_c 0.00873755         5.098795
+ flatten list of scalars 1e+05          unlist 0.00171365         1.000000
+ flatten list of scalars 1e+05           vec_c 0.02103175        12.273072
+ flatten list of scalars 1e+05    purrr_list_c 0.02034615        11.872990
+ flatten list of scalars 1e+05 sapply_identity 0.05380885        31.400140
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+            task     n        method  median_s ratio_to_fastest
+ recode 3 levels 1e+05 sapply_switch 0.0439573        21.230283
+ recode 3 levels 1e+05     case_when 0.0038813         1.874571
+ recode 3 levels 1e+05         fcase 0.0038473         1.858150
+ recode 3 levels 1e+05        lookup 0.0026328         1.271577
+ recode 3 levels 1e+05     match_idx 0.0020705         1.000000
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+         task     n  method   median_s ratio_to_fastest identical_to_ref
+ pairwise min 1e+06    pmin 0.00954225         1.213471             TRUE
+ pairwise min 1e+06  ifelse 0.02870350         3.650173             TRUE
+ pairwise min 1e+06 fifelse 0.00814570         1.035874             TRUE
+ pairwise min 1e+06 kit_iif 0.00786360         1.000000             TRUE
+                         task     n   method  median_s ratio_to_fastest
+ pairwise min (map2 1e6 incl) 1e+06 map2_dbl 0.3829860         38.39382
+ pairwise min (map2 1e6 incl) 1e+06     pmin 0.0099752          1.00000
+ identical_to_ref
+             TRUE
+             TRUE
+                    task     n          method  median_s ratio_to_fastest
+ flatten list of scalars 1e+06       do_call_c 0.1523186         9.411213
+ flatten list of scalars 1e+06          unlist 0.0161848         1.000000
+ flatten list of scalars 1e+06           vec_c 0.2157782        13.332151
+ flatten list of scalars 1e+06    purrr_list_c 0.2044873        12.634527
+ flatten list of scalars 1e+06 sapply_identity 0.5662482        34.986419
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+            task     n        method   median_s ratio_to_fastest
+ recode 3 levels 1e+06 sapply_switch 0.38961520        18.326123
+ recode 3 levels 1e+06     case_when 0.03669015         1.725775
+ recode 3 levels 1e+06         fcase 0.04305970         2.025376
+ recode 3 levels 1e+06        lookup 0.03059290         1.438982
+ recode 3 levels 1e+06     match_idx 0.02126010         1.000000
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE

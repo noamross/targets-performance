@@ -1,0 +1,103 @@
+! Project is not synced. Run: rig proj sync
+                                                  task     n       method
+ G5 unique-then-match, dup rate 10% stri_trans_general 1e+05       direct
+ G5 unique-then-match, dup rate 10% stri_trans_general 1e+05 unique_match
+ median_s ratio_to_fastest identical_to_ref
+ 1.799636         1.085544             TRUE
+ 1.657819         1.000000             TRUE
+                                                     task     n       method
+ G5 unique-then-match, dup rate 10% R-level per-string fn 1e+05       direct
+ G5 unique-then-match, dup rate 10% R-level per-string fn 1e+05 unique_match
+ median_s ratio_to_fastest identical_to_ref
+ 1.583286         1.079783             TRUE
+ 1.466301         1.000000             TRUE
+                                                  task     n       method
+ G5 unique-then-match, dup rate 50% stri_trans_general 1e+05       direct
+ G5 unique-then-match, dup rate 50% stri_trans_general 1e+05 unique_match
+  median_s ratio_to_fastest identical_to_ref
+ 1.7697952         1.913369             TRUE
+ 0.9249628         1.000000             TRUE
+                                                     task     n       method
+ G5 unique-then-match, dup rate 50% R-level per-string fn 1e+05       direct
+ G5 unique-then-match, dup rate 50% R-level per-string fn 1e+05 unique_match
+  median_s ratio_to_fastest identical_to_ref
+ 1.5444635         1.838464             TRUE
+ 0.8400838         1.000000             TRUE
+                                                  task     n       method
+ G5 unique-then-match, dup rate 90% stri_trans_general 1e+05       direct
+ G5 unique-then-match, dup rate 90% stri_trans_general 1e+05 unique_match
+  median_s ratio_to_fastest identical_to_ref
+ 1.7437686         8.567671             TRUE
+ 0.2035289         1.000000             TRUE
+                                                     task     n       method
+ G5 unique-then-match, dup rate 90% R-level per-string fn 1e+05       direct
+ G5 unique-then-match, dup rate 90% R-level per-string fn 1e+05 unique_match
+  median_s ratio_to_fastest identical_to_ref
+ 1.5239952         9.740422             TRUE
+ 0.1564609         1.000000             TRUE
+                                       task     n      method  median_s
+ G6 remove punct+digits: charclass vs regex 10000       regex 0.2000198
+ G6 remove punct+digits: charclass vs regex 10000   charclass 0.1083604
+ G6 remove punct+digits: charclass vs regex 10000 regex_posix 0.2048696
+ ratio_to_fastest identical_to_ref
+         1.845875             TRUE
+         1.000000             TRUE
+         1.890632             TRUE
+                                                   task     n    method
+ G6 remove single char ',': fixed vs charclass vs regex 10000     regex
+ G6 remove single char ',': fixed vs charclass vs regex 10000     fixed
+ G6 remove single char ',': fixed vs charclass vs regex 10000 charclass
+ G6 remove single char ',': fixed vs charclass vs regex 10000 base_gsub
+   median_s ratio_to_fastest identical_to_ref
+ 0.15424460         3.326560             TRUE
+ 0.04636760         1.000000             TRUE
+ 0.09337935         2.013892             TRUE
+ 0.09155780         1.974607             TRUE
+                                            task     n          method
+ G6 collapse whitespace runs: charclass vs regex 10000           regex
+ G6 collapse whitespace runs: charclass vs regex 10000      regex_trim
+ G6 collapse whitespace runs: charclass vs regex 10000 charclass_merge
+  median_s ratio_to_fastest identical_to_ref
+ 0.3328987         2.431637             TRUE
+ 0.2693583         1.967510             TRUE
+ 0.1369032         1.000000             TRUE
+                                                    task     n
+ G9 to_ascii: fixed table first, trans only on remaining 10000
+ G9 to_ascii: fixed table first, trans only on remaining 10000
+                        method  median_s ratio_to_fastest identical_to_ref
+             trans_general_all 5.5581120         63.70446             TRUE
+ fixed_then_trans_on_remaining 0.0872484          1.00000             TRUE
+G9 n 10000 mismatch docs 0 
+                                       task     n      method  median_s
+ G6 remove punct+digits: charclass vs regex 50000       regex 0.9980854
+ G6 remove punct+digits: charclass vs regex 50000   charclass 0.5626075
+ G6 remove punct+digits: charclass vs regex 50000 regex_posix 1.0385131
+ ratio_to_fastest identical_to_ref
+         1.774035             TRUE
+         1.000000             TRUE
+         1.845893             TRUE
+                                                   task     n    method
+ G6 remove single char ',': fixed vs charclass vs regex 50000     regex
+ G6 remove single char ',': fixed vs charclass vs regex 50000     fixed
+ G6 remove single char ',': fixed vs charclass vs regex 50000 charclass
+ G6 remove single char ',': fixed vs charclass vs regex 50000 base_gsub
+  median_s ratio_to_fastest identical_to_ref
+ 0.7740855         3.218190             TRUE
+ 0.2405344         1.000000             TRUE
+ 0.4771847         1.983852             TRUE
+ 0.4645839         1.931466             TRUE
+                                            task     n          method
+ G6 collapse whitespace runs: charclass vs regex 50000           regex
+ G6 collapse whitespace runs: charclass vs regex 50000      regex_trim
+ G6 collapse whitespace runs: charclass vs regex 50000 charclass_merge
+  median_s ratio_to_fastest identical_to_ref
+ 1.7494895         2.512434             TRUE
+ 1.3490739         1.937399             TRUE
+ 0.6963325         1.000000             TRUE
+                                                    task     n
+ G9 to_ascii: fixed table first, trans only on remaining 50000
+ G9 to_ascii: fixed table first, trans only on remaining 50000
+                        method  median_s ratio_to_fastest identical_to_ref
+             trans_general_all 27.641613         57.93709             TRUE
+ fixed_then_trans_on_remaining  0.477097          1.00000             TRUE
+G9 n 50000 mismatch docs 0 

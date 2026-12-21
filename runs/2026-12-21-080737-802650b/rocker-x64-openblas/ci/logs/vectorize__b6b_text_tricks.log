@@ -1,0 +1,102 @@
+                                                  task     n       method
+ G5 unique-then-match, dup rate 10% stri_trans_general 1e+05       direct
+ G5 unique-then-match, dup rate 10% stri_trans_general 1e+05 unique_match
+ median_s ratio_to_fastest identical_to_ref
+ 1.377303         1.019207             TRUE
+ 1.351348         1.000000             TRUE
+                                                     task     n       method
+ G5 unique-then-match, dup rate 10% R-level per-string fn 1e+05       direct
+ G5 unique-then-match, dup rate 10% R-level per-string fn 1e+05 unique_match
+ median_s ratio_to_fastest identical_to_ref
+ 1.150109         1.090328             TRUE
+ 1.054828         1.000000             TRUE
+                                                  task     n       method
+ G5 unique-then-match, dup rate 50% stri_trans_general 1e+05       direct
+ G5 unique-then-match, dup rate 50% stri_trans_general 1e+05 unique_match
+  median_s ratio_to_fastest identical_to_ref
+ 1.3728821         1.866124             TRUE
+ 0.7356864         1.000000             TRUE
+                                                     task     n       method
+ G5 unique-then-match, dup rate 50% R-level per-string fn 1e+05       direct
+ G5 unique-then-match, dup rate 50% R-level per-string fn 1e+05 unique_match
+  median_s ratio_to_fastest identical_to_ref
+ 1.1128713         1.902819             TRUE
+ 0.5848541         1.000000             TRUE
+                                                  task     n       method
+ G5 unique-then-match, dup rate 90% stri_trans_general 1e+05       direct
+ G5 unique-then-match, dup rate 90% stri_trans_general 1e+05 unique_match
+  median_s ratio_to_fastest identical_to_ref
+ 1.3572657         8.874593             TRUE
+ 0.1529384         1.000000             TRUE
+                                                     task     n       method
+ G5 unique-then-match, dup rate 90% R-level per-string fn 1e+05       direct
+ G5 unique-then-match, dup rate 90% R-level per-string fn 1e+05 unique_match
+  median_s ratio_to_fastest identical_to_ref
+ 1.1454852         9.656117             TRUE
+ 0.1186279         1.000000             TRUE
+                                       task     n      method  median_s
+ G6 remove punct+digits: charclass vs regex 10000       regex 0.1365037
+ G6 remove punct+digits: charclass vs regex 10000   charclass 0.0913041
+ G6 remove punct+digits: charclass vs regex 10000 regex_posix 0.1381224
+ ratio_to_fastest identical_to_ref
+         1.495045             TRUE
+         1.000000             TRUE
+         1.512774             TRUE
+                                                   task     n    method
+ G6 remove single char ',': fixed vs charclass vs regex 10000     regex
+ G6 remove single char ',': fixed vs charclass vs regex 10000     fixed
+ G6 remove single char ',': fixed vs charclass vs regex 10000 charclass
+ G6 remove single char ',': fixed vs charclass vs regex 10000 base_gsub
+   median_s ratio_to_fastest identical_to_ref
+ 0.10540960         3.016325             TRUE
+ 0.03494636         1.000000             TRUE
+ 0.08367383         2.394350             TRUE
+ 0.05890325         1.685533             TRUE
+                                            task     n          method
+ G6 collapse whitespace runs: charclass vs regex 10000           regex
+ G6 collapse whitespace runs: charclass vs regex 10000      regex_trim
+ G6 collapse whitespace runs: charclass vs regex 10000 charclass_merge
+  median_s ratio_to_fastest identical_to_ref
+ 0.2483651         2.295841             TRUE
+ 0.1838001         1.699014             TRUE
+ 0.1081805         1.000000             TRUE
+                                                    task     n
+ G9 to_ascii: fixed table first, trans only on remaining 10000
+ G9 to_ascii: fixed table first, trans only on remaining 10000
+                        method   median_s ratio_to_fastest identical_to_ref
+             trans_general_all 4.14916129         73.56596             TRUE
+ fixed_then_trans_on_remaining 0.05640056          1.00000             TRUE
+G9 n 10000 mismatch docs 0 
+                                       task     n      method  median_s
+ G6 remove punct+digits: charclass vs regex 50000       regex 0.7001694
+ G6 remove punct+digits: charclass vs regex 50000   charclass 0.4644306
+ G6 remove punct+digits: charclass vs regex 50000 regex_posix 0.7015776
+ ratio_to_fastest identical_to_ref
+         1.507587             TRUE
+         1.000000             TRUE
+         1.510619             TRUE
+                                                   task     n    method
+ G6 remove single char ',': fixed vs charclass vs regex 50000     regex
+ G6 remove single char ',': fixed vs charclass vs regex 50000     fixed
+ G6 remove single char ',': fixed vs charclass vs regex 50000 charclass
+ G6 remove single char ',': fixed vs charclass vs regex 50000 base_gsub
+  median_s ratio_to_fastest identical_to_ref
+ 0.5445923         3.061595             TRUE
+ 0.1778786         1.000000             TRUE
+ 0.4205086         2.364020             TRUE
+ 0.2987413         1.679468             TRUE
+                                            task     n          method
+ G6 collapse whitespace runs: charclass vs regex 50000           regex
+ G6 collapse whitespace runs: charclass vs regex 50000      regex_trim
+ G6 collapse whitespace runs: charclass vs regex 50000 charclass_merge
+  median_s ratio_to_fastest identical_to_ref
+ 1.2744740         2.329741             TRUE
+ 0.9579601         1.751153             TRUE
+ 0.5470453         1.000000             TRUE
+                                                    task     n
+ G9 to_ascii: fixed table first, trans only on remaining 50000
+ G9 to_ascii: fixed table first, trans only on remaining 50000
+                        method   median_s ratio_to_fastest identical_to_ref
+             trans_general_all 20.9435353         66.21949             TRUE
+ fixed_then_trans_on_remaining  0.3162745          1.00000             TRUE
+G9 n 50000 mismatch docs 0 

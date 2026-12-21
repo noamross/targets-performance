@@ -1,3 +1,32 @@
+pool_start / mizu_pool
+pool_start / mirai daemons
+pool_start / parallel PSOCK cluster
+map_medium / lapply (serial)
+map_medium / mizu_map .template
+map_medium / mirai_map
+map_medium / parLapply (PSOCK, chunked)
+map_medium / mclapply (fork)
+map_skewed / lapply (serial)
+map_skewed / mizu_map .template
+map_skewed / mirai_map
+map_skewed / mirai_map over W chunks
+map_skewed / parLapply (PSOCK, chunked)
+map_skewed / parLapplyLB (PSOCK, load-balanced)
+map_skewed / mclapply (fork)
+map_bigconst / lapply (serial)
+map_bigconst / mclapply (fork)
+map_bigconst / mizu_map constant
+map_bigconst / mirai_map .args (copy per task)
+map_bigconst / mirai everywhere + mirai_map (copy per worker)
+map_bigconst / mori::share + mirai_map
+map_bigconst / clusterExport + parLapply (copy per worker)
+map_tiny / lapply (serial)
+map_tiny / mclapply (fork)
+map_tiny / mizu_map .template
+map_tiny / mizu_map list
+map_tiny / mirai_map
+map_tiny / mirai_map over W chunks
+map_tiny / parLapply (PSOCK, chunked)
  task                  n      method                                        
  pool_start                 4 mizu_pool                                     
  pool_start                 4 mirai daemons                                 
@@ -15,19 +44,19 @@
  map_skewed               240 parLapplyLB (PSOCK, load-balanced)            
  map_skewed               240 mclapply (fork)                               
  map_bigconst              19 lapply (serial)                               
+ map_bigconst              19 mclapply (fork)                               
  map_bigconst              19 mizu_map constant                             
  map_bigconst              19 mirai_map .args (copy per task)               
  map_bigconst              19 mirai everywhere + mirai_map (copy per worker)
  map_bigconst              19 mori::share + mirai_map                       
  map_bigconst              19 clusterExport + parLapply (copy per worker)   
- map_bigconst              19 mclapply (fork)                               
  map_tiny              100000 lapply (serial)                               
+ map_tiny              100000 mclapply (fork)                               
  map_tiny              100000 mizu_map .template                            
  map_tiny              100000 mizu_map list                                 
  map_tiny              100000 mirai_map                                     
  map_tiny              100000 mirai_map over W chunks                       
  map_tiny              100000 parLapply (PSOCK, chunked)                    
- map_tiny              100000 mclapply (fork)                               
  in_target_main        500000 lapply (serial)                               
  in_target_main        500000 mizu pool in target                           
  in_target_main        500000 mirai daemons in target, W chunks             
@@ -35,41 +64,41 @@
  in_target_crew_worker 500000 mizu pool in target                           
  in_target_crew_worker 500000 mirai daemons in target, W chunks             
  median_s ratio_to_fastest identical_to_ref
-  0.367    1.000000          NA            
-  0.684    1.863760          NA            
-  0.374    1.019074          NA            
-  3.423    2.395381          NA            
-  1.429    1.000000        TRUE            
-  1.535    1.074178        TRUE            
-  1.501    1.050385        TRUE            
-  1.588    1.111267        TRUE            
-  3.423    2.349348          NA            
-  1.457    1.000000        TRUE            
-  1.525    1.046671        TRUE            
-  2.362    1.621139        TRUE            
-  2.421    1.661633        TRUE            
-  1.839    1.262183        TRUE            
-  1.622    1.113246        TRUE            
-  0.489    2.004098          NA            
-  0.244    1.000000        TRUE            
-  0.593    2.430328        TRUE            
-  0.362    1.483607        TRUE            
-  0.270    1.106557        TRUE            
-  0.410    1.680328        TRUE            
-  0.247    1.012295        TRUE            
-  0.434    2.225641          NA            
-  0.195    1.000000        TRUE            
-  0.230    1.179487        TRUE            
- 16.404   84.123077        TRUE            
-  0.232    1.189744        TRUE            
-  0.286    1.466667        TRUE            
-  0.371    1.902564        TRUE            
-  2.425    1.581866          NA            
-  1.533    1.000000        TRUE            
-  1.912    1.247228        TRUE            
-  2.563    1.648232          NA            
-  1.555    1.000000        TRUE            
-  1.899    1.221222        TRUE            
+ 0.256     1.000000          NA            
+ 0.513     2.003906          NA            
+ 0.256     1.000000          NA            
+ 2.702     2.313356          NA            
+ 1.168     1.000000        TRUE            
+ 1.209     1.035103        TRUE            
+ 1.215     1.040240        TRUE            
+ 1.267     1.084760        TRUE            
+ 2.634     2.276577          NA            
+ 1.157     1.000000        TRUE            
+ 1.208     1.044080        TRUE            
+ 1.849     1.598099        TRUE            
+ 1.804     1.559205        TRUE            
+ 1.476     1.275713        TRUE            
+ 1.247     1.077787        TRUE            
+ 0.414     2.145078          NA            
+ 0.196     1.015544        TRUE            
+ 0.193     1.000000        TRUE            
+ 0.468     2.424870        TRUE            
+ 0.285     1.476684        TRUE            
+ 0.219     1.134715        TRUE            
+ 0.280     1.450777        TRUE            
+ 0.288     2.250000          NA            
+ 0.181     1.414062        TRUE            
+ 0.128     1.000000        TRUE            
+ 0.156     1.218750        TRUE            
+ 8.035    62.773437        TRUE            
+ 0.152     1.187500        TRUE            
+ 0.147     1.148438        TRUE            
+ 1.556     1.629319          NA            
+ 0.955     1.000000        TRUE            
+ 1.280     1.340314        TRUE            
+ 1.673     1.733679          NA            
+ 0.965     1.000000        TRUE            
+ 1.279     1.325389        TRUE            
  notes                                                                                        
                                                                                               
                                                                                               
@@ -96,8 +125,8 @@
                                                                                               
                                                                                               
                                                                                               
- 1 repetition (slow); others 5                                                                
                                                                                               
+ 1 repetition (slow); others 5                                                                
                                                                                               
                                                                                               
  target seconds from tar_meta                                                                 

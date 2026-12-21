@@ -1,0 +1,96 @@
+! Project is not synced. Run: rig proj sync
+                    task    n                method   median_s ratio_to_fastest
+ any of 10 terms in text 1000        map_str_detect 0.00107955         1.643526
+ any of 10 terms in text 1000        map_stri_fixed 0.00078495         1.195022
+ any of 10 terms in text 1000      stri_fixed_outer 0.00135640         2.065007
+ any of 10 terms in text 1000 stri_fixed_outer_loop 0.00082065         1.249372
+ any of 10 terms in text 1000     alternation_regex 0.01051100        16.002131
+ any of 10 terms in text 1000 base_grepl_fixed_loop 0.00065685         1.000000
+ any of 10 terms in text 1000           per_doc_map 0.00411145         6.259344
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+                              task    n             method  median_s
+ count 200 terms (per-term totals) 1000         loop_count 0.0153757
+ count 200 terms (per-term totals) 1000 one_collapsed_text 0.0086784
+ ratio_to_fastest identical_to_ref
+         1.771721             TRUE
+         1.000000             TRUE
+                        task    n               method  median_s
+ replace 200-term dictionary 1000                 loop 0.0213914
+ replace 200-term dictionary 1000  vectorize_all_FALSE 0.0114268
+ replace 200-term dictionary 1000         purrr_reduce 0.0192014
+ replace 200-term dictionary 1000 base_gsub_fixed_loop 0.0245384
+ ratio_to_fastest identical_to_ref
+         1.872038             TRUE
+         1.000000             TRUE
+         1.680383             TRUE
+         2.147443             TRUE
+                    task     n                method   median_s
+ any of 10 terms in text 10000        map_str_detect 0.00990565
+ any of 10 terms in text 10000        map_stri_fixed 0.00913310
+ any of 10 terms in text 10000      stri_fixed_outer 0.01336060
+ any of 10 terms in text 10000 stri_fixed_outer_loop 0.00920895
+ any of 10 terms in text 10000     alternation_regex 0.12261080
+ any of 10 terms in text 10000 base_grepl_fixed_loop 0.00788225
+ any of 10 terms in text 10000           per_doc_map 0.04241690
+ ratio_to_fastest identical_to_ref
+         1.256703             TRUE
+         1.158692             TRUE
+         1.695024             TRUE
+         1.168315             TRUE
+        15.555305             TRUE
+         1.000000             TRUE
+         5.381319             TRUE
+                              task     n             method  median_s
+ count 200 terms (per-term totals) 10000         loop_count 0.1824659
+ count 200 terms (per-term totals) 10000 one_collapsed_text 0.0928927
+ ratio_to_fastest identical_to_ref
+         1.964265             TRUE
+         1.000000             TRUE
+                        task     n               method  median_s
+ replace 200-term dictionary 10000                 loop 0.2212694
+ replace 200-term dictionary 10000  vectorize_all_FALSE 0.1449227
+ replace 200-term dictionary 10000         purrr_reduce 0.2231278
+ replace 200-term dictionary 10000 base_gsub_fixed_loop 0.2937772
+ ratio_to_fastest identical_to_ref
+         1.526810             TRUE
+         1.000000             TRUE
+         1.539633             TRUE
+         2.027130             TRUE
+                    task     n                method  median_s ratio_to_fastest
+ any of 10 terms in text 1e+05        map_str_detect 0.1217360         1.509926
+ any of 10 terms in text 1e+05        map_stri_fixed 0.1257600         1.559837
+ any of 10 terms in text 1e+05      stri_fixed_outer 0.1660668         2.059774
+ any of 10 terms in text 1e+05 stri_fixed_outer_loop 0.1278303         1.585516
+ any of 10 terms in text 1e+05     alternation_regex 1.2234709        15.175059
+ any of 10 terms in text 1e+05 base_grepl_fixed_loop 0.0806238         1.000000
+ any of 10 terms in text 1e+05           per_doc_map 0.4369797         5.419984
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+                              task     n             method  median_s
+ count 200 terms (per-term totals) 1e+05         loop_count 2.5564330
+ count 200 terms (per-term totals) 1e+05 one_collapsed_text 0.9359264
+ ratio_to_fastest identical_to_ref
+         2.731447             TRUE
+         1.000000             TRUE
+Warning messages:
+1: In norm(eval(e, env)) : NAs introduced by coercion
+2: In norm(eval(e, env)) : NAs introduced by coercion
+3: In norm(eval(e, env)) : NAs introduced by coercion
+4: In norm(eval(e, env)) : NAs introduced by coercion
+5: In norm(eval(e, env)) : NAs introduced by coercion
+6: In norm(eval(e, env)) : NAs introduced by coercion
+7: In norm(eval(e, env)) : NAs introduced by coercion
+8: In norm(eval(e, env)) : NAs introduced by coercion

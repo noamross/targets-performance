@@ -1,4 +1,5 @@
 ! Project is not synced. Run: rig proj sync
+pool_start / mizu_pool
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
@@ -11,6 +12,7 @@
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
+pool_start / mirai daemons
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
@@ -23,6 +25,7 @@
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
+pool_start / parallel PSOCK cluster
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
@@ -31,6 +34,10 @@
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
+map_medium / lapply (serial)
+map_medium / mizu_map .template
+map_medium / mirai_map
+map_medium / parLapply (PSOCK, chunked)
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
@@ -39,6 +46,13 @@
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
+map_skewed / lapply (serial)
+map_skewed / mizu_map .template
+map_skewed / mirai_map
+map_skewed / mirai_map over W chunks
+map_skewed / parLapply (PSOCK, chunked)
+map_skewed / parLapplyLB (PSOCK, load-balanced)
+map_bigconst / lapply (serial)
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
@@ -47,6 +61,8 @@
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
+map_bigconst / mizu_map constant
+map_bigconst / mirai_map .args (copy per task)
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
@@ -55,6 +71,7 @@
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
+map_bigconst / mirai everywhere + mirai_map (copy per worker)
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
@@ -63,6 +80,7 @@
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
+map_bigconst / mori::share + mirai_map
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
@@ -71,6 +89,7 @@
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
+map_bigconst / clusterExport + parLapply (copy per worker)
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
@@ -79,46 +98,12 @@
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
 ! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
-! Project is not synced. Run: rig proj sync
+map_tiny / lapply (serial)
+map_tiny / mizu_map .template
+map_tiny / mizu_map list
+map_tiny / mirai_map
+map_tiny / mirai_map over W chunks
+map_tiny / parLapply (PSOCK, chunked)
  task                  n      method                                        
  pool_start                 4 mizu_pool                                     
  pool_start                 4 mirai daemons                                 
@@ -152,37 +137,37 @@
  in_target_crew_worker 500000 mizu pool in target                           
  in_target_crew_worker 500000 mirai daemons in target, W chunks             
  median_s ratio_to_fastest identical_to_ref
-  0.340     1.000000         NA            
-  0.730     2.147059         NA            
-  0.360     1.058824         NA            
-  2.600     2.222222         NA            
-  1.200     1.025641       TRUE            
-  1.280     1.094017       TRUE            
-  1.170     1.000000       TRUE            
-  2.580     2.132231         NA            
-  1.210     1.000000       TRUE            
-  1.250     1.033058       TRUE            
-  1.850     1.528926       TRUE            
-  2.020     1.669421       TRUE            
-  1.570     1.297521       TRUE            
-  0.380     2.111111         NA            
-  0.200     1.111111       TRUE            
-  0.480     2.666667       TRUE            
-  0.280     1.555556       TRUE            
-  0.180     1.000000       TRUE            
-  0.310     1.722222       TRUE            
-  0.390     2.600000         NA            
-  0.150     1.000000       TRUE            
-  0.230     1.533333       TRUE            
- 24.450   163.000000       TRUE            
-  0.200     1.333333       TRUE            
-  0.190     1.266667       TRUE            
-  2.344     1.724798         NA            
-  1.359     1.000000       TRUE            
-  1.969     1.448859       TRUE            
-  2.546     1.679420         NA            
-  1.516     1.000000       TRUE            
-  2.156     1.422164       TRUE            
+  0.280     1.037037         NA            
+  0.640     2.370370         NA            
+  0.270     1.000000         NA            
+  2.660     2.128000         NA            
+  1.250     1.000000       TRUE            
+  1.310     1.048000       TRUE            
+  1.330     1.064000       TRUE            
+  2.660     2.216667         NA            
+  1.200     1.000000       TRUE            
+  1.260     1.050000       TRUE            
+  1.940     1.616667       TRUE            
+  2.060     1.716667       TRUE            
+  1.670     1.391667       TRUE            
+  0.390     1.857143         NA            
+  0.210     1.000000       TRUE            
+  0.520     2.476190       TRUE            
+  0.330     1.571429       TRUE            
+  0.220     1.047619       TRUE            
+  0.330     1.571429       TRUE            
+  0.340     2.615385         NA            
+  0.130     1.000000       TRUE            
+  0.190     1.461538       TRUE            
+ 22.640   174.153846       TRUE            
+  0.170     1.307692       TRUE            
+  0.190     1.461538       TRUE            
+  1.953     1.736000         NA            
+  1.125     1.000000       TRUE            
+  1.516     1.347556       TRUE            
+  2.000     1.437815         NA            
+  1.391     1.000000       TRUE            
+  1.625     1.168224       TRUE            
  notes                                                                                        
                                                                                               
                                                                                               

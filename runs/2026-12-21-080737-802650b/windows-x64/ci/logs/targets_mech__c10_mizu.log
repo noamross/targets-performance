@@ -1,0 +1,202 @@
+! Project is not synced. Run: rig proj sync
+pool_start / mizu_pool
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+pool_start / mirai daemons
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+pool_start / parallel PSOCK cluster
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+map_medium / lapply (serial)
+map_medium / mizu_map .template
+map_medium / mirai_map
+map_medium / parLapply (PSOCK, chunked)
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+map_skewed / lapply (serial)
+map_skewed / mizu_map .template
+map_skewed / mirai_map
+map_skewed / mirai_map over W chunks
+map_skewed / parLapply (PSOCK, chunked)
+map_skewed / parLapplyLB (PSOCK, load-balanced)
+map_bigconst / lapply (serial)
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+map_bigconst / mizu_map constant
+map_bigconst / mirai_map .args (copy per task)
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+map_bigconst / mirai everywhere + mirai_map (copy per worker)
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+map_bigconst / mori::share + mirai_map
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+map_bigconst / clusterExport + parLapply (copy per worker)
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+map_tiny / lapply (serial)
+map_tiny / mizu_map .template
+map_tiny / mizu_map list
+map_tiny / mirai_map
+map_tiny / mirai_map over W chunks
+map_tiny / parLapply (PSOCK, chunked)
+ task                  n      method                                        
+ pool_start                 4 mizu_pool                                     
+ pool_start                 4 mirai daemons                                 
+ pool_start                 4 parallel PSOCK cluster                        
+ map_medium               240 lapply (serial)                               
+ map_medium               240 mizu_map .template                            
+ map_medium               240 mirai_map                                     
+ map_medium               240 parLapply (PSOCK, chunked)                    
+ map_skewed               240 lapply (serial)                               
+ map_skewed               240 mizu_map .template                            
+ map_skewed               240 mirai_map                                     
+ map_skewed               240 mirai_map over W chunks                       
+ map_skewed               240 parLapply (PSOCK, chunked)                    
+ map_skewed               240 parLapplyLB (PSOCK, load-balanced)            
+ map_bigconst              19 lapply (serial)                               
+ map_bigconst              19 mizu_map constant                             
+ map_bigconst              19 mirai_map .args (copy per task)               
+ map_bigconst              19 mirai everywhere + mirai_map (copy per worker)
+ map_bigconst              19 mori::share + mirai_map                       
+ map_bigconst              19 clusterExport + parLapply (copy per worker)   
+ map_tiny              100000 lapply (serial)                               
+ map_tiny              100000 mizu_map .template                            
+ map_tiny              100000 mizu_map list                                 
+ map_tiny              100000 mirai_map                                     
+ map_tiny              100000 mirai_map over W chunks                       
+ map_tiny              100000 parLapply (PSOCK, chunked)                    
+ in_target_main        500000 lapply (serial)                               
+ in_target_main        500000 mizu pool in target                           
+ in_target_main        500000 mirai daemons in target, W chunks             
+ in_target_crew_worker 500000 lapply (serial)                               
+ in_target_crew_worker 500000 mizu pool in target                           
+ in_target_crew_worker 500000 mirai daemons in target, W chunks             
+ median_s ratio_to_fastest identical_to_ref
+  0.280     1.037037         NA            
+  0.640     2.370370         NA            
+  0.270     1.000000         NA            
+  2.660     2.128000         NA            
+  1.250     1.000000       TRUE            
+  1.310     1.048000       TRUE            
+  1.330     1.064000       TRUE            
+  2.660     2.216667         NA            
+  1.200     1.000000       TRUE            
+  1.260     1.050000       TRUE            
+  1.940     1.616667       TRUE            
+  2.060     1.716667       TRUE            
+  1.670     1.391667       TRUE            
+  0.390     1.857143         NA            
+  0.210     1.000000       TRUE            
+  0.520     2.476190       TRUE            
+  0.330     1.571429       TRUE            
+  0.220     1.047619       TRUE            
+  0.330     1.571429       TRUE            
+  0.340     2.615385         NA            
+  0.130     1.000000       TRUE            
+  0.190     1.461538       TRUE            
+ 22.640   174.153846       TRUE            
+  0.170     1.307692       TRUE            
+  0.190     1.461538       TRUE            
+  1.953     1.736000         NA            
+  1.125     1.000000       TRUE            
+  1.516     1.347556       TRUE            
+  2.000     1.437815         NA            
+  1.391     1.000000       TRUE            
+  1.625     1.168224       TRUE            
+ notes                                                                                        
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+                                                                                              
+                                                                                              
+                                                                                              
+ 1 repetition (slow); others 5                                                                
+                                                                                              
+                                                                                              
+ target seconds from tar_meta                                                                 
+ target seconds from tar_meta; includes starting and stopping the inner pool                  
+ target seconds from tar_meta; includes starting and stopping the inner pool                  
+ target seconds from tar_meta                                                                 
+ target seconds from tar_meta; includes starting and stopping the inner pool                  
+ target seconds from tar_meta; includes starting and stopping the inner pool                  
