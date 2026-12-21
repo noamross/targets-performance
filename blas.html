@@ -127,6 +127,12 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Run status</span></a>
   </li>  
 </ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://github.com/noamross/targets-performance"> 
+<span class="menu-text">GitHub repository</span></a>
+  </li>  
+</ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
@@ -176,7 +182,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="linear-algebra-under-different-blas-libraries">Linear algebra under different BLAS libraries</h2>
 <p>Times eight linear algebra operations on random data: crossprod, matrix multiply, solve and Cholesky on 2000 x 2000 matrices, svd on a 1000 x 1000 block, qr, and least squares and logistic regression fits on a 2e5 x 51 design matrix (task names: crossprod, matmul, solve, chol, svd_1000, qr, lm_fit_2e5x51, glm_logit_2e5x51). Each platform runs them with the BLAS library its R is linked to: the reference BLAS that ships with R, OpenBLAS, or Apple Accelerate.</p>
 <p>Rows are platforms with the name of their BLAS library, and the bars are seconds, not ratios; a lower time means that platform and BLAS did the same linear algebra faster.</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>blas/results/blas.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/environment.md">environment</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/blas"><code>bench/blas/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/blas/results/blas.csv"><code>blas/results/blas.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/environment.md">environment</a>.</p>
 <p>Fastest and slowest platform per task:</p>
 <table class="caption-top table">
 <colgroup>
@@ -732,6 +738,19 @@ ul.task-list li input[type="checkbox"] {
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Source, benchmark scripts and the skill: <a href="https://github.com/noamross/targets-performance">github.com/noamross/targets-performance</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
 
 
 

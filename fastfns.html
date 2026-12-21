@@ -127,6 +127,12 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Run status</span></a>
   </li>  
 </ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://github.com/noamross/targets-performance"> 
+<span class="menu-text">GitHub repository</span></a>
+  </li>  
+</ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
@@ -181,7 +187,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="grouped-sums-means-medians-and-quantiles" class="level2">
 <h2 class="anchored" data-anchor-id="grouped-sums-means-medians-and-quantiles">Grouped sums, means, medians and quantiles</h2>
 <p>Times a grouped statistic (sum, mean, median or 90th percentile) of a random numeric column, on 1e3, 1e5 and 1e7 rows. Task names read grouped_&lt;stat&gt;_&lt;key type&gt;_&lt;groups&gt;: int or chr is whether the grouping key is an integer or a character string; few means 10 groups and many means about n/10 groups. Methods compare base R (rowsum, tapply, aggregate), dplyr, data.table, collapse (also with a precomputed GRP object, and without sorting groups), and Rfast.</p>
-<p>Time is the median of repeated runs on 7 platforms. Results file <code>fastfns/results/b1_grouped.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/fast-functions.md">fast-functions</a>.</p>
+<p>Time is the median of repeated runs on 7 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/fastfns"><code>bench/fastfns/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/fastfns/results/b1_grouped.csv"><code>fastfns/results/b1_grouped.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/fast-functions.md">fast-functions</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -331,7 +337,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="row-and-column-statistics-of-a-matrix" class="level2">
 <h2 class="anchored" data-anchor-id="row-and-column-statistics-of-a-matrix">Row and column statistics of a matrix</h2>
 <p>Times row and column sums, means, variances and medians of a random numeric matrix with 1e3, 1e5 and 1e7 cells (10 columns for the smallest, 100 columns otherwise), plus a column-means case where 1% of the values are NA. Task names read matrix_&lt;function&gt;. Methods compare base R (rowSums, colMeans, or apply for variance), Rfast, collapse (fsum, fmean, fvar, fmedian, sometimes on the transposed matrix) and kit (psum for row sums).</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>fastfns/results/b2_matrix.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/fast-functions.md">fast-functions</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/fastfns"><code>bench/fastfns/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/fastfns/results/b2_matrix.csv"><code>fastfns/results/b2_matrix.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/fast-functions.md">fast-functions</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -432,7 +438,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="sorting-unique-values-matching-and-counting" class="level2">
 <h2 class="anchored" data-anchor-id="sorting-unique-values-matching-and-counting">Sorting, unique values, matching and counting</h2>
 <p>Times sorting and set-style operations on a random vector of 1e3, 1e5 or 1e7 values (2e6 for character), with about n/10 distinct values. Task names read su_&lt;operation&gt;_&lt;type&gt;: operation is order, sort, unique, uniqueN (count distinct), duplicated, match, in (membership, %in%), or count (frequency table); type is int, dbl (numbers rounded to 3 digits) or chr (random 6-letter strings). Methods compare base R, data.table, collapse, kit and Rfast; match and in look up against a table of up to 1e5 values.</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>fastfns/results/b3_sortuniq.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/fast-functions.md">fast-functions</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/fastfns"><code>bench/fastfns/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/fastfns/results/b3_sortuniq.csv"><code>fastfns/results/b3_sortuniq.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/fast-functions.md">fast-functions</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -644,7 +650,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="if-else-case_when-lag-and-grouped-cumsum" class="level2">
 <h2 class="anchored" data-anchor-id="if-else-case_when-lag-and-grouped-cumsum">If-else, case_when, lag and grouped cumsum</h2>
 <p>Times conditional recoding and ordered-vector operations on a random numeric vector of 1e3, 1e5 or 1e7 values: ifelse2 is a two-way if-else, case3 is a three-way recode into text labels, lag_ungrouped and lag_grouped shift values by one row (grouped uses sorted groups of about 100 rows), and cumsum_grouped is a cumulative sum within groups. Methods compare base R, dplyr (if_else, case_when, lag), data.table (fifelse, fcase, shift), kit (iif, nif) and collapse (flag, fcumsum).</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>fastfns/results/b4_ifelse_lag.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/fast-functions.md">fast-functions</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/fastfns"><code>bench/fastfns/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/fastfns/results/b4_ifelse_lag.csv"><code>fastfns/results/b4_ifelse_lag.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/fast-functions.md">fast-functions</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -711,7 +717,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="left-joins-on-one-key" class="level2">
 <h2 class="anchored" data-anchor-id="left-joins-on-one-key">Left joins on one key</h2>
 <p>Times a left join of a table x (n rows: key and a random number) to a lookup table y, with n of 1e3, 1e5 and 2e6. join_left_m1 uses a y with n/10 unique keys, so each x row matches at most one y row; join_left_dupkeys uses a y where 1000 keys each appear twice, so matching rows multiply. Methods compare dplyr left_join, data.table keyed join, collapse::join and base merge.</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>fastfns/results/b4_join.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/fast-functions.md">fast-functions</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/fastfns"><code>bench/fastfns/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/fastfns/results/b4_join.csv"><code>fastfns/results/b4_join.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/fast-functions.md">fast-functions</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -758,7 +764,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="thread-count-scaling-of-fast-functions">Thread-count scaling of fast functions</h2>
 <p>Times the same operation with 1, 2, 4 and 8 threads on 1e7 random values (a 1e5 x 100 matrix for the matrix tasks, 1000 groups for the grouped tasks). Task names combine the package and the operation, for example DT_groupby_sum (data.table), collapse_fmedian_grouped, kit_iif, kit_psort_dbl, Rfast_colMedians. Methods are threads_1, threads_2, threads_4 and threads_8, the thread setting passed to the package.</p>
 <p>Each method is a thread count for the same function and package; a lower time means that thread count finished faster, and the speedup over threads_1 shows how well the function scales.</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>fastfns/results/b6_threads.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/fast-functions.md">fast-functions</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/fastfns"><code>bench/fastfns/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/fastfns/results/b6_threads.csv"><code>fastfns/results/b6_threads.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/fast-functions.md">fast-functions</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -1386,6 +1392,19 @@ ul.task-list li input[type="checkbox"] {
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Source, benchmark scripts and the skill: <a href="https://github.com/noamross/targets-performance">github.com/noamross/targets-performance</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
 
 
 

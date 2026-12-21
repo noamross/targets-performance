@@ -127,6 +127,12 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Run status</span></a>
   </li>  
 </ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://github.com/noamross/targets-performance"> 
+<span class="menu-text">GitHub repository</span></a>
+  </li>  
+</ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
@@ -176,7 +182,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="filter-join-and-aggregate-order-in-pipelines">Filter, join and aggregate order in pipelines</h2>
 <p>Times pairs of pipelines that give the same result with the steps in a different order, on a synthetic 2e6-row table (an id, a group key, a code, two numbers and a text column) and a 1000-row lookup table. Tasks: a1_mutate_filter (expensive regex mutate before or after a filter), a2a_join_filter_fact and a2b_join_filter_dim (join before or after filtering the fact or the lookup table), a2c_join_agg (join before or after aggregating), a3a_arrange_early (sort before or after filtering) and a3b_distinct_first (compute on all rows or only on distinct values). Each is written for dplyr, data.table, duckplyr and dbplyr on DuckDB.</p>
 <p>Methods are named &lt;framework&gt;_bad or &lt;framework&gt;_good: _bad is the order that does the costly step on all rows, _good is the order that shrinks the data first, so compare each _bad with the _good of the same framework (dplyr_semi is a semi-join variant); a lower time means less work.</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>remote/results/ordering.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/query-order.md">query-order</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/remote"><code>bench/remote/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/remote/results/ordering.csv"><code>remote/results/ordering.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/query-order.md">query-order</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -728,6 +734,19 @@ ul.task-list li input[type="checkbox"] {
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Source, benchmark scripts and the skill: <a href="https://github.com/noamross/targets-performance">github.com/noamross/targets-performance</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
 
 
 

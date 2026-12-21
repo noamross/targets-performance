@@ -127,6 +127,12 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Run status</span></a>
   </li>  
 </ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://github.com/noamross/targets-performance"> 
+<span class="menu-text">GitHub repository</span></a>
+  </li>  
+</ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
@@ -182,7 +188,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="stacking-many-data-frames" class="level2">
 <h2 class="anchored" data-anchor-id="stacking-many-data-frames">Stacking many data frames</h2>
 <p>Times combining a list of data frames with the same three columns into one, in several shapes: 100, 1000 or 10000 frames of 10 rows, 100 frames of 1000 rows, 10 of 1e5 rows and 5 of 1e6 rows (task names read rbind &lt;frames&gt; dfs x &lt;rows&gt; rows). Methods compare do.call(rbind), Reduce(rbind), purrr list_rbind, vctrs vec_rbind, data.table rbindlist and collapse rowbind or unlist2d; _1thread rows run on one thread.</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>vectorize/results/b1_rbind.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/vectorize/results/b1_rbind.csv"><code>vectorize/results/b1_rbind.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -256,7 +262,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="group-means-by-splitting-or-grouping" class="level2">
 <h2 class="anchored" data-anchor-id="group-means-by-splitting-or-grouping">Group means by splitting or grouping</h2>
 <p>Times the mean of a random column by group, for 1e3, 1e5 and 1e6 rows with either 10 groups or n/10 groups (task names read group mean, &lt;rows&gt; rows, &lt;groups&gt; groups). Methods compare splitting approaches (split then lapply, split of the data frame then purrr map_dbl), tapply, rowsum, and grouped functions from collapse, data.table and dplyr; _1thread and _4threads rows fix the thread count.</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>vectorize/results/b2_groups.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/vectorize/results/b2_groups.csv"><code>vectorize/results/b2_groups.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -330,7 +336,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="loops-over-elements-versus-vector-operations" class="level2">
 <h2 class="anchored" data-anchor-id="loops-over-elements-versus-vector-operations">Loops over elements versus vector operations</h2>
 <p>Times four element-wise tasks at 1e3, 1e5 and 1e6 elements: applying a small if/else function to each value of a vector, sqrt over a vector, and the row mean/sum and row variance of a matrix with 10 columns. Methods range from per-element loops (sapply, vapply, purrr map_dbl, lapply with unlist, apply over rows) to vectorised forms (ifelse, data.table fifelse, plain arithmetic, rowMeans, Rfast, collapse).</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>vectorize/results/b3_elementwise.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/vectorize/results/b3_elementwise.csv"><code>vectorize/results/b3_elementwise.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -390,7 +396,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="pairwise-min-flattening-and-recoding" class="level2">
 <h2 class="anchored" data-anchor-id="pairwise-min-flattening-and-recoding">Pairwise min, flattening and recoding</h2>
 <p>Times four tasks at 1e3, 1e5 and 1e6 elements: the pairwise minimum of two vectors (mapply, purrr map2_dbl, pmin, ifelse, fifelse, kit iif), flattening a list of single numbers (do.call(c), unlist, vctrs list_unchop, purrr list_c, sapply), and recoding a 3-level text vector (switch via sapply, case_when, fcase, a named lookup vector, match indexing). Large sizes skip the slowest methods.</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>vectorize/results/b4_pairs.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/vectorize/results/b4_pairs.csv"><code>vectorize/results/b4_pairs.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -450,7 +456,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="searching-and-replacing-many-terms-in-text" class="level2">
 <h2 class="anchored" data-anchor-id="searching-and-replacing-many-terms-in-text">Searching and replacing many terms in text</h2>
 <p>Times text operations on random documents of 40 lowercase words each (1e3, 1e4 and 1e5 documents) with a list of terms: detecting whether any of 10 terms occurs, counting occurrences of 200 terms, and replacing a 200-term dictionary. Methods compare looping over terms with stringi or stringr fixed matching, one combined regex alternation, base grepl or gsub with fixed = TRUE, a per-document map, and stringi vectorised over all terms.</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>vectorize/results/b5_text.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/vectorize/results/b5_text.csv"><code>vectorize/results/b5_text.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -504,7 +510,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="text-matching-shortcuts-on-larger-documents">Text-matching shortcuts on larger documents</h2>
 <p>Times pre-filtering and pre-processing tricks for stringi text matching on 1e4 and 1e5 random documents of about 230 words. The G prefixes label the trick: G1 filters with a fixed-string search before running a regex (for a rare or a common literal), G2 runs the regex only in a window around a rare token, G4 lowercases once instead of matching case-insensitively per term, G5 applies a function to unique strings and maps back (at 10%, 50% and 90% duplicated strings, with stri_trans_general or an R-level function), G6 removes characters with a character class, fixed string or regex, and G9 handles non-ASCII text with a fixed table first. Each task compares the plain approach with the trick.</p>
 <p>Methods are the plain approach (for example regex_only, full_regex, regex_case_insensitive) against the trick (for example fixed_prefilter, windowed, lowercase_once); a lower time means the trick pays off.</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>vectorize/results/b6_text_tricks.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/vectorize/results/b6_text_tricks.csv"><code>vectorize/results/b6_text_tricks.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -640,7 +646,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="combining-many-tables-by-key" class="level2">
 <h2 class="anchored" data-anchor-id="combining-many-tables-by-key">Combining many tables by key</h2>
 <p>Times building one wide table from several tables that share an id column and each hold one value column. Tasks read combine &lt;tables&gt; tables x &lt;keys&gt; keys, from 5 tables of 1000 keys to 100 tables of 10000 keys. Methods compare repeated merge or left_join with Reduce (base, dplyr, data.table, collapse::join), stacking and reshaping with dcast, and binding columns directly (cbind, unlist of columns, vctrs vec_cbind) when the keys are in the same order.</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>vectorize/results/b7_join_cbind.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/vectorize/results/b7_join_cbind.csv"><code>vectorize/results/b7_join_cbind.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -1185,6 +1191,19 @@ ul.task-list li input[type="checkbox"] {
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Source, benchmark scripts and the skill: <a href="https://github.com/noamross/targets-performance">github.com/noamross/targets-performance</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
 
 
 

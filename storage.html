@@ -127,6 +127,12 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Run status</span></a>
   </li>  
 </ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://github.com/noamross/targets-performance"> 
+<span class="menu-text">GitHub repository</span></a>
+  </li>  
+</ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
@@ -177,7 +183,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="writing-and-reading-data-in-file-formats">Writing and reading data in file formats</h2>
 <p>Times writing and reading objects in different file formats. Task names read &lt;object&gt;_&lt;write|read&gt; or &lt;object&gt;_partial_*. Objects are a: 10-column numeric data frame (1e7 rows), b: table with a text column and ids (1e6 rows), c_listdf and c_listcol: 1e5 small data frames as a list or a list-column, d: 5000 x 5000 numeric matrix, e: a model object with a function and an environment, f_shared10: a list of 10 elements that each hold the same data frame. The threads tasks repeat a and b at smaller sizes; partial tasks read only some columns (partial_cols) or filter rows (partial_filter_rg&lt;row group size&gt;_&lt;sorted|unsorted&gt;) from a parquet file. Methods are format and setting combinations: rds, qs2, qd (qs2 data format), zap, rws, fst, nanoparquet (np), arrow and duckdb (duck), with codes such as _t1/_t4 (threads), _l1 (compression level 1), snappy/zstd (compression).</p>
 <p>Each method is a file format plus its settings, not a function for the same call; a lower time means faster writing or reading, and the partial tasks time reading only part of a stored file.</p>
-<p>Time is the median of repeated runs on 9 platforms. Results file <code>storage/results/storage.csv</code>; advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/storage-formats.md">storage-formats</a>.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/storage"><code>bench/storage/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/storage/results/storage.csv"><code>storage/results/storage.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/storage-formats.md">storage-formats</a>.</p>
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
@@ -942,6 +948,19 @@ ul.task-list li input[type="checkbox"] {
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Source, benchmark scripts and the skill: <a href="https://github.com/noamross/targets-performance">github.com/noamross/targets-performance</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
 
 
 
