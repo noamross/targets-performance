@@ -25,7 +25,7 @@ How to read the output: `references/diagnose.md`.
 
 **c. Predict.** Before any build, benchmark or structural change, state expected wall time, peak memory and gain (formulas in `diagnose.md`). Afterwards compare and explain the gap; a gap usually reveals a hidden cost.
 
-**d. Classify the bottleneck**: code inside a few targets, save/load, per-target overhead, missing or excessive parallelism, memory, remote I/O, start-up, BLAS.
+**d. Classify the bottleneck**: code inside a few targets, save/load, per-target overhead, missing or excessive parallelism, memory, remote I/O, start-up, BLAS. Consider two workloads: the full build, and the edit loop where a few small targets are revised and rerun many times. Start-up and per-target overhead are small in the first and can dominate the second, so keep them to a minimum (`diagnose.md`).
 
 **e. Classify and pick strategies** from the table below (`diagnose.md` explains the script output it starts from). Read only the references you need.
 
@@ -33,7 +33,7 @@ How to read the output: `references/diagnose.md`.
 
 **g. Regression check.** `tar_snapshot.R save <dir> store=_targets <names>` before; after the approved rebuild, `tar_snapshot.R compare <dir>` (exit 1 on any difference in data; environments inside models and closures are ignored). Trace differences to rows.
 
-**h. Propose, ranked by gain × exactness × risk.** For each: target(s), file:line, measured speedup on a subset, predicted pipeline gain, whether output stays identical (or why a tolerance is acceptable), what could break. The user picks.
+**h. Propose, ranked by gain × exactness × risk.** For each: target(s), file:line, measured speedup on a subset, predicted pipeline gain for the full build and for a typical small rebuild, whether output stays identical (or why a tolerance is acceptable), what could break. The user picks.
 
 **i. Implement** the chosen changes one at a time, re-check identity, and record each change, its check and its result in the project's decisions log (e.g. `docs/decisions.md`).
 

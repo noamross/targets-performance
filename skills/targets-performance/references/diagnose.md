@@ -37,6 +37,16 @@ A large target that holds a fitted model or a ggplot is often large for reasons 
 
 Calibrating `overhead=` (seconds added per dispatched task): from the benchmarks, per-target overhead was about 6.0 ms serial and 15.6 ms through a crew worker, and starting workers cost roughly 3.0 s once per build. Source: benchmark results `targets_mech/c1_nproc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`). Use `overhead=0.016` for crew builds of many small targets; add the start-up once.
 
+## Two workloads: the full build and the edit loop
+
+A pipeline is run two ways, and both need to be fast. The full build runs the whole graph once in a while. The edit loop runs `tar_make()` many times a day after a change to one function or a few small targets. Costs that are a rounding error in the first can be most of the wait in the second.
+
+- **Fixed costs are paid on every run, whatever is outdated**: starting R, `.Rprofile` and renv, running `_targets.R` (its `library()` calls, `tar_source()`, any code at top level), checking every target against the store, and starting workers. In the benchmarks, starting crew workers cost roughly 3.0 s per build and each dispatched target added about 6.0 ms serially or 15.6 ms through a crew worker. Source: benchmark results `targets_mech/c1_nproc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`). A full edit-loop run was not benchmarked here; measure it in the project.
+- **Measure the loop, not only the graph.** After a typical small edit, compare `tar_dag.R outdated=TRUE workers=1` (seconds of work to redo) with the wall time of the run. The difference is fixed cost. `startup_cost.R` splits it into R, `.Rprofile` and packages.
+- **Keep the fixed cost to a minimum.** Cheap `.Rprofile` (`environment.md`); in `_targets.R` only define targets, with no data reads or computation at top level; attach globally only the packages most targets use, and give heavy, rarely used ones to the targets that need them (`packages =`); do not start workers for a rebuild that is a few quick targets.
+- **Small, quick targets count.** Each one adds per-target overhead, a metadata check and a stored file on every run, and there are often hundreds. Merge trivial steps into the target that uses them, and batch tiny branches (`branching.md`).
+- **Judge every proposal on both workloads.** Report the predicted gain for the full build and for a typical small rebuild. A change that speeds the whole graph (more workers, more branches, another heavy package, a shared-memory pool) can slow the edit loop; one that only trims start-up can matter more to the person iterating than a faster critical path.
+
 ## Predict before running
 
 State expected numbers before every run, benchmark or structural change; compare afterwards and explain any gap. A gap is information: it usually points at a hidden cost or a wrong assumption.
