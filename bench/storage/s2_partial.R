@@ -48,8 +48,8 @@ run_obj <- function(x, tag, fcol, cols, n) {
     qs2_t1_full_then_subset = \() qs2::qs_read(qsf, nthreads = 1)[, cs],
     np_full_then_subset = \() nanoparquet::read_parquet(p0)[, cs],
     np_col_select = \() nanoparquet::read_parquet(p0, col_select = cs),
-    arrow_col_select = \() arrow::read_parquet(p0, col_select = cs),
-    arrow_col_select_1t = \() { arrow_threads(1); arrow::read_parquet(p0, col_select = cs) },
+    arrow_col_select = \() arrow::read_parquet(p0, col_select = dplyr::all_of(cs)),
+    arrow_col_select_1t = \() { arrow_threads(1); arrow::read_parquet(p0, col_select = dplyr::all_of(cs)) },
     duck_select = \() duck_read_q(sprintf("SELECT %s FROM read_parquet('%s')", paste(cs, collapse = ","), p0)),
     duck_select_1t = \() duck_read_q(sprintf("SELECT %s FROM read_parquet('%s')", paste(cs, collapse = ","), p0), 1))
   ref <- as.data.frame(x[, cs])

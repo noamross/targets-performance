@@ -34,7 +34,7 @@ compare("glm(family = quasipoisson)", c(ab, "count"), \(x) glm(count ~ a + b, qu
 compare("lm()", c(ab, "num"), \(x) lm(num ~ a + b, x, weights = w))
 compare("nls()", c(ab, "num"), \(x) nls(num ~ p + q * a + r * b, x, start = list(p = 0, q = 1, r = 0), weights = w))
 compare("loess()", c("a", "num"), \(x) loess(num ~ a, x, weights = w, degree = 1), est = \(m) predict(m, 1:5), se = \(m) predict(m, 1:5, se = TRUE)$se.fit)
-compare("glmnet::glmnet(family = \"binomial\")", c(ab, "yes"), \(x) glmnet::glmnet(as.matrix(x[ab]), x$yes, "binomial", weights = x$w, lambda = c(0.1, 0.01, 0.001), thresh = 1e-12), se = NULL)
+compare("glmnet::glmnet(family = \"binomial\")", c(ab, "yes"), \(x) glmnet::glmnet(as.matrix(x[ab]), x$yes, "binomial", weights = x$w, lambda = c(0.1, 0.01, 0.001), control = list(thresh = 1e-12)), se = NULL)
 compare("mgcv::gam(family = binomial)", c(ab, "yes"), \(x) mgcv::gam(yes ~ s(a, k = 4) + b, binomial, x, weights = w, method = "REML"), est = fitted_at, se = \(m) as.vector(predict(m, at, se.fit = TRUE)$se.fit))
 curve <- \(x) mgcv::gam(wave ~ s(x), data = x, weights = w, method = "REML"); at_curve <- \(m) as.vector(predict(m, at_x)); se_curve <- \(m) as.vector(predict(m, at_x, se.fit = TRUE)$se.fit)
 compare("mgcv::gam(family = gaussian)", c("x", "wave"), curve, est = at_curve, se = se_curve)
