@@ -71,7 +71,7 @@ toml <- readLines("rproj.toml"); deps <- gsub("\"", "", trimws(sub("=.*", "", to
 in_ci <- sub("^ *any::", "", grep("^ *any::", wf[seq_len(grep("^jobs:", wf))], value = TRUE))
 stopifnot(length(in_ci) > 10, setequal(in_ci, setdiff(deps, c("R", "fst"))))
 listed <- c(in_ci, utils::read.csv("extra_packages.csv")$package, rownames(utils::installed.packages(priority = c("base", "recommended"))))
-via <- c(bit64 = "arrow", tidyselect = "targets", bigmemory = "biglasso", sandwich = "fixest")  # hard dependencies of listed packages
+via <- c(bit64 = "arrow", tidyselect = "targets", R6 = "targets", bigmemory = "biglasso", sandwich = "fixest")  # hard dependencies of listed packages
 missing <- setdiff(used, c(listed, names(via), "zap", "fst", "std", "pkg")) # zap, fst: local only; std: C++; pkg: a pattern
 if (length(missing) || !all(via %in% listed)) stop("packages used by the suite but installed by no list: ", paste(missing, collapse = ", "))
 

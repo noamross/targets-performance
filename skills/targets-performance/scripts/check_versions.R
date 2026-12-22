@@ -5,7 +5,7 @@
 # its major or minor version differs from the tested one.
 
 args <- commandArgs(trailingOnly = TRUE)
-here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1])))
+here <- dirname(gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1]), fixed = TRUE))
 csv <- if (length(args)) args[[1]] else file.path(here, "..", "tested-versions.csv")
 tested <- utils::read.csv(csv, stringsAsFactors = FALSE)
 
