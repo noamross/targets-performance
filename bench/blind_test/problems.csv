@@ -1,0 +1,14 @@
+id,problem,where,remedy
+partial_reads,The big table is stored whole and 13 targets read a part of it,trips,Store it in a format that can be read in part or narrow it once
+year_slices,Two targets store a slice of the table and only one target reads each,"trips_2023, trips_2024",Count both years in one pass over the table
+branch_copies,Branches store the big table a second time,zone_trips,Filter inside the branch that uses the rows or group in one call
+default_format,Every target is stored with the default rds format,tar_option_set(),"qs or, for tables, parquet"
+split_apply,A split-apply-combine loop over thousands of small groups,summarise_drivers(),One grouped summary
+heavy_objects,A stored plot and a stored model hold the whole table,"fare_plot, tip_model","Store the data the plot needs, coefficients or a trimmed model"
+packages_everywhere,Five packages are attached for every target,tar_option_set(packages =),Set packages per target or call them with ::
+slow_csv,Slow CSV reader and slow date-time parsing,clean_trips(),A fast reader and one parse of the time stamp
+unstable_sql,The SQL result differs from run to run so its downstream target always reruns,driver_totals_sql(),An ordered result and a sum that does not depend on the order of the rows
+unused_input,A model target takes an input that it only passes on so it refits when that input changes,demand_smooth,Leave the argument out
+slow_regex,A backtracking regular expression over every row of a long text column,count_gates(),A faster engine or a pattern that anchors
+branch_switching,Every switch between git branches rebuilds the pipeline,whole pipeline,A content-addressed store or one store per worktree
+edit_loop,Each small edit pays the full start-up of a full build,whole pipeline,Build only the target being edited and leave workers off
