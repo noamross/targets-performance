@@ -2,10 +2,13 @@
 # Usage (from bench/):
 #   Rscript ci_results.R [ref=origin/bench-results] [fetch=TRUE] [out=ci-results] [threshold=1.25]
 # Copies latest/<label>/ to <out>/<label>/ (replacing it), then compares each
-# label's latest run with its previous run (index.csv) and writes
-# <out>/flags.csv: tasks whose median_s moved by more than `threshold` either
-# way, tasks whose fastest method changed, and scripts that failed in CI.
-# Prints the flags with the reference page each topic feeds.
+# label's latest full run with the one before (index.csv) and writes
+# <out>/flags.csv, one row per change:
+#   failed   a script that failed in CI
+#   median   "a: x2.00": method a takes 2 times as long, compared with the rest of its topic on the same machine
+#   fastest  "a -> b (x1.33)": b is the fastest method now, a needs 1.33 times as long
+# Changes up to `threshold` are left out. `platforms` of the `of` platforms agree. Runners differ from run to run,
+# so only the `shared` changes (more than half of the platforms, or a failure) are printed.
 
 args <- commandArgs(trailingOnly = TRUE)
 kv <- function(key, default) {
@@ -27,15 +30,11 @@ git <- function(...) {
     stderr = err
   ))
   if (!is.null(attr(res, "status"))) {
-    res <- c(res, readLines(err, warn = FALSE))
-  }
-  status <- attr(res, "status")
-  if (!is.null(status) && status != 0) {
     stop(
       "git ",
       paste(c(...), collapse = " "),
       " failed:\n",
-      paste(res, collapse = "\n"),
+      paste(readLines(err, warn = FALSE), collapse = "\n"),
       call. = FALSE
     )
   }
@@ -44,7 +43,7 @@ git <- function(...) {
 # Pathspecs (ls-tree, archive) resolve against the working directory; use the top level.
 repo <- git("rev-parse", "--show-toplevel")
 if (toupper(kv("fetch", "TRUE")) == "TRUE") {
-  git("fetch", "origin", "bench-results:refs/remotes/origin/bench-results")
+  invisible(git("fetch", "origin", "bench-results:refs/remotes/origin/bench-results"))
 }
 show_csv <- function(path) {
   txt <- tryCatch(git("show", paste0(ref, ":", path)), error = function(e) NULL)
@@ -82,14 +81,14 @@ if (!length(labels)) {
 tmp <- tempfile("ci-results-")
 dir.create(tmp)
 archive <- file.path(tmp, "latest.tar")
-git(
+invisible(git(
   "archive",
   "--format=tar",
   "-o",
   shQuote(normalizePath(archive, mustWork = FALSE)),
   ref,
   "latest"
-)
+))
 utils::untar(archive, exdir = tmp)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 for (label in labels) {
@@ -129,38 +128,18 @@ index <- show_csv("index.csv")
 if (!is.null(index) && "scope" %in% names(index)) {
   index <- index[index$scope == "full", , drop = FALSE]
 }
-flags <- list()
-add_flag <- function(label, topic, task, kind, detail) {
-  flags[[length(flags) + 1]] <<- data.frame(
-    label = label,
-    topic = topic,
-    task = task,
-    kind = kind,
-    detail = detail
-  )
+seen <- list()
+add <- function(label, topic, task, kind, change, factor) {
+  if (length(task)) seen[[length(seen) + 1]] <<- data.frame(label, topic, task, kind, change, factor)
 }
+compared <- character(0)
 for (label in labels) {
-  runs <- if (is.null(index)) {
-    character(0)
-  } else {
-    sort(unique(index$run[index$label == label]), decreasing = TRUE)
-  }
   log <- show_csv(paste0("latest/", label, "/ci/run_log.csv"))
   if (!is.null(log)) {
-    for (i in which(!log$status %in% c(0, -1))) {
-      add_flag(
-        label,
-        log$topic[i],
-        log$script[i],
-        "failed",
-        sprintf(
-          "status %s%s",
-          log$status[i],
-          if (nzchar(log$killed[i])) paste0(" (", log$killed[i], ")") else ""
-        )
-      )
-    }
+    bad <- log[!log$status %in% c(0, -1), ]
+    add(label, bad$topic, bad$script, "failed", trimws(paste("status", bad$status, bad$killed)), NA)
   }
+  runs <- sort(unique(index$run[index$label == label]), decreasing = TRUE)
   if (length(runs) < 2) {
     next
   }
@@ -169,68 +148,62 @@ for (label in labels) {
   if (is.null(new) || is.null(old)) {
     next
   }
+  compared <- c(compared, label)
   m <- merge(old, new, by = c(key_cols, "file"), suffixes = c("_old", "_new"))
   m <- m[
     is.finite(m$median_s_old) & is.finite(m$median_s_new) & m$median_s_old > 0,
   ]
   r <- m$median_s_new / m$median_s_old
-  for (i in which(r > threshold | r < 1 / threshold)) {
-    add_flag(
-      label,
-      m$topic[i],
-      paste(m$task[i], m$n[i]),
-      "median",
-      sprintf(
-        "%s: %.3g -> %.3g s (x%.2f)",
-        m$method[i],
-        m$median_s_old[i],
-        m$median_s_new[i],
-        r[i]
-      )
-    )
-  }
-  fastest <- function(d) {
-    g <- split(d, paste(d$topic, d$task, d$n, sep = "\r"))
-    vapply(g, function(x) x$method[which.min(x$median_s)], "")
-  }
-  fo <- fastest(
-    m[, c(key_cols, "median_s_old")] |> setNames(c(key_cols, "median_s"))
-  )
-  fn <- fastest(
-    m[, c(key_cols, "median_s_new")] |> setNames(c(key_cols, "median_s"))
-  )
-  # which() drops tasks with no method name (NA)
-  for (k in names(fo)[which(fo != fn[names(fo)])]) {
-    parts <- strsplit(k, "\r")[[1]]
-    add_flag(
-      label,
-      parts[1],
-      paste(parts[2], parts[3]),
-      "fastest",
-      sprintf("%s -> %s", fo[[k]], fn[[k]])
-    )
+  r <- r / stats::ave(r, m$topic, FUN = stats::median)
+  i <- which(r > threshold | r < 1 / threshold)
+  add(label, m$topic[i], paste(m$task, m$n)[i], "median", paste(m$method, r > 1, sep = "\r")[i], r[i])
+  for (d in split(m, paste(m$topic, m$task, m$n, sep = "\r"))) {
+    was <- d[which.min(d$median_s_old), ]
+    now <- d[which.min(d$median_s_new), ]
+    lost <- was$median_s_new / now$median_s_new
+    if (lost > threshold) {
+      add(label, d$topic[1], paste(d$task[1], d$n[1]), "fastest", paste(was$method, "->", now$method), lost)
+    }
   }
 }
 
-flag_df <- if (length(flags)) {
-  do.call(rbind, flags)
-} else {
-  data.frame(
-    label = character(),
-    topic = character(),
-    task = character(),
-    kind = character(),
-    detail = character()
-  )
+flag_df <- data.frame(
+  topic = character(), task = character(), kind = character(), detail = character(), platforms = integer(),
+  of = integer(), shared = logical(), labels = character(), reference = character()
+)
+if (length(seen)) {
+  s <- do.call(rbind, seen)
+  flag_df <- do.call(rbind, lapply(split(s, paste(s$topic, s$task, s$kind, s$change, sep = "\r")), function(d) {
+    x <- sprintf("x%.2f", stats::median(d$factor))
+    n <- length(unique(d$label))
+    data.frame(
+      topic = d$topic[1],
+      task = d$task[1],
+      kind = d$kind[1],
+      detail = switch(
+        d$kind[1],
+        failed = d$change[1],
+        median = paste0(sub("\r.*", "", d$change[1]), ": ", x),
+        fastest = paste0(d$change[1], " (", x, ")")
+      ),
+      platforms = n,
+      of = length(compared),
+      shared = d$kind[1] == "failed" || n > length(compared) / 2,
+      labels = toString(unique(d$label)),
+      reference = if (d$topic[1] %in% names(topic_refs)) topic_refs[[d$topic[1]]] else d$topic[1]
+    )
+  }))
+  flag_df <- flag_df[order(flag_df$kind != "failed", -flag_df$platforms, flag_df$topic, flag_df$task, flag_df$kind), ]
 }
-flag_df$reference <- unname(topic_refs[flag_df$topic])
-flag_df$reference[is.na(flag_df$reference)] <- flag_df$topic[is.na(
-  flag_df$reference
-)]
 utils::write.csv(flag_df, file.path(out, "flags.csv"), row.names = FALSE)
-if (nrow(flag_df)) {
-  cat(sprintf("%d flags (%s/flags.csv):\n", nrow(flag_df), out))
-  print(flag_df, row.names = FALSE, right = FALSE)
-} else {
-  cat("no flags\n")
-}
+shared <- flag_df[flag_df$shared, ]
+writeLines(sprintf(
+  "%s | %s | %s | %s [%s]", shared$topic, shared$task, shared$detail,
+  ifelse(shared$kind == "failed", shared$labels, paste(shared$platforms, "of", shared$of, "platforms")),
+  shared$reference
+))
+cat(sprintf(
+  "%d change%s shared by most platforms or failed; %d other change%s in %s/flags.csv\n",
+  nrow(shared), if (nrow(shared) == 1) "" else "s",
+  nrow(flag_df) - nrow(shared), if (nrow(flag_df) - nrow(shared) == 1) "" else "s", out
+))

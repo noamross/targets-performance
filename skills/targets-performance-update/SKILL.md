@@ -30,7 +30,7 @@ Rscript ci_results.R     # import, and flag what changed since the previous run
 Rscript ci_vs_local.R    # where the local winner, which the references quote, loses on CI
 ```
 
-- `ci_results.R` copies the latest run per runner into `bench/ci-results/<label>/` (`benchmarks.md` and the "CI" columns and ranges of the other references read it) and writes `bench/ci-results/flags.csv`: scripts that failed in CI, medians that moved more than 25% since the previous run, and tasks whose fastest method changed, each with the reference page it feeds.
+- `ci_results.R` copies the latest run per runner into `bench/ci-results/<label>/` (`benchmarks.md` and the "CI" columns and ranges of the other references read it) and compares it with the full run before. It prints the scripts that failed, and the changes of more than 25% on which more than half of the platforms agree, each with the reference page it feeds. Look for their cause in the NEWS (step 2) and check what that page says about them. All other changes are in `bench/ci-results/flags.csv`. They are mostly chance, because the runners differ from run to run; read those whose `labels` have something in common, such as the operating system or the BLAS.
 - A failed row of topic `tests` comes first: a shipped script or the memory cap does not work on that platform.
 - A number from a task that `ci_vs_local.R` lists must not stand as general advice. Name the platforms it holds on, or recommend the method that is close to the best on all of them. In a reference, `ci_range()` prints the range of a ratio over the platforms and `ci_ratio()` returns it per platform; `swap_tbl()` adds the range by itself.
 

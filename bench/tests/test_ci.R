@@ -15,21 +15,30 @@ put <- function(path, df) {
   utils::write.csv(df, path, row.names = FALSE)
 }
 
-# bench-results branch: two runs for one label
+# bench-results branch: two runs on three platforms. The second time the first machine is 3 times slower and the last
+# one twice as fast. `a` needs twice the time everywhere, `b` half the time on Windows only, p and q swap places by 2%.
+labels <- c("linux-x64", "macos-arm64", "windows-x64")
+runs <- c("2026-01-01-aaaaaaa", "2026-01-08-bbbbbbb")
 dir.create(file.path(tmp, "repo"))
 sh("git -C", file.path(tmp, "repo"), "init -q -b bench-results")
-timing <- function(a, b) {
+timing <- function(a, b, p, q) {
   data.frame(
     topic = "fastfns",
-    task = "sum",
+    task = rep(c("sum", "tie"), c(5, 2)),
     n = 100,
-    method = c("a", "b"),
-    median_s = c(a, b)
+    method = c("a", "b", "c", "d", "e", "p", "q"),
+    median_s = c(a, b, 2, 4, 8, p, q)
   )
 }
-put("runs/2026-01-01-aaaaaaa/linux-x64/fastfns/results/t.csv", timing(1, 2))
-put("runs/2026-01-08-bbbbbbb/linux-x64/fastfns/results/t.csv", timing(3, 2))
-put("latest/linux-x64/fastfns/results/t.csv", timing(3, 2))
+slower <- c(3, 1, 0.5)
+for (i in 1:3) {
+  old <- timing(1, 1.5, 1, 1.02)
+  new <- timing(2, if (i == 3) 0.75 else 1.5, 1.02, 1)
+  new$median_s <- new$median_s * slower[i]
+  put(file.path("runs", runs[1], labels[i], "fastfns/results/t.csv"), old)
+  put(file.path("runs", runs[2], labels[i], "fastfns/results/t.csv"), new)
+  put(file.path("latest", labels[i], "fastfns/results/t.csv"), new)
+}
 # A task with no method name (NA) must not break the fastest-method comparison
 no_method <- function(s) {
   data.frame(topic = "blas", task = "chol", n = 1, method = NA, median_s = s)
@@ -54,8 +63,8 @@ put("latest/versions.csv", data.frame(package = "x", version = "1"))
 put(
   "index.csv",
   data.frame(
-    run = c("2026-01-01-aaaaaaa", "2026-01-08-bbbbbbb"),
-    label = "linux-x64",
+    run = rep(runs, each = 3),
+    label = labels,
     sha = "s",
     date = "d",
     files = 1
@@ -81,6 +90,7 @@ res <- system2(
   stdout = TRUE,
   stderr = TRUE
 )
+if (!is.null(attr(res, "status"))) writeLines(res)
 stopifnot(is.null(attr(res, "status")))
 stopifnot(file.exists(file.path(out, "linux-x64/fastfns/results/t.csv")))
 stopifnot(identical(
@@ -89,13 +99,19 @@ stopifnot(identical(
 ))
 stopifnot(!file.exists(file.path(out, "versions.csv")))
 flags <- utils::read.csv(file.path(out, "flags.csv"), stringsAsFactors = FALSE)
+# Speed of the machine and near ties are no change; the number of platforms tells a real change from a runner's
 stopifnot(
-  setequal(flags$kind, c("failed", "median", "fastest")),
-  flags$detail[flags$kind == "fastest"] == "a -> b",
-  grepl("^a: ", flags$detail[flags$kind == "median"]),
-  sum(flags$kind == "median") == 1,
-  flags$reference[flags$kind == "failed"] == "storage-formats",
-  sum(flags$kind == "failed") == 1
+  identical(flags$kind, c("failed", "fastest", "median", "median")),
+  identical(flags$detail, c("status 137 memory", "a -> b (x1.33)", "a: x2.00", "b: x0.50")),
+  identical(flags$platforms, c(1L, 3L, 3L, 1L)),
+  flags$of == 3,
+  identical(flags$shared, c(TRUE, TRUE, TRUE, FALSE)),
+  flags$labels[1] == "linux-x64",
+  flags$labels[4] == "windows-x64",
+  flags$reference == c("storage-formats", rep("fast-functions", 3)),
+  any(grepl("a: x2.00", res, fixed = TRUE)),
+  !any(grepl("b: x0.50", res, fixed = TRUE)),
+  any(grepl("1 other change", res, fixed = TRUE))
 )
 
 # From a subdirectory of the repo (the documented "run from bench/" case):
@@ -104,8 +120,14 @@ sub_dir <- file.path(tmp, "repo", "runs")
 out2 <- file.path(tmp, "out2")
 res <- system2(rscript, c("ci_results.R", paste0("repo=", sub_dir), "ref=bench-results",
                           "fetch=FALSE", paste0("out=", out2)), stdout = TRUE, stderr = TRUE)
+if (!is.null(attr(res, "status"))) writeLines(res)
 stopifnot(is.null(attr(res, "status")))
 stopifnot(file.exists(file.path(out2, "linux-x64/fastfns/results/t.csv")))
+
+# A git command that fails stops the import, so that old results are not taken for new ones
+res <- suppressWarnings(system2(rscript, c("ci_results.R", paste0("repo=", sub_dir), "ref=no-such-branch", "fetch=FALSE",
+                                           paste0("out=", out2)), stdout = TRUE, stderr = TRUE))
+stopifnot(!is.null(attr(res, "status")), any(grepl("git .* failed", res)))
 
 # ci_versions_diff.R
 v <- data.frame(
