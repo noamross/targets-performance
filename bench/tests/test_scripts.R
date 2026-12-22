@@ -123,7 +123,7 @@ compare_after <- function(change) { change(); call(troubled, "tar_snapshot.R", "
 # A pipeline built one target at a time spends time outside its commands, and one worker needs the sum of all.
 cases <- list(
   "check_versions.R" = case(\() call(plain, "check_versions.R"), "skill tested"),
-  "machine_profile.R" = case(\() expect(call(plain, "machine_profile.R"), \(out) !grepl("check path", out)), c("cores", "BLAS")), # every CI platform has a known BLAS
+  "machine_profile.R" = case(\() expect(call(plain, "machine_profile.R"), \(out) !nzchar(Sys.getenv("CI")) || !grepl("check path", out)), c("cores", "BLAS")), # the script knows the BLAS of every CI platform
   "tar_profile.R" = case(\() expect(call(plain, "tar_profile.R", "measure=none"), \(out)
     # `keys` has three values but is one reader; `part` reads the table in each of its three branches
     cell(out, "table", "downstream") == 9 && cell(out, "table", "loads") == 11), c("by_format", "one at a time", "s outside them")),
@@ -170,7 +170,7 @@ cases <- list(
   "startup_cost.R" = case(\() call(plain, "startup_cost.R", "reps=1"), "targets"),
   "startup_cost.R with _targets.yaml" = case(\() call(yaml, "startup_cost.R", "reps=1"), "targets"),
   # targets that may write outside the store are left out, a harmless setting is not
-  "profile_pipeline.R only lists at first" = case(\() expect(call(plain, "profile_pipeline.R", paste0("out=", profiles), "top=5"), \(out) !dir.exists(profiles)), c("nothing has run", "run=TRUE")),
+  "profile_pipeline.R only lists at first" = case(\() expect(call(plain, "profile_pipeline.R", paste0("out=", profiles), "top=5"), \(out) !dir.exists(profiles)), c("no target has run", "run=TRUE")),
   "profile_pipeline.R" = case(\() expect(untouched(plain, "profile_pipeline.R", paste0("out=", profiles), "top=5", "run=TRUE"), \(out)
     setequal(names_of(profiles), c("part", "by_format", "rows", "total", "asked"))), c("sent: curl_upload", "stored: dbExecute, SQL that writes")),
   "profile_pipeline.R with _targets.yaml" = case(\() expect(untouched(yaml, "profile_pipeline.R", paste0("out=", profiles, "-yaml"), "names=sent", "run=TRUE"), \(out)

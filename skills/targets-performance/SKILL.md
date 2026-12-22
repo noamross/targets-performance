@@ -15,7 +15,7 @@ Find where a {targets} pipeline spends its time and memory, predict what each ch
 
 **a. Versions and machine.** `check_versions.R` (installed vs tested package versions; stale advice warnings) and `machine_profile.R` (cores and the container CPU quota, *available* memory, thread defaults per package, BLAS, OpenMP builds, shared memory (`/dev/shm` on Linux), disk, download tools).
 
-**b. Profile what exists, read-only.** The scripts take the pipeline script and the store from the project's settings (`_targets.yaml`).
+**b. Profile what exists, read-only.** The scripts take the pipeline script and the store from the project's settings (`_targets.yaml`). For the graph they evaluate `_targets.R`, as every `tar_*()` function does: if its top level does more than define targets, read it first.
 - `tar_profile.R`: slowest and largest targets, branch statistics, time spent outside the commands, big objects that many targets load.
 - `tar_dag.R`: critical path, width, maximum useful speedup, predicted wall time per worker count (`workers=1,2,4`), patterns that make the main process load big inputs. `outdated=TRUE` looks only at what would rebuild now.
 - `tar_partial.R`, if a big object has several readers: which columns and rows each reader uses, and the layout that fits.
@@ -70,7 +70,7 @@ Then size workers × threads ≤ allowed cores and workers × peak per worker �
 | Parallel run slower than predicted | main process loading the inputs of branches, oversubscription, thread env vars, start-up, dispatch floor | `parallelism.md`, `branching.md` |
 | Killed / swapping / OOM; big object × many workers | memory budget, retrieval settings, partial reads, fewer workers for heavy targets, backup controller | `memory.md` |
 | Remote parquet or many downloads; one duckdb file used by several workers | projection, partitions, sorted row groups, duckdb caches, one connection per process, download vs range read, parallel downloads, per-host controllers, read-only opens | `remote-data.md` |
-| `%*%`, `solve`, `lm.fit`, `La_*` in profiles; every worker slow to start; container limits | BLAS (OpenBLAS or MKL threads on Linux and Windows, Accelerate on macOS), OpenMP builds, `.Rprofile`/renv, package placement, upgrades | `environment.md` |
+| `%*%`, `solve`, `lm.fit`, `La_*` in profiles; every worker slow to start; container limits | BLAS and its threads (OpenBLAS on Linux and Windows, MKL on Linux, Accelerate on macOS), OpenMP builds, `.Rprofile`/renv, package placement, upgrades | `environment.md` |
 | A result changes from run to run without a change in code or data | `ORDER BY`, exact sums, seeds with fixed chunks | `query-order.md`, `parallelism.md` |
 | Where a number came from; whether it holds on this machine | machines, versions, how far results carry over | `benchmarks.md`; for single rows search `benchmarks-full.md`, never read it whole |
 

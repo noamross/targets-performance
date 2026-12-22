@@ -8,7 +8,7 @@ It profiles a pipeline's store, build graph and machine with shipped read-only s
 
 - `skills/targets-performance/SKILL.md`: the method, guardrails, and a symptom → strategy → reference table.
 - `skills/targets-performance/references/`: one topic per page, loaded on demand. Numbers are generated from the benchmark results.
-- `skills/targets-performance/scripts/`: `check_versions.R`, `machine_profile.R`, `tar_profile.R`, `tar_dag.R`, `tar_partial.R` (what each reader of a big target uses), `tar_blast.R` (what an edit reruns), `startup_cost.R`, `tar_snapshot.R`, `formats.R`, and `profile_pipeline.R` + `profile_summary.R`, the only one that runs pipeline code (after `run=TRUE`).
+- `skills/targets-performance/scripts/`: `check_versions.R`, `machine_profile.R`, `tar_profile.R`, `tar_dag.R`, `tar_partial.R` (what each reader of a big target uses), `tar_blast.R` (what an edit reruns), `startup_cost.R`, `tar_snapshot.R`, `formats.R`, and `profile_pipeline.R` + `profile_summary.R`. Only `profile_pipeline.R` runs the commands of targets, and only after `run=TRUE`; those that need the graph evaluate `_targets.R`, as every `tar_*()` function does.
 - `skills/targets-performance-update/`: a sub-skill that reruns the benchmarks and regenerates the references.
 
 ## Install

@@ -121,7 +121,7 @@ local({ # keeps the helpers apart from the project's functions, which are loaded
   cat(sprintf("%s %d target%s, no others run: %s\ntheir commands took %s in the last build (expect a little more with profiling, plus loading and saving)\n",
               if (run) "profiling" else "would profile", length(chosen), if (length(chosen) == 1) "" else "s", paste(chosen, collapse = ", "), secs(est)))
   if (!run) {
-    cat("nothing has run. Read the code of these targets, ask the user, then add run=TRUE\n")
+    cat("no target has run. Read the code of these targets, ask the user, then add run=TRUE\n")
     quit(save = "no")
   }
 
