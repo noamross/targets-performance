@@ -2,12 +2,12 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Vectorization – targets-performance benchmarks</title>
+<title>Vectorization – R performance benchmarks</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -43,7 +43,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
@@ -76,6 +76,7 @@ ul.task-list li input[type="checkbox"] {
 }</script>
 
 
+<link rel="stylesheet" href="styles.css">
 </head>
 
 <body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -86,7 +87,7 @@ ul.task-list li input[type="checkbox"] {
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">targets-performance benchmarks</span>
+    <span class="navbar-title">R performance benchmarks</span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -98,30 +99,80 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="./index.html"> 
 <span class="menu-text">Overview</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./fastfns.html"> 
-<span class="menu-text">Fast functions</span></a>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-guides" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Guides</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-guides">    
+        <li>
+    <a class="dropdown-item" href="./guide-swaps.html">
+ <span class="dropdown-text">Common replacements</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link active" href="./vectorize.html" aria-current="page"> 
-<span class="menu-text">Vectorization</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-models.html">
+ <span class="dropdown-text">Fitting models</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./storage.html"> 
-<span class="menu-text">Storage formats</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-files.html">
+ <span class="dropdown-text">Reading, writing and storing data</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./targets_mech.html"> 
-<span class="menu-text">Pipeline mechanics</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-shared-data.html">
+ <span class="dropdown-text">One big table, many steps</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./remote.html"> 
-<span class="menu-text">Query order</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-iteration.html">
+ <span class="dropdown-text">Changing code without rebuilding</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./blas.html"> 
-<span class="menu-text">BLAS</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-repeatable.html">
+ <span class="dropdown-text">Results that change by themselves</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="./guide-platforms.html">
+ <span class="dropdown-text">Do the results hold on my machine?</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-benchmarks" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Benchmarks</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-benchmarks">    
+        <li>
+    <a class="dropdown-item" href="./fastfns.html">
+ <span class="dropdown-text">Fast functions</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./vectorize.html">
+ <span class="dropdown-text">Vectorization</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./models.html">
+ <span class="dropdown-text">Model fitting</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./textfiles.html">
+ <span class="dropdown-text">Text files</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./storage.html">
+ <span class="dropdown-text">Storage formats</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./targets_mech.html">
+ <span class="dropdown-text">Pipeline mechanics</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./remote.html">
+ <span class="dropdown-text">Query order</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./blas.html">
+ <span class="dropdown-text">Linear algebra (BLAS)</span></a>
+  </li>  
+    </ul>
+  </li>
   <li class="nav-item">
     <a class="nav-link" href="./status.html"> 
 <span class="menu-text">Run status</span></a>
@@ -182,8 +233,8 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>R-level loops (lapply, map, apply, Reduce, do.call(rbind)) against vectorized equivalents, plus text-processing shortcuts.</p>
-<p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method’s time divided by the fastest method’s time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
-<p>† This method’s output was not identical to the reference method’s on at least one platform (for example different attributes, ordering, type or rounding), so it is not a drop-in replacement; the skill’s reference pages say what differs.</p>
+<p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method's time divided by the fastest method's time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
+<p>† This method's output was not identical to the reference method's on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark.</p>
 <p>Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
 <section id="stacking-many-data-frames" class="level2">
 <h2 class="anchored" data-anchor-id="stacking-many-data-frames">Stacking many data frames</h2>
@@ -608,7 +659,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">regex_posix, 1.8x</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex</td>
 <td style="text-align: left;">50,000</td>
 <td style="text-align: left;">fixed (fastest on 9 of 9)</td>
 <td style="text-align: left;">base_gsub, 1.7x</td>

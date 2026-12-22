@@ -2,12 +2,12 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Run status – targets-performance benchmarks</title>
+<title>Run status – R performance benchmarks</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -43,7 +43,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
@@ -76,6 +76,7 @@ ul.task-list li input[type="checkbox"] {
 }</script>
 
 
+<link rel="stylesheet" href="styles.css">
 </head>
 
 <body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -86,7 +87,7 @@ ul.task-list li input[type="checkbox"] {
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">targets-performance benchmarks</span>
+    <span class="navbar-title">R performance benchmarks</span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -98,30 +99,80 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="./index.html"> 
 <span class="menu-text">Overview</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./fastfns.html"> 
-<span class="menu-text">Fast functions</span></a>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-guides" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Guides</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-guides">    
+        <li>
+    <a class="dropdown-item" href="./guide-swaps.html">
+ <span class="dropdown-text">Common replacements</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./vectorize.html"> 
-<span class="menu-text">Vectorization</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-models.html">
+ <span class="dropdown-text">Fitting models</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./storage.html"> 
-<span class="menu-text">Storage formats</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-files.html">
+ <span class="dropdown-text">Reading, writing and storing data</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./targets_mech.html"> 
-<span class="menu-text">Pipeline mechanics</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-shared-data.html">
+ <span class="dropdown-text">One big table, many steps</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./remote.html"> 
-<span class="menu-text">Query order</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-iteration.html">
+ <span class="dropdown-text">Changing code without rebuilding</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./blas.html"> 
-<span class="menu-text">BLAS</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-repeatable.html">
+ <span class="dropdown-text">Results that change by themselves</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="./guide-platforms.html">
+ <span class="dropdown-text">Do the results hold on my machine?</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-benchmarks" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Benchmarks</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-benchmarks">    
+        <li>
+    <a class="dropdown-item" href="./fastfns.html">
+ <span class="dropdown-text">Fast functions</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./vectorize.html">
+ <span class="dropdown-text">Vectorization</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./models.html">
+ <span class="dropdown-text">Model fitting</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./textfiles.html">
+ <span class="dropdown-text">Text files</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./storage.html">
+ <span class="dropdown-text">Storage formats</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./targets_mech.html">
+ <span class="dropdown-text">Pipeline mechanics</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./remote.html">
+ <span class="dropdown-text">Query order</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./blas.html">
+ <span class="dropdown-text">Linear algebra (BLAS)</span></a>
+  </li>  
+    </ul>
+  </li>
   <li class="nav-item">
     <a class="nav-link active" href="./status.html" aria-current="page"> 
 <span class="menu-text">Run status</span></a>
@@ -187,7 +238,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="status_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="960"></p>
-<figcaption>Exit status of each benchmark script in the latest full run per platform. Skipped = machine below the script’s min_cores / min_ram_gb, or unix-only on Windows. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Exit status of each benchmark script in the latest full run per platform. Skipped = machine below the script's min_cores / min_ram_gb, or unix-only on Windows. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
 </figure>
 </div>
 </div>
@@ -201,7 +252,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="status_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="960"></p>
-<figcaption>Sum of script wall times (minutes) per platform and run, full and partial runs. Source: bench-results branch, runs/ and index.csv; latest run 2026-12-21.</figcaption>
+<figcaption>Sum of script wall times (minutes) per platform and run, full and partial runs. Source: bench-results branch, runs/ and index.csv; latest run 2026-12-22.</figcaption>
 </figure>
 </div>
 </div>
@@ -212,12 +263,12 @@ ul.task-list li input[type="checkbox"] {
 <p>From <code>bench/ci_results.R</code>: timings that moved by more than its threshold, changed fastest methods, and failed scripts.</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 10%">
+<col style="width: 9%">
 <col style="width: 5%">
-<col style="width: 28%">
+<col style="width: 26%">
 <col style="width: 3%">
-<col style="width: 32%">
-<col style="width: 20%">
+<col style="width: 30%">
+<col style="width: 24%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -5105,7 +5156,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td style="text-align: left;">linux-arm64</td>
 <td style="text-align: left;">vectorize</td>
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex 10000</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex 10000</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">regex: 0.11 -&gt; 0.138 s (x1.25)</td>
 <td style="text-align: left;">vectorization</td>
@@ -5113,7 +5164,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">linux-arm64</td>
 <td style="text-align: left;">vectorize</td>
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex 50000</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex 50000</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">regex: 0.572 -&gt; 0.716 s (x1.25)</td>
 <td style="text-align: left;">vectorization</td>
@@ -16908,7 +16959,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">fastest</td>
 <td style="text-align: left;">mizu_map .template -&gt; mirai_map</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">linux-x64</td>
@@ -16916,7 +16967,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">pool_start 4</td>
 <td style="text-align: left;">fastest</td>
 <td style="text-align: left;">mizu_pool -&gt; parallel PSOCK cluster</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">linux-x64</td>
@@ -18380,7 +18431,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_crew_worker 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu pool in target: 1.4 -&gt; 1.8 s (x1.28)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-arm64-accelerate</td>
@@ -18388,7 +18439,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">clusterExport + parLapply (copy per worker): 0.429 -&gt; 0.297 s (x0.69)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-arm64-accelerate</td>
@@ -18396,7 +18447,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map constant: 0.257 -&gt; 0.166 s (x0.65)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-arm64-accelerate</td>
@@ -18404,7 +18455,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map .template: 1.04 -&gt; 1.55 s (x1.49)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-arm64-accelerate</td>
@@ -18412,7 +18463,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map .template: 1.46 -&gt; 1.06 s (x0.73)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-arm64-accelerate</td>
@@ -18420,7 +18471,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mclapply (fork): 0.183 -&gt; 0.274 s (x1.50)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-arm64-accelerate</td>
@@ -18428,7 +18479,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map list: 0.262 -&gt; 0.194 s (x0.74)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-arm64-accelerate</td>
@@ -18436,7 +18487,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parLapply (PSOCK, chunked): 0.205 -&gt; 0.268 s (x1.31)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-arm64-accelerate</td>
@@ -18444,7 +18495,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">pool_start 3</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai daemons: 0.494 -&gt; 0.655 s (x1.33)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-arm64-accelerate</td>
@@ -18452,7 +18503,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">pool_start 3</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parallel PSOCK cluster: 0.261 -&gt; 0.203 s (x0.78)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-arm64-accelerate</td>
@@ -18673,7 +18724,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td style="text-align: left;">macos-arm64-accelerate</td>
 <td style="text-align: left;">vectorize</td>
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex 10000</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex 10000</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">charclass: 0.0759 -&gt; 0.0589 s (x0.78)</td>
 <td style="text-align: left;">vectorization</td>
@@ -18681,7 +18732,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">macos-arm64-accelerate</td>
 <td style="text-align: left;">vectorize</td>
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex 10000</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex 10000</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">regex: 0.175 -&gt; 0.136 s (x0.78)</td>
 <td style="text-align: left;">vectorization</td>
@@ -19492,7 +19543,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">fastest</td>
 <td style="text-align: left;">mori::share + mirai_map -&gt; mizu_map constant</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-arm64-accelerate</td>
@@ -19500,7 +19551,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">fastest</td>
 <td style="text-align: left;">mizu_map .template -&gt; mclapply (fork)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-arm64-accelerate</td>
@@ -19508,7 +19559,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">fastest</td>
 <td style="text-align: left;">mclapply (fork) -&gt; mizu_map .template</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-arm64-accelerate</td>
@@ -19516,7 +19567,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">fastest</td>
 <td style="text-align: left;">mclapply (fork) -&gt; mizu_map .template</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-arm64-accelerate</td>
@@ -21356,7 +21407,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_main 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu pool in target: 1.06 -&gt; 0.823 s (x0.78)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-arm64</td>
@@ -21364,7 +21415,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map .args (copy per task): 0.734 -&gt; 0.919 s (x1.25)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-arm64</td>
@@ -21372,7 +21423,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mclapply (fork): 0.199 -&gt; 0.151 s (x0.76)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-arm64</td>
@@ -21380,7 +21431,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map: 11.9 -&gt; 8.9 s (x0.75)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-arm64</td>
@@ -21388,7 +21439,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map over W chunks: 0.197 -&gt; 0.157 s (x0.80)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-arm64</td>
@@ -21396,7 +21447,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map .template: 0.14 -&gt; 0.11 s (x0.79)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-arm64</td>
@@ -22572,7 +22623,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">pool_start 3</td>
 <td style="text-align: left;">fastest</td>
 <td style="text-align: left;">parallel PSOCK cluster -&gt; mizu_pool</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-arm64</td>
@@ -25180,7 +25231,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_crew_worker 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 2.91 -&gt; 5.31 s (x1.83)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25188,7 +25239,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_crew_worker 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai daemons in target, W chunks: 2.02 -&gt; 3.38 s (x1.68)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25196,7 +25247,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_crew_worker 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu pool in target: 1.18 -&gt; 2.27 s (x1.92)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25204,7 +25255,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_main 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 2.72 -&gt; 4.81 s (x1.77)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25212,7 +25263,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_main 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai daemons in target, W chunks: 1.76 -&gt; 3.26 s (x1.85)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25220,7 +25271,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_main 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu pool in target: 1.2 -&gt; 2.41 s (x2.01)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25228,7 +25279,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">clusterExport + parLapply (copy per worker): 0.275 -&gt; 0.563 s (x2.05)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25236,7 +25287,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 0.384 -&gt; 0.56 s (x1.46)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25244,7 +25295,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mclapply (fork): 0.179 -&gt; 0.323 s (x1.80)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25252,7 +25303,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai everywhere + mirai_map (copy per worker): 0.586 -&gt; 0.932 s (x1.59)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25260,7 +25311,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map .args (copy per task): 1.98 -&gt; 3.08 s (x1.56)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25268,7 +25319,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map constant: 0.149 -&gt; 0.258 s (x1.73)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25276,7 +25327,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mori::share + mirai_map: 0.16 -&gt; 0.249 s (x1.56)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25284,7 +25335,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 3.21 -&gt; 4.73 s (x1.48)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25292,7 +25343,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mclapply (fork): 1.15 -&gt; 2.13 s (x1.86)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25300,7 +25351,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map: 1.06 -&gt; 2.13 s (x2.01)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25308,7 +25359,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map .template: 1 -&gt; 1.91 s (x1.90)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25316,7 +25367,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parLapply (PSOCK, chunked): 0.931 -&gt; 2.05 s (x2.20)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25324,7 +25375,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 4.12 -&gt; 6.94 s (x1.69)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25332,7 +25383,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mclapply (fork): 1.4 -&gt; 2.43 s (x1.74)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25340,7 +25391,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map: 1.3 -&gt; 2.82 s (x2.17)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25348,7 +25399,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map over W chunks: 2.78 -&gt; 5.12 s (x1.84)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25356,7 +25407,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map .template: 1.25 -&gt; 2.87 s (x2.29)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25364,7 +25415,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parLapply (PSOCK, chunked): 2.81 -&gt; 4.68 s (x1.66)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25372,7 +25423,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parLapplyLB (PSOCK, load-balanced): 1.91 -&gt; 3.31 s (x1.73)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25380,7 +25431,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 0.532 -&gt; 0.793 s (x1.49)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25388,7 +25439,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mclapply (fork): 0.338 -&gt; 0.494 s (x1.46)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25396,7 +25447,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map: 24.4 -&gt; 47.5 s (x1.94)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25404,7 +25455,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map over W chunks: 0.217 -&gt; 0.498 s (x2.29)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25412,7 +25463,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map .template: 0.158 -&gt; 0.309 s (x1.96)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25420,7 +25471,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map list: 0.185 -&gt; 0.436 s (x2.36)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25428,7 +25479,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parLapply (PSOCK, chunked): 0.223 -&gt; 0.396 s (x1.78)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25436,7 +25487,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">pool_start 4</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai daemons: 0.662 -&gt; 1.08 s (x1.63)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -25444,7 +25495,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">pool_start 4</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_pool: 0.422 -&gt; 0.59 s (x1.40)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -25452,7 +25503,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">pool_start 4</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parallel PSOCK cluster: 0.318 -&gt; 0.53 s (x1.67)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -26588,7 +26639,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">fastest</td>
 <td style="text-align: left;">mizu_map constant -&gt; mori::share + mirai_map</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -26596,7 +26647,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">fastest</td>
 <td style="text-align: left;">parLapply (PSOCK, chunked) -&gt; mizu_map .template</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
@@ -26604,7 +26655,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">fastest</td>
 <td style="text-align: left;">mizu_map .template -&gt; mclapply (fork)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">macos-x64</td>
@@ -28916,7 +28967,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_crew_worker 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 2.56 -&gt; 1.67 s (x0.65)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -28924,7 +28975,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_crew_worker 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai daemons in target, W chunks: 1.9 -&gt; 1.28 s (x0.67)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -28932,7 +28983,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_crew_worker 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu pool in target: 1.55 -&gt; 0.965 s (x0.62)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -28940,7 +28991,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_main 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 2.42 -&gt; 1.56 s (x0.64)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -28948,7 +28999,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_main 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai daemons in target, W chunks: 1.91 -&gt; 1.28 s (x0.67)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -28956,7 +29007,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_main 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu pool in target: 1.53 -&gt; 0.955 s (x0.62)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -28964,7 +29015,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">clusterExport + parLapply (copy per worker): 0.41 -&gt; 0.28 s (x0.68)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -28972,7 +29023,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mclapply (fork): 0.247 -&gt; 0.196 s (x0.79)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -28980,7 +29031,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai everywhere + mirai_map (copy per worker): 0.362 -&gt; 0.285 s (x0.79)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -28988,7 +29039,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map .args (copy per task): 0.593 -&gt; 0.468 s (x0.79)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -28996,7 +29047,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map constant: 0.244 -&gt; 0.193 s (x0.79)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29004,7 +29055,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 3.42 -&gt; 2.7 s (x0.79)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29012,7 +29063,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mclapply (fork): 1.59 -&gt; 1.27 s (x0.80)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29020,7 +29071,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map: 1.53 -&gt; 1.21 s (x0.79)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29028,7 +29079,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 3.42 -&gt; 2.63 s (x0.77)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29036,7 +29087,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mclapply (fork): 1.62 -&gt; 1.25 s (x0.77)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29044,7 +29095,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map: 1.53 -&gt; 1.21 s (x0.79)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29052,7 +29103,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map over W chunks: 2.36 -&gt; 1.85 s (x0.78)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29060,7 +29111,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map .template: 1.46 -&gt; 1.16 s (x0.79)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29068,7 +29119,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parLapply (PSOCK, chunked): 2.42 -&gt; 1.8 s (x0.75)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29076,7 +29127,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 0.434 -&gt; 0.288 s (x0.66)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29084,7 +29135,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mclapply (fork): 0.371 -&gt; 0.181 s (x0.49)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29092,7 +29143,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map: 16.4 -&gt; 8.04 s (x0.49)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29100,7 +29151,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map over W chunks: 0.232 -&gt; 0.152 s (x0.66)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29108,7 +29159,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map .template: 0.195 -&gt; 0.128 s (x0.66)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29116,7 +29167,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map list: 0.23 -&gt; 0.156 s (x0.68)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29124,7 +29175,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parLapply (PSOCK, chunked): 0.286 -&gt; 0.147 s (x0.51)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29132,7 +29183,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">pool_start 4</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai daemons: 0.684 -&gt; 0.513 s (x0.75)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29140,7 +29191,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">pool_start 4</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_pool: 0.367 -&gt; 0.256 s (x0.70)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -29148,7 +29199,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">pool_start 4</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parallel PSOCK cluster: 0.374 -&gt; 0.256 s (x0.68)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-openblas</td>
@@ -30212,7 +30263,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_crew_worker 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 1.53 -&gt; 2.31 s (x1.51)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30220,7 +30271,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_crew_worker 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai daemons in target, W chunks: 1.14 -&gt; 1.52 s (x1.34)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30228,7 +30279,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_crew_worker 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu pool in target: 0.796 -&gt; 1.12 s (x1.40)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30236,7 +30287,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_main 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 1.54 -&gt; 2.19 s (x1.42)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30244,7 +30295,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_main 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai daemons in target, W chunks: 1.11 -&gt; 1.44 s (x1.30)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30252,7 +30303,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_main 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu pool in target: 0.796 -&gt; 1.13 s (x1.41)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30260,7 +30311,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">clusterExport + parLapply (copy per worker): 0.265 -&gt; 0.353 s (x1.33)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30268,7 +30319,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 0.31 -&gt; 0.43 s (x1.39)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30276,7 +30327,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mclapply (fork): 0.167 -&gt; 0.22 s (x1.32)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30284,7 +30335,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai everywhere + mirai_map (copy per worker): 0.246 -&gt; 0.313 s (x1.27)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30292,7 +30343,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mori::share + mirai_map: 0.176 -&gt; 0.23 s (x1.31)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30300,7 +30351,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 2.21 -&gt; 3.03 s (x1.37)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30308,7 +30359,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mclapply (fork): 1.06 -&gt; 1.37 s (x1.29)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30316,7 +30367,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map: 1.02 -&gt; 1.34 s (x1.32)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30324,7 +30375,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map .template: 0.948 -&gt; 1.24 s (x1.30)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30332,7 +30383,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parLapply (PSOCK, chunked): 0.982 -&gt; 1.29 s (x1.31)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30340,7 +30391,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 2.2 -&gt; 2.99 s (x1.36)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30348,7 +30399,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mclapply (fork): 1.04 -&gt; 1.4 s (x1.34)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30356,7 +30407,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map: 0.985 -&gt; 1.31 s (x1.33)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30364,7 +30415,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map over W chunks: 1.5 -&gt; 2.1 s (x1.40)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30372,7 +30423,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map .template: 0.953 -&gt; 1.26 s (x1.32)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30380,7 +30431,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parLapply (PSOCK, chunked): 1.5 -&gt; 2.11 s (x1.40)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30388,7 +30439,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_skewed 240</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parLapplyLB (PSOCK, load-balanced): 1.17 -&gt; 1.65 s (x1.41)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30396,7 +30447,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 0.262 -&gt; 0.393 s (x1.50)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30404,7 +30455,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map: 10.2 -&gt; 13.1 s (x1.28)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30412,7 +30463,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai_map over W chunks: 0.138 -&gt; 0.19 s (x1.38)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30420,7 +30471,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map .template: 0.11 -&gt; 0.171 s (x1.55)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30428,7 +30479,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mizu_map list: 0.147 -&gt; 0.2 s (x1.36)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -30436,7 +30487,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_tiny 1e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parLapply (PSOCK, chunked): 0.172 -&gt; 0.24 s (x1.40)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
@@ -31001,7 +31052,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">rocker-x64-reference</td>
 <td style="text-align: left;">vectorize</td>
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex 10000</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex 10000</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">charclass: 0.0604 -&gt; 0.0951 s (x1.57)</td>
 <td style="text-align: left;">vectorization</td>
@@ -31009,7 +31060,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td style="text-align: left;">rocker-x64-reference</td>
 <td style="text-align: left;">vectorize</td>
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex 50000</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex 50000</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">charclass: 0.304 -&gt; 0.475 s (x1.56)</td>
 <td style="text-align: left;">vectorization</td>
@@ -33356,7 +33407,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_crew_worker 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">lapply (serial): 2.55 -&gt; 2 s (x0.79)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">windows-x64</td>
@@ -33364,7 +33415,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_crew_worker 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai daemons in target, W chunks: 2.16 -&gt; 1.62 s (x0.75)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">windows-x64</td>
@@ -33372,7 +33423,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">in_target_main 5e+05</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">mirai daemons in target, W chunks: 1.97 -&gt; 1.52 s (x0.77)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">windows-x64</td>
@@ -33380,7 +33431,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">pool_start 4</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">parallel PSOCK cluster: 0.36 -&gt; 0.27 s (x0.75)</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">windows-x64</td>
@@ -34249,7 +34300,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">windows-x64</td>
 <td style="text-align: left;">vectorize</td>
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex 10000</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex 10000</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">base_gsub: 0.0559 -&gt; 0.0916 s (x1.64)</td>
 <td style="text-align: left;">vectorization</td>
@@ -34257,7 +34308,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td style="text-align: left;">windows-x64</td>
 <td style="text-align: left;">vectorize</td>
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex 10000</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex 10000</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">charclass: 0.0663 -&gt; 0.0934 s (x1.41)</td>
 <td style="text-align: left;">vectorization</td>
@@ -34265,7 +34316,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">windows-x64</td>
 <td style="text-align: left;">vectorize</td>
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex 10000</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex 10000</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">fixed: 0.0333 -&gt; 0.0464 s (x1.39)</td>
 <td style="text-align: left;">vectorization</td>
@@ -34273,7 +34324,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td style="text-align: left;">windows-x64</td>
 <td style="text-align: left;">vectorize</td>
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex 10000</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex 10000</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">regex: 0.089 -&gt; 0.154 s (x1.73)</td>
 <td style="text-align: left;">vectorization</td>
@@ -34281,7 +34332,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">windows-x64</td>
 <td style="text-align: left;">vectorize</td>
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex 50000</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex 50000</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">base_gsub: 0.285 -&gt; 0.465 s (x1.63)</td>
 <td style="text-align: left;">vectorization</td>
@@ -34289,7 +34340,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td style="text-align: left;">windows-x64</td>
 <td style="text-align: left;">vectorize</td>
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex 50000</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex 50000</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">charclass: 0.298 -&gt; 0.477 s (x1.60)</td>
 <td style="text-align: left;">vectorization</td>
@@ -34297,7 +34348,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">windows-x64</td>
 <td style="text-align: left;">vectorize</td>
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex 50000</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex 50000</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">fixed: 0.18 -&gt; 0.241 s (x1.34)</td>
 <td style="text-align: left;">vectorization</td>
@@ -34305,7 +34356,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td style="text-align: left;">windows-x64</td>
 <td style="text-align: left;">vectorize</td>
-<td style="text-align: left;">G6 remove single char ‘,’: fixed vs charclass vs regex 50000</td>
+<td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex 50000</td>
 <td style="text-align: left;">median</td>
 <td style="text-align: left;">regex: 0.463 -&gt; 0.774 s (x1.67)</td>
 <td style="text-align: left;">vectorization</td>
@@ -36284,7 +36335,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_bigconst 19</td>
 <td style="text-align: left;">fastest</td>
 <td style="text-align: left;">mori::share + mirai_map -&gt; mizu_map constant</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">windows-x64</td>
@@ -36292,7 +36343,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">map_medium 240</td>
 <td style="text-align: left;">fastest</td>
 <td style="text-align: left;">parLapply (PSOCK, chunked) -&gt; mizu_map .template</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">windows-x64</td>
@@ -36300,7 +36351,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">pool_start 4</td>
 <td style="text-align: left;">fastest</td>
 <td style="text-align: left;">mizu_pool -&gt; parallel PSOCK cluster</td>
-<td style="text-align: left;">memory, branching, parallelism, sharing-mori</td>
+<td style="text-align: left;">memory, branching, parallelism, shared-inputs, iteration</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">windows-x64</td>

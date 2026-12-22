@@ -2,12 +2,12 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Benchmark results – targets-performance benchmarks</title>
+<title>R performance benchmarks</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -43,7 +43,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
@@ -76,6 +76,7 @@ ul.task-list li input[type="checkbox"] {
 }</script>
 
 
+<link rel="stylesheet" href="styles.css">
 </head>
 
 <body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -86,7 +87,7 @@ ul.task-list li input[type="checkbox"] {
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">targets-performance benchmarks</span>
+    <span class="navbar-title">R performance benchmarks</span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -98,30 +99,80 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link active" href="./index.html" aria-current="page"> 
 <span class="menu-text">Overview</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./fastfns.html"> 
-<span class="menu-text">Fast functions</span></a>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-guides" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Guides</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-guides">    
+        <li>
+    <a class="dropdown-item" href="./guide-swaps.html">
+ <span class="dropdown-text">Common replacements</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./vectorize.html"> 
-<span class="menu-text">Vectorization</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-models.html">
+ <span class="dropdown-text">Fitting models</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./storage.html"> 
-<span class="menu-text">Storage formats</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-files.html">
+ <span class="dropdown-text">Reading, writing and storing data</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./targets_mech.html"> 
-<span class="menu-text">Pipeline mechanics</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-shared-data.html">
+ <span class="dropdown-text">One big table, many steps</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./remote.html"> 
-<span class="menu-text">Query order</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-iteration.html">
+ <span class="dropdown-text">Changing code without rebuilding</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./blas.html"> 
-<span class="menu-text">BLAS</span></a>
+        <li>
+    <a class="dropdown-item" href="./guide-repeatable.html">
+ <span class="dropdown-text">Results that change by themselves</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="./guide-platforms.html">
+ <span class="dropdown-text">Do the results hold on my machine?</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-benchmarks" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Benchmarks</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-benchmarks">    
+        <li>
+    <a class="dropdown-item" href="./fastfns.html">
+ <span class="dropdown-text">Fast functions</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./vectorize.html">
+ <span class="dropdown-text">Vectorization</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./models.html">
+ <span class="dropdown-text">Model fitting</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./textfiles.html">
+ <span class="dropdown-text">Text files</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./storage.html">
+ <span class="dropdown-text">Storage formats</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./targets_mech.html">
+ <span class="dropdown-text">Pipeline mechanics</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./remote.html">
+ <span class="dropdown-text">Query order</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./blas.html">
+ <span class="dropdown-text">Linear algebra (BLAS)</span></a>
+  </li>  
+    </ul>
+  </li>
   <li class="nav-item">
     <a class="nav-link" href="./status.html"> 
 <span class="menu-text">Run status</span></a>
@@ -149,9 +200,11 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#what-is-compared" id="toc-what-is-compared" class="nav-link active" data-scroll-target="#what-is-compared">What is compared</a></li>
+  <li><a href="#guides" id="toc-guides" class="nav-link active" data-scroll-target="#guides">Guides</a></li>
+  <li><a href="#benchmarks" id="toc-benchmarks" class="nav-link" data-scroll-target="#benchmarks">Benchmarks</a></li>
   <li><a href="#how-to-read-the-results" id="toc-how-to-read-the-results" class="nav-link" data-scroll-target="#how-to-read-the-results">How to read the results</a></li>
   <li><a href="#largest-gaps-between-methods" id="toc-largest-gaps-between-methods" class="nav-link" data-scroll-target="#largest-gaps-between-methods">Largest gaps between methods</a></li>
+  <li><a href="#where-this-comes-from" id="toc-where-this-comes-from" class="nav-link" data-scroll-target="#where-this-comes-from">Where this comes from</a></li>
   </ul>
 </nav>
     </div>
@@ -160,7 +213,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Benchmark results</h1>
+<h1 class="title">R performance benchmarks</h1>
 </div>
 
 
@@ -177,9 +230,56 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>These pages show how fast alternative ways of doing the same job in R are, measured on 9 platforms (Linux, macOS and Windows; x64 and arm64; several BLAS libraries; R release and devel). They are the evidence behind the <a href="https://github.com/noamross/targets-performance">targets-performance</a> skill for speeding up {targets} pipelines. The suite reruns weekly when a package version changes. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
-<section id="what-is-compared" class="level2">
-<h2 class="anchored" data-anchor-id="what-is-compared">What is compared</h2>
+<p>Which way of doing a common job in R is fastest, and does it give the same result? These pages answer that with measurements on 9 platforms: Linux, macOS and Windows, x64 and arm64 processors, several linear algebra (BLAS) libraries, and the release and development versions of R. The tests run again each week when R or a package has a new version. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
+<section id="guides" class="level2">
+<h2 class="anchored" data-anchor-id="guides">Guides</h2>
+<p>What to use when, with the numbers behind it and code to copy. They are written for anyone who uses R; two are about pipelines built with <a href="https://books.ropensci.org/targets/">{targets}</a>.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Page</th>
+<th style="text-align: left;">What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="./guide-swaps.html">Common replacements</a></td>
+<td style="text-align: left;">Which slow idioms have a faster function that does the same job, and what to watch for.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="./guide-models.html">Fitting models faster</a></td>
+<td style="text-align: left;">Collapsing identical rows and using weights, reusing work between fits, and which package to use for dense, sparse and penalized models.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="./guide-files.html">Reading, writing and storing data</a></td>
+<td style="text-align: left;">CSV, parquet, qs2 and rds: speed, file size, and which column types survive.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="./guide-shared-data.html">One big table that many steps use</a></td>
+<td style="text-align: left;">For {targets} pipelines: how to store a table so that each step loads only what it needs. Also rasters and results of SQL queries.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="./guide-iteration.html">Changing code without rebuilding everything</a></td>
+<td style="text-align: left;">For {targets} pipelines: quick small rebuilds, and keeping results when you switch between versions of the code.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="./guide-repeatable.html">Results that change by themselves</a></td>
+<td style="text-align: left;">Row order in SQL, sums of decimal numbers, random numbers in parallel code, and differences between machines.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="./guide-platforms.html">Do these results hold on my machine?</a></td>
+<td style="text-align: left;">How often the ranking changes between operating systems and processors, and why.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="benchmarks" class="level2">
+<h2 class="anchored" data-anchor-id="benchmarks">Benchmarks</h2>
+<p>All results by topic, with charts for every task.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -222,21 +322,21 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td style="text-align: left;"><a href="./blas.html">Linear algebra (BLAS)</a></td>
-<td style="text-align: left;">Matrix operations under the BLAS library that each runner’s R is linked to. Each platform has one BLAS, so the comparison is between platforms.</td>
+<td style="text-align: left;">Matrix operations under the BLAS library that each runner's R is linked to. Each platform has one BLAS, so the comparison is between platforms.</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">8</td>
 </tr>
 </tbody>
 </table>
-<p>A <em>task</em> is one job on one data shape (for example a grouped mean over a million rows). A <em>method</em> is one way to do it (for example <code>dplyr</code>, <code>data.table</code> or <code>collapse</code>). Where a task has a reference method, the benchmark records whether each other method returned an identical result. Methods marked † did not on at least one platform; the pipeline benchmarks have no such check.</p>
+<p>A <em>task</em> is one job on one data shape (for example a grouped mean over a million rows). A <em>method</em> is one way to do it (for example <code>dplyr</code>, <code>data.table</code> or <code>collapse</code>). Where a task has a reference method, the benchmark records whether each other method returned an identical result. Methods marked † did not on at least one platform. The pipeline benchmarks do not record this.</p>
 </section>
 <section id="how-to-read-the-results" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-read-the-results">How to read the results</h2>
-<p>Runners are shared virtual machines of different speeds, so the pages compare <strong>ratios</strong>, not seconds: each method’s time divided by the fastest method’s time for the same task on the same platform. 1x is the fastest; 10x took ten times as long. A method that is fastest on every platform is a safe choice; a method whose rank changes between platforms is not.</p>
+<p>The tests run on shared virtual machines (GitHub Actions) of different speeds, so the benchmark pages compare <strong>ratios</strong>, not seconds: each method's time divided by the fastest method's time for the same task on the same platform. 1x is the fastest; 10x took ten times as long. A method that is fastest on every platform is a safe choice; a method whose rank changes between platforms is not.</p>
 </section>
 <section id="largest-gaps-between-methods" class="level2">
 <h2 class="anchored" data-anchor-id="largest-gaps-between-methods">Largest gaps between methods</h2>
-<p>The tasks where the choice of method matters most: the slowest method’s median time across platforms, relative to the fastest.</p>
+<p>The tasks where the choice of method matters most: the slowest method's median time across platforms, relative to the fastest.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -355,8 +455,11 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>† This method’s output was not identical to the reference method’s on at least one platform (for example different attributes, ordering, type or rounding), so it is not a drop-in replacement; the skill’s reference pages say what differs.</p>
-<p>The benchmark scripts are in <a href="https://github.com/noamross/targets-performance/tree/main/bench"><code>bench/</code></a> of the repository, the stored results on its <a href="https://github.com/noamross/targets-performance/tree/bench-results/latest"><code>bench-results</code> branch</a>, and the advice drawn from them in the skill’s <a href="https://github.com/noamross/targets-performance/tree/main/skills/targets-performance/references">reference pages</a>.</p>
+<p>† This method's output was not identical to the reference method's on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark.</p>
+</section>
+<section id="where-this-comes-from" class="level2">
+<h2 class="anchored" data-anchor-id="where-this-comes-from">Where this comes from</h2>
+<p>The benchmark scripts are in <a href="https://github.com/noamross/targets-performance/tree/main/bench"><code>bench/</code></a> of the repository, the stored results on its <a href="https://github.com/noamross/targets-performance/tree/bench-results/latest"><code>bench-results</code> branch</a>. The same results are the evidence for <a href="https://github.com/noamross/targets-performance">targets-performance</a>, a set of instructions that lets coding agents such as Claude Code find and fix slow {targets} pipelines; its <a href="https://github.com/noamross/targets-performance/tree/main/skills/targets-performance/references">reference pages</a> go into more detail.</p>
 <p>Whether every script ran on every platform, and what changed since the previous run, is on the <a href="./status.html">run status</a> page.</p>
 
 
