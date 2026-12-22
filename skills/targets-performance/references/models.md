@@ -98,18 +98,19 @@ Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; 
 - To remove the effect of factors whose coefficients nobody needs: `fixest::feols(y ~ x1 + x2 | f1 + f2, d)`. If they are needed, keep the model matrix sparse: `X <- Matrix::sparse.model.matrix(~ x1 + f1, d); Matrix::solve(Matrix::crossprod(X), Matrix::crossprod(X, d$y))`.
 - The fast functions return coefficients, not an `lm` object. Check what downstream targets call on the fit.
 
-**Accuracy.** `lm()`, `.lm.fit()` and `fastLmPure(method = 0)` use a QR decomposition; most fast functions solve the normal equations with a Cholesky decomposition and lose digits when columns are nearly copies of each other. Largest error of a coefficient whose true value is known:
+**Accuracy.** `lm()`, `.lm.fit()` and `fastLmPure(method = 0)` use a QR decomposition; most fast functions solve the normal equations with a Cholesky decomposition and lose digits when columns are nearly copies of each other. When a column is an exact copy or sum of others (an intercept next to a 0/1 column for every level), `lm()` returns `NA` for it, while they stop or return other coefficients, often without a warning. Largest error of a coefficient whose true value is known:
 
 | function | `rcond(crossprod(X))` 1e-01 | `rcond(crossprod(X))` 2e-07 | `rcond(crossprod(X))` 2e-13 |
 |:---|:---|:---|:---|
 | `.lm.fit()` | 4e-15 | 4e-14 | 2e-12 |
 | `RcppEigen::fastLmPure(method = 0)` | 1e-15 | 5e-15 | 2e-12 |
 | `RcppEigen::fastLmPure(method = 2)` | 7e-16 | 2e-10 | 2e-04 |
+| `collapse::flm(method = "chol")` | 1e-14 | 3e-09 | 8e-03 |
 | `chol() of crossprod(X)` | 1e-14 | 3e-09 | 8e-03 |
 | `fixest::feols.fit()` | 1e-14 | 3e-09 | 8e-03 |
 | `glmnet::glmnet(lambda = 0)` | 1e-07 | did not converge | 5e-01 |
 
-Source: benchmark results `models/accuracy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms). Check `rcond(crossprod(X))` before you use a Cholesky solver; below about 1e-10 stay with QR. `glmnet(lambda = 0)` is not made for unpenalized fits.
+Source: benchmark results `models/accuracy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms). Check `rcond(crossprod(X))` before you use a Cholesky solver; below about 1e-10 stay with `lm()`. `glmnet(lambda = 0)` is not made for unpenalized fits.
 
 ## Penalized and logistic models
 

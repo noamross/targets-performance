@@ -102,10 +102,10 @@ tbl(do.call(rbind, lapply(shapes, function(s) {
 - To remove the effect of factors whose coefficients nobody needs: `fixest::feols(y ~ x1 + x2 | f1 + f2, d)`. If they are needed, keep the model matrix sparse: `X <- Matrix::sparse.model.matrix(~ x1 + f1, d); Matrix::solve(Matrix::crossprod(X), Matrix::crossprod(X, d$y))`.
 - The fast functions return coefficients, not an `lm` object. Check what downstream targets call on the fit.
 
-**Accuracy.** `lm()`, `.lm.fit()` and `fastLmPure(method = 0)` use a QR decomposition; most fast functions solve the normal equations with a Cholesky decomposition and lose digits when columns are nearly copies of each other. Largest error of a coefficient whose true value is known:
+**Accuracy.** `lm()`, `.lm.fit()` and `fastLmPure(method = 0)` use a QR decomposition; most fast functions solve the normal equations with a Cholesky decomposition and lose digits when columns are nearly copies of each other. When a column is an exact copy or sum of others (an intercept next to a 0/1 column for every level), `lm()` returns `NA` for it, while they stop or return other coefficients, often without a warning. Largest error of a coefficient whose true value is known:
 
 ```{r}
-ms <- c(".lm.fit()", "RcppEigen::fastLmPure(method = 0)", "RcppEigen::fastLmPure(method = 2)", "chol() of crossprod(X)", "fixest::feols.fit()", "glmnet::glmnet(lambda = 0)")
+ms <- c(".lm.fit()", "RcppEigen::fastLmPure(method = 0)", "RcppEigen::fastLmPure(method = 2)", "collapse::flm(method = \"chol\")", "chol() of crossprod(X)", "fixest::feols.fit()", "glmnet::glmnet(lambda = 0)")
 ks <- sort(unique(acc$condition))
 cell <- function(m, k) { r <- acc[acc$method == m & acc$condition == k, ]; if (is.na(r$max_error)) r$outcome else sprintf("%.0e", r$max_error) }
 out <- data.frame(`function` = code(ms), check.names = FALSE)
@@ -113,7 +113,7 @@ for (k in ks) out[[sprintf("`rcond(crossprod(X))` %.0e", acc$rcond[acc$condition
 tbl(out)
 ```
 
-`r src_line("models/results/accuracy.csv")` Check `rcond(crossprod(X))` before you use a Cholesky solver; below about 1e-10 stay with QR. `glmnet(lambda = 0)` is not made for unpenalized fits.
+`r src_line("models/results/accuracy.csv")` Check `rcond(crossprod(X))` before you use a Cholesky solver; below about 1e-10 stay with `lm()`. `glmnet(lambda = 0)` is not made for unpenalized fits.
 
 ## Penalized and logistic models
 
