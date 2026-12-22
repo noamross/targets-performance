@@ -65,7 +65,9 @@ tm_run <- function(case, src, makes = 1L, after = "", between = "", keep = FALSE
     "  args <- c(list(reporter = 'silent'), extra); if (k == 1 && nzchar(nm)) args$names <- strsplit(nm, ',')[[1]]",
     "  res$wall[k] <- system.time(do.call(tar_make, args))[['elapsed']]",
     "  file.create(sprintf('make%d.done', k))",
-    "  p <- do.call(tar_progress, if (!is.null(extra$store)) list(store = extra$store) else list()); res$completed[k] <- sum(p$progress == 'completed'); res$skipped[k] <- sum(p$progress == 'skipped')",
+    "  at <- if (!is.null(extra$store)) list(store = extra$store) else list(); p <- do.call(tar_progress, at); ty <- do.call(tar_meta, c(list(fields = 'type'), at))",
+    "  p <- p[!p$name %in% ty$name[ty$type == 'pattern'], ]  # a pattern is its branches, not a target that runs",
+    "  res$completed[k] <- sum(p$progress == 'completed'); res$skipped[k] <- sum(p$progress == 'skipped')",
     "  if (k < makes) { dir <- getwd(); eval(parse(text = Sys.getenv('TM_BETWEEN'))) }",
     "}",
     "m <- do.call(tar_meta, c(list(fields = c('name', 'type', 'seconds', 'bytes', 'warnings', 'error')), if (!is.null(extra$store)) list(store = extra$store)))",
@@ -73,20 +75,17 @@ tm_run <- function(case, src, makes = 1L, after = "", between = "", keep = FALSE
     "dir <- getwd()",
     "eval(parse(text = Sys.getenv('TM_AFTER')))",
     "saveRDS(res, 'res.rds')"), file.path(dir, "run.R"))
+  marker <- ps::ps_mark_tree()  # inherited by crew/mirai workers, which detach from the tree
   p <- processx::process$new(rscript_bin(), "run.R", wd = dir,
                              env = c("current", R_LIBS = tm_libs(), TM_LOG = log, TM_AFTER = after, TM_BETWEEN = between, TM_NAMES1 = names1, TM_MAKE_ARGS = if (nzchar(make_args)) paste0(", ", make_args) else "", env),
                              stdout = file.path(dir, "out.txt"), stderr = "2>&1")
   base_avail <- ps::ps_system_memory()$avail / 2^20
   peak <- 0; peak_by <- numeric(20); min_avail <- base_avail; t0 <- Sys.time()
-  child_ct <- ps::ps_create_time(p$as_ps_handle())
   # Below the outer cap (run_suite.R counts this harness too), so the case is recorded as capped and the script continues
   inner_cap <- (mem_budget_mb() - ps::ps_memory_info()[["rss"]] / 2^20) * 0.9
   while (p$is_alive()) {
     kids <- tryCatch(ps::ps_children(p$as_ps_handle(), recursive = TRUE), error = function(e) list())
-    # crew/mirai workers detach from the tree: also count R processes started after the child
-    later <- Filter(function(h) isTRUE(tryCatch(
-      grepl("^(R|Rterm|Rscript)(\\.exe)?$", ps::ps_name(h)) && ps::ps_create_time(h) >= child_ct, error = function(e) FALSE)),
-      ps::ps()$ps_handle)
+    later <- ps::ps_find_tree(marker)  # never other R processes on the machine
     hs <- c(list(p$as_ps_handle()), kids, later)
     hs <- hs[!duplicated(vapply(hs, function(h) tryCatch(ps::ps_pid(h), error = function(e) NA_integer_), 0L))]
     rss <- sum(vapply(hs, function(h)

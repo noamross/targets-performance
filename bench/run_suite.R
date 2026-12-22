@@ -103,11 +103,12 @@ ancestors <- local({
   }
   pids
 })
+scripts <- paste(gsub(".", "\\.", unique(utils::read.csv("suite.csv")$script), fixed = TRUE), collapse = "|")
 others <- Filter(
   function(h) {
     cl <- tryCatch(paste(ps::ps_cmdline(h), collapse = " "), error = function(e) "")
     !ps::ps_pid(h) %in% ancestors &&
-      grepl("(^| )(fastfns|vectorize|storage|targets_mech|remote|startup|blas)/[^ ]+\\.R", cl)
+      grepl(sprintf("(^|[ =/])(%s)( |$)", scripts), cl)
   },
   ps::ps()$ps_handle
 )
@@ -119,30 +120,15 @@ rscript <- file.path(
   R.home("bin"),
   if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript"
 )
-is_r <- function(p) {
-  nm <- tryCatch(ps::ps_name(p), error = function(e) "")
-  grepl("^(R|Rterm|Rscript)(\\.exe)?$", nm) || nm == "exec/R"
-}
-before <- vapply(Filter(is_r, ps::ps()$ps_handle), ps::ps_pid, integer(1))
-
-tree_rss <- function(proc, t0) {
+# Workers (crew, mirai) detach from the process tree but inherit the mark that each script gets below, so
+# they can be told apart from other R processes on the machine, which are never counted or killed.
+tree_rss <- function(proc, marker) {
   root <- proc$as_ps_handle()
   kids <- tryCatch(
     ps::ps_children(root, recursive = TRUE),
     error = function(e) list()
   )
-  # R processes started after this script did (detached workers)
-  later <- Filter(
-    function(h) {
-      ok <- tryCatch(
-        is_r(h) && !(ps::ps_pid(h) %in% before) && ps::ps_create_time(h) >= t0,
-        error = function(e) FALSE
-      )
-      isTRUE(ok)
-    },
-    ps::ps()$ps_handle
-  )
-  hs <- c(list(root), kids, later)
+  hs <- c(list(root), kids, ps::ps_find_tree(marker))
   hs <- hs[!duplicated(vapply(hs, ps::ps_pid, integer(1)))]
   rss <- sum(vapply(
     hs,
@@ -214,6 +200,7 @@ for (i in seq_len(nrow(suite))) {
            if (!is.na(row$args) && nzchar(row$args)) paste0("_", gsub("[^A-Za-z0-9.]+", "-", row$args)), ".log")
   )
   dir.create(dirname(out_file), recursive = TRUE, showWarnings = FALSE)
+  marker <- ps::ps_mark_tree()
   proc <- processx::process$new(
     rscript,
     c(row$script, sargs),
@@ -222,11 +209,10 @@ for (i in seq_len(nrow(suite))) {
     env = c("current", BENCH_MEM_CAP_MB = as.character(round(cap / 2^20))),
     cleanup_tree = TRUE
   )
-  start_ct <- ps::ps_create_time(proc$as_ps_handle())
   peak <- 0
   killed <- ""
   while (proc$is_alive()) {
-    tr <- tree_rss(proc, start_ct)
+    tr <- tree_rss(proc, marker)
     peak <- max(peak, tr$rss)
     elapsed <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
     if (tr$rss > cap || elapsed > timeout_s) {
@@ -239,12 +225,15 @@ for (i in seq_len(nrow(suite))) {
     Sys.sleep(1)
   }
   proc$wait(5000)
+  left <- ps::ps_find_tree(marker)
+  for (h in left) try(ps::ps_kill(h), silent = TRUE)
   status <- switch(
     killed,
     memory = 137L,
     timeout = 124L,
     proc$get_exit_status()
   )
+  if (status < 0) status <- 128L - status # ended by a signal, for example 139 for a segfault; -1 means skipped
   secs <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
   cat(sprintf(
     "    status %s, %.0f s, peak %.0f MB%s\n",
@@ -253,11 +242,12 @@ for (i in seq_len(nrow(suite))) {
     peak / 2^20,
     if (nzchar(killed)) paste0(" (KILLED: ", killed, ")") else ""
   ))
+  if (!nzchar(killed) && length(left)) cat(sprintf("    stopped %d process%s that it left behind\n", length(left), if (length(left) > 1) "es" else ""))
   write_log(row, status, secs, peak / 2^20, cap / 2^20, killed, "")
   statuses <- c(statuses, status)
 }
 failed <- sum(statuses > 0)
-skipped <- sum(statuses < 0)
+skipped <- sum(statuses == -1L)
 cat(sprintf(
   "run_suite: %d ok, %d failed, %d skipped; log %s\n",
   length(statuses) - failed - skipped,
