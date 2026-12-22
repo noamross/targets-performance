@@ -47,3 +47,26 @@ remote/b6_b6_conn.R,remote,,2,1,2,1,TRUE,network,
 blas/blas.R,blas,,3,1,3,1,TRUE,,timings per runner (BLAS set by the workflow); the cross-BLAS output diff needs both variants in one results dir so runs only locally
 targets_mech/c10_mizu.R,targets_mech,,4,2,5,2,TRUE,,mizu shared-memory pool; skips when mizu is not installed
 storage/s6_models.R,storage,,2,1,2,1,TRUE,,model and ggplot objects as built and shrunk; butcher and ggplot2 rows skip when the package is not installed
+vectorize/b8_sequential.R,vectorize,,2,1,2,1,TRUE,,compiled method skips without Rcpp or a compiler
+remote/b6_c_copy.R,remote,,3,1,3,1,TRUE,,local parquet file; no network
+storage/s7_types.R,storage,,2,1,1,1,TRUE,,which column types each format keeps; no timing
+targets_mech/c11_partial_readers.R,targets_mech,,4.5,2,6,5,TRUE,,seven layouts; mori and mizu layouts skip where missing
+targets_mech/c12_keys_filter.R,targets_mech,,4,2,6,2,TRUE,,
+targets_mech/c13_edit_loop.R,targets_mech,,2,2,2,1,TRUE,,
+targets_mech/c14_versions.R,targets_mech,,2,2,2,2,TRUE,,counts of targets that rerun; also timed
+targets_mech/c15_rasters.R,targets_mech,,5,2,6,2,TRUE,,skips without terra
+models/m1_linear.R,models,,4,1,4,3,TRUE,,packages without a build are skipped
+models/m2_glm.R,models,,3,1,3,1,TRUE,,
+models/m3_penalized.R,models,long,3,1,3,1,TRUE,,one shape per process: R keeps the memory of earlier shapes
+models/m3_penalized.R,models,square,3,1,3,1,TRUE,,
+models/m3_penalized.R,models,wide,3,1,3,1,TRUE,,
+models/m3_penalized.R,models,sparse,3,1,3,1,TRUE,,
+models/m4_repeated.R,models,,2,1,2,1,TRUE,,
+models/m5_weights.R,models,,3,1,3,2,TRUE,,
+models/m6_accuracy.R,models,,2,1,1,1,TRUE,,solver error with similar columns; no timing
+models/m7_counts.R,models,,2,1,1,1,TRUE,,which functions read weights as counts; no timing
+textfiles/t1_text.R,textfiles,,3,1,3,2,TRUE,,
+repeatable/r1_runs.R,repeatable,,3,2,3,1,TRUE,,counts distinct results of repeated runs; no timing
+repeatable/r2_platforms.R,repeatable,,2,1,1,1,TRUE,,hashes compared across platforms on the site; no timing
+tests/test_scripts.R,tests,,3,1,3,1,TRUE,,every script the skill ships on a small pipeline; no timing
+tests/test_runner.R,tests,,2,1,3,1,TRUE,,the runner stops its own processes only; no timing

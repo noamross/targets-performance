@@ -71,8 +71,8 @@ if (!length(ci_labels)) {
                BLAS = sub(".*/([^/]+/[^/]+)$", "\\1", grab(file.path(d, "session_info.txt"), "^BLAS:")),
                cores = grab(file.path(d, "machine_profile.txt"), "^cores logical / physical"),
                ok = if (is.null(log)) NA else sum(log$status == 0),
-               failed = if (is.null(log)) NA else sum(log$status > 0),
-               skipped = if (is.null(log)) NA else sum(log$status < 0),
+               failed = if (is.null(log)) NA else sum(!log$status %in% c(0, -1)),
+               skipped = if (is.null(log)) NA else sum(log$status == -1),
                run_date = if (is.null(log)) NA else max(log$run_date))
   }))
   cat("GitHub Actions runners (shared virtual machines; read ratios, not seconds). Imported from the `bench-results` branch by `bench/ci_results.R`.\n\n")
@@ -139,8 +139,11 @@ for (p in files) {
   d <- unique(csv(p))
   keep <- intersect(show_cols, names(d))
   if (!length(intersect(c("task", "method"), keep))) keep <- names(d)
+  untimed <- !length(setdiff(keep, c("task", "n", "method")))
+  if (untimed) keep <- setdiff(names(d), c("topic", "machine", "cores", "r_version", "run_date", "packages", "notes"))
   d <- d[keep]
   for (k in names(d)) if (is.numeric(d[[k]])) d[[k]] <- signif(d[[k]], 4)
+  if (untimed) for (k in names(d)) if (is.double(d[[k]])) d[[k]] <- vapply(d[[k]], format, "") # values far apart in one column
   out <- c(out, sprintf("<details><summary>%s %d rows</summary>\n", sub("\\.$", "", src_line(p)), nrow(d)),
            "", tbl(d), "", "</details>", "")
 }

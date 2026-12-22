@@ -11,7 +11,7 @@ RES <- "storage/results/storage.csv"
 ITER <- 3L
 
 duck_con <- function(threads = NULL) {
-  con <- DBI::dbConnect(duckdb::duckdb())
+  con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
   DBI::dbExecute(con, "SET memory_limit='1GB'")
   if (!is.null(threads)) DBI::dbExecute(con, paste0("SET threads=", threads))
   con

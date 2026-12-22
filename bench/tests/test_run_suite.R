@@ -62,4 +62,17 @@ stopifnot(
   setequal(shard_topics, ci_topics)
 )
 
+# Every package a benchmark names as pkg::fun is installed by CI: BENCH_PACKAGES in the workflow,
+# extra_packages.csv, R itself, or a dependency of one of those. A forgotten package would only show up as
+# silently skipped methods. rproj.toml, for local runs, lists the same packages plus fst.
+scripts <- unique(c(real$script[real$ci], Sys.glob("*/_*.R"), "_common.R")); scripts <- scripts[!grepl("^(site|report)/", scripts)]
+used <- unique(unlist(lapply(scripts, \(f) { l <- sub("#.*", "", readLines(f)); sub("::", "", unlist(regmatches(l, gregexpr("\\b[A-Za-z][A-Za-z0-9.]+::", l)))) })))
+toml <- readLines("rproj.toml"); deps <- gsub("\"", "", trimws(sub("=.*", "", toml[(grep("^\\[dependencies", toml) + 1):length(toml)])))
+in_ci <- sub("^ *any::", "", grep("^ *any::", wf[seq_len(grep("^jobs:", wf))], value = TRUE))
+stopifnot(length(in_ci) > 10, setequal(in_ci, setdiff(deps, c("R", "fst"))))
+listed <- c(in_ci, utils::read.csv("extra_packages.csv")$package, rownames(utils::installed.packages(priority = c("base", "recommended"))))
+via <- c(bit64 = "arrow", tidyselect = "targets", bigmemory = "biglasso", sandwich = "fixest")  # hard dependencies of listed packages
+missing <- setdiff(used, c(listed, names(via), "zap", "fst", "std", "pkg")) # zap, fst: local only; std: C++; pkg: a pattern
+if (length(missing) || !all(via %in% listed)) stop("packages used by the suite but installed by no list: ", paste(missing, collapse = ", "))
+
 cat("ok\n")

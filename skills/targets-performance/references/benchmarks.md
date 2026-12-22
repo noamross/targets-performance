@@ -226,16 +226,16 @@ Optional Linux container runs with CPU and memory limits: `bench/docker/`. After
 Source: benchmark results `blas/blas_diffs.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03) 8 rows
 </summary>
 
-| task             | n   | method     |
-|:-----------------|:----|:-----------|
-| crossprod        | NA  | accelerate |
-| matmul           | NA  | accelerate |
-| solve            | NA  | accelerate |
-| chol             | NA  | accelerate |
-| svd_1000         | NA  | accelerate |
-| qr               | NA  | accelerate |
-| lm_fit_2e5x51    | NA  | accelerate |
-| glm_logit_2e5x51 | NA  | accelerate |
+| task             | n   | method     | ref_method       | max_rel_diff | identical |
+|:-----------------|:----|:-----------|:-----------------|:-------------|:----------|
+| crossprod        | NA  | accelerate | libRblas.0.dylib | 3.802e-15    | FALSE     |
+| matmul           | NA  | accelerate | libRblas.0.dylib | 3.631e-15    | FALSE     |
+| solve            | NA  | accelerate | libRblas.0.dylib | 2.681e-13    | FALSE     |
+| chol             | NA  | accelerate | libRblas.0.dylib | 1.892e-14    | FALSE     |
+| svd_1000         | NA  | accelerate | libRblas.0.dylib | 1.035e-14    | FALSE     |
+| qr               | NA  | accelerate | libRblas.0.dylib | 2.716e-16    | FALSE     |
+| lm_fit_2e5x51    | NA  | accelerate | libRblas.0.dylib | 2.064e-14    | FALSE     |
+| glm_logit_2e5x51 | NA  | accelerate | libRblas.0.dylib | 1.963e-14    | FALSE     |
 
 </details>
 
@@ -487,12 +487,12 @@ Source: benchmark results `blas/blas.csv` (Darwin arm64, 12 cores, R 4.6.2; run 
 Source: benchmark results `docker/b7_duckdb_spill.csv` (Linux aarch64, R 4.6.2; run 2026-11-03) 4 rows
 </summary>
 
-| task | method |
-|:---|:---|
-| ORDER BY hash(i) over 1.5e8 rows (about 2.4 GB sort, spills) | default memory_limit |
-| ORDER BY hash(i) over 1.5e8 rows (about 2.4 GB sort, spills) | SET threads=2 |
-| ORDER BY hash(i) over 1.5e8 rows (about 2.4 GB sort, spills) | memory_limit = '1GB' |
-| ORDER BY hash(i) over 1.5e8 rows (about 2.4 GB sort, spills) | memory_limit = '12GB' |
+| task | method | container_memory | runs | completed | oom_killed | stalled |
+|:---|:---|:---|:---|:---|:---|:---|
+| ORDER BY hash(i) over 1.5e8 rows (about 2.4 GB sort, spills) | default memory_limit | 2 GB | 5 | 1 | 3 | 1 |
+| ORDER BY hash(i) over 1.5e8 rows (about 2.4 GB sort, spills) | SET threads=2 | 2 GB | 2 | 0 | 2 | 0 |
+| ORDER BY hash(i) over 1.5e8 rows (about 2.4 GB sort, spills) | memory_limit = '1GB' | 2 GB | 2 | 2 | 0 | 0 |
+| ORDER BY hash(i) over 1.5e8 rows (about 2.4 GB sort, spills) | memory_limit = '12GB' | 2 GB | 1 | 0 | 1 | 0 |
 
 </details>
 
@@ -1289,11 +1289,11 @@ Source: benchmark results `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R
 Source: benchmark results `fastfns/b4_join_rowcount.csv` (run NA) 3 rows
 </summary>
 
-| task                  |     n |
-|:----------------------|------:|
-| join_dupkeys_rowcount | 1e+03 |
-| join_dupkeys_rowcount | 1e+05 |
-| join_dupkeys_rowcount | 2e+06 |
+| task | n | dplyr | DT_default | DT_allow_cartesian | collapse_default | collapse_multiple_TRUE | x_rows |
+|:---|:---|:---|:---|:---|:---|:---|:---|
+| join_dupkeys_rowcount | 1000 | 1922 | ERROR allow.cartesian | 1922 | 1000 | 1922 | 1000 |
+| join_dupkeys_rowcount | 1e+05 | 109000 | ERROR allow.cartesian | 109000 | 1e+05 | 109000 | 1e+05 |
+| join_dupkeys_rowcount | 2e+06 | 2009000 | ERROR allow.cartesian | 2009000 | 2e+06 | 2009000 | 2e+06 |
 
 </details>
 
@@ -1549,6 +1549,272 @@ Source: benchmark results `fastfns/b6_threads.csv` (Darwin arm64, 12 cores, R 4.
 
 <summary>
 
+Source: benchmark results `models/accuracy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 30 rows
+</summary>
+
+| task | n | method | condition | rcond | max_error | outcome |
+|:---|:---|:---|:---|:---|:---|:---|
+| two similar columns, condition number 3 | 10000 | lm.fit() | 2.6 | 0.11 | 4.108e-15 | fitted |
+| two similar columns, condition number 3 | 10000 | .lm.fit() | 2.6 | 0.11 | 4.108e-15 | fitted |
+| two similar columns, condition number 3 | 10000 | chol() of crossprod(X) | 2.6 | 0.11 | 1.11e-14 | fitted |
+| two similar columns, condition number 3 | 10000 | RcppEigen::fastLmPure(method = 0) | 2.6 | 0.11 | 1.11e-15 | fitted |
+| two similar columns, condition number 3 | 10000 | RcppEigen::fastLmPure(method = 2) | 2.6 | 0.11 | 6.661e-16 | fitted |
+| two similar columns, condition number 3 | 10000 | RcppArmadillo::fastLmPure() | 2.6 | 0.11 | 7.994e-15 | fitted |
+| two similar columns, condition number 3 | 10000 | Rfast::lmfit() | 2.6 | 0.11 | 1.155e-14 | fitted |
+| two similar columns, condition number 3 | 10000 | collapse::flm(method = "chol") | 2.6 | 0.11 | 1.11e-14 | fitted |
+| two similar columns, condition number 3 | 10000 | fixest::feols.fit() | 2.6 | 0.11 | 1.11e-14 | fitted |
+| two similar columns, condition number 3 | 10000 | glmnet::glmnet(lambda = 0) | 2.6 | 0.11 | 9.929e-08 | fitted |
+| two similar columns, condition number 2,000 | 10000 | lm.fit() | 2000 | 2.4e-07 | 4.308e-14 | fitted |
+| two similar columns, condition number 2,000 | 10000 | .lm.fit() | 2000 | 2.4e-07 | 4.308e-14 | fitted |
+| two similar columns, condition number 2,000 | 10000 | chol() of crossprod(X) | 2000 | 2.4e-07 | 3.446e-09 | fitted |
+| two similar columns, condition number 2,000 | 10000 | RcppEigen::fastLmPure(method = 0) | 2000 | 2.4e-07 | 4.663e-15 | fitted |
+| two similar columns, condition number 2,000 | 10000 | RcppEigen::fastLmPure(method = 2) | 2000 | 2.4e-07 | 1.947e-10 | fitted |
+| two similar columns, condition number 2,000 | 10000 | RcppArmadillo::fastLmPure() | 2000 | 2.4e-07 | 6.201e-14 | fitted |
+| two similar columns, condition number 2,000 | 10000 | Rfast::lmfit() | 2000 | 2.4e-07 | 3.374e-09 | fitted |
+| two similar columns, condition number 2,000 | 10000 | collapse::flm(method = "chol") | 2000 | 2.4e-07 | 3.446e-09 | fitted |
+| two similar columns, condition number 2,000 | 10000 | fixest::feols.fit() | 2000 | 2.4e-07 | 3.404e-09 | fitted |
+| two similar columns, condition number 2,000 | 10000 | glmnet::glmnet(lambda = 0) | 2000 | 2.4e-07 | NA | did not converge |
+| two similar columns, condition number 2,000,000 | 10000 | lm.fit() | 2e+06 | 2.4e-13 | 1.751e-12 | fitted |
+| two similar columns, condition number 2,000,000 | 10000 | .lm.fit() | 2e+06 | 2.4e-13 | 1.751e-12 | fitted |
+| two similar columns, condition number 2,000,000 | 10000 | chol() of crossprod(X) | 2e+06 | 2.4e-13 | 0.008471 | fitted |
+| two similar columns, condition number 2,000,000 | 10000 | RcppEigen::fastLmPure(method = 0) | 2e+06 | 2.4e-13 | 1.933e-12 | fitted |
+| two similar columns, condition number 2,000,000 | 10000 | RcppEigen::fastLmPure(method = 2) | 2e+06 | 2.4e-13 | 0.0002454 | fitted |
+| two similar columns, condition number 2,000,000 | 10000 | RcppArmadillo::fastLmPure() | 2e+06 | 2.4e-13 | 4.673e-12 | fitted |
+| two similar columns, condition number 2,000,000 | 10000 | Rfast::lmfit() | 2e+06 | 2.4e-13 | 0.008373 | fitted |
+| two similar columns, condition number 2,000,000 | 10000 | collapse::flm(method = "chol") | 2e+06 | 2.4e-13 | 0.008471 | fitted |
+| two similar columns, condition number 2,000,000 | 10000 | fixest::feols.fit() | 2e+06 | 2.4e-13 | 0.008407 | fitted |
+| two similar columns, condition number 2,000,000 | 10000 | glmnet::glmnet(lambda = 0) | 2e+06 | 2.4e-13 | 0.5 | fitted |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `models/counts.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 17 rows
+</summary>
+
+| task | n | method | rows_fitted | max_diff | shift_in_se | se_low | se_high |
+|:---|:---|:---|:---|:---|:---|:---|:---|
+| counts as weights | 5000 | glm(family = binomial) | 40 | 1.552e-13 | 2.238e-12 | 1 | 1 |
+| counts as weights | 5000 | glm(family = poisson) | 136 | 3.002e-14 | 8.441e-13 | 1 | 1 |
+| counts as weights | 5000 | glm(family = quasipoisson) | 136 | 3.002e-14 | 8.599e-13 | 6.13 | 6.13 |
+| counts as weights | 5000 | lm() | 132 | 6.706e-14 | 1.421e-12 | 6.224 | 6.224 |
+| counts as weights | 5000 | nls() | 132 | 1.671e-14 | 1.292e-12 | 6.224 | 6.224 |
+| counts as weights | 5000 | loess() | 41 | 1.155e-13 | 5.255e-12 | 11.53 | 11.53 |
+| counts as weights | 5000 | glmnet::glmnet(family = "binomial") | 40 | 4.219e-15 | NA | NA | NA |
+| counts as weights | 5000 | mgcv::gam(family = binomial) | 40 | 0.0001226 | 0.003026 | 0.9982 | 0.9999 |
+| counts as weights | 5000 | mgcv::gam(family = gaussian) | 248 | 0.2818 | 5.679 | 1.91 | 3.197 |
+| counts as weights | 5000 | mgcv::gam(family = gaussian) on group means | 41 | 0.001942 | 0.03359 | 1.037 | 1.046 |
+| counts as weights | 5000 | survival::coxph() | 790 | 3.251e-05 | 0.002743 | 1 | 1 |
+| counts as weights | 5000 | survival::coxph(ties = "breslow") | 790 | 1.171e-16 | 9.871e-15 | 1 | 1 |
+| counts as weights | 5000 | MASS::rlm() | 132 | 0.003842 | 0.3961 | 6.631 | 6.631 |
+| counts as weights | 5000 | MASS::rlm(wt.method = "case") | 132 | 1.924e-05 | 0.001389 | 1 | 1 |
+| counts as weights | 5000 | rpart::rpart() | 40 | 0.1407 | NA | NA | NA |
+| counts as weights | 5000 | rpart::rpart(minsplit = 2, minbucket = 1) | 40 | 0 | NA | NA | NA |
+| counts as weights | 5000 | sandwich::vcovHC() of a glm | 40 | 1.552e-13 | 2.221e-12 | 10.09 | 10.58 |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `models/criteria.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 3 rows
+</summary>
+
+| task | n | method | aic_all | aic_distinct | bic_all | bic_distinct | bic_repaired |
+|:---|:---|:---|:---|:---|:---|:---|:---|
+| criteria on distinct rows | 5000 | glm(family = binomial) | 119.9 | 119.9 | 113.4 | 118.2 | 113.4 |
+| criteria on distinct rows | 5000 | glm(family = poisson) | 362.4 | 362.4 | 355.9 | 359.5 | 355.9 |
+| criteria on distinct rows | 5000 | lm() | 1306 | 32.54 | 1300 | 29.65 | 26.02 |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `models/glm.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 7 rows
+</summary>
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| logistic, 300,000 rows x 20 columns | 3e+05 | glm() | 0.8544 | 6.841 | TRUE |
+| logistic, 300,000 rows x 20 columns | 3e+05 | glm.fit() | 0.8463 | 6.776 | TRUE |
+| logistic, 300,000 rows x 20 columns | 3e+05 | fastglm::fastglm(method = 2) | 0.1249 | 1.000 | TRUE |
+| logistic, 300,000 rows x 20 columns | 3e+05 | speedglm::speedglm.wfit() | 0.5438 | 4.354 | TRUE |
+| logistic, 300,000 rows x 20 columns | 3e+05 | fixest::feglm.fit() | 0.6344 | 5.080 | TRUE |
+| logistic, 300,000 rows x 20 columns | 3e+05 | Rfast::glm_logistic() | 0.8712 | 6.976 | TRUE |
+| logistic, 300,000 rows x 20 columns | 3e+05 | parglm::parglm.fit(), up to 4 threads | 0.1903 | 1.524 | TRUE |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 49 rows
+</summary>
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| dense, 1,000,000 rows x 10 columns | 1e+06 | lm() | 0.244700 | 17.970 | TRUE |
+| dense, 1,000,000 rows x 10 columns | 1e+06 | lm.fit() | 0.140100 | 10.290 | TRUE |
+| dense, 1,000,000 rows x 10 columns | 1e+06 | .lm.fit() | 0.132100 | 9.700 | TRUE |
+| dense, 1,000,000 rows x 10 columns | 1e+06 | chol() of crossprod(X) | 0.075680 | 5.557 | TRUE |
+| dense, 1,000,000 rows x 10 columns | 1e+06 | RcppEigen::fastLmPure(method = 2) | 0.013620 | 1.000 | TRUE |
+| dense, 1,000,000 rows x 10 columns | 1e+06 | RcppArmadillo::fastLmPure() | 0.168700 | 12.390 | TRUE |
+| dense, 1,000,000 rows x 10 columns | 1e+06 | Rfast::lmfit() | 0.078360 | 5.753 | TRUE |
+| dense, 1,000,000 rows x 10 columns | 1e+06 | collapse::flm(method = "chol") | 0.079310 | 5.823 | TRUE |
+| dense, 1,000,000 rows x 10 columns | 1e+06 | fixest::feols.fit() | 0.206500 | 15.160 | TRUE |
+| dense, 30,000 rows x 200 columns | 3e+04 | lm() | 0.873600 | 30.700 | TRUE |
+| dense, 30,000 rows x 200 columns | 3e+04 | lm.fit() | 0.770500 | 27.080 | TRUE |
+| dense, 30,000 rows x 200 columns | 3e+04 | .lm.fit() | 0.773400 | 27.180 | TRUE |
+| dense, 30,000 rows x 200 columns | 3e+04 | chol() of crossprod(X) | 0.647000 | 22.740 | TRUE |
+| dense, 30,000 rows x 200 columns | 3e+04 | RcppEigen::fastLmPure(method = 2) | 0.028460 | 1.000 | TRUE |
+| dense, 30,000 rows x 200 columns | 3e+04 | RcppArmadillo::fastLmPure() | 1.599000 | 56.190 | TRUE |
+| dense, 30,000 rows x 200 columns | 3e+04 | Rfast::lmfit() | 0.642900 | 22.590 | TRUE |
+| dense, 30,000 rows x 200 columns | 3e+04 | collapse::flm(method = "chol") | 0.640100 | 22.490 | TRUE |
+| dense, 30,000 rows x 200 columns | 3e+04 | fixest::feols.fit() | 0.667400 | 23.450 | TRUE |
+| dense, 2,000 rows x 800 columns | 2e+03 | lm() | 0.659500 | 15.780 | TRUE |
+| dense, 2,000 rows x 800 columns | 2e+03 | lm.fit() | 0.646600 | 15.470 | TRUE |
+| dense, 2,000 rows x 800 columns | 2e+03 | .lm.fit() | 0.649800 | 15.540 | TRUE |
+| dense, 2,000 rows x 800 columns | 2e+03 | chol() of crossprod(X) | 0.776400 | 18.570 | TRUE |
+| dense, 2,000 rows x 800 columns | 2e+03 | RcppEigen::fastLmPure(method = 2) | 0.041800 | 1.000 | TRUE |
+| dense, 2,000 rows x 800 columns | 2e+03 | RcppArmadillo::fastLmPure() | 2.056000 | 49.190 | TRUE |
+| dense, 2,000 rows x 800 columns | 2e+03 | Rfast::lmfit() | 0.690100 | 16.510 | TRUE |
+| dense, 2,000 rows x 800 columns | 2e+03 | collapse::flm(method = "chol") | 0.740900 | 17.720 | TRUE |
+| dense, 2,000 rows x 800 columns | 2e+03 | fixest::feols.fit() | 0.937300 | 22.420 | TRUE |
+| 2,000 separate fits of 100 rows x 5 columns | 1e+02 | lm() | 0.335800 | 28.960 | TRUE |
+| 2,000 separate fits of 100 rows x 5 columns | 1e+02 | lm.fit() | 0.032420 | 2.796 | TRUE |
+| 2,000 separate fits of 100 rows x 5 columns | 1e+02 | .lm.fit() | 0.011590 | 1.000 | TRUE |
+| 2,000 separate fits of 100 rows x 5 columns | 1e+02 | chol() of crossprod(X) | 0.013350 | 1.151 | TRUE |
+| 2,000 separate fits of 100 rows x 5 columns | 1e+02 | RcppEigen::fastLmPure(method = 2) | 0.013430 | 1.158 | TRUE |
+| 2,000 separate fits of 100 rows x 5 columns | 1e+02 | RcppArmadillo::fastLmPure() | 0.020800 | 1.794 | TRUE |
+| 2,000 separate fits of 100 rows x 5 columns | 1e+02 | Rfast::lmfit() | 0.017150 | 1.479 | TRUE |
+| 2,000 separate fits of 100 rows x 5 columns | 1e+02 | collapse::flm(method = "chol") | 0.015330 | 1.323 | TRUE |
+| 2,000 separate fits of 100 rows x 5 columns | 1e+02 | fixest::feols.fit() | 3.242000 | 279.600 | TRUE |
+| one factor with 200 levels, 100,000 rows | 1e+05 | lm() | 2.752000 | 1244.000 | TRUE |
+| one factor with 200 levels, 100,000 rows | 1e+05 | sparse.model.matrix() + Cholesky (Matrix) | 0.015740 | 7.119 | TRUE |
+| one factor with 200 levels, 100,000 rows | 1e+05 | fixest::feols(y ~ x1 + x2 \| f) | 0.006435 | 2.910 | TRUE |
+| one factor with 200 levels, 100,000 rows | 1e+05 | collapse::fwithin() + flm() | 0.002212 | 1.000 | TRUE |
+| two factors with 5,000 and 100 levels, 1,000,000 rows | 1e+06 | sparse.model.matrix() + Cholesky (Matrix) | 0.357800 | 6.233 | TRUE |
+| two factors with 5,000 and 100 levels, 1,000,000 rows | 1e+06 | fixest::feols(y ~ x1 + x2 \| f1 + f2) | 0.130700 | 2.277 | TRUE |
+| two factors with 5,000 and 100 levels, 1,000,000 rows | 1e+06 | fixest::feols(), up to 4 threads | 0.057400 | 1.000 | TRUE |
+| 1% of cells filled, 20,000 rows x 400 columns | 2e+04 | lm.fit() on the dense matrix | 2.029000 | 149.600 | TRUE |
+| 1% of cells filled, 20,000 rows x 400 columns | 2e+04 | qr() of the sparse matrix (Matrix) | 2.195000 | 161.800 | TRUE |
+| 1% of cells filled, 20,000 rows x 400 columns | 2e+04 | Cholesky of crossprod(X) (Matrix) | 0.013570 | 1.000 | TRUE |
+| 1% of cells filled, 20,000 rows x 400 columns | 2e+04 | glmnet::glmnet(lambda = 0) | 0.072180 | 5.320 | TRUE |
+| 0.2% of cells filled, 300,000 rows x 2,000 columns | 3e+05 | Cholesky of crossprod(X) (Matrix) | 0.675900 | 22.250 | TRUE |
+| 0.2% of cells filled, 300,000 rows x 2,000 columns | 3e+05 | glmnet::glmnet(lambda = 0) | 0.030380 | 1.000 | TRUE |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 19 rows
+</summary>
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| lasso path, dense, 100,000 rows x 200 columns | 1e+05 | glmnet::glmnet() | 0.1707 | 1.483 | TRUE |
+| lasso path, dense, 100,000 rows x 200 columns | 1e+05 | adelie::grpnet() | 0.8418 | 7.313 | TRUE |
+| lasso path, dense, 100,000 rows x 200 columns | 1e+05 | biglasso::biglasso() | 2.2150 | 19.240 | TRUE |
+| lasso path, dense, 100,000 rows x 200 columns | 1e+05 | oem::oem() | 0.1151 | 1.000 | TRUE |
+| lasso path, dense, 100,000 rows x 200 columns | 1e+05 | picasso::picasso() | 0.2362 | 2.052 | TRUE |
+| lasso path, dense, 100,000 rows x 200 columns | 1e+05 | ncvreg::ncvreg(penalty = "lasso") | 1.9010 | 16.520 | TRUE |
+| lasso path, dense, 5,000 rows x 5,000 columns | 5e+03 | glmnet::glmnet() | 1.0430 | 1.000 | TRUE |
+| lasso path, dense, 5,000 rows x 5,000 columns | 5e+03 | adelie::grpnet() | 1.3480 | 1.293 | TRUE |
+| lasso path, dense, 5,000 rows x 5,000 columns | 5e+03 | biglasso::biglasso() | 5.0360 | 4.829 | TRUE |
+| lasso path, dense, 5,000 rows x 5,000 columns | 5e+03 | picasso::picasso() | 1.0640 | 1.021 | TRUE |
+| lasso path, dense, 5,000 rows x 5,000 columns | 5e+03 | ncvreg::ncvreg(penalty = "lasso") | 3.2130 | 3.081 | TRUE |
+| lasso path, dense, 1,000 rows x 20,000 columns | 1e+03 | glmnet::glmnet() | 0.4897 | 1.000 | TRUE |
+| lasso path, dense, 1,000 rows x 20,000 columns | 1e+03 | adelie::grpnet() | 0.8057 | 1.645 | TRUE |
+| lasso path, dense, 1,000 rows x 20,000 columns | 1e+03 | biglasso::biglasso() | 1.8360 | 3.750 | TRUE |
+| lasso path, dense, 1,000 rows x 20,000 columns | 1e+03 | picasso::picasso() | 0.5467 | 1.116 | TRUE |
+| lasso path, dense, 1,000 rows x 20,000 columns | 1e+03 | ncvreg::ncvreg(penalty = "lasso") | 1.6730 | 3.416 | TRUE |
+| lasso path, 1% of cells filled, 50,000 rows x 5,000 columns | 5e+04 | glmnet::glmnet() on the sparse matrix | 0.5735 | 1.000 | TRUE |
+| lasso path, 1% of cells filled, 50,000 rows x 5,000 columns | 5e+04 | adelie::grpnet() on the sparse matrix | 6.4200 | 11.190 | TRUE |
+| lasso path, 1% of cells filled, 50,000 rows x 5,000 columns | 5e+04 | oem::oem() on the sparse matrix | 13.9100 | 24.260 | TRUE |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `models/repeated.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 6 rows
+</summary>
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| 200 outcomes, same predictors, 20,000 rows | 20000 | one lm() per outcome | 0.23480 | 4.900 | TRUE |
+| 200 outcomes, same predictors, 20,000 rows | 20000 | one lm() with a matrix of outcomes | 0.10720 | 2.238 | TRUE |
+| 200 outcomes, same predictors, 20,000 rows | 20000 | one .lm.fit() with a matrix of outcomes | 0.04792 | 1.000 | TRUE |
+| 500 refits on resampled rows, 2,000 rows | 2000 | lm(formula, data\[i, \]) | 0.27150 | 8.506 | TRUE |
+| 500 refits on resampled rows, 2,000 rows | 2000 | model.matrix() once, then .lm.fit(X\[i, \], y\[i\]) | 0.04299 | 1.347 | TRUE |
+| 500 refits on resampled rows, 2,000 rows | 2000 | row weights and crossprod(X, w \* X) | 0.03192 | 1.000 | TRUE |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `models/weights_check.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 9 rows
+</summary>
+
+| task | n | method | rows_fitted | max_coef_diff | max_shift_in_se | se_ratio | aic_diff | df_residual |
+|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| logistic | 5e+05 | glm(weights = n) on distinct rows | 400 | 3.971e-12 | 2.725e-10 | 1 | 3.617e-07 | 383 |
+| logistic | 5e+05 | glm(cbind(yes, no)) on counts | 200 | 8.731e-13 | 7.542e-11 | 1 | -580600 | 183 |
+| linear | 1e+06 | lm(weights = n) on group means, as printed | 1000 | 1.217e-11 | 1.923e-09 | 0.9962 | -2840000 | 970 |
+| linear | 1e+06 | the same, with the residual variance corrected | 1000 | 1.217e-11 | 1.923e-09 | 1 | -2840000 | 970 |
+| linear, 6 groups | 3000 | as printed, lowest 5% of 200 data sets | 6 | NA | NA | 0.4502 | NA | 4 |
+| linear, 6 groups | 3000 | as printed, highest 5% of 200 data sets | 6 | NA | NA | 1.53 | NA | 4 |
+| logistic, 2 continuous predictors | 5e+05 | 200 bins per predictor, weights | 43840 | 0.000162 | 0.05113 | 1 | 14.12 | 43830 |
+| logistic, 2 continuous predictors | 5e+05 | 50 bins per predictor, weights | 3662 | 0.001831 | 0.5781 | 1 | 123.7 | 3659 |
+| logistic, 2 continuous predictors | 5e+05 | 10 bins per predictor, weights | 185 | 0.03933 | 12.41 | 0.9997 | 2583 | 182 |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `models/weights.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 18 rows
+</summary>
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| logistic, 500,000 rows of which 400 are distinct | 5e+05 | glm() on all rows | 1.011000 | 246.400 | TRUE |
+| logistic, 500,000 rows of which 400 are distinct | 5e+05 | glm(weights = n) on distinct rows | 0.004102 | 1.000 | TRUE |
+| logistic, 500,000 rows of which 400 are distinct | 5e+05 | glm(weights = n) on distinct rows, aggregate() | 0.212900 | 51.900 | TRUE |
+| logistic, 500,000 rows of which 400 are distinct | 5e+05 | glm(cbind(yes, no)) on counts per combination | 0.212900 | 51.920 | TRUE |
+| logistic, 500,000 rows of which 400 are distinct | 5e+05 | fastglm::fastglm() on all rows | 0.217300 | 52.970 | TRUE |
+| lasso logistic path, same data | 5e+05 | glmnet::glmnet() on all rows | 2.790000 | 735.200 | TRUE |
+| lasso logistic path, same data | 5e+05 | glmnet::glmnet(weights = n) on distinct rows | 0.003794 | 1.000 | TRUE |
+| linear, 1,000,000 rows, 1,000 distinct predictor rows | 1e+06 | lm() on all rows | 0.865300 | 74.750 | TRUE |
+| linear, 1,000,000 rows, 1,000 distinct predictor rows | 1e+06 | lm(weights = n) on group means | 0.011580 | 1.000 | TRUE |
+| linear, 1,000,000 rows, 1,000 distinct predictor rows | 1e+06 | lm(weights = n) on group means, aggregate() | 0.328300 | 28.360 | TRUE |
+| logistic, 2 continuous predictors, 500,000 rows | 5e+05 | glm() on all rows | 0.370000 | 20.660 | TRUE |
+| logistic, 2 continuous predictors, 500,000 rows | 5e+05 | 200 bins per predictor, glm(weights = n) | 0.048070 | 2.684 | TRUE |
+| logistic, 2 continuous predictors, 500,000 rows | 5e+05 | 50 bins per predictor, glm(weights = n) | 0.019780 | 1.105 | TRUE |
+| logistic, 2 continuous predictors, 500,000 rows | 5e+05 | 10 bins per predictor, glm(weights = n) | 0.017910 | 1.000 | FALSE |
+| logistic with 2 smooth terms, 100,000 rows (compares fitted probabilities) | 1e+05 | mgcv::gam() on all rows | 6.616000 | 143.700 | TRUE |
+| logistic with 2 smooth terms, 100,000 rows (compares fitted probabilities) | 1e+05 | mgcv::gam(weights = n), 100 bins per predictor | 0.440700 | 9.575 | TRUE |
+| logistic with 2 smooth terms, 100,000 rows (compares fitted probabilities) | 1e+05 | mgcv::gam(weights = n), 30 bins per predictor | 0.046020 | 1.000 | TRUE |
+| logistic with 2 smooth terms, 100,000 rows (compares fitted probabilities) | 1e+05 | mgcv::bam(discrete = TRUE) | 0.128300 | 2.788 | TRUE |
+
+</details>
+
+<details>
+
+<summary>
+
 Source: benchmark results `remote/b12.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03) 9 rows
 </summary>
 
@@ -1658,6 +1924,30 @@ Source: benchmark results `remote/b67.csv` (Darwin arm64, 12 cores, R 4.6.2; run
 
 <summary>
 
+Source: benchmark results `remote/copy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 12 rows
+</summary>
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| filter and compute, half of 5,000,000 rows | 5e+06 | dbGetQuery(), then nanoparquet::write_parquet() | 0.50980 | 4.095 | TRUE |
+| filter and compute, half of 5,000,000 rows | 5e+06 | dbGetQuery(), then arrow::write_parquet() | 0.51710 | 4.154 | TRUE |
+| filter and compute, half of 5,000,000 rows | 5e+06 | dbGetQuery(), then qs2::qs_save() | 0.43510 | 3.495 | TRUE |
+| filter and compute, half of 5,000,000 rows | 5e+06 | COPY (...) TO, duckdb writes the file | 0.12450 | 1.000 | TRUE |
+| filter and compute, half of 5,000,000 rows | 5e+06 | COPY (...) TO, all on 1 thread | 0.38490 | 3.092 | TRUE |
+| filter and compute, half of 5,000,000 rows | 5e+06 | dbGetQuery(), then nanoparquet, all on 1 thread | 0.50190 | 4.032 | TRUE |
+| aggregate 5,000,000 rows to 50,000 groups | 5e+06 | dbGetQuery(), then nanoparquet::write_parquet() | 0.06169 | 1.040 | TRUE |
+| aggregate 5,000,000 rows to 50,000 groups | 5e+06 | dbGetQuery(), then arrow::write_parquet() | 0.06453 | 1.088 | TRUE |
+| aggregate 5,000,000 rows to 50,000 groups | 5e+06 | dbGetQuery(), then qs2::qs_save() | 0.05932 | 1.000 | TRUE |
+| aggregate 5,000,000 rows to 50,000 groups | 5e+06 | COPY (...) TO, duckdb writes the file | 0.05977 | 1.008 | TRUE |
+| aggregate 5,000,000 rows to 50,000 groups | 5e+06 | COPY (...) TO, all on 1 thread | 0.15330 | 2.584 | TRUE |
+| aggregate 5,000,000 rows to 50,000 groups | 5e+06 | dbGetQuery(), then nanoparquet, all on 1 thread | 0.16030 | 2.703 | TRUE |
+
+</details>
+
+<details>
+
+<summary>
+
 Source: benchmark results `remote/ordering_store_size.csv` (run 2026-11-03) 5 rows
 </summary>
 
@@ -1729,6 +2019,74 @@ Source: benchmark results `remote/ordering.csv` (Darwin arm64, 12 cores, R 4.6.2
 | a3b_distinct_first | 2e+06 | duckplyr_good | 0.013 | 1.083 | TRUE |
 | a3b_distinct_first | 2e+06 | dbplyr_bad | 0.058 | 4.833 | TRUE |
 | a3b_distinct_first | 2e+06 | dbplyr_good | 0.026 | 2.167 | TRUE |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `repeatable/platforms.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 25 rows
+</summary>
+
+| task | n | method | hash | value | locale | long_double_bytes |
+|:---|:---|:---|:---|:---|:---|:---|
+| sum of 100,000 decimals | 1 | sum(x) | 88a80a63aecee9f21caa0246d3f1acff | 5015119.1113339979 | C.UTF-8 | 8 |
+| sum of 100,000 decimals | 1 | collapse::fsum(x) | 31cbae3fbb59471932948cfd7bd09e15 | 5015119.1113340035 | C.UTF-8 | 8 |
+| sum of 100,000 decimals | 1 | Rfast::colsums(matrix) | 7af43d33d2395ba5d41ef6f726364007 | 5015119.1113340016 | C.UTF-8 | 8 |
+| mean | 1 | mean(x) | 5bf64f8957180ad4f925c60e30465052 | 50.151191113340019 | C.UTF-8 | 8 |
+| mean | 1 | collapse::fmean(x) | f4cd3060b1ee35d71dc332674155fb7a | 50.151191113340026 | C.UTF-8 | 8 |
+| variance | 1 | var(x) | 65a5a24d1b6571941a48f2e0618c8c18 | 838.38505131859472 | C.UTF-8 | 8 |
+| variance | 1 | collapse::fvar(x) | 991670944fc614c4f1ba7667922b39da | 838.38505131858994 | C.UTF-8 | 8 |
+| row sums | 10000 | rowSums(m) | 179331c0c9480618137e39d3fa215e48 | 523.87161484453361 | C.UTF-8 | 8 |
+| row sums | 10000 | Rfast::rowsums(m) | 179331c0c9480618137e39d3fa215e48 | 523.87161484453361 | C.UTF-8 | 8 |
+| running total | 1e+05 | cumsum(x) | 1a2d0ad6c6b72fd7756de7757c77a616 | 7.9428284854563689 | C.UTF-8 | 8 |
+| running total | 1e+05 | collapse::fcumsum(x) | 1a2d0ad6c6b72fd7756de7757c77a616 | 7.9428284854563689 | C.UTF-8 | 8 |
+| exponential and logarithm | 1e+05 | exp(x / 50) | 93b12a067fa26857f254b0e3b0bec2f5 | 1.1721698099662614 | C.UTF-8 | 8 |
+| exponential and logarithm | 1e+05 | log(x + 1) | e238fb6c78fd066cf28f2dc470948231 | 2.1908519245439213 | C.UTF-8 | 8 |
+| exponential and logarithm | 1e+05 | sqrt(x) | de5d0628676ca3e6e0451907f01a4587 | 2.8183024119949174 | C.UTF-8 | 8 |
+| linear model | 11 | coef(lm(y ~ m)) | 459b804b4cda350ca34e2430a106e5b4 | 512.97448145345459 | C.UTF-8 | 8 |
+| linear model | 100 | crossprod(m) | 2c758aff88bdfe84cc70e108c0d2afd1 | 33535653.798033081 | C.UTF-8 | 8 |
+| quantiles | 5 | quantile(x) | f4be848d4401a98107c786f35e92cad5 | 0.0010030090270812437 | C.UTF-8 | 8 |
+| sort text | 15 | sort(txt) | 11c9122ed5d282e6b71ab890beff7600 | \_x 10 9 a A b | C.UTF-8 | 8 |
+| sort text | 15 | sort(txt, method = "radix") | 2023c0adc9efaaf8f82a233ab19e81f3 | 10 9 A B C Zoe | C.UTF-8 | 8 |
+| sort text | 15 | dplyr::arrange() | 2023c0adc9efaaf8f82a233ab19e81f3 | 10 9 A B C Zoe | C.UTF-8 | 8 |
+| random numbers after set.seed(1) | 1000 | runif(1000) | f029a0bd691684e17afc4fab43d04694 | 0.26550866314209998 | C.UTF-8 | 8 |
+| random numbers after set.seed(1) | 1000 | rnorm(1000) | b181dedcfa1871e7cd8d5ad47da5aae0 | -0.62645381074233242 | C.UTF-8 | 8 |
+| random numbers after set.seed(1) | 1000 | sample(1000) | fb8aae2a2536b47b3d21a87d10f1315a | 836 | C.UTF-8 | 8 |
+| row sums | 10000 | signif(rowSums(m), 10) | 612dc6336643b94f0b4dcb3bdd673c83 | 523.87161479999997 | C.UTF-8 | 8 |
+| linear model | 11 | signif(coef(lm(y ~ m)), 10) | 06871482d77b8c0fecc1ed478751ddb1 | 512.97448150000002 | C.UTF-8 | 8 |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 19 rows
+</summary>
+
+| task | n | method | runs | distinct | max_diff |
+|:---|:---|:---|:---|:---|:---|
+| duckdb: row order of GROUP BY, 100,000 groups | 8e+06 | no ORDER BY | 8 | 8 | 99700 |
+| duckdb: row order of GROUP BY, 100,000 groups | 8e+06 | ORDER BY k | 8 | 1 | 0 |
+| duckdb: aggregates of decimal numbers, with ORDER BY | 8e+06 | sum(x) | 8 | 8 | 1.63e-09 |
+| duckdb: aggregates of decimal numbers, with ORDER BY | 8e+06 | avg(x) | 8 | 8 | 3.979e-13 |
+| duckdb: aggregates of decimal numbers, with ORDER BY | 8e+06 | round(sum(x), 6) | 8 | 3 | 1e-06 |
+| duckdb: aggregates of decimal numbers, with ORDER BY | 8e+06 | fsum(x) | 8 | 1 | 0 |
+| duckdb: aggregates of decimal numbers, with ORDER BY | 8e+06 | favg(x) | 8 | 1 | 0 |
+| duckdb: aggregates of decimal numbers, with ORDER BY | 8e+06 | sum(x::DECIMAL(18,6)) | 8 | 1 | 0 |
+| duckdb: aggregates of decimal numbers, with ORDER BY | 8e+06 | count(\*) | 8 | 1 | 0 |
+| duckdb: aggregates of decimal numbers, with ORDER BY | 8e+06 | sum(x), 1 thread | 8 | 1 | 0 |
+| grouped sum while the thread count changes | 4e+06 | data.table: D\[, sum(x), keyby = g\] | 6 | 1 | 0 |
+| grouped sum while the thread count changes | 4e+06 | collapse::fsum(x, g) | 6 | 1 | 0 |
+| sum of one column while the thread count changes | 4e+06 | collapse::fsum(x, nthreads = ) | 6 | 3 | 3.576e-06 |
+| sum of one column while the thread count changes | 4e+06 | arrow: sum(table\$x) | 6 | 1 | 0 |
+| sum of one column while the thread count changes | 4e+06 | base::sum(x) | 6 | 1 | 0 |
+| grouped sum while the thread count changes | 4e+06 | base::rowsum() | 6 | 1 | 0 |
+| random numbers in a parallel map, 2 and 4 workers | 8 | no seed | 4 | 4 | 2.539 |
+| random numbers in a parallel map, 2 and 4 workers | 8 | seed, one chunk per worker | 4 | 2 | 2.05 |
+| random numbers in a parallel map, 2 and 4 workers | 8 | seed, always 4 chunks | 4 | 1 | 0 |
 
 </details>
 
@@ -2354,23 +2712,126 @@ Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2
 Source: benchmark results `storage/targets_store.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20) 15 rows
 </summary>
 
-| task            |     n | method      |
-|:----------------|------:|:------------|
-| b_targets_store | 2e+05 | noop        |
-| b_targets_store | 2e+05 | sav_qs      |
-| b_targets_store | 2e+05 | sav_qs4     |
-| b_targets_store | 2e+05 | sav_qs4_l1  |
-| b_targets_store | 2e+05 | sav_rds     |
-| b_targets_store | 2e+05 | sav_np      |
-| b_targets_store | 2e+05 | sav_fmt_np  |
-| b_targets_store | 2e+05 | sav_fmt_rws |
-| b_targets_store | 2e+05 | d_qs        |
-| b_targets_store | 2e+05 | d_qs4       |
-| b_targets_store | 2e+05 | d_qs4_l1    |
-| b_targets_store | 2e+05 | d_rds       |
-| b_targets_store | 2e+05 | d_np        |
-| b_targets_store | 2e+05 | d_fmt_np    |
-| b_targets_store | 2e+05 | d_fmt_rws   |
+| task | n | method | seconds_meta | bytes_meta | wall_tar_make_s | tar_read_s |
+|:---|:---|:---|:---|:---|:---|:---|
+| b_targets_store | 2e+05 | noop | 0.001 | 48 | 0.025 | NA |
+| b_targets_store | 2e+05 | sav_qs | 0 | 52730000 | 1.165 | 0.383 |
+| b_targets_store | 2e+05 | sav_qs4 | 0.001 | 52730000 | 0.623 | 0.391 |
+| b_targets_store | 2e+05 | sav_qs4_l1 | 0 | 58940000 | 0.601 | 0.368 |
+| b_targets_store | 2e+05 | sav_rds | 0 | 61310000 | 4.429 | 0.663 |
+| b_targets_store | 2e+05 | sav_np | 0 | 90200000 | 0.929 | 0.421 |
+| b_targets_store | 2e+05 | sav_fmt_np | 0 | 181600000 | 0.747 | 0.3 |
+| b_targets_store | 2e+05 | sav_fmt_rws | 0.001 | 7865000 | 0.46 | 0.074 |
+| b_targets_store | 2e+05 | d_qs | 0 | 50 | 0.396 | NA |
+| b_targets_store | 2e+05 | d_qs4 | 0 | 50 | 0.263 | NA |
+| b_targets_store | 2e+05 | d_qs4_l1 | 0 | 50 | 0.269 | NA |
+| b_targets_store | 2e+05 | d_rds | 0 | 50 | 0.728 | NA |
+| b_targets_store | 2e+05 | d_np | 0 | 50 | 0.398 | NA |
+| b_targets_store | 2e+05 | d_fmt_np | 0 | 50 | 0.308 | NA |
+| b_targets_store | 2e+05 | d_fmt_rws | 0.001 | 50 | 0.08 | NA |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `storage/types.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 91 rows
+</summary>
+
+| task | n | method | outcome | detail |
+|:---|:---|:---|:---|:---|
+| whole numbers (integer) | 5 | saveRDS() | same |  |
+| whole numbers (integer) | 5 | qs2::qs_save() | same |  |
+| whole numbers (integer) | 5 | nanoparquet | same |  |
+| whole numbers (integer) | 5 | arrow (parquet) | same |  |
+| whole numbers (integer) | 5 | duckdb (parquet) | same |  |
+| whole numbers (integer) | 5 | CSV, data.table | same |  |
+| whole numbers (integer) | 5 | CSV, readr | changed | becomes numeric |
+| decimal numbers | 5 | saveRDS() | same |  |
+| decimal numbers | 5 | qs2::qs_save() | same |  |
+| decimal numbers | 5 | nanoparquet | same |  |
+| decimal numbers | 5 | arrow (parquet) | same |  |
+| decimal numbers | 5 | duckdb (parquet) | same |  |
+| decimal numbers | 5 | CSV, data.table | same values | the last digits can differ |
+| decimal numbers | 5 | CSV, readr | same |  |
+| text | 5 | saveRDS() | same |  |
+| text | 5 | qs2::qs_save() | same |  |
+| text | 5 | nanoparquet | same |  |
+| text | 5 | arrow (parquet) | same |  |
+| text | 5 | duckdb (parquet) | same |  |
+| text | 5 | CSV, data.table | same |  |
+| text | 5 | CSV, readr | changed | empty text becomes missing |
+| true/false | 5 | saveRDS() | same |  |
+| true/false | 5 | qs2::qs_save() | same |  |
+| true/false | 5 | nanoparquet | same |  |
+| true/false | 5 | arrow (parquet) | same |  |
+| true/false | 5 | duckdb (parquet) | same |  |
+| true/false | 5 | CSV, data.table | same |  |
+| true/false | 5 | CSV, readr | same |  |
+| factor | 5 | saveRDS() | same |  |
+| factor | 5 | qs2::qs_save() | same |  |
+| factor | 5 | nanoparquet | same |  |
+| factor | 5 | arrow (parquet) | same |  |
+| factor | 5 | duckdb (parquet) | changed | becomes character |
+| factor | 5 | CSV, data.table | changed | becomes character |
+| factor | 5 | CSV, readr | changed | becomes character |
+| ordered factor | 5 | saveRDS() | same |  |
+| ordered factor | 5 | qs2::qs_save() | same |  |
+| ordered factor | 5 | nanoparquet | changed | becomes factor |
+| ordered factor | 5 | arrow (parquet) | same |  |
+| ordered factor | 5 | duckdb (parquet) | changed | becomes character |
+| ordered factor | 5 | CSV, data.table | changed | becomes character |
+| ordered factor | 5 | CSV, readr | changed | becomes character |
+| date | 5 | saveRDS() | same |  |
+| date | 5 | qs2::qs_save() | same |  |
+| date | 5 | nanoparquet | same values | stored as integer, not double |
+| date | 5 | arrow (parquet) | same |  |
+| date | 5 | duckdb (parquet) | same |  |
+| date | 5 | CSV, data.table | changed | becomes IDate |
+| date | 5 | CSV, readr | same |  |
+| date-time, UTC | 5 | saveRDS() | same |  |
+| date-time, UTC | 5 | qs2::qs_save() | same |  |
+| date-time, UTC | 5 | nanoparquet | same |  |
+| date-time, UTC | 5 | arrow (parquet) | same |  |
+| date-time, UTC | 5 | duckdb (parquet) | same |  |
+| date-time, UTC | 5 | CSV, data.table | same |  |
+| date-time, UTC | 5 | CSV, readr | changed | fractions of a second lost |
+| date-time, other time zone | 5 | saveRDS() | same |  |
+| date-time, other time zone | 5 | qs2::qs_save() | same |  |
+| date-time, other time zone | 5 | nanoparquet | changed | same instant, time zone becomes UTC |
+| date-time, other time zone | 5 | arrow (parquet) | same |  |
+| date-time, other time zone | 5 | duckdb (parquet) | changed | same instant, time zone becomes UTC |
+| date-time, other time zone | 5 | CSV, data.table | changed | same instant, time zone becomes UTC |
+| date-time, other time zone | 5 | CSV, readr | changed | same instant, time zone becomes UTC |
+| duration (difftime) | 5 | saveRDS() | same |  |
+| duration (difftime) | 5 | qs2::qs_save() | same |  |
+| duration (difftime) | 5 | nanoparquet | same values | unit becomes secs |
+| duration (difftime) | 5 | arrow (parquet) | same values | unit becomes secs |
+| duration (difftime) | 5 | duckdb (parquet) | same values | unit becomes secs |
+| duration (difftime) | 5 | CSV, data.table | changed | becomes numeric |
+| duration (difftime) | 5 | CSV, readr | changed | becomes numeric |
+| 64-bit whole number (bit64) | 5 | saveRDS() | same |  |
+| 64-bit whole number (bit64) | 5 | qs2::qs_save() | same |  |
+| 64-bit whole number (bit64) | 5 | nanoparquet | changed | becomes numeric |
+| 64-bit whole number (bit64) | 5 | arrow (parquet) | same |  |
+| 64-bit whole number (bit64) | 5 | duckdb (parquet) | changed | becomes numeric |
+| 64-bit whole number (bit64) | 5 | CSV, data.table | same |  |
+| 64-bit whole number (bit64) | 5 | CSV, readr | changed | becomes numeric |
+| list of vectors | 5 | saveRDS() | same |  |
+| list of vectors | 5 | qs2::qs_save() | same |  |
+| list of vectors | 5 | nanoparquet | same |  |
+| list of vectors | 5 | arrow (parquet) | changed | becomes arrow_list |
+| list of vectors | 5 | duckdb (parquet) | same |  |
+| list of vectors | 5 | CSV, data.table | changed | becomes character |
+| list of vectors | 5 | CSV, readr | changed | becomes logical |
+| column with a label attribute | 5 | saveRDS() | same |  |
+| column with a label attribute | 5 | qs2::qs_save() | same |  |
+| column with a label attribute | 5 | nanoparquet | changed | attribute lost: label |
+| column with a label attribute | 5 | arrow (parquet) | same |  |
+| column with a label attribute | 5 | duckdb (parquet) | changed | attribute lost: label |
+| column with a label attribute | 5 | CSV, data.table | changed | attribute lost: label |
+| column with a label attribute | 5 | CSV, readr | changed | attribute lost: label |
 
 </details>
 
@@ -2442,6 +2903,122 @@ Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R
 | in_target_crew_worker | 500000 | lapply (serial) | 1.078 | 2.214 | NA |
 | in_target_crew_worker | 500000 | mizu pool in target | 0.487 | 1.000 | TRUE |
 | in_target_crew_worker | 500000 | mirai daemons in target, W chunks | 0.705 | 1.448 | TRUE |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `targets_mech/c11_partial_readers.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 28 rows
+</summary>
+
+| task | n | method | wall_s | peak_rss_mb | loads |
+|:---|---:|:---|---:|---:|---:|
+| build everything | 1200000 | whole object, qs format | 7.026 | 1819 | 0 |
+| after editing every reader | 1200000 | whole object, qs format | 4.837 | NA | 0 |
+| after editing one reader | 1200000 | whole object, qs format | 2.745 | NA | 0 |
+| after new data for one key | 1200000 | whole object, qs format | 6.555 | NA | 0 |
+| build everything | 1200000 | one parquet file, readers use nanoparquet | 4.484 | 1406 | 0 |
+| after editing every reader | 1200000 | one parquet file, readers use nanoparquet | 2.593 | NA | 0 |
+| after editing one reader | 1200000 | one parquet file, readers use nanoparquet | 1.962 | NA | 0 |
+| after new data for one key | 1200000 | one parquet file, readers use nanoparquet | 4.405 | NA | 0 |
+| build everything | 1200000 | one parquet file, readers use duckdb | 4.437 | 1276 | 0 |
+| after editing every reader | 1200000 | one parquet file, readers use duckdb | 2.466 | NA | 0 |
+| after editing one reader | 1200000 | one parquet file, readers use duckdb | 1.958 | NA | 0 |
+| after new data for one key | 1200000 | one parquet file, readers use duckdb | 4.317 | NA | 0 |
+| build everything | 1200000 | shared memory (mori) | 4.431 | 1426 | 0 |
+| after editing every reader | 1200000 | shared memory (mori) | 3.287 | NA | 0 |
+| after editing one reader | 1200000 | shared memory (mori) | 2.669 | NA | 0 |
+| after new data for one key | 1200000 | shared memory (mori) | 4.326 | NA | 0 |
+| build everything | 1200000 | tar_group branches | 6.499 | 1817 | 0 |
+| after editing every reader | 1200000 | tar_group branches | 3.777 | NA | 0 |
+| after editing one reader | 1200000 | tar_group branches | 2.936 | NA | 0 |
+| after new data for one key | 1200000 | tar_group branches | 5.246 | NA | 0 |
+| build everything | 1200000 | one parquet file per key | 5.015 | 1273 | 0 |
+| after editing every reader | 1200000 | one parquet file per key | 2.354 | NA | 0 |
+| after editing one reader | 1200000 | one parquet file per key | 1.844 | NA | 0 |
+| after new data for one key | 1200000 | one parquet file per key | 3.926 | NA | 0 |
+| build everything | 1200000 | one target, inner pool (mizu) | 5.647 | 3229 | 0 |
+| after editing every reader | 1200000 | one target, inner pool (mizu) | 3.953 | NA | 0 |
+| after editing one reader | 1200000 | one target, inner pool (mizu) | 3.922 | NA | 0 |
+| after new data for one key | 1200000 | one target, inner pool (mizu) | 5.388 | NA | 0 |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 3 rows
+</summary>
+
+| task | n | method | wall_s | peak_rss_mb | loads |
+|:---|---:|:---|---:|---:|---:|
+| 12 branches, each filters one big table by key | 1200000 | whole table, default retrieval | 15.870 | 2684.0 | 12 |
+| 12 branches, each filters one big table by key | 1200000 | whole table, retrieval = "worker" | 6.441 | 1331.0 | 12 |
+| 12 branches, each filters one big table by key | 1200000 | one parquet file, each branch reads its key | 2.844 | 905.3 | 0 |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `targets_mech/c13_edit_loop.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 4 rows
+</summary>
+
+| task | n | method | wall_s |
+|:---|---:|:---|---:|
+| one changed target among 940 | 942 | tar_make() with a crew controller | 1.950 |
+| one changed target among 940 | 942 | tar_make(use_crew = FALSE) | 0.962 |
+| one changed target among 940 | 942 | tar_make(last, use_crew = FALSE, shortcut = TRUE) | 0.905 |
+| one changed target among 940 | 942 | tar_make(use_crew = FALSE, callr_function = NULL) | 0.312 |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `targets_mech/c14_versions.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 13 rows
+</summary>
+
+| task | n | method | wall_s |
+|:---|---:|:---|---:|
+| switch back to an earlier version | 4 | default store | 2.049 |
+| switch back to an earlier version | 4 | default store + metadata in git | 2.114 |
+| switch back to an earlier version | 4 | CAS | 2.137 |
+| switch back to an earlier version | 4 | CAS + metadata in git | 0.481 |
+| first build in a second checkout | 4 | empty store | 2.600 |
+| first build in a second checkout | 4 | copied store | 0.497 |
+| first build in a second checkout | 4 | shared CAS + metadata in git | 0.481 |
+| switch back, one parquet file with 12 readers | 13 | file target in the CAS | 0.485 |
+| switch back, one parquet file with 12 readers | 13 | local file, one fixed name | 1.590 |
+| switch back, one parquet file with 12 readers | 13 | local file, content hash in its name | 0.500 |
+| a step is edited, its result stays the same | 4 | 4 steps in a row, edit the second | 1.046 |
+| a column that no step uses changes | 4 | 3 steps take the whole table | 0.492 |
+| a column that no step uses changes | 5 | a small step picks the column first | 0.491 |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `targets_mech/c15_rasters.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 8 rows
+</summary>
+
+| task | n | method | wall_s | peak_rss_mb | loads |
+|:---|---:|:---|---:|---:|---:|
+| build everything | 1.6e+07 | terra::wrap(), stored as qs | 6.586 | 2833 | 0 |
+| after editing every reader | 1.6e+07 | terra::wrap(), stored as qs | 4.221 | 2540 | 0 |
+| build everything | 1.6e+07 | geotargets::tar_terra_rast() | 6.635 | 1737 | 0 |
+| after editing every reader | 1.6e+07 | geotargets::tar_terra_rast() | 4.813 | 1416 | 0 |
+| build everything | 1.6e+07 | geotargets::tar_terra_rast(), retrieval = "main" | NA | 4285 | NA |
+| after editing every reader | 1.6e+07 | geotargets::tar_terra_rast(), retrieval = "main" | NA | 4285 | NA |
+| build everything | 1.6e+07 | GeoTIFF as a file target | 5.829 | 1654 | 0 |
+| after editing every reader | 1.6e+07 | GeoTIFF as a file target | 4.602 | 1377 | 0 |
 
 </details>
 
@@ -2742,6 +3319,38 @@ Source: benchmark results `targets_mech/c9_partial.csv` (Darwin arm64, 12 cores,
 | d_file_target_300MB_uptodate | 300 | format = file: up-to-date make (rehashes file) | 0.429 | 1236.0 | 0 |
 | d_file_target_300MB_uptodate | 300 | format parquet (nanoparquet) store target: up-to-date make | 0.437 | 1351.0 | 0 |
 | t_store_arg | 5 | tar_make(store = 'alt_store'): tar_path_target(big) inside command | 0.651 | 274.8 | 0 |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `textfiles/text.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 20 rows
+</summary>
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| read the whole CSV | 5e+05 | read.csv() | 1.02400 | 20.020 | TRUE |
+| read the whole CSV | 5e+05 | readr::read_csv(), up to 4 threads | 0.13380 | 2.616 | TRUE |
+| read the whole CSV | 5e+05 | data.table::fread(), 1 thread | 0.08140 | 1.592 | TRUE |
+| read the whole CSV | 5e+05 | data.table::fread(), up to 4 threads | 0.05115 | 1.000 | TRUE |
+| read the whole CSV | 5e+05 | arrow::read_csv_arrow(), up to 4 threads | 0.06293 | 1.230 | TRUE |
+| read the whole CSV | 5e+05 | duckdb: read_csv() in SQL, up to 4 threads | 0.17980 | 3.515 | TRUE |
+| read the whole CSV | 5e+05 | nanoparquet::read_parquet() of a parquet copy | 0.05129 | 1.003 | TRUE |
+| read 2 of the 6 columns | 5e+05 | read.csv(colClasses = "NULL") | 0.34960 | 29.740 | TRUE |
+| read 2 of the 6 columns | 5e+05 | readr::read_csv(col_select = ), up to 4 threads | 0.05043 | 4.289 | TRUE |
+| read 2 of the 6 columns | 5e+05 | data.table::fread(select = ), up to 4 threads | 0.01230 | 1.046 | TRUE |
+| read 2 of the 6 columns | 5e+05 | duckdb: read_csv() in SQL, up to 4 threads | 0.10250 | 8.716 | TRUE |
+| read 2 of the 6 columns | 5e+05 | nanoparquet::read_parquet() of a parquet copy | 0.01176 | 1.000 | TRUE |
+| write the CSV | 5e+05 | write.csv() | 0.58380 | 21.460 | TRUE |
+| write the CSV | 5e+05 | readr::write_csv(), up to 4 threads | 0.06152 | 2.261 | TRUE |
+| write the CSV | 5e+05 | data.table::fwrite(), 1 thread | 0.07771 | 2.856 | TRUE |
+| write the CSV | 5e+05 | data.table::fwrite(), up to 4 threads | 0.02721 | 1.000 | TRUE |
+| turn 500,000 date strings (1,500 distinct) into dates | 5e+05 | as.Date(x) | 1.74400 | 108.900 | TRUE |
+| turn 500,000 date strings (1,500 distinct) into dates | 5e+05 | as.Date(x, format = "%Y-%m-%d") | 1.15100 | 71.880 | TRUE |
+| turn 500,000 date strings (1,500 distinct) into dates | 5e+05 | as.Date(unique(x))\[match(x, unique(x))\] | 0.01601 | 1.000 | TRUE |
+| turn 500,000 date strings (1,500 distinct) into dates | 5e+05 | readr::parse_date(x) | 0.06337 | 3.957 | TRUE |
 
 </details>
 
@@ -3182,5 +3791,24 @@ Source: benchmark results `vectorize/b7_join_cbind.csv` (Darwin arm64, 12 cores,
 | combine 100 tables x 10000 keys | 1e+06 | cbind_cols | 0.0007952 | 1.000 | TRUE |
 | combine 100 tables x 10000 keys | 1e+06 | unlist_cols | 0.0022120 | 2.782 | TRUE |
 | combine 100 tables x 10000 keys | 1e+06 | vec_cbind | 0.0010150 | 1.276 | TRUE |
+
+</details>
+
+<details>
+
+<summary>
+
+Source: benchmark results `vectorize/b8_sequential.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22) 7 rows
+</summary>
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| running total that never drops below zero | 1e+06 | for loop | 0.185200 | 86.980 | TRUE |
+| running total that never drops below zero | 1e+06 | Reduce(accumulate = TRUE) | 1.216000 | 570.900 | TRUE |
+| running total that never drops below zero | 1e+06 | vapply() with \<\<- | 0.394500 | 185.300 | TRUE |
+| running total that never drops below zero | 1e+06 | Rcpp function | 0.002129 | 1.000 | TRUE |
+| exponential smoothing | 1e+06 | for loop | 0.064980 | 27.660 | TRUE |
+| exponential smoothing | 1e+06 | stats::filter(method = "recursive") | 0.011700 | 4.983 | TRUE |
+| exponential smoothing | 1e+06 | Rcpp function | 0.002349 | 1.000 | TRUE |
 
 </details>

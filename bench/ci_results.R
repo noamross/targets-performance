@@ -61,7 +61,11 @@ topic_refs <- c(
   targets_mech = "memory, branching, parallelism, sharing-mori",
   startup = "parallelism",
   remote = "remote-data, query-order",
-  blas = "environment"
+  blas = "environment",
+  models = "site: guide-models",
+  textfiles = "site: guide-files",
+  repeatable = "site: guide-repeatable",
+  tests = "scripts/ of the skill, bench/run_suite.R"
 )
 
 # Copy latest/ into out/
