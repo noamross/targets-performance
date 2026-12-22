@@ -2,21 +2,23 @@
 The tzdb package is not installed. Timezones will not be available to Arrow compute functions. If you get errors when using Arrow on datetimes, try running `install.packages('tzdb')` and trying again.
 c list: 168.6 Mb
       method size_mb write_s read_s identical equal_ignoring_attrs
-    rds_gzip    11.3    1.53   0.35      TRUE                 TRUE
-    rds_none    33.1    0.39   0.27      TRUE                 TRUE
-      qs2_t1    10.4    0.32   0.11      TRUE                 TRUE
-      qs2_t4    10.4    0.23   0.10      TRUE                 TRUE
-   qs2_t1_l1    10.5    0.26   0.13      TRUE                 TRUE
-   qs2_t4_l1    10.5    0.23   0.10      TRUE                 TRUE
-       qd_t1     9.0    0.21   0.11      TRUE                 TRUE
-       qd_t4     9.0    0.18   0.12      TRUE                 TRUE
-         rws     8.3    0.31   0.08      TRUE                 TRUE
-    rws_fast    10.1    0.28   0.08      TRUE                 TRUE
- rws_compact     8.3    0.32   0.06      TRUE                 TRUE
-    rws_none    15.4    0.33   0.06      TRUE                 TRUE
+    rds_gzip    11.3    1.54   0.38      TRUE                 TRUE
+    rds_none    33.1    0.40   0.69      TRUE                 TRUE
+      qs2_t1    10.4    0.31   0.13      TRUE                 TRUE
+      qs2_t4    10.4    0.21   0.53      TRUE                 TRUE
+   qs2_t1_l1    10.5    0.27   0.12      TRUE                 TRUE
+   qs2_t4_l1    10.5    0.21   0.54      TRUE                 TRUE
+       qd_t1     9.0    0.22   0.19      TRUE                 TRUE
+       qd_t4     9.0    0.18   0.76      TRUE                 TRUE
+         rws     8.3    0.31   0.07      TRUE                 TRUE
+    rws_fast    10.1    0.27   0.48      TRUE                 TRUE
+ rws_compact     8.3    0.33   0.06      TRUE                 TRUE
+    rws_none    15.4    0.25   0.49      TRUE                 TRUE
+Warning message:
+Some expressions had a GC in every iteration; so filtering is disabled. 
 WRITE FAIL c_listcol np_zstd: Cannot write a list as a Parquet BYTE_ARRAY element when writing a list column of RAW vectors.
 duckdb keeps downloaded extensions and secrets in a temporary directory:
-ℹ C:\Users\RUNNER~1\AppData\Local\Temp\RtmpS062Wj/duckdb
+ℹ C:\Users\RUNNER~1\AppData\Local\Temp\Rtmp298ir6/duckdb
 This is removed when the R session ends.
 • Extensions are re-downloaded each session.
 • Secrets are lost.
@@ -24,7 +26,7 @@ This is removed when the R session ends.
 ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
 ℹ See ?duckdb_storage for details and alternatives.
 duckdb keeps downloaded extensions and secrets in a temporary directory:
-ℹ C:\Users\RUNNER~1\AppData\Local\Temp\RtmpS062Wj/duckdb
+ℹ C:\Users\RUNNER~1\AppData\Local\Temp\Rtmp298ir6/duckdb
 This is removed when the R session ends.
 • Extensions are re-downloaded each session.
 • Secrets are lost.
@@ -32,48 +34,48 @@ This is removed when the R session ends.
 ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
 ℹ See ?duckdb_storage for details and alternatives.
       method size_mb write_s read_s identical equal_ignoring_attrs
-    rds_gzip    11.3    1.53   0.44      TRUE                 TRUE
-    rds_none    33.1    0.40   0.53      TRUE                 TRUE
-      qs2_t1    10.4    0.29   0.13      TRUE                 TRUE
-      qs2_t4    10.4    0.22   0.21      TRUE                 TRUE
-   qs2_t1_l1    10.5    0.26   0.12      TRUE                 TRUE
-   qs2_t4_l1    10.5    0.21   0.14      TRUE                 TRUE
-       qd_t1     9.2    0.21   0.22      TRUE                 TRUE
-       qd_t4     9.2    0.20   0.18      TRUE                 TRUE
-         rws     8.3    0.45   0.12      TRUE                 TRUE
-    rws_fast    10.1    0.36   0.09      TRUE                 TRUE
- rws_compact     8.3    0.34   0.09      TRUE                 TRUE
-    rws_none    15.4    0.24   0.05      TRUE                 TRUE
-  arrow_zstd     9.4    0.28   1.71     FALSE                 TRUE
-   duck_zstd     9.0    3.20   0.57     FALSE                 TRUE
+    rds_gzip    11.3    1.54   0.46      TRUE                 TRUE
+    rds_none    33.1    0.40   0.50      TRUE                 TRUE
+      qs2_t1    10.4    0.31   0.54      TRUE                 TRUE
+      qs2_t4    10.4    0.22   0.10      TRUE                 TRUE
+   qs2_t1_l1    10.5    0.26   0.55      TRUE                 TRUE
+   qs2_t4_l1    10.5    0.21   0.11      TRUE                 TRUE
+       qd_t1     9.2    0.21   0.58      TRUE                 TRUE
+       qd_t4     9.2    0.18   0.24      TRUE                 TRUE
+         rws     8.3    0.32   0.27      TRUE                 TRUE
+    rws_fast    10.1    0.28   0.57      TRUE                 TRUE
+ rws_compact     8.3    0.34   0.06      TRUE                 TRUE
+    rws_none    15.4    0.23   0.51      TRUE                 TRUE
+  arrow_zstd     9.4    0.28   2.58     FALSE                 TRUE
+   duck_zstd     9.0    3.23   0.54     FALSE                 TRUE
 Warning message:
 Some expressions had a GC in every iteration; so filtering is disabled. 
           used  (Mb) gc trigger  (Mb) max used  (Mb)
-Ncells 2082531 111.3    6774838 361.9  8468547 452.3
-Vcells 3530499  27.0   24001176 183.2 30001470 228.9
+Ncells 2982712 159.3    9564688 510.9  9564688 510.9
+Vcells 5030855  38.4   19948040 152.2 24935049 190.3
         method size_mb write_s read_s identical equal_ignoring_attrs
-      rds_gzip   183.1    6.56   0.87      TRUE                 TRUE
-      rds_none   190.7    0.20   0.19      TRUE                 TRUE
-        qs2_t1   168.1    0.28   0.14      TRUE                 TRUE
-        qs2_t4   168.1    0.13   0.15      TRUE                 TRUE
-     qs2_t1_l1   168.2    0.27   0.14      TRUE                 TRUE
-     qs2_t4_l1   168.2    0.12   0.14      TRUE                 TRUE
-         qd_t1   168.1    0.34   0.13      TRUE                 TRUE
-         qd_t4   168.1    0.15   0.07      TRUE                 TRUE
-           rws   168.3    3.54   0.13      TRUE                 TRUE
-      rws_fast   168.3    1.41   0.13      TRUE                 TRUE
-   rws_compact   168.3    1.46   0.12      TRUE                 TRUE
-      rws_none   190.7    2.91   0.06      TRUE                 TRUE
-    np_zstd_df   191.5    2.24   0.23     FALSE                 TRUE
- arrow_zstd_df   222.4    2.02   1.47     FALSE                 TRUE
+      rds_gzip   183.1    6.58   0.88      TRUE                 TRUE
+      rds_none   190.7    0.21   0.19      TRUE                 TRUE
+        qs2_t1   168.1    0.26   0.14      TRUE                 TRUE
+        qs2_t4   168.1    0.16   0.15      TRUE                 TRUE
+     qs2_t1_l1   168.2    0.25   0.14      TRUE                 TRUE
+     qs2_t4_l1   168.2    0.12   0.15      TRUE                 TRUE
+         qd_t1   168.1    0.34   0.12      TRUE                 TRUE
+         qd_t4   168.1    0.15   0.06      TRUE                 TRUE
+           rws   168.3    1.43   0.13      TRUE                 TRUE
+      rws_fast   168.3    1.30   0.13      TRUE                 TRUE
+   rws_compact   168.3    1.51   0.13      TRUE                 TRUE
+      rws_none   190.7    3.14   0.06      TRUE                 TRUE
+    np_zstd_df   191.5    2.21   0.19     FALSE                 TRUE
+ arrow_zstd_df   222.4    2.02   1.54     FALSE                 TRUE
           used (Mb) gc trigger   (Mb)  max used   (Mb)
-Ncells 1237644 66.1    3468718  185.3   8468547  452.3
-Vcells 2101362 16.1  153317916 1169.8 191643769 1462.2
+Ncells 1237812 66.2    3917697  209.3   9564688  510.9
+Vcells 2101706 16.1  153318237 1169.8 191647680 1462.2
 Warning message:
 Some expressions had a GC in every iteration; so filtering is disabled. 
 function (x, p) 
 qs2::qd_save(x, p, nthreads = 1)
-<bytecode: 0x0000026f36e9ec48>
+<bytecode: 0x0000024e7c9893b8>
 Objects of type language are not supported in qdata format; further warnings for this type are suppressed for the session
 Objects of type closure are not supported in qdata format; further warnings for this type are suppressed for the session
 Objects of type environment are not supported in qdata format; further warnings for this type are suppressed for the session
@@ -82,24 +84,24 @@ WRITE FAIL e_model arrow_zstd: Object must be coercible to an Arrow Table using 
 Caused by error in `as_arrow_table()`:
 ! No method for `as_arrow_table()` for object of class list
    method size_mb write_s read_s identical equal_ignoring_attrs
- rds_gzip    94.7    4.94   1.03      TRUE                 TRUE
- rds_none   114.4    0.57   0.59      TRUE                 TRUE
-   qs2_t1    86.7    0.38   0.33      TRUE                 TRUE
-   qs2_t4    86.7    0.27   0.26      TRUE                 TRUE
-    qd_t1    33.8    0.14   0.05     FALSE                FALSE
-      rws    40.5    0.46   0.11      TRUE                 TRUE
+ rds_gzip    94.7    4.92   1.04      TRUE                 TRUE
+ rds_none   114.4    0.57   0.60      TRUE                 TRUE
+   qs2_t1    86.7    0.39   0.32      TRUE                 TRUE
+   qs2_t4    86.7    0.23   0.28      TRUE                 TRUE
+    qd_t1    33.8    0.15   0.05     FALSE                FALSE
+      rws    40.5    0.49   0.10      TRUE                 TRUE
 qd_t1: classes = fit=lm, fn=NULL, e=NULL; fit$terms env: environment
 zap ERR: there is no package called 'zap'
 zap READ ERR: there is no package called 'zap'
 qs2_t1: classes = fit=lm, fn=function, e=environment; fit$terms env: environment
    method size_mb write_s read_s identical equal_ignoring_attrs
- rds_none   267.0    0.29   0.25      TRUE                 TRUE
-   qs2_t1   210.4    0.42   0.15      TRUE                 TRUE
-   qs2_t4   210.4    0.23   0.11      TRUE                 TRUE
-    qd_t1   209.7    0.39   0.13      TRUE                 TRUE
-      rws    21.0    0.13   0.02      TRUE                 TRUE
- rws_fast    21.0    0.14   0.02      TRUE                 TRUE
- rws_none    26.7    0.15   0.01      TRUE                 TRUE
+ rds_none   267.0    0.30   0.21      TRUE                 TRUE
+   qs2_t1   210.4    0.43   0.16      TRUE                 TRUE
+   qs2_t4   210.4    0.20   0.07      TRUE                 TRUE
+    qd_t1   209.7    0.40   0.13      TRUE                 TRUE
+      rws    21.0    0.12   0.02      TRUE                 TRUE
+ rws_fast    21.0    0.12   0.02      TRUE                 TRUE
+ rws_none    26.7    0.17   0.01      TRUE                 TRUE
            used  (Mb) gc trigger  (Mb)  max used   (Mb)
-Ncells  1744153  93.2    3468718 185.3   8468547  452.3
-Vcells 28821829 219.9  122654333 935.8 191643769 1462.2
+Ncells  1744324  93.2    3917697 209.3   9564688  510.9
+Vcells 28822178 219.9  123003673 938.5 191647680 1462.2

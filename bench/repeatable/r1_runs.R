@@ -21,10 +21,10 @@ if (requireNamespace("duckdb", quietly = TRUE)) {
   add("duckdb: row order of GROUP BY, 100,000 groups", 8e6, "no ORDER BY", \(i) q("SELECT k, count(*) AS n FROM t GROUP BY k")$k, "duckdb", notes = note)
   add("duckdb: row order of GROUP BY, 100,000 groups", 8e6, "ORDER BY k", \(i) q("SELECT k, count(*) AS n FROM t GROUP BY k ORDER BY k")$k, "duckdb", notes = note)
   agg <- \(e) \(i) q(sprintf("SELECT g, %s AS s FROM t GROUP BY g ORDER BY g", e))$s
-  for (e in c("sum(x)", "avg(x)", "round(sum(x), 6)", "fsum(x)", "favg(x)", "sum(x::DECIMAL(18,6))", "count(*)"))
+  for (e in c("sum(x)", "avg(x)", "round(sum(x), 6)", "fsum(x)", "favg(x)", "sum(x::DECIMAL(18,6))", "stddev(x)", "count(*)"))
     add("duckdb: aggregates of decimal numbers, with ORDER BY", 8e6, e, agg(e), "duckdb", notes = note)
   invisible(DBI::dbExecute(con, "SET threads = 1"))
-  add("duckdb: aggregates of decimal numbers, with ORDER BY", 8e6, "sum(x), 1 thread", agg("sum(x)"), "duckdb", notes = "1 thread")
+  for (e in c("sum(x)", "stddev(x)")) add("duckdb: aggregates of decimal numbers, with ORDER BY", 8e6, paste0(e, ", 1 thread"), agg(e), "duckdb", notes = "1 thread")
   DBI::dbDisconnect(con, shutdown = TRUE)
 }
 

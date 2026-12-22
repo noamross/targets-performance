@@ -27,7 +27,7 @@ for (cas in c(FALSE, TRUE)) for (tracked in c(FALSE, TRUE)) in_dir(sprintf("chai
     if (tracked && file.exists(sprintf("meta%d", k))) file.copy(sprintf("meta%d", k), meta, overwrite = TRUE)
     chain(k, cas); r <- make(); if (tracked) file.copy(meta, sprintf("meta%d", k), overwrite = TRUE)
   }
-  save("switch back to an earlier version", paste(if (cas) "CAS" else "default store", if (tracked) "+ metadata in git" else ""), r, 4)
+  save("switch back to an earlier version", paste0(if (cas) "CAS" else "default store", if (tracked) " + metadata in git"), r, 4)
 })
 
 # 2. A second checkout of the same code (git worktree)
@@ -66,5 +66,14 @@ layouts <- c("3 steps take the whole table" = "tar_target(m1, sum(big$x)), tar_t
   "a small step picks the column first" = "tar_target(xs, big$x), tar_target(m1, sum(xs)), tar_target(m2, mean(xs)), tar_target(m3, max(xs))")
 for (m in names(layouts)) in_dir(paste0("spread-", match(m, names(layouts))), {
   spread(1, layouts[[m]]); make(); spread(2, layouts[[m]]); r <- make(); save("a column that no step uses changes", m, r, r$ran + r$kept)
+})
+# 5. A comment is added to the file with the functions that three targets use
+defined <- c("each function on its own" = "add <- function(x) x + 1", "functions in a list" = "tools <- list(add = function(x) x + 1)",
+  "functions in an R6 class" = "Tools <- R6::R6Class('Tools', public = list(add = function(x) x + 1))")
+used <- c("add(%d)", "tools$add(%d)", "Tools$new()$add(%d)")
+for (i in seq_along(defined)) in_dir(paste0("comment-", i), {
+  dir.create("R"); writeLines(defined[[i]], "R/tools.R")
+  writeLines(c("library(targets); tar_source()", sprintf("list(%s)", paste(sprintf("tar_target(t%d, %s)", 1:3, sprintf(used[i], 1:3)), collapse = ", "))), "_targets.R")
+  make(); cat("# a comment\n", file = "R/tools.R", append = TRUE); r <- make(); save("a comment is added to the file of the functions", names(defined)[i], r, 3)
 })
 setwd(home); unlink(base, recursive = TRUE)
