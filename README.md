@@ -2,6 +2,8 @@
 
 An agent skill for diagnosing and speeding up R [{targets}](https://docs.ropensci.org/targets/) pipelines, built from web research and local benchmarks.
 
+The benchmarks behind it run on Linux, macOS and Windows and are published at <https://noamross.github.io/targets-performance/>, with guides that are useful without the skill: faster replacements for common functions, fitting models, files, shared data, and results that repeat.
+
 It profiles a pipeline's store, build graph and machine with shipped read-only scripts, predicts what each change will buy, and proposes strategies ranked by gain, exactness and risk: fast replacement functions, vectorization and string tricks, operation order, storage formats and partial reads, memory settings, branching and batching, crew parallelism without thread oversubscription, shared memory with mori, remote parquet with duckdb, downloads, BLAS and worker start-up. Every recommendation carries a measured speedup and its output-identity risk, and the user picks what to implement.
 
 - `skills/targets-performance/SKILL.md`: the method, guardrails, and a symptom → strategy → reference table.
@@ -36,7 +38,9 @@ Rscript path/to/skills/targets-performance/scripts/tar_profile.R _targets 20 scr
 | `bench/suite.csv`, `bench/run_suite.R` | which scripts run where (CI flag, needs, minimum cores and RAM) and the capped cross-platform runner |
 | `.github/workflows/benchmarks.yml` | reruns the suite on Linux, macOS and Windows runners (x64/arm64, several BLAS libraries, R release and devel) when versions change; results on the `bench-results` branch |
 | `bench/report/` | Quarto sources of the references (`*.qmd`, `_helpers.R`) |
+| `bench/site/` | Quarto sources of the results site: guides and one page per topic |
 | `bench/docker/` | optional Linux container runs with CPU/memory limits |
+| `bench/tests/`, `bench/blind_test/` | tests of the runner, the site and the shipped scripts; a pipeline with planted problems for trying the skill |
 | `data/sources/` | sourced facts and published values (URL, date, quote) |
 | `context/` | snapshots of the instructions, skills and example code that shaped the skill |
 | `docs/` | decisions and architecture |
