@@ -1,5 +1,6 @@
 # Readers for the bench-results branch checkout (BENCH_RESULTS), shared by the site pages.
 library(ggplot2)
+source(file.path("..", "platform_results.R"))
 
 br <- Sys.getenv("BENCH_RESULTS")
 if (!nzchar(br) || !file.exists(file.path(br, "index.csv"))) {
@@ -30,46 +31,19 @@ read_runlog <- function(dir, label) {
 status_name <- function(status, killed) {
   killed[is.na(killed)] <- ""
   ifelse(status == 0, "ok",
-    ifelse(status < 0, "skipped",
+    ifelse(status == -1, "skipped",
       ifelse(killed == "memory", "killed: memory",
         ifelse(killed == "timeout", "killed: timeout", "failed"))))
 }
 
-# Results rows with a timing column, from every label's latest/ results CSVs,
-# at the largest n each platform ran per task. `ratio` is the time relative to
-# the fastest method for that task on that platform.
-read_results <- function() {
-  rows <- list()
-  for (label in labels) {
-    files <- list.files(file.path(br, "latest", label), pattern = "\\.csv$", recursive = TRUE, full.names = TRUE)
-    for (f in grep("/results/", files, value = TRUE)) {
-      d <- tryCatch(utils::read.csv(f, stringsAsFactors = FALSE), error = function(e) NULL)
-      tcol <- intersect(c("median_s", "wall_s"), names(d))[1]
-      if (is.null(d) || is.na(tcol) || !all(c("topic", "task", "n", "method") %in% names(d))) next
-      rows[[length(rows) + 1]] <- data.frame(
-        label = label, task = d$task, n = d$n, method = d$method,
-        seconds = d[[tcol]], measure = tcol, file = sub(".*/latest/[^/]+/", "", f),
-        same = if ("identical_to_ref" %in% names(d)) as.logical(d$identical_to_ref) else NA
-      )
-    }
-  }
-  d <- do.call(rbind, rows)
-  d <- d[is.finite(d$seconds) & d$seconds > 0, ]
-  d$method[is.na(d$method) | !nzchar(d$method)] <- "(unnamed)"
-  d$n[is.na(d$n)] <- 0
-  # Mark methods whose output was recorded as not identical to the reference on any platform.
-  differs <- stats::ave(d$same %in% FALSE, d$file, d$task, d$method, FUN = any)
-  d$method <- paste0(d$method, ifelse(differs, DIFF_MARK, ""))
-  d <- d[d$n == stats::ave(d$n, d$label, d$task, d$file, FUN = max), ]
-  key <- paste(d$label, d$task, d$file)
-  d$ratio <- d$seconds / stats::ave(d$seconds, key, FUN = min)
-  d$dir <- sub("/.*", "", d$file)
+# Results of every platform (platform_results.R), with the operating system for the colours
+read_results <- function(stopped = FALSE) {
+  d <- platform_results(file.path(br, "latest"), labels, stopped)
   d$os <- os_family(d$label)
   d
 }
 
-DIFF_MARK <- " †"
-diff_note <- "† This method's output was not identical to the reference method's on at least one platform (for example different attributes, ordering, type or rounding), so it is not a drop-in replacement; the skill's reference pages say what differs."
+diff_note <- "† This method's output was not identical to the reference method's on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark."
 
 os_family <- function(label) {
   factor(ifelse(grepl("^macos", label), "macOS", ifelse(grepl("^windows", label), "Windows", "Linux")),
@@ -91,10 +65,11 @@ scripts_link <- function(file) sprintf("[`bench/%s/`](%s/tree/main/bench/%s)", s
 results_link <- function(file, label) sprintf("[`%s`](%s/blob/bench-results/latest/%s/%s)", file, repo_url, label, file)
 ref_link <- function(ref) {
   if (is.na(ref) || !nzchar(ref)) return("")
+  if (startsWith(ref, "guide-")) return(sprintf("[%s](%s.qmd)", local({ g <- utils::read.csv("guides.csv", stringsAsFactors = FALSE); g$title[g$file == ref] }), ref))
   sprintf("[%s](%s/blob/main/skills/targets-performance/references/%s.md)", ref, repo_url, ref)
 }
 
-fmt_x <- function(r) ifelse(r < 9.95, sprintf("%.1fx", r), paste0(format(round(r), big.mark = ",", trim = TRUE), "x"))
+fmt_x <- function(r) ifelse(is.na(r), "not measured", ifelse(r < 9.95, sprintf("%.1fx", r), paste0(format(round(r), big.mark = ",", trim = TRUE), "x")))
 fmt_n <- function(n) ifelse(n == 0, "", format(n, big.mark = ",", scientific = FALSE, trim = TRUE))
 fmt_s <- function(s) ifelse(s < 1, sprintf("%.0f ms", s * 1e3), sprintf("%.1f s", s))
 
@@ -143,12 +118,13 @@ n_label <- function(d) {
   ifelse(hi == 0, "", ifelse(lo == hi, paste0("  (n = ", fmt_n(hi), ")"),
                              paste0("  (n = ", fmt_n(lo), " to ", fmt_n(hi), ", by platform)")))
 }
+PANEL_WIDTH <- 38 # characters per line of a panel title; longer lines run into the next panel
 wrap <- function(x, width) vapply(x, \(s) paste(strwrap(s, width), collapse = "\n"), "")
 theme_site <- function() {
   theme_minimal(base_size = 10) +
     theme(panel.grid.minor = element_blank(), panel.grid.major.y = element_blank(),
           panel.grid.major.x = element_line(colour = "#e6e6e6", linewidth = 0.3),
-          strip.text = element_text(face = "bold", hjust = 0, size = 9.5),
+          strip.text = element_text(face = "bold", hjust = 0, size = 9.5), strip.clip = "off",
           axis.text.y = element_text(colour = "#191919", lineheight = 0.85), axis.title = element_text(colour = "#666666", size = 9),
           legend.position = "top", legend.justification = "left", plot.title.position = "plot")
 }
@@ -158,7 +134,7 @@ theme_site <- function() {
 plot_methods <- function(d) {
   st <- method_stats(d)
   d <- merge(d, stats::setNames(st[, c("task", "method", "ratio")], c("task", "method", "med")))
-  d$panel <- wrap(paste0(d$task, n_label(d)), 48)
+  d$panel <- wrap(paste0(d$task, n_label(d)), PANEL_WIDTH)
   d$row <- paste0(d$panel, "\r", wrap(d$method, 42), "   ", fmt_x(d$med))
   d$row <- stats::reorder(d$row, -d$med)
   med <- unique(d[, c("panel", "row", "med")])
@@ -178,12 +154,13 @@ plot_methods <- function(d) {
 plot_height <- function(d, ncol = 2) {
   per <- tapply(paste(d$method), d$task, \(m) sum(lengths(strsplit(wrap(unique(m), 42), "\n"))))
   rows <- ceiling(length(per) / ncol)
-  1.3 + rows * (0.75 + 0.19 * max(per))
+  title <- max(lengths(strsplit(wrap(unique(paste0(d$task, n_label(d))), PANEL_WIDTH), "\n")))
+  1.3 + rows * (0.45 + 0.16 * title + 0.19 * max(per))
 }
 
 # One method per platform: seconds per platform, one panel per task.
 plot_platforms <- function(d) {
-  d$panel <- wrap(paste0(d$task, n_label(d)), 48)
+  d$panel <- wrap(paste0(d$task, n_label(d)), PANEL_WIDTH)
   d$label <- ifelse(d$method == "(unnamed)", d$label, paste0(d$label, " (", d$method, ")"))
   d$label <- factor(d$label, levels = rev(sort(unique(d$label))))
   ggplot(d, aes(seconds, label)) +

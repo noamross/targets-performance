@@ -29,7 +29,7 @@ With workers, wall time approached the slowest dependency chain, which ended in 
 | Lowercase once, then case-sensitive fixed search | 1.1 s per term → 0.5 s once + 0.14 s per term (about 100 s → 25 s) | ASCII only: a ligature changed a count from 14,541 to 14,576 in a naive version |
 | Expensive function on distinct values: `f(u)[match(x, u)]` | 16.4 s → 7.2 s | yes (pure function) |
 | `stri_replace_all_charclass()` instead of a regex character class | 2.6 s → 1.15 s per 60k texts | yes |
-| Crew workers sized by an `NPROC` environment variable; worker deployment, transient memory | one slow plot stopped dominating wall time | yes |
+| Crew workers sized by an `NPROC` environment variable; worker deployment, transient memory | everything else ran beside the one slow plot, which alone set the wall time | yes |
 | Shared memory (mori) for the big table across workers, with a custom format (`formats.R`) | fit in memory; no reload per worker | yes, after fixing two traps |
 | Dynamic branching over 16 stored chunks for the big counting jobs | parallel counting | yes |
 | Normalize text to ASCII once, early (fixed table, then transliterate only what remains) | full transliteration 117 s on 214k texts → 39 s for three columns | intended output change; also made the lowercase trick exact |
@@ -42,10 +42,10 @@ With workers, wall time approached the slowest dependency chain, which ended in 
 
 ## Traps hit
 
-- Returning `mori::share(x)` from a target with an `rds` format and `cue = tar_cue("always")`: the stored value was only a region name, new on every run, so every downstream target rebuilt on every `tar_make()`. Fixed with a custom format that writes real data and re-shares on read (`sharing-mori.md`).
+- Returning `mori::share(x)` from a target with an `rds` format and `cue = tar_cue("always")`: the stored value was only a region name, new on every run, so every downstream target rebuilt on every `tar_make()`. Fixed with a custom format that writes real data and re-shares on read (`shared-inputs.md`).
 - `dplyr::mutate()` on a shared table keeps the untouched shared columns; saving the result with a plain writer stored only region names and failed in a later session. Fixed by making a copying format the default (`format_qs_unshared`).
 - Transliteration side effects: `"µm"` became `"mm"` under a full Latin-ASCII transform; soft hyphens and zero-width spaces must become the empty string `""`, not a space `" "`.
-- Mapping branches over a big shared table gives every branch a full copy unless it is shared; chunk it into separate stored targets instead (`branching.md`).
+- Branches that each used one big table got a full copy each. Storing the chunks as separate targets fixed it (`branching.md`; `shared-inputs.md` has a simpler layout).
 
 ## Lessons that generalize
 

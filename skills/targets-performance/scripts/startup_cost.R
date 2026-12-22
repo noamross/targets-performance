@@ -1,15 +1,13 @@
 # Measure what each new R worker pays before running a target: R itself, the
 # project .Rprofile (renv activation, checks), and loading the pipeline's packages.
-# Usage (from the project root): Rscript startup_cost.R [script=_targets.R] [reps=3]
+# Usage (from the project root): Rscript startup_cost.R [script=] [reps=3]
+# script defaults to the project's setting (_targets.yaml, else _targets.R).
 # Starts fresh R processes; runs the project .Rprofile as any R session would.
 # Reads the pipeline definition with tar_manifest(); builds nothing.
 
-args <- commandArgs(trailingOnly = TRUE)
-kv <- function(key, default) {
-  hit <- grep(paste0("^", key, "="), args, value = TRUE)
-  if (length(hit)) sub("^[^=]+=", "", hit[[1]]) else default
-}
-script <- kv("script", "_targets.R")
+here <- dirname(gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1]), fixed = TRUE))
+source(file.path(here, "_common.R"))
+check_options("reps")
 reps <- as.integer(kv("reps", "3"))
 rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
 

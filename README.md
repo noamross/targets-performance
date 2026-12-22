@@ -2,11 +2,13 @@
 
 An agent skill for diagnosing and speeding up R [{targets}](https://docs.ropensci.org/targets/) pipelines, built from web research and local benchmarks.
 
-It profiles a pipeline's store, build graph and machine with shipped read-only scripts, predicts what each change will buy, and proposes strategies ranked by gain, exactness and risk: fast replacement functions, vectorization and string tricks, operation order, storage formats and partial reads, memory settings, branching and batching, crew parallelism without thread oversubscription, shared memory with mori, remote parquet with duckdb, downloads, BLAS and worker start-up. Every recommendation carries a measured speedup and its output-identity risk, and the user picks what to implement.
+The benchmarks behind it run on Linux, macOS and Windows and are published at <https://noamross.github.io/targets-performance/>, with guides that are useful without the skill: faster replacements for common functions, fitting models, files, shared data, and results that repeat.
+
+It profiles a pipeline's store, build graph and machine with shipped read-only scripts, predicts what each change will buy, and proposes strategies ranked by gain, exactness and risk: fast replacement functions, vectorization and string tricks, model fitting, operation order, storage formats, one big table that many targets read, memory settings, branching and batching, crew parallelism without thread oversubscription, quicker rebuilds after small edits, stores shared by several versions of the code, remote parquet with duckdb, downloads, BLAS and worker start-up. Every recommendation carries a measured speedup and its output-identity risk, and the user picks what to implement.
 
 - `skills/targets-performance/SKILL.md`: the method, guardrails, and a symptom → strategy → reference table.
 - `skills/targets-performance/references/`: one topic per page, loaded on demand. Numbers are generated from the benchmark results.
-- `skills/targets-performance/scripts/`: `check_versions.R`, `machine_profile.R`, `tar_profile.R`, `tar_dag.R`, `startup_cost.R`, `profile_pipeline.R` + `profile_summary.R`, `tar_snapshot.R`, `formats.R`.
+- `skills/targets-performance/scripts/`: `check_versions.R`, `machine_profile.R`, `tar_profile.R`, `tar_dag.R`, `tar_partial.R` (what each reader of a big target uses), `tar_blast.R` (what an edit reruns), `startup_cost.R`, `profile_pipeline.R` + `profile_summary.R`, `tar_snapshot.R`, `formats.R`.
 - `skills/targets-performance-update/`: a sub-skill that reruns the benchmarks and regenerates the references.
 
 ## Install
@@ -24,7 +26,7 @@ claude plugin install targets-performance@targets-performance
 In a {targets} project, ask the agent to speed up the pipeline (or invoke the `targets-performance` skill). The scripts can also run by hand from the project root:
 
 ```sh
-Rscript path/to/skills/targets-performance/scripts/tar_profile.R _targets 20 script=_targets.R
+Rscript path/to/skills/targets-performance/scripts/tar_profile.R   # store and script come from the project's settings
 ```
 
 ## Repository layout
@@ -36,9 +38,10 @@ Rscript path/to/skills/targets-performance/scripts/tar_profile.R _targets 20 scr
 | `bench/suite.csv`, `bench/run_suite.R` | which scripts run where (CI flag, needs, minimum cores and RAM) and the capped cross-platform runner |
 | `.github/workflows/benchmarks.yml` | reruns the suite on Linux, macOS and Windows runners (x64/arm64, several BLAS libraries, R release and devel) when versions change; results on the `bench-results` branch |
 | `bench/report/` | Quarto sources of the references (`*.qmd`, `_helpers.R`) |
+| `bench/site/` | Quarto sources of the results site: guides and one page per topic |
 | `bench/docker/` | optional Linux container runs with CPU/memory limits |
+| `bench/tests/`, `bench/blind_test/` | tests of the runner, the site, the code examples and the shipped scripts; a pipeline with planted problems for trying the skill |
 | `data/sources/` | sourced facts and published values (URL, date, quote) |
-| `context/` | snapshots of the instructions, skills and example code that shaped the skill |
 | `docs/` | decisions and architecture |
 
 ## Rerun benchmarks and regenerate

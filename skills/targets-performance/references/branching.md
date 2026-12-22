@@ -55,7 +55,7 @@ Source: benchmark results `targets_mech/c6c_bigmap.csv` (Darwin arm64, 12 cores,
 
 - **Default retrieval (A, B):** a pattern that maps over a stored non-dynamic target makes `"auto"` act as `"main"`: main loads the table once (it stays in memory, since `memory = "auto"` keeps it) and sends each branch only its slice. With 3 workers A took 5.6 s vs 7.1 s with worker retrieval. The cost moves to main, which must hold the whole table.
 - **`retrieval = "worker"` (A, B):** every branch reads the whole object, then slices it. Avoid A and B with explicit worker retrieval.
-- **C** reads the whole table in every branch under either setting: the branches do not map over it, so `"auto"` acts as `"worker"`.
+- **C** reads the whole table once per branch under either setting. By default the **main process** does it: the branches map over an ordinary target (the ids), so `"auto"` acts as `"main"` for all their inputs, and main sends the whole table to the worker each time. With 3 workers the peak was 3.5 GB, against 2.1 GB with `retrieval = "worker"`. The usual form of C maps over a few keys and filters the table inside each branch. With a text-heavy table that also costs time: `shared-inputs.md` has the numbers, the one-line fix and the better layout (each branch reads its part from one parquet file).
 - **D** was the fastest and lightest with 3 workers (3.9 s), because each branch builds and loads only its own chunk. Prefer it when the table is big relative to main's memory: a branch target per chunk (for example `pattern = map(ids)` producing each chunk), then map the work over those chunks.
 
 ## Organization and caching, with numbers that matter less
@@ -71,4 +71,5 @@ Source: benchmark results `targets_mech/c6c_bigmap.csv` (Darwin arm64, 12 cores,
 - `iteration = "list"` vs `"vector"`: vectors and data frames split by row with vctrs; non-vctrs objects need `"list"`.
 - `format = "file"` branches store one file bundle per branch.
 - Seeds: branches get their own seeds from their names; renaming branches changes random results.
-- With crew, a branch that captures a big global object ships it to the worker every time; pass data as targets instead.
+- With crew, {targets} sends every object that `_targets.R` creates at its top level along with every single task, also objects that no target uses. Keep data out of the top level of `_targets.R`; make them targets.
+- To try a pattern on a few branches first, use `pattern = head(map(x), n = 3)` (`iteration.md`).

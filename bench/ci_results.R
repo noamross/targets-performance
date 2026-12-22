@@ -58,10 +58,14 @@ topic_refs <- c(
   fastfns = "fast-functions",
   vectorize = "vectorization",
   storage = "storage-formats",
-  targets_mech = "memory, branching, parallelism, sharing-mori",
+  targets_mech = "memory, branching, parallelism, shared-inputs, iteration",
   startup = "parallelism",
   remote = "remote-data, query-order",
-  blas = "environment"
+  blas = "environment",
+  models = "models; site: guide-models",
+  textfiles = "storage-formats; site: guide-files",
+  repeatable = "query-order, parallelism; site: guide-repeatable",
+  tests = "scripts/ of the skill, bench/run_suite.R"
 )
 
 # Copy latest/ into out/

@@ -24,7 +24,7 @@ The CI runs (`benchmarks.md`, cross-platform section) time `blas/blas.R` under e
 | `.lm.fit()` 2e5 x 51 | 381 ms | 152 ms | 2.5x | 2e-14 |
 | `glm.fit()` logit 2e5 x 51 | 3.7 s | 1.7 s | 2.2x | 2e-14 |
 
-Source: benchmark results `blas/blas.csv`, `blas/blas_diffs.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03). Relative difference = largest absolute difference in the results (ignoring sign, which factorizations may flip) / largest absolute value.
+Source: benchmark results `blas/blas.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03); `blas/blas_diffs.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms). Relative difference = largest absolute difference in the results (ignoring sign, which factorizations may flip) / largest absolute value.
 
 - Matrix products and factorizations gain the most. `qr()` gains little because R's default `qr()` uses LINPACK (`dqrdc2`), which calls only level-1 (vector) BLAS; `qr(x, LAPACK = TRUE)` uses LAPACK instead (not measured here). `lm()` and `glm()` gain less than raw products because they do more than BLAS work.
 - **Results change in the last bits.** `identical()` regression checks fail after a switch; use `all.equal()` with a stated tolerance, and re-snapshot (`tar_snapshot.R`) after switching, not across the switch.
@@ -45,7 +45,7 @@ Many Linux R builds (e.g. the rocker images) already link OpenBLAS. Which varian
 | OpenBLAS OpenMP, `OMP_NUM_THREADS=6` | 30 ms | 93 ms | 219 ms | 88 ms | 1.2 s |
 | OpenBLAS OpenMP, unset (host CPUs) | 78 ms | 132 ms | 464 ms | 877 ms | 8.1 s |
 
-Source: benchmark results `blas/blas_linux.csv` (Linux aarch64, 12 cores, R 4.6.2; run 2026-11-03). ARM64 Linux container with a CPU quota below the host's CPU count (`benchmarks.md`).
+Source: benchmark results `blas/blas_linux.csv` (Linux aarch64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms). ARM64 Linux container with a CPU quota below the host's CPU count (`benchmarks.md`).
 
 - Any OpenBLAS beats reference BLAS by a wide margin, even single-threaded.
 
@@ -83,8 +83,8 @@ OpenMP support depends on the OS, the binary and the compiler it was built with 
 
 ## Versions
 
-- **targets.** Large pipelines got much faster up-to-date checks in targets 1.10 (413.16 s to 35.538 s on a published benchmark[^1]) and later; the first run after upgrading from \< 1.10 is slow once (timestamp conversion).
-- **duckdb ≥ 2.0** adds asynchronous I/O for remote parquet and DuckLake 1.1 support (`remote-data.md`). The in-memory cache for remote files is older (on by default since 1.3.0[^2]), so it is a reason to upgrade only from duckdb \< 1.3.0. For async I/O, a published S3 benchmark went from 8.23 s to 2.844 s[^3]. Upgrading changes a dependency: ask, and check the lock file.
+- **targets.** Large pipelines got much faster up-to-date checks in targets 1.10 (413.16 s to 35.538 s on a published benchmark[^1]) and later; the first run after upgrading from \< 1.10 is slow once (timestamp conversion). Since 1.12.1 the check looks only at files that the current pipeline uses, not at every target ever recorded[^2]: worth an upgrade for a store with many removed targets or old branches.
+- **duckdb ≥ 2.0.1, not 2.0.0.** 2.0.0 could miss rows with `NULL` when it filtered tables in database files written by duckdb 1.x[^3], and it slowed large `UPDATE ... FROM` and `MERGE` statements[^4]. 2.0.1 fixes both, and also aggregates that ran out of memory on large `GROUP BY` queries[^5]; it skips parquet pages by their index, which helps with files that have one (Spark writes it)[^6]. If a project ran 2.0.0 on older database files, tell the user to check filtered results. duckdb 2.0 adds asynchronous I/O for remote parquet and DuckLake 1.1 support (`remote-data.md`). The in-memory cache for remote files is older (on by default since 1.3.0[^7]), so it is a reason to upgrade only from duckdb \< 1.3.0. For async I/O, a published S3 benchmark went from 8.23 s to 2.844 s[^8]. Upgrading changes a dependency: ask, and check the lock file.
 - **R** itself: newer R versions change BLAS defaults and APIs (one GitHub-only package needed a patch to build on R 4.6). Upgrade deliberately, never in passing.
 - `check_versions.R` compares installed versions with those the skill's benchmarks used and flags major/minor differences.
 
@@ -103,20 +103,20 @@ Every worker runs the project `.Rprofile` and then loads the pipeline's packages
 | collapse   | 54 ms       |
 | qs2        | 49 ms       |
 
-Source: benchmark results `startup/pkg_load_time.csv` (R 4.6.2; run 2026-11-03). Bare `Rscript`: 144 ms. Elsewhere, tidyverse took 533 ms and ggplot2 315 ms[^4].
+Source: benchmark results `startup/pkg_load_time.csv` (R 4.6.2; run 2026-11-03). Bare `Rscript`: 144 ms. Elsewhere, tidyverse took 533 ms and ggplot2 315 ms[^9].
 
-renv projects pay more. In a small test project, R start-up averaged 800 ms with default renv, 480 ms with the synchronization check off and 330 ms without renv[^5].
+renv projects pay more. In a small test project, R start-up averaged 800 ms with default renv, 480 ms with the synchronization check off and 330 ms without renv[^10].
 
 ``` r
 # .Rprofile
 options(renv.config.synchronized.check = FALSE)   # before activate.R: skip the status check at start
 source("renv/activate.R")
-if (interactive() && !nzchar(Sys.getenv("TAR_ACTIVE"))) {
+if (interactive()) {
   # status checks, dev packages, messages: interactive sessions only
 }
 ```
 
-Workers and `tar_make()`'s background process are never interactive, so `interactive()` alone already excludes them; `TAR_ACTIVE` also covers an interactive `tar_make(callr_function = NULL)`. Keep the renv autoloader on (workers need the project library). Definitions can stay outside the guard; calls and attaches go inside. `startup_cost.R` measures all of this for a project.
+Workers and `tar_make()`'s background process are never interactive, so this guard excludes them. Keep the renv autoloader on (workers need the project library). Definitions can stay outside the guard; calls and attaches go inside. `startup_cost.R` measures all of this for a project.
 
 ## Traps
 
@@ -127,10 +127,20 @@ Workers and `tar_make()`'s background process are never interactive, so `interac
 
 [^1]: Source: <https://raw.githubusercontent.com/ropensci/targets/main/NEWS.md> (retrieved 2026-11-02; after).
 
-[^2]: Source: <https://duckdb.org/2025/05/21/announcing-duckdb-130.html> (retrieved 2026-11-03; New Features \> External File Cache: "With this release, we added a cache for data from external files." ... "The cache is enabled by default").
+[^2]: Source: <https://github.com/ropensci/targets/blob/main/NEWS.md> (retrieved 2026-12-20; Query file information only for targets whose data are in `_targets/objects/` and which the current pipeline uses ... Previously, `tar_make()`, `tar_outdated()` and friends queried every local target ever recorded in the metadata, including removed targets, superseded branches (#1597)).
 
-[^3]: Source: <https://duckdb.org/2026/07/31/asynchronous-io.html> (retrieved 2026-11-02; mean runtime v2.0.0-dev).
+[^3]: Source: <https://duckdb.org/2026/11/20/announcing-duckdb-201> (retrieved 2026-12-20; DuckDB 2.0.0 could miss rows with NULL values when filtering tables in database files written by DuckDB 1.x (#28355).).
 
-[^4]: Source: local plain Rscript (user lib) (retrieved 2026-11-03; library(tidyverse)).
+[^4]: Source: <https://duckdb.org/2026/11/20/announcing-duckdb-201> (retrieved 2026-12-20; Enforcing this behavior serialized large updates, causing a significant performance regression.).
 
-[^5]: Source: benchmark `startup/renv_startup.sh` in the skill's source repository (`benchmarks.md`) (retrieved 2026-11-03; mean of 10 Rscript -e 1 in 17-pkg renv project).
+[^5]: Source: <https://duckdb.org/2026/11/20/announcing-duckdb-201> (retrieved 2026-12-20; \#28646 - Fix aggregates such as quantile_cont and arg_max running out of memory on large GROUP BY queries; \#27596 - Fix window operators hanging when they hit the memory limit).
+
+[^6]: Source: <https://duckdb.org/2026/11/20/announcing-duckdb-201> (retrieved 2026-12-20; \#27326 - Use the Parquet page index to skip pages, e.g., in files written by Spark).
+
+[^7]: Source: <https://duckdb.org/2025/05/21/announcing-duckdb-130.html> (retrieved 2026-11-03; New Features \> External File Cache: "With this release, we added a cache for data from external files." ... "The cache is enabled by default").
+
+[^8]: Source: <https://duckdb.org/2026/07/31/asynchronous-io.html> (retrieved 2026-11-02; mean runtime v2.0.0-dev).
+
+[^9]: Source: local plain Rscript (user lib) (retrieved 2026-11-03; library(tidyverse)).
+
+[^10]: Source: benchmark `startup/renv_startup.sh` in the skill's source repository (`benchmarks.md`) (retrieved 2026-11-03; mean of 10 Rscript -e 1 in 17-pkg renv project).

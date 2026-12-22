@@ -1,40 +1,32 @@
 #!/usr/bin/env Rscript
-# Read-only profile of a {targets} store: slow, big, branchy and shared targets.
-# Usage: Rscript tar_profile.R [store=_targets] [n=20] [script=_targets.R] [measure=target1,target2]
-#   store and n may also be given by position: Rscript tar_profile.R _targets 20
-#   measure= times one real tar_read() of each named target to calibrate load estimates.
-# "downstream" = direct downstream targets in the targets-only network (same
-#   count as tar_dag.R); "loads" = reads of the object, counting each branch of
-#   a dynamic-branching reader once.
-# Writes nothing. MB = bytes / 1e6.
+# Read-only profile of a {targets} store: slow, big, branched and often-read targets, and time outside commands.
+# Usage (from the project root):
+#   Rscript tar_profile.R [store=] [script=] [n=20] [measure=target1,target2] [trust=FALSE]
+# store and script default to the project's settings (_targets.yaml, else _targets and _targets.R). The script is
+#   run to get the graph; script=none skips that, and with it the counts of readers.
+# store and n may also be given by position: Rscript tar_profile.R _targets 20
+# measure= times one real tar_read() of these targets. Default: every target of 5 MB or more on disk that is read
+#   3 times or more. measure=none reads nothing.
+# trust=TRUE also reads tar_format() targets and content-addressed stores. That runs code saved in the store: ask
+#   the user first.
+# "downstream" = direct downstream targets (same count as tar_dag.R). "loads" = reads of the object by them: one
+#   each, or one per branch for a pattern that does not map over the object. For a branch: reads of that branch.
+# Builds and writes nothing. MB = bytes / 1e6.
 
-args <- commandArgs(trailingOnly = TRUE)
-kv <- list(store = "_targets", n = "20", script = NA_character_, measure = NA_character_)
-pos <- c("store", "n")
-p <- 0
-for (a in args) {
-  if (grepl("=", a, fixed = TRUE)) {
-    k <- sub("=.*$", "", a); v <- sub("^[^=]*=", "", a)
-    kv[[k]] <- v
-  } else {
-    p <- p + 1
-    kv[[pos[p]]] <- a
-  }
-}
-store <- kv$store
-n <- as.integer(kv$n)
-script <- kv$script
-
-if (!requireNamespace("targets", quietly = TRUE)) stop("targets not installed")
+here <- dirname(gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1]), fixed = TRUE))
+source(file.path(here, "_common.R"))
+check_options("n", "measure", plain = TRUE)
+positional <- args[!grepl("=", args, fixed = TRUE)]
+if (length(positional)) store <- positional[[1]]
+n <- as.integer(kv("n", if (length(positional) > 1) positional[[2]] else "20"))
 if (!dir.exists(store)) stop("store not found: ", store)
+if (script != "none" && !file.exists(script)) {
+  if (!is.na(kv("script"))) stop("script not found: ", script)
+  script <- "none"
+}
 
-m <- targets::tar_meta(
-  store = store,
-  fields = c("name", "type", "format", "seconds", "bytes", "time", "parent", "warnings", "error", "repository", "children")
-)
-m <- as.data.frame(m)
-m <- m[m$type != "function", , drop = FALSE]
-if (!nrow(m)) stop("no target metadata in store")
+m <- read_meta("format", "seconds", "bytes", "time", "parent", "children")
+m <- m[m$type %in% c("stem", "pattern", "branch"), , drop = FALSE]
 
 fmt <- function(x, d = 1) formatC(x, format = "f", digits = d, big.mark = ",")
 mb <- function(b) fmt(b / 1e6, 1)
@@ -42,16 +34,28 @@ mb <- function(b) fmt(b / 1e6, 1)
 short_fmt <- function(f) ifelse(grepl("^format_custom", f), "custom", f)
 
 is_branch <- m$type == "branch"
+# old branch rows stay in the metadata until tar_prune(); a pattern lists its current ones
+current <- unlist(m$children[m$type == "pattern"], use.names = FALSE)
 # pattern rows already hold their branches; count them once
 tot_sec <- sum(m$seconds[!is_branch], na.rm = TRUE)
 tot_bytes <- sum(m$bytes[!is_branch], na.rm = TRUE)
-n_targets <- sum(m$type != "branch" & m$type != "pattern")
 tm <- m$time[!is.na(m$time)]
 
 cat("store:", normalizePath(store), "\n")
-cat("targets:", n_targets, " branches (current):", sum(m$name[is_branch] %in% unlist(m$children[m$type == "pattern"])), "\n")
-cat("total seconds (non-branch rows):", fmt(tot_sec), " total MB:", mb(tot_bytes), "\n")
-if (length(tm)) cat("last build:", format(min(tm)), "to", format(max(tm)), "\n")
+cat("targets:", sum(!is_branch), " branches (current):", sum(m$name[is_branch] %in% current), "\n")
+cat("seconds in commands:", fmt(tot_sec), " total MB:", mb(tot_bytes), "\n")
+if (length(tm)) cat("time stamps:", format(min(tm)), "to", format(max(tm)), "\n")
+
+outside <- outside_commands(m)
+if (is.null(outside)) {
+  cat("time outside commands: cannot be read from the time stamps, because ", no_outside, "\n", sep = "")
+} else {
+  by <- sort(tapply(outside$outside, outside$target, sum), decreasing = TRUE)
+  by <- utils::head(by[by >= 0.1], 5)
+  cat(sprintf("last build, %d targets and branches, one at a time: %s s in commands, %s s outside them (load inputs, save, overhead)\n",
+              nrow(outside), fmt(sum(outside$seconds)), fmt(sum(outside$outside))))
+  if (length(by)) cat("  most outside its command:", paste0(names(by), " ", fmt(by), " s", collapse = ", "), "\n")
+}
 cat("\n")
 
 show_top <- function(d, key, title) {
@@ -74,9 +78,8 @@ show_top(top_m, "seconds", sprintf("top %d by seconds (pct = share of total seco
 show_top(top_m, "bytes", sprintf("top %d by bytes (pct = share of total seconds):", n))
 
 # Branches: aggregate per pattern parent.
-if (any(is_branch)) {
-  current <- if ("children" %in% names(m)) unlist(m$children[m$type == "pattern"], use.names = FALSE) else m$name
-  b <- m[is_branch & m$name %in% current, , drop = FALSE]
+b <- m[is_branch & m$name %in% current, , drop = FALSE]
+if (nrow(b)) {
   agg <- do.call(rbind, lapply(split(b, b$parent), function(x) {
     data.frame(
       parent = x$parent[1], branches = nrow(x),
@@ -104,88 +107,79 @@ if (nrow(big)) {
   cat("\n")
 }
 
-# Shared big objects: needs pipeline script for downstream edges.
-if (!is.na(script)) {
-  if (!file.exists(script)) stop("script not found: ", script)
-  net <- utils::capture.output(
-    e <- targets::tar_network(
-      targets_only = TRUE, outdated = FALSE,
-      script = script, store = store
-    )$edges
-  )
-  down <- table(e$from)
-  bigm <- m[!is_branch & !is.na(m$bytes) & m$bytes > 1e8, , drop = FALSE]
-  bigm$downstream <- as.integer(ifelse(is.na(down[bigm$name]), 0L, down[bigm$name]))
-  shared <- bigm[bigm$downstream >= 3, , drop = FALSE]
-  cat("objects >100 MB with >=3 direct downstream targets (candidates: memory=\"persistent\", mori sharing, parquet partial reads):\n")
-  if (nrow(shared)) {
-    shared <- shared[order(-shared$bytes), , drop = FALSE]
-    print(data.frame(name = shared$name, format = short_fmt(shared$format), MB = mb(shared$bytes),
-                     downstream = shared$downstream), row.names = FALSE)
-  } else cat("  (none)\n")
-  cat("\n")
+# Stored values and how often they are read
+h <- m[(m$type == "stem" | m$name %in% current) & !is.na(m$bytes) & !m$format %in% c("file", "url"), , drop = FALSE]
+r <- if (script != "none") tryCatch(reads(m, read_graph()), error = function(e) {
+  cat("no counts of readers, because ", script, " could not be read: ", conditionMessage(e), "\n\n", sep = "")
+  NULL
+})
+if (!is.null(r)) {
+  owner <- ifelse(h$type == "branch", h$parent, h$name)
+  h$downstream <- unname(c(table(r$from))[owner])
+  h$loads <- unname(c(tapply(r$loads, r$from, sum))[owner])
+  h$downstream[is.na(h$downstream)] <- 0
+  h$loads[is.na(h$loads)] <- 0
 } else {
-  cat("(pass script=_targets.R for downstream-target and load counts)\n")
+  h$downstream <- NA_integer_
+  h$loads <- 1
+  if (script == "none") cat("(no graph: give script= for counts of readers; below, 1 load per target)\n\n")
 }
 
-# Hidden costs: tar_meta()$seconds covers the command only. Saving the value,
-# loading it for each reader and starting workers are not in it. Estimate save
-# and load time from stored bytes and measured format throughput.
-here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1])))
-tp_file <- file.path(here, "..", "format-throughput.csv")
-if (file.exists(tp_file)) {
-  tp <- utils::read.csv(tp_file)
-  tp <- tp[tp$object %in% c("a_numdf", "b_chartbl"), ]
-  # conservative: the slower of numeric and character-heavy tables
-  rate <- function(f, col) {
-    f <- ifelse(grepl("^format_custom", f), "qs", f)
-    r <- tapply(tp[[col]], tp$format, min)
-    unname(ifelse(f %in% names(r), r[f], NA))
-  }
-  h <- m[!is_branch & m$type != "pattern" & !is.na(m$bytes) & !m$format %in% c("file", "url", "aws_file"), , drop = FALSE]
-  cur <- unlist(m$children[m$type == "pattern"], use.names = FALSE)
-  h <- rbind(h, m[is_branch & m$name %in% cur & !is.na(m$bytes), , drop = FALSE])
-  mbytes <- h$bytes / 2^20
-  # a dynamic-branching reader loads the object once per branch
-  n_br <- setNames(lengths(m$children), m$name)
-  has_net <- exists("e")
-  count_to <- function(wt) {
-    r <- tapply(wt, e$from, sum)
-    as.integer(ifelse(is.na(r[h$name]), 0L, r[h$name]))
-  }
-  h$downstream <- if (has_net) count_to(rep(1L, nrow(e))) else NA_integer_
-  h$loads <- if (has_net) count_to(ifelse(e$to %in% names(n_br) & n_br[e$to] > 0, n_br[e$to], 1)) else 1L
-  h$est_save <- mbytes / rate(h$format, "save_mb_per_s")
-  h$est_read <- mbytes / rate(h$format, "load_mb_per_s")
-  h$est_load <- h$est_read * h$loads
-  h$hidden <- h$est_save + h$est_load
-  cmd_total <- sum(m$seconds[!is_branch], na.rm = TRUE)
-  cat(sprintf("hidden I/O not in tar_meta seconds (estimate): save %.1f s + loads %.1f s vs command time %.1f s\n",
-              sum(h$est_save, na.rm = TRUE), sum(h$est_load, na.rm = TRUE), cmd_total))
-  cat("  loads = one read per downstream target, per branch for dynamic-branching readers",
-      "(memory = \"transient\" or worker retrieval); persistent memory in one process loads once.\n",
-      " under the default retrieval = \"auto\", a pattern that maps over a stored target loads it once in main, so loads overstate.\n")
-  if (!has_net) cat("  (no script=: assumes 1 load per target)\n")
-  top_h <- h[order(-h$hidden), , drop = FALSE][seq_len(min(n, nrow(h))), ]
-  print(data.frame(name = top_h$name, format = short_fmt(top_h$format), MB = mb(top_h$bytes),
-                   downstream = top_h$downstream, loads = top_h$loads, est_save_s = fmt(top_h$est_save, 2),
-                   est_load_s = fmt(top_h$est_load, 2), command_s = fmt(top_h$seconds, 2)),
-        row.names = FALSE, right = FALSE)
-  slow_fmt <- top_h$format %in% "rds" & top_h$hidden > 1
-  if (any(slow_fmt)) {
-    sp <- range(tp$save_mb_per_s[tp$format == "qs"] / tp$save_mb_per_s[tp$format == "rds"])
-    cat(sprintf("  rds (gzip) targets above: format = \"qs\" saved %.0f-%.0fx faster in format-throughput.csv.\n", sp[1], sp[2]))
-  }
-  if (!is.na(kv$measure)) {
-    for (nm in strsplit(kv$measure, ",")[[1]]) {
-      gc()
-      t <- system.time(x <- targets::tar_read_raw(nm, store = store))[["elapsed"]]
-      est <- h$est_read[h$name == nm]
-      est_txt <- if (length(est) && !is.na(est)) sprintf("%.2f s", est) else "n/a"
-      cat(sprintf("  measured load %s: %.2f s (estimate %s per read; in memory %.0f MB)\n",
-                  nm, t, est_txt, as.numeric(utils::object.size(x)) / 2^20))
-      rm(x)
+# Read the targets that are read most. Bytes on disk say little about size in memory and time to load.
+measure <- kv("measure")
+to_read <- if (identical(measure, "none")) character(0) else
+  if (!is.na(measure)) strsplit(measure, ",")[[1]] else h$name[h$bytes >= 5e6 & h$loads >= 3]
+unknown <- setdiff(to_read, m$name)
+if (length(unknown)) stop("not in the store: ", paste(unknown, collapse = ", "))
+available <- free_memory()
+h$read_s <- NA_real_
+if (length(to_read)) {
+  cat("one real read of ", if (is.na(measure)) "each target of 5 MB or more that is read 3 times or more" else "the targets in measure=", ":\n", sep = "")
+  for (name in to_read) {
+    row <- m[m$name == name, ]
+    if (is.na(measure) && row$bytes * 10 > available) {
+      cat("  ", name, ": not read, may not fit in the available memory\n", sep = "")
+      next
     }
+    gc()
+    s <- system.time(x <- tryCatch(read_target(name), error = identity))[["elapsed"]]
+    if (inherits(x, "error")) {
+      cat("  ", name, ": not read. ", conditionMessage(x), "\n", sep = "")
+      next
+    }
+    k <- match(name, h$name)
+    h$read_s[k] <- s
+    cat(sprintf("  %s: %s MB on disk, %.0f MB in memory, %.2f s per read%s\n", name, mb(row$bytes), as.numeric(utils::object.size(x)) / 1e6, s,
+                if (is.na(k) || is.null(r)) "" else sprintf(", %.0f downstream targets, %.0f loads (%.0f s)", h$downstream[k], h$loads[k], h$loads[k] * s)))
+    rm(x)
   }
-  cat("  worker startup is also hidden: run scripts/startup_cost.R.\n\n")
+  cat("  Many loads of a big object: tar_partial.R shows which columns and rows each reader uses.\n\n")
 }
+
+# tar_meta()$seconds covers the command only. Estimate time to save and load per target from its bytes and the
+# measured throughput of its format, or from the read above.
+tp <- utils::read.csv(file.path(here, "..", "format-throughput.csv"))
+tp <- tp[tp$object %in% c("a_numdf", "b_chartbl"), ]
+# conservative: the slower of numeric and character-heavy tables
+rate <- function(f, col) {
+  f <- ifelse(grepl("^format_custom", f), "qs", f)
+  r <- tapply(tp[[col]], tp$format, min)
+  unname(ifelse(f %in% names(r), r[f], NA))
+}
+mbytes <- h$bytes / 2^20
+h$est_save <- mbytes / rate(h$format, "save_mb_per_s")
+h$est_load <- h$loads * ifelse(is.na(h$read_s), mbytes / rate(h$format, "load_mb_per_s"), h$read_s)
+h$hidden <- h$est_save + h$est_load
+cat(sprintf("estimate per target: save %.1f s + loads %.1f s, against %.1f s in commands\n",
+            sum(h$est_save, na.rm = TRUE), sum(h$est_load, na.rm = TRUE), tot_sec))
+cat("  Estimates from bytes run low for tables with much text. A target with persistent memory loads once per process.\n")
+top_h <- utils::head(h[order(-h$hidden), , drop = FALSE], n)
+print(data.frame(name = top_h$name, format = short_fmt(top_h$format), MB = mb(top_h$bytes),
+                 downstream = top_h$downstream, loads = round(top_h$loads, 1), est_save_s = fmt(top_h$est_save, 2),
+                 est_load_s = fmt(top_h$est_load, 2), command_s = fmt(top_h$seconds, 2)),
+      row.names = FALSE, right = FALSE)
+if (any(top_h$format %in% "rds" & top_h$hidden > 1)) {
+  sp <- range(tp$save_mb_per_s[tp$format == "qs"] / tp$save_mb_per_s[tp$format == "rds"])
+  cat(sprintf("  rds (gzip) targets above: format = \"qs\" saved %.0f-%.0fx faster in format-throughput.csv.\n", sp[1], sp[2]))
+}
+cat("  Worker start-up is not in these numbers either: run startup_cost.R.\n")

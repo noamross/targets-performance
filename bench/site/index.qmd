@@ -1,17 +1,28 @@
 ---
-title: "Benchmark results"
+title: "R performance benchmarks"
 ---
 
 ```{r}
 source("_data.R")
 res <- read_results()
+guides <- utils::read.csv("guides.csv", stringsAsFactors = FALSE)
 n_files <- tapply(res$file, res$dir, \(f) length(unique(f)))
 n_tasks <- tapply(paste(res$file, res$task), res$dir, \(t) length(unique(t)))
 ```
 
-These pages show how fast alternative ways of doing the same job in R are, measured on `r length(labels)` platforms (Linux, macOS and Windows; x64 and arm64; several BLAS libraries; R release and devel). They are the evidence behind the [targets-performance](https://github.com/noamross/targets-performance) skill for speeding up {targets} pipelines. The suite reruns weekly when a package version changes. `r src`
+Which way of doing a common job in R is fastest, and does it give the same result? These pages answer that with measurements on `r length(labels)` platforms: Linux, macOS and Windows, x64 and arm64 processors, several linear algebra (BLAS) libraries, and the release and development versions of R. The tests run again each week when R or a package has a new version. `r src`
 
-## What is compared
+## Guides
+
+What to use when, with the numbers behind it and code to copy. They are written for anyone who uses R; two are about pipelines built with [{targets}](https://books.ropensci.org/targets/).
+
+```{r}
+knitr::kable(data.frame(Page = sprintf("[%s](%s.qmd)", guides$title, guides$file), `What it covers` = guides$about, check.names = FALSE), format = "pipe")
+```
+
+## Benchmarks
+
+All results by topic, with charts for every task.
 
 ```{r}
 #| output: asis
@@ -24,11 +35,11 @@ print(knitr::kable(data.frame(
   check.names = FALSE), row.names = FALSE))
 ```
 
-A *task* is one job on one data shape (for example a grouped mean over a million rows). A *method* is one way to do it (for example `dplyr`, `data.table` or `collapse`). Where a task has a reference method, the benchmark records whether each other method returned an identical result. Methods marked † did not on at least one platform; the pipeline benchmarks have no such check.
+A *task* is one job on one data shape (for example a grouped mean over a million rows). A *method* is one way to do it (for example `dplyr`, `data.table` or `collapse`). Where a task has a reference method, the benchmark records whether each other method returned an identical result. Methods marked † did not on at least one platform. The pipeline benchmarks do not record this.
 
 ## How to read the results
 
-Runners are shared virtual machines of different speeds, so the pages compare **ratios**, not seconds: each method's time divided by the fastest method's time for the same task on the same platform. 1x is the fastest; 10x took ten times as long. A method that is fastest on every platform is a safe choice; a method whose rank changes between platforms is not.
+The tests run on shared virtual machines (GitHub Actions) of different speeds, so the benchmark pages compare **ratios**, not seconds: each method's time divided by the fastest method's time for the same task on the same platform. 1x is the fastest; 10x took ten times as long. A method that is fastest on every platform is a safe choice; a method whose rank changes between platforms is not.
 
 ## Largest gaps between methods
 
@@ -55,6 +66,8 @@ print(knitr::kable(data.frame(
 if (any(grepl(DIFF_MARK, c(gap$Fastest, gap$Slowest), fixed = TRUE))) cat(diff_note, "\n\n")
 ```
 
-The benchmark scripts are in [`bench/`](https://github.com/noamross/targets-performance/tree/main/bench) of the repository, the stored results on its [`bench-results` branch](https://github.com/noamross/targets-performance/tree/bench-results/latest), and the advice drawn from them in the skill's [reference pages](https://github.com/noamross/targets-performance/tree/main/skills/targets-performance/references).
+## Where this comes from
+
+The benchmark scripts are in [`bench/`](https://github.com/noamross/targets-performance/tree/main/bench) of the repository, the stored results on its [`bench-results` branch](https://github.com/noamross/targets-performance/tree/bench-results/latest). The same results are the evidence for [targets-performance](https://github.com/noamross/targets-performance), a set of instructions that lets coding agents such as Claude Code find and fix slow {targets} pipelines; its [reference pages](https://github.com/noamross/targets-performance/tree/main/skills/targets-performance/references) go into more detail.
 
 Whether every script ran on every platform, and what changed since the previous run, is on the [run status](status.qmd) page.

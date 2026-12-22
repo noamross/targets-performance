@@ -28,7 +28,7 @@ concurrency:
 env:
   # bench/rproj.toml [dependencies] without fst (fails to load on macOS) and
   # zap (needs a patched build on R >= 4.6); plus packages used by scripts.
-  # mizu and rws are installed from GitHub in their own steps (see docs/decisions.md).
+  # The packages in bench/extra_packages.csv are installed in a step of their own.
   BENCH_PACKAGES: |
     any::targets
     any::tarchetypes
@@ -81,14 +81,14 @@ jobs:
         with:
           packages: ${{ env.BENCH_PACKAGES }}
           install-quarto: false
-      - name: GitHub-only packages (mizu, rws)
-        # Experimental packages: a failed build must not stop the suite;
-        # their scripts and methods skip when the package is missing.
+      - name: Extra packages
+        # bench/extra_packages.csv: experimental, large or rarely used. A failed
+        # build must not stop the suite; methods of a missing package are skipped.
         continue-on-error: true
+        working-directory: bench
         env:
           GITHUB_PAT: ${{ github.token }}
-        run: |
-          Rscript -e 'for (p in c("shikokuchuo/mizu", "kevinushey/rws")) tryCatch(pak::pkg_install(p, ask = FALSE, upgrade = FALSE), error = function(e) cat(sprintf("::warning::%s not installed: %s\n", p, gsub("\n", " ", conditionMessage(e)))))'
+        run: Rscript install_extra.R
       - name: Versions now
         working-directory: bench
         run: Rscript write_tested_versions.R out=ci/versions-now.csv
@@ -124,6 +124,7 @@ jobs:
           - { id: 1, topics: targets_mech }
           - { id: 2, topics: "vectorize,remote,blas" }
           - { id: 3, topics: "fastfns,storage,startup" }
+          - { id: 4, topics: "models,textfiles,repeatable,tests" }
         include:
           - { label: linux-x64, os: ubuntu-24.04, r: release, blas: default }
           - { label: linux-x64-devel, os: ubuntu-24.04, r: devel, blas: default }
@@ -155,14 +156,15 @@ jobs:
         with:
           packages: ${{ env.BENCH_PACKAGES }}
           install-quarto: false
-      - name: GitHub-only packages (mizu, rws)
-        # Experimental packages: a failed build must not stop the suite;
-        # their scripts and methods skip when the package is missing.
+      - name: Extra packages
+        # bench/extra_packages.csv: experimental, large or rarely used. A failed
+        # build must not stop the suite; methods of a missing package are skipped.
         continue-on-error: true
+        working-directory: bench
         env:
           GITHUB_PAT: ${{ github.token }}
-        run: |
-          Rscript -e 'for (p in c("shikokuchuo/mizu", "kevinushey/rws")) tryCatch(pak::pkg_install(p, ask = FALSE, upgrade = FALSE), error = function(e) cat(sprintf("::warning::%s not installed: %s\n", p, gsub("\n", " ", conditionMessage(e)))))'
+          TOPICS: ${{ matrix.shard.topics }}
+        run: Rscript install_extra.R "topics=$TOPICS"
       - name: Switch BLAS (macOS Accelerate)
         if: matrix.blas == 'accelerate'
         run: |

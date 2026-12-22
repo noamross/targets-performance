@@ -1,35 +1,37 @@
 #!/usr/bin/env Rscript
 # Save target values and metadata, then compare a later store against them.
 # Usage:
-#   Rscript tar_snapshot.R save <dir> [store=_targets] [names...]
-#   Rscript tar_snapshot.R compare <dir> [store=_targets]
-#   The store may also be given by position (first argument after <dir>).
+#   Rscript tar_snapshot.R save <dir> [store=] [trust=FALSE] [names...]
+#   Rscript tar_snapshot.R compare <dir> [store=] [trust=FALSE]
+#   store defaults to the project's setting (_targets.yaml, else _targets). It may also be given by position
+#   (first argument after <dir>).
+#   trust=TRUE also reads tar_format() targets and content-addressed stores. That runs code saved in the store:
+#   ask the user first.
 # Run from the project root (file-format targets are paths relative to it).
-# save writes: <dir>/meta.rds, <dir>/files.rds (file targets: md5),
-#   <dir>/<name>.qs2 (or .rds if qs2 is missing).
+# save writes: <dir>/meta.rds, <dir>/files.rds (file targets: md5 of each file, also of those in a folder),
+#   <dir>/<name>.qs2 (or .rds if qs2 is missing). Targets without a stored value (failed ones) are listed and left out.
 # compare exits 1 if any value differs or is missing. Data are compared exactly
 #   (identical()). If values differ only in environment identity (formulas and
-#   terms in lm/glm models, closures read back from disk) but the environments'
+#   terms in lm/glm models, plots, closures read back from disk) but the environments'
 #   contents match, compare reports "EQUAL (environments differ)" and passes.
 #   Formula/terms environments are ignored; other environments' contents count.
 
-args <- commandArgs(trailingOnly = TRUE)
-if (length(args) < 2 || !args[1] %in% c("save", "compare")) {
-  stop("usage: tar_snapshot.R save|compare <dir> [store] [names...]")
+here <- dirname(gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1]), fixed = TRUE))
+source(file.path(here, "_common.R"))
+check_options(plain = TRUE)
+rest <- args[!grepl("=", args, fixed = TRUE)]
+if (length(rest) < 2 || !rest[1] %in% c("save", "compare")) {
+  stop("usage: tar_snapshot.R save|compare <dir> [store=] [trust=] [names...]", call. = FALSE)
 }
-cmd <- args[1]
-dir <- args[2]
-rest <- args[-(1:2)]
-# Optional store: store=<path>, or the first remaining arg if it is a store directory.
-store <- "_targets"
-kv_store <- grep("^store=", rest, value = TRUE)
-if (length(kv_store)) {
-  store <- sub("^store=", "", kv_store[[1]]); rest <- rest[!grepl("^store=", rest)]
-} else if (length(rest) && dir.exists(rest[1]) && file.exists(file.path(rest[1], "meta", "meta"))) {
-  store <- rest[1]; rest <- rest[-1]
+cmd <- rest[1]
+dir <- rest[2]
+rest <- rest[-(1:2)]
+# The first remaining argument is the store if it is a store directory.
+if (is.na(kv("store")) && length(rest) && dir.exists(rest[1]) && file.exists(file.path(rest[1], "meta", "meta"))) {
+  store <- rest[1]
+  rest <- rest[-1]
 }
 if (!dir.exists(store)) stop("store not found: ", store)
-if (!requireNamespace("targets", quietly = TRUE)) stop("targets not installed")
 has_qs2 <- requireNamespace("qs2", quietly = TRUE)
 
 ext <- if (has_qs2) "qs2" else "rds"
@@ -39,31 +41,35 @@ write_val <- function(x, file) {
 read_val <- function(file) {
   if (grepl("\\.qs2$", file)) qs2::qs_read(file) else readRDS(file)
 }
+# "path md5" of each file; a folder stands for the files in it
 file_hash <- function(paths) {
+  paths <- unlist(lapply(paths, \(p) if (dir.exists(p)) list.files(p, all.files = TRUE, full.names = TRUE, recursive = TRUE) else p))
+  h <- rep("missing", length(paths))
   ok <- file.exists(paths)
-  h <- rep(NA_character_, length(paths))
-  h[ok] <- unname(tools::md5sum(paths[ok]))
-  data.frame(path = paths, md5 = h, stringsAsFactors = FALSE)
+  h[ok] <- tools::md5sum(paths[ok])
+  paste(paths, h)
 }
 
 if (cmd == "save") {
-  m <- as.data.frame(targets::tar_meta(store = store, fields = c("name", "type", "data", "format", "seconds", "bytes")))
+  m <- read_meta("data", "format", "seconds", "bytes")
   m <- m[m$type %in% c("stem", "pattern"), , drop = FALSE]
   names_to <- if (length(rest)) rest else m$name
   bad <- setdiff(names_to, m$name)
   if (length(bad)) stop("not in store: ", paste(bad, collapse = ", "))
   dir.create(dir, showWarnings = FALSE, recursive = TRUE)
-  meta <- m[m$name %in% names_to, , drop = FALSE]
-  saveRDS(meta, file.path(dir, "meta.rds"))
   files <- list()
+  empty <- character(0)
   for (n in names_to) {
-    fmt <- meta$format[meta$name == n]
-    x <- targets::tar_read_raw(n, store = store)
+    x <- value_or_error(n)
+    if (inherits(x, "error")) { empty <- c(empty, n); next } # it failed
     write_val(x, file.path(dir, paste0(n, ".", ext)))
-    if (identical(fmt, "file")) files[[n]] <- file_hash(as.character(x))
+    if (m$format[m$name == n] %in% c("file", "file_fast")) files[[n]] <- file_hash(as.character(unlist(x)))
   }
   saveRDS(files, file.path(dir, "files.rds"))
-  cat("saved", length(names_to), "targets to", normalizePath(dir), "as", ext, "\n")
+  saved <- setdiff(names_to, empty)
+  saveRDS(m[m$name %in% saved, , drop = FALSE], file.path(dir, "meta.rds"))
+  cat("saved", length(saved), "targets to", normalizePath(dir), "as", ext, "\n")
+  if (length(empty)) cat("not saved, no stored value: ", paste(empty, collapse = ", "), "\n", sep = "")
   quit(status = 0)
 }
 
@@ -73,7 +79,7 @@ if (cmd == "save") {
 # Global, package, namespace, base and empty environments become their name.
 # Any other environment (closure from a function factory, R6 object, a value
 # that is an environment) becomes a sorted list of its contents, so changed
-# data inside it still DIFFERS; `seen` stops reference cycles.
+# data inside it still DIFFERS. One that came up before becomes its number.
 env_label <- function(e) {
   if (identical(e, globalenv())) return("<globalenv>")
   if (identical(e, emptyenv())) return("<emptyenv>")
@@ -87,14 +93,16 @@ strip_env <- function(x, seen = new.env()) {
   if (is.environment(x)) {
     lab <- env_label(x)
     if (!is.null(lab)) return(lab)
-    id <- format(x)
-    if (!is.null(seen[[id]])) return("<cycle>")
-    seen[[id]] <- TRUE
-    v <- as.list(x, all.names = TRUE, sorted = TRUE)
-    return(list(env = lapply(v, strip_env, seen = seen), parent = strip_env(parent.env(x), seen)))
+    id <- rlang::obj_address(x)
+    if (!is.null(seen[[id]])) return(paste("<environment", seen[[id]], "above>"))
+    seen[[id]] <- length(seen) + 1L
+    v <- as.list.environment(x, all.names = TRUE, sorted = TRUE) # as.list() has methods, such as for ggproto objects
+    return(list(env = lapply(v[names(v) != "..."], strip_env, seen = seen), parent = strip_env(parent.env(x), seen)))
   }
   if (is.function(x) && !is.primitive(x)) {
-    return(list(fun = {f <- x; environment(f) <- emptyenv(); f}, env = strip_env(environment(x), seen)))
+    a <- attributes(x)
+    x <- utils::removeSource(x)
+    return(list(fun = list(formals(x), body(x)), attributes = strip_env(a[names(a) != "srcref"], seen), env = strip_env(environment(x), seen)))
   }
   a <- attributes(x)
   if (length(a)) {
@@ -141,7 +149,7 @@ for (i in seq_len(nrow(saved))) {
   old <- read_val(f_old)
   c_row <- cur[cur$name == n, , drop = FALSE]
   if (!nrow(c_row)) { cat(n, ": DIFFERS (missing in store)\n"); any_differs <- TRUE; next }
-  new <- tryCatch(targets::tar_read_raw(n, store = store), error = function(e) e)
+  new <- value_or_error(n)
   if (inherits(new, "error")) { cat(n, ": DIFFERS (read error: ", conditionMessage(new), ")\n", sep = ""); any_differs <- TRUE; next }
   hash_note <- if (identical(saved$data[i], c_row$data[1])) "" else " [data hash changed]"
   if (identical(old, new)) {
@@ -154,11 +162,11 @@ for (i in seq_len(nrow(saved))) {
     cat(paste0("  ", why_differs(old, new)), sep = "\n")
   }
   if (!is.null(files[[n]])) {
-    now <- file_hash(files[[n]]$path)
-    changed <- files[[n]]$path[is.na(now$md5) | now$md5 != files[[n]]$md5]
+    now <- file_hash(as.character(unlist(new)))
+    changed <- c(setdiff(files[[n]], now), setdiff(now, files[[n]]), grep(" missing$", now, value = TRUE))
     if (length(changed)) {
       any_differs <- TRUE
-      cat("  changed files:\n"); cat(paste0("    ", changed), sep = "\n")
+      cat("  changed files:\n"); cat(paste0("    ", unique(sub(" [^ ]+$", "", changed))), sep = "\n")
     }
   }
 }

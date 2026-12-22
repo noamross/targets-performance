@@ -4,16 +4,17 @@ OUT <- "targets_mech/results/c5_mori.csv"
 FMT <- normalizePath("../skills/targets-performance/scripts/formats.R")
 rows <- list(); notes_txt <- character()
 add <- function(...) rows[[length(rows) + 1]] <<- tm_row(...)
-cons <- 'cons <- lapply(1:6, function(i) tar_target_raw(paste0("c", i), substitute({ spin(1); consume(big, I) }, list(I = i)), format = "rds", retrieval = "main"))'
+cons <- function(retrieval) sprintf('cons <- lapply(1:6, function(i) tar_target_raw(paste0("c", i), substitute({ spin(1); consume(big, I) }, list(I = i)), format = "rds", retrieval = "%s"))', retrieval)
 
 # (a) wall + peak RSS: NPROC=3, 6 consumers
 pipe_a <- function(mb, kind) {
-  pre <- tm_prelude(NP3, memory = "persistent", retrieval = if (kind == "default") "worker" else "main")
+  retr <- if (kind == "default") "worker" else "main"
+  pre <- tm_prelude(NP3, memory = "persistent", retrieval = retr)
   big <- switch(kind,
     default = sprintf('tar_target(big, make_big(%d), format = format_qs_unshared, memory = "auto")', mb),
     nomori_main = sprintf('tar_target(big, make_big(%d), format = format_qs_unshared, memory = "persistent", deployment = "main", storage = "main", retrieval = "main")', mb),
     mori_main = sprintf('tar_target(big, mori::share(make_big(%d)), format = format_qs_shared, memory = "persistent", deployment = "main", storage = "main", retrieval = "main")', mb))
-  paste(pre, sprintf('source("%s")', FMT), cons, sprintf("c(list(%s), cons)", big), sep = "\n")
+  paste(pre, sprintf('source("%s")', FMT), cons(retr), sprintf("c(list(%s), cons)", big), sep = "\n")
 }
 for (mb in c(100, 300)) for (kind in c("default", "nomori_main", "mori_main")) {
   message("a: ", mb, " ", kind)

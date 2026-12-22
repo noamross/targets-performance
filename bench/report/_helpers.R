@@ -38,6 +38,23 @@ ratio <- function(d, slow, fast, ..., by = "method", col = "median_s") {
   a / b
 }
 
+# The same ratio on each CI platform that ran both methods (bench/ci-results/, imported by ci_results.R)
+ci_labels <- basename(dirname(Sys.glob(file.path(repo, "bench", "ci-results", "*", "ci"))))
+ci_ratio <- function(path, slow, fast, ...) {
+  ratio(csv(path), slow, fast, ...) # stops if the local results do not have these rows either: a renamed task or method
+  r <- vapply(ci_labels, function(l) {
+    p <- file.path("ci-results", l, path)
+    if (!file.exists(file.path(repo, "bench", p))) return(NA_real_)
+    tryCatch(ratio(csv(p), slow, fast, ...), error = function(e) NA_real_)
+  }, 0)
+  r[!is.na(r)]
+}
+# As text: "1.0x to 43x (9)", the lowest and highest ratio and the number of platforms
+ci_range <- function(...) {
+  r <- ci_ratio(...)
+  if (!length(r)) "not run" else sprintf("%s to %s (%d)", x(min(r)), x(max(r)), length(r))
+}
+
 # Formatters ----
 x <- function(r) {
   out <- ifelse(r >= 9.5, formatC(round(r), format = "d", big.mark = ","),
@@ -93,7 +110,8 @@ fn <- function(key) {
 # Result files live in the skill's source repository under bench/<topic>/results/
 # (benchmarks.md says so once); cite them as <topic>/<file>. Files measured with
 # the harness default retrieval = "worker" (before the default "auto" was used)
-# say so. Files with the same machine, date and note share one parenthetical.
+# say so, and files that no CI platform has run say that. Files with the same machine, date and note share one
+# parenthetical.
 worker_retrieval <- c("c1_nproc", "c2_startup", "c4_gc", "c6_branching", "c6b_tar_rep", "c7_static", "c8_level")
 src_line <- function(paths) {
   info <- lapply(paths, function(p) {
@@ -105,6 +123,7 @@ src_line <- function(paths) {
     dt <- if (length(dt)) paste(sort(unique(d[[dt[1]]])), collapse = ", ") else NA
     desc <- paste(stats::na.omit(c(m, if (!is.na(c)) paste(c, "cores"), if (!is.na(rv)) paste("R", rv))), collapse = ", ")
     note <- if (sub("\\.csv$", "", basename(p)) %in% worker_retrieval) "; `retrieval = \"worker\"`" else ""
+    if (!any(file.exists(file.path(repo, "bench", "ci-results", ci_labels, p)))) note <- paste0(note, "; not run on the CI platforms")
     key <- if (nzchar(desc)) sprintf("%s; run %s%s", desc, dt, note) else sprintf("run %s%s", dt, note)
     c(file = sprintf("`%s`", sub("/results/", "/", p, fixed = TRUE)), key = key)
   })
@@ -128,18 +147,20 @@ tm <- function(path, ..., col = "median_s") secs(pick(csv(path), ..., col = col)
 # value of one row, unformatted
 v1 <- function(path, ..., col = "median_s", .rep = NULL) pick(csv(path), ..., col = col, .rep = .rep)
 
-# Swap table: one row per list(what, use, path, task, n, slow, fast, trap)
-swap_tbl <- function(rows, slow_label = "Speedup") {
+# Swap table: one row per list(what, use, path, task, n, slow, fast, trap), with the speedup on the local machine and
+# its range over the CI platforms
+swap_tbl <- function(rows) {
   d <- do.call(rbind, lapply(rows, function(r) {
     data.frame(
       Replace = r$what, With = r$use,
       n = if (is.null(r$n)) "" else sci(r$n),
       Speedup = sp(r$path, r$slow, r$fast, task = r$task, n = r$n),
+      ci = ci_range(r$path, r$slow, r$fast, task = r$task, n = r$n),
       Trap = if (is.null(r$trap)) "" else r$trap
     )
   }))
   if (all(d$Trap == "")) d$Trap <- NULL
-  names(d)[names(d) == "Speedup"] <- slow_label
+  names(d)[names(d) == "ci"] <- "CI: lowest to highest (platforms)"
   tbl(d)
 }
 

@@ -5,23 +5,45 @@ project:
   type: website
   output-dir: _site
 website:
-  title: "targets-performance benchmarks"
+  title: "R performance benchmarks"
   navbar:
     left:
       - href: index.qmd
         text: Overview
-      - href: fastfns.qmd
-        text: Fast functions
-      - href: vectorize.qmd
-        text: Vectorization
-      - href: storage.qmd
-        text: Storage formats
-      - href: targets_mech.qmd
-        text: Pipeline mechanics
-      - href: remote.qmd
-        text: Query order
-      - href: blas.qmd
-        text: BLAS
+      - text: Guides
+        menu:
+          - href: guide-swaps.qmd
+            text: Common replacements
+          - href: guide-models.qmd
+            text: Fitting models
+          - href: guide-files.qmd
+            text: Reading, writing and storing data
+          - href: guide-shared-data.qmd
+            text: One big table, many steps
+          - href: guide-iteration.qmd
+            text: Changing code without rebuilding
+          - href: guide-repeatable.qmd
+            text: Results that change by themselves
+          - href: guide-platforms.qmd
+            text: Do the results hold on my machine?
+      - text: Benchmarks
+        menu:
+          - href: fastfns.qmd
+            text: Fast functions
+          - href: vectorize.qmd
+            text: Vectorization
+          - href: models.qmd
+            text: Model fitting
+          - href: textfiles.qmd
+            text: Text files
+          - href: storage.qmd
+            text: Storage formats
+          - href: targets_mech.qmd
+            text: Pipeline mechanics
+          - href: remote.qmd
+            text: Query order
+          - href: blas.qmd
+            text: Linear algebra (BLAS)
       - href: status.qmd
         text: Run status
     right:
@@ -31,7 +53,9 @@ website:
     center: "Source, benchmark scripts and the skill: [github.com/noamross/targets-performance](https://github.com/noamross/targets-performance)"
 format:
   html:
+    from: markdown-smart  # straight quotes, so that code copied from a table works
     toc: true
+    css: styles.css
 execute:
   echo: false
   warning: false

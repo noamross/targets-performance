@@ -1,0 +1,7 @@
+"topic","task","n","method","median_s","n_itr","identical_to_ref","max_diff","notes","packages","ratio_to_fastest","machine","cores","r_version","run_date"
+"models","200 outcomes, same predictors, 20,000 rows",20000,"one lm() per outcome",0.234828361077234,5,TRUE,0,"BLAS libRblas.0.dylib","RcppEigen 0.5.0.1.1; Matrix 1.7.8",4.90007267515478,"Darwin arm64",12,"4.6.1","2026-12-22"
+"models","200 outcomes, same predictors, 20,000 rows",20000,"one lm() with a matrix of outcomes",0.107240132987499,5,TRUE,0,"BLAS libRblas.0.dylib","RcppEigen 0.5.0.1.1; Matrix 1.7.8",2.23773841848336,"Darwin arm64",12,"4.6.1","2026-12-22"
+"models","200 outcomes, same predictors, 20,000 rows",20000,"one .lm.fit() with a matrix of outcomes",0.0479234445374459,5,TRUE,0,"BLAS libRblas.0.dylib","RcppEigen 0.5.0.1.1; Matrix 1.7.8",1,"Darwin arm64",12,"4.6.1","2026-12-22"
+"models","500 refits on resampled rows, 2,000 rows",2000,"lm(formula, data[i, ])",0.27150753501337,5,TRUE,0,"BLAS libRblas.0.dylib","RcppEigen 0.5.0.1.1; Matrix 1.7.8",8.50605090437335,"Darwin arm64",12,"4.6.1","2026-12-22"
+"models","500 refits on resampled rows, 2,000 rows",2000,"model.matrix() once, then .lm.fit(X[i, ], y[i])",0.0429922924959101,5,TRUE,0,"BLAS libRblas.0.dylib","RcppEigen 0.5.0.1.1; Matrix 1.7.8",1.34690416031331,"Darwin arm64",12,"4.6.1","2026-12-22"
+"models","500 refits on resampled rows, 2,000 rows",2000,"row weights and crossprod(X, w * X)",0.0319193404866382,5,TRUE,5.34294830600857e-16,"BLAS libRblas.0.dylib","RcppEigen 0.5.0.1.1; Matrix 1.7.8",1,"Darwin arm64",12,"4.6.1","2026-12-22"

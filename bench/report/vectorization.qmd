@@ -11,6 +11,7 @@ pr <- "vectorize/results/b4_pairs.csv"
 tx <- "vectorize/results/b5_text.csv"
 gt <- "vectorize/results/b6_text_tricks.csv"
 jc <- "vectorize/results/b7_join_cbind.csv"
+sq <- "vectorize/results/b8_sequential.csv"
 ```
 
 **When this matters.** A profile shows time in `lapply`, `purrr::map*`, `sapply`, `apply`, `mapply`, `Reduce` or `do.call(rbind, ...)`, or in many string operations over a long character vector. The fix is to call one function on the whole vector, or to do less work (filter first, compute on unique values). Loops over a few dozen heavy items (model fits, files, API calls) are fine; leave them.
@@ -43,15 +44,42 @@ swap_tbl(list(
 ))
 ```
 
-`r src_line(c(rb, gr, el, pr, jc))`
+`r src_line(c(rb, gr, el, pr, jc))` First number: one Apple Silicon machine. Range: the same ratio on the CI platforms.
 
 What the table says:
 
 - **Row-binding is never worth looping.** No shape tested (5 to 10,000 pieces, 1e3 to 5e6 rows) made `do.call(rbind)` competitive. `Reduce(rbind)` is quadratic: each step copies everything so far. Spreading thousands of pieces as arguments (`vec_rbind(!!!l)`) is also slow; pass the list.
 - **Grouped statistics:** use a grouped function, not split-apply-combine. At tiny sizes (1e3 rows) dplyr `.by` (`r tm(gr, task = "group mean, 1000 rows, 10 groups", method = "dplyr_by")`) and data.table `by` (`r tm(gr, task = "group mean, 1000 rows, 10 groups", method = "dt_by")`) lose even to `split()` + `lapply` (`r tm(gr, task = "group mean, 1000 rows, 10 groups", method = "split_lapply")`), because of their fixed setup; collapse and `rowsum` win at every size.
-- **`apply(m, 1, f)` is a loop.** It only gains when a dedicated row function exists (`rowSums`, `rowMeans`, `Rfast::rowVars`, `matrixStats`). `collapse::fmean(t(m))` pays for the transpose (`r sp(el, "collapse_fmean_t", "rowMeans", task = "row mean/sum of 10-col matrix", n = 1e6)` slower than `rowMeans`).
-- **`Vectorize()` and `mapply()` are not vectorization**; they loop in R.
+- **`apply(m, 1, f)` is a loop.** It only gains when a dedicated row function exists (`rowSums`, `rowMeans`, `Rfast::rowVars`, `matrixStats`). `collapse::fmean(t(m))` pays for the transpose (`r sp(el, "collapse_fmean_t", "rowMeans", task = "row mean/sum of 10-col matrix", n = 1e6)` slower than `rowMeans` here). On CI the ratio ran from `r x(min(ci_ratio(el, "collapse_fmean_t", "rowMeans", task = "row mean/sum of 10-col matrix", n = 1e6)))` to `r x(max(ci_ratio(el, "collapse_fmean_t", "rowMeans", task = "row mean/sum of 10-col matrix", n = 1e6)))`, because `rowMeans` itself is slow on some processors (`fast-functions.md`, "Row sums and means").
+- **`Vectorize()` and `mapply()` are not vectorization**; they loop in R. purrr 1.3.0 lowered the overhead of `map()` for very quick functions`r ffn("purrr_130_map_overhead")`, but each element is still one R call.
 - **Keys already aligned?** `cbind` the columns (`r tm(jc, task = "combine 100 tables x 10000 keys", n = 1e6, method = "cbind_cols")` for 100 tables), but only after `stopifnot(identical(a$id, b$id))`; otherwise a join is required.
+
+## Loops where each step needs the one before
+
+Running totals with a floor, state machines, recursive filters: these cannot be split or vectorized. In this order:
+
+1. **Look for a compiled function**: `cumsum()`, `cummax()`, `stats::filter(method = "recursive")`, `data.table::shift()` and `nafill()`, `collapse::fcumsum()`.
+2. **Compile the loop** (Rcpp, cpp11 or quickr). 1,000,000 steps:
+
+```{r}
+d <- csv(sq); lp <- vapply(split(d, d$task), \(k) k$median_s[k$method == "for loop"], 0)
+tbl(data.frame(task = d$task, code = paste0("`", d$method, "`"), time = secs(d$median_s), `against the loop` = x(lp[d$task] / d$median_s), check.names = FALSE))
+```
+
+`r src_line(sq)` Results equal to within `r formatC(max(d$max_diff), format = "e", digits = 0)`. `Reduce()` and `vapply()` with `<<-` are slower than a plain `for` loop that fills a vector of known length. Here, `r sub(".*(compiling.*)", "\\1", d$notes[1])`; that is paid in every new R session.
+
+```r
+Rcpp::cppFunction("
+NumericVector running_total(NumericVector x) {
+  int n = x.size(); NumericVector y(n); double s = 0;
+  for (int i = 0; i < n; i++) { s = std::max(s + x[i], 0.0); y[i] = s; }
+  return y;
+}")
+```
+
+3. **Many independent series?** Loop over the series in a pool inside the target (`parallelism.md`).
+
+**In a pipeline with crew, put compiled code in a package** (a small local one will do) or compile it inside the target. A function that `cppFunction()` or `sourceCpp()` made in `_targets.R` cannot be sent to a worker: the target fails with `NULL value passed as symbol address`. Without workers it runs, so the error shows only when someone turns crew on.
 
 ## Text: what does and does not help
 
@@ -102,7 +130,8 @@ Patterns, in code:
 ```r
 # prefilter: the literal must occur in any match of the regex
 hit <- stringi::stri_detect_fixed(text, literal)
-hit[hit] <- stringi::stri_detect_regex(text[hit], pattern)
+i <- which(hit)  # which() leaves out missing texts
+hit[i] <- stringi::stri_detect_regex(text[i], pattern)
 
 # compute once per distinct value
 u <- unique(x)
@@ -125,6 +154,7 @@ When each pays:
 - **Lowercasing once is not Unicode case folding.** `stri_trans_tolower()` maps a word-final Greek Σ to ς, so lowercase-then-fixed differs from `case_insensitive = TRUE` for such terms; base `tolower()` differs elsewhere. Ligatures such as "ﬁ" match case-insensitive regex but not case-insensitive fixed search. Exact for ASCII terms; for other text, normalize to ASCII upstream (an intended output change) or keep the old path for non-ASCII documents.
 - Transliteration tables: map soft hyphens and zero-width spaces to the empty string `""`, not a space `" "`. Full `"Any-Latin; Latin-ASCII"` can change meaning (`"µm"` becomes `"mm"`); run NFKC first and transliterate only what the fixed table leaves.
 - Merging many regexes into one alternation was slower and not identical (overlapping matches) in the case study.
-- `fifelse`/`fcase` evaluate every branch; `ifelse` and `kit::nif` do not.
+- `fifelse`, `iif` and `case_when` evaluate every value, also one that no row needs; `ifelse` does not. `fcase` and `nif` stop as soon as every row has a value.
+- `merge()` keeps only the ids that all tables have, with every match; `collapse::join()` keeps all rows of the first table, with the first match. The swap above gives the same table only if each table has the same unique ids.
 - `tabulate()` drops values ≤ 0; `rowsum()` sorts groups; `rbindlist()` binds by position after a name-mismatch warning (`use.names = "check"`); comparisons need row names reset and the same class.
 - `purrr::in_parallel()` / `mirai_map()` inside a target that already runs on a crew worker nests parallelism; see `parallelism.md`.

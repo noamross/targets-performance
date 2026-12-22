@@ -20,14 +20,23 @@ id_res <- function(id) idn$result[idn$id == id]
 
 ## How to read the numbers
 
-Speedup = time of the usual call / time of the replacement, same input, one thread unless stated, median of several runs. They come from the `fastfns` benchmarks on one machine (see the source lines and `benchmarks.md`); use them as ratios, not absolute times. Re-measure on your data with `bench::mark()` before adopting.
+Speedup = time of the usual call / time of the replacement, same input, one thread unless stated, median of several runs. The first number comes from one machine (Apple Silicon, see the source lines); the range shows the same ratio on the CI platforms (Linux, macOS, Windows; x64 and arm64) and how many of them ran it. A big advantage holds everywhere, a small one can turn around: when the range includes 1.0x, or the user's platform is not Apple Silicon, trust the range. Re-measure on real data with `bench::mark()` before adopting.
 
 Two effects drive the gains:
 
 - **Per-call overhead.** dplyr `.by` and data.table `[, by =]` cost a fixed fraction of a millisecond per call regardless of size: at 1e3 rows a grouped sum took `r tm(g, task = "grouped_sum_int_few", n = 1e3, method = "dplyr")` in dplyr, `r tm(g, task = "grouped_sum_int_few", n = 1e3, method = "DT")` in data.table and `r tm(g, task = "grouped_sum_int_few", n = 1e3, method = "collapse")` in collapse. Code that runs a small summary inside a loop or a branch pays this many times.
 - **Algorithms.** Radix sorting, hashing and precomputed groupings scale better: collapse with a reused grouping object (`GRP()`) summed 1e7 values over 1e6 groups `r sp(g, "dplyr", "collapse_GRP", task = "grouped_sum_int_many", n = 1e7)` faster than dplyr.
 
-Where base R is already optimal, swaps gain nothing: `rowSums()`/`rowMeans()` matched Rfast (`r sp(m, "base", "Rfast", task = "matrix_rowSums", n = 1e7)`), and base `order()` on numbers is already radix (Rfast `Order` was `r sp(s, "base", "Rfast_Order", task = "su_order_int", n = 1e7)` of base speed, i.e. slower).
+Where base R is already optimal, swaps gain nothing: base `order()` on numbers is already radix (Rfast `Order` was `r sp(s, "base", "Rfast_Order", task = "su_order_int", n = 1e7)` of base speed, i.e. slower).
+
+**Row sums and means depend on the processor.** Base R adds up in a more precise number type where the processor has one, and on some platforms that type is slow`r ffn("r_sum_extended_precision")`. `Rfast::rowsums(m)` against `rowSums(m)`, 1e7 elements, on each CI platform:
+
+```{r}
+rs <- sort(ci_ratio(m, "base", "Rfast", task = "matrix_rowSums", n = 1e7)); rm_ <- ci_ratio(m, "base", "Rfast", task = "matrix_rowMeans", n = 1e7)[names(rs)]
+tbl(data.frame(platform = names(rs), `row sums` = x(rs), `row means` = ifelse(is.na(rm_), "not run", x(rm_)), check.names = FALSE))
+```
+
+On Apple Silicon keep `rowSums()`. Elsewhere the swap pays where row sums show in a profile; results agree to `all.equal()`, not to `identical()`.
 
 ## Swap table
 
@@ -40,9 +49,9 @@ swap_tbl(list(
   list(what = "grouped median, 1e6 groups (dplyr)", use = "`collapse::fmedian(x, g)`", path = g, task = "grouped_median_int_many", n = 1e7, slow = "dplyr", fast = "collapse", trap = ""),
   list(what = "same (dplyr)", use = "data.table GForce (its built-in C grouped stats) `DT[, median(x), by = g]`", path = g, task = "grouped_median_int_many", n = 1e7, slow = "dplyr", fast = "DT", trap = "GForce only for a bare call in j"),
   list(what = "grouped 90% quantile, chr key (`tapply`)", use = "`fnth(x, 0.9, GRP(key))`", path = g, task = "grouped_quantile90_chr_few", n = 1e7, slow = "base_tapply", fast = "collapse_fnth_GRP", trap = "not bit-identical"),
-  list(what = "`apply(m, 2, var)`", use = "`Rfast::colVars(m)`", path = m, task = "matrix_colVar", n = 1e7, slow = "base_apply", fast = "Rfast", trap = "matrix only; no NA handling"),
+  list(what = "`apply(m, 2, var)`", use = "`Rfast::colVars(m)`", path = m, task = "matrix_colVar", n = 1e7, slow = "base_apply", fast = "Rfast", trap = "matrix only; drops column names"),
   list(what = "`apply(m, 1, median)`", use = "`Rfast::rowMedians(m)`", path = m, task = "matrix_rowMedian", n = 1e7, slow = "base_apply", fast = "Rfast", trap = "not identical; all.equal"),
-  list(what = "`colSums(m)`", use = "`collapse::fsum(m)`", path = m, task = "matrix_colSums", n = 1e7, slow = "base", fast = "collapse", trap = "drops names unless asked"),
+  list(what = "`colSums(m)`", use = "`collapse::fsum(m)`", path = m, task = "matrix_colSums", n = 1e7, slow = "base", fast = "collapse", trap = "na.rm = TRUE default"),
   list(what = "`order(chr)` (locale)", use = "`order(x, method = \"radix\")`", path = s, task = "su_order_chr", n = 2e6, slow = "base", fast = "base_radix", trap = "**C-locale order differs**"),
   list(what = "`unique(int)`", use = "`collapse::funique` / `kit::funique`", path = s, task = "su_unique_int", n = 1e7, slow = "base", fast = "collapse_funique", trap = "same first-appearance order"),
   list(what = "`duplicated(chr)`", use = "`collapse::fduplicated`", path = s, task = "su_duplicated_chr", n = 2e6, slow = "base", fast = "collapse_fduplicated", trap = ""),
@@ -51,8 +60,8 @@ swap_tbl(list(
   list(what = "`table(chr)`", use = "`kit::countOccur`", path = s, task = "su_count_chr", n = 2e6, slow = "base_table", fast = "kit_countOccur", trap = "returns a data frame"),
   list(what = "`left_join` m:1 (dplyr)", use = "`collapse::join(x, y)`", path = j, task = "join_left_m1", n = 2e6, slow = "dplyr", fast = "collapse", trap = "**first match only by default**"),
   list(what = "same (dplyr)", use = "data.table `y[x, on = ]`", path = j, task = "join_left_m1", n = 2e6, slow = "dplyr", fast = "DT", trap = "column order, class differ"),
-  list(what = "`ifelse()`", use = "`kit::iif` / `data.table::fifelse`", path = il, task = "ifelse2", n = 1e7, slow = "base_ifelse", fast = "kit_iif", trap = "strict types; keeps attributes"),
-  list(what = "nested `ifelse`, 3 cases", use = "`kit::nif` / `fcase` / `case_when`", path = il, task = "case3", n = 1e7, slow = "base_nested", fast = "kit_nif", trap = "fcase evaluates every branch"),
+  list(what = "`ifelse()`", use = "`kit::iif` / `data.table::fifelse`", path = il, task = "ifelse2", n = 1e7, slow = "base_ifelse", fast = "kit_iif", trap = "`iif` stops on integer with double; both keep attributes"),
+  list(what = "nested `ifelse`, 3 cases", use = "`kit::nif` / `fcase` / `case_when`", path = il, task = "case3", n = 1e7, slow = "base_nested", fast = "kit_nif", trap = "`case_when` evaluates every value; `fcase` and `nif` stop when each row has one"),
   list(what = "grouped lag (`ave`)", use = "`collapse::flag(x, g = g)`", path = il, task = "lag_grouped", n = 1e7, slow = "base_ave", fast = "collapse_flag", trap = "name `g =`; needs sorted data or `t =`"),
   list(what = "grouped cumsum (`ave`)", use = "`collapse::fcumsum(x, g)`", path = il, task = "cumsum_grouped", n = 1e7, slow = "base_ave_cumsum", fast = "collapse_fcumsum", trap = "skips NA instead of propagating")
 ))
@@ -97,8 +106,8 @@ Check every swap with `identical(old, new)` on real data; fall back to `all.equa
 1. **Means and quantiles are not bit-identical.** `fmean(x)` vs `mean(x)`: `r id_res("b_fmean")` (20 seeds). Grouped sums and medians matched exactly; grouped means did not (collapse, data.table GForce, Rfast). Regression checks need a tolerance for these.
 2. **`na.rm = TRUE` is collapse's default.** `fsum(c(NA, 1))` returns 1 where `sum()` gives NA; an all-NA group gives NA in `fmean` but NaN in base; `fcumsum(c(1, NA, 3))` gives `1, NA, 4`. Set `set_collapse(na.rm = FALSE)` to match base.
 3. **Character order.** Every radix tool (`order(method = "radix")`, data.table, collapse, dplyr's `arrange()`) sorts in the C locale: uppercase before lowercase, accents last. Base `order()` uses the session locale. Group order, sorted joins and "keep the first row" logic change.
-4. **Joins.** With duplicate keys in `y`, `collapse::join()` keeps the first match only: `r num(pick(rc, n = 2e6, col = "collapse_default"))` rows where dplyr returns `r num(pick(rc, n = 2e6, col = "dplyr"))` (no warning). Pass `multiple = TRUE`. data.table errors unless `allow.cartesian = TRUE`.
-5. **Types and classes.** `kit::iif(TRUE, 1L, 2)` errors on the integer/double mix; `fifelse` keeps `Date` where `ifelse` drops it; count functions return data frames, not `table`s; grouped integer `fsum` errors on overflow.
+4. **Joins.** With duplicate keys in `y`, `collapse::join()` keeps the first match only: `r num(pick(rc, n = 2e6, col = "collapse_default"))` rows where dplyr returns `r num(pick(rc, n = 2e6, col = "dplyr"))` (no warning). Pass `multiple = TRUE`. data.table returns all matches too, and stops (`allow.cartesian`) only when the result has more rows than both tables together.
+5. **Types and classes.** `kit::iif(TRUE, 1L, 2)` errors on the integer/double mix, `data.table::fifelse()` returns a double there; both stop for text with numbers, where `ifelse()` converts. `fifelse` keeps `Date` where `ifelse` drops it; count functions return data frames, not `table`s; grouped integer `fsum` errors on overflow.
 6. **Random numbers.** `Rfast::Rnorm` ignores `set.seed()`; keep base RNG for seeded work.
 7. **Masking.** `set_collapse(mask = "all")` replaces dplyr verbs by collapse ones. Afterwards an unqualified `summarise(d, s = sum(x), .by = g)` ignores `.by` and returns the grand total on every row; `dplyr::summarise` still groups but `sum()` now skips NA. Never mask `"all"` or `"manip"` in a pipeline that uses dplyr; call `collapse::` functions explicitly.
 
@@ -118,3 +127,4 @@ bench::mark(old_fun(x), new_fun(x), check = FALSE, iterations = 10)
 - `flag(x, g)`: the second positional argument is the lag count, not the group. Name it.
 - `DT[, lapply(.SD, fmean), by = g]` calls a collapse function per group and loses both speedups; use plain `mean` (GForce) or collapse on the whole column.
 - data.table's thread default ignores container CPU limits (see `environment.md`).
+- Reading and writing CSV files and turning text into dates: `storage-formats.md`, "Text files".

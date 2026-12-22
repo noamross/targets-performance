@@ -122,8 +122,8 @@ OpenMP support depends on the OS, the binary and the compiler it was built with 
 
 ## Versions
 
-- **targets.** Large pipelines got much faster up-to-date checks in targets 1.10 (`r val("news_1_10_bench_before_mac")` s to `r val("news_1_10_bench_after_mac")` s on a published benchmark`r fn("news_1_10_bench_after_mac")`) and later; the first run after upgrading from < 1.10 is slow once (timestamp conversion).
-- **duckdb ≥ 2.0** adds asynchronous I/O for remote parquet and DuckLake 1.1 support (`remote-data.md`). The in-memory cache for remote files is older (on by default since 1.3.0`r ffn("duckdb_ext_file_cache_130")`), so it is a reason to upgrade only from duckdb < 1.3.0. For async I/O, a published S3 benchmark went from `r val("duckdb_async_s3_q6_sync")` s to `r val("duckdb_async_s3_q6_async")` s`r fn("duckdb_async_s3_q6_async")`. Upgrading changes a dependency: ask, and check the lock file.
+- **targets.** Large pipelines got much faster up-to-date checks in targets 1.10 (`r val("news_1_10_bench_before_mac")` s to `r val("news_1_10_bench_after_mac")` s on a published benchmark`r fn("news_1_10_bench_after_mac")`) and later; the first run after upgrading from < 1.10 is slow once (timestamp conversion). Since 1.12.1 the check looks only at files that the current pipeline uses, not at every target ever recorded`r ffn("targets_1121_file_info")`: worth an upgrade for a store with many removed targets or old branches.
+- **duckdb ≥ 2.0.1, not 2.0.0.** 2.0.0 could miss rows with `NULL` when it filtered tables in database files written by duckdb 1.x`r ffn("duckdb_200_null_rows")`, and it slowed large `UPDATE ... FROM` and `MERGE` statements`r ffn("duckdb_200_update_regression")`. 2.0.1 fixes both, and also aggregates that ran out of memory on large `GROUP BY` queries`r ffn("duckdb_201_memory_limit_fixes")`; it skips parquet pages by their index, which helps with files that have one (Spark writes it)`r ffn("duckdb_201_page_index")`. If a project ran 2.0.0 on older database files, tell the user to check filtered results. duckdb 2.0 adds asynchronous I/O for remote parquet and DuckLake 1.1 support (`remote-data.md`). The in-memory cache for remote files is older (on by default since 1.3.0`r ffn("duckdb_ext_file_cache_130")`), so it is a reason to upgrade only from duckdb < 1.3.0. For async I/O, a published S3 benchmark went from `r val("duckdb_async_s3_q6_sync")` s to `r val("duckdb_async_s3_q6_async")` s`r fn("duckdb_async_s3_q6_async")`. Upgrading changes a dependency: ask, and check the lock file.
 - **R** itself: newer R versions change BLAS defaults and APIs (one GitHub-only package needed a patch to build on R 4.6). Upgrade deliberately, never in passing.
 - `check_versions.R` compares installed versions with those the skill's benchmarks used and flags major/minor differences.
 
@@ -149,12 +149,12 @@ renv projects pay more. In a small test project, R start-up averaged `r secs(val
 # .Rprofile
 options(renv.config.synchronized.check = FALSE)   # before activate.R: skip the status check at start
 source("renv/activate.R")
-if (interactive() && !nzchar(Sys.getenv("TAR_ACTIVE"))) {
+if (interactive()) {
   # status checks, dev packages, messages: interactive sessions only
 }
 ```
 
-Workers and `tar_make()`'s background process are never interactive, so `interactive()` alone already excludes them; `TAR_ACTIVE` also covers an interactive `tar_make(callr_function = NULL)`. Keep the renv autoloader on (workers need the project library). Definitions can stay outside the guard; calls and attaches go inside. `startup_cost.R` measures all of this for a project.
+Workers and `tar_make()`'s background process are never interactive, so this guard excludes them. Keep the renv autoloader on (workers need the project library). Definitions can stay outside the guard; calls and attaches go inside. `startup_cost.R` measures all of this for a project.
 
 ## Traps
 

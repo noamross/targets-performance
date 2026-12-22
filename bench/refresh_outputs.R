@@ -1,5 +1,6 @@
 # Regenerate everything derived from benchmark results, then check the skill.
-# Usage (from the repo root or bench/): Rscript bench/refresh_outputs.R
+# Usage (from the repo root; the project library that R uses in bench/ may lack knitr and rmarkdown): Rscript bench/refresh_outputs.R [keep_versions=TRUE]
+# keep_versions=TRUE leaves tested-versions.csv alone: use it when the benchmarks behind the skill were not rerun.
 # Writes: skills/targets-performance/tested-versions.csv, skills/targets-performance/format-throughput.csv,
 #         skills/targets-performance/references/*.md. Runs no benchmarks.
 # Private-name check: regexes (one per line) from <repo root>/.private-names, if present.
@@ -14,7 +15,8 @@ run <- function(cmd, args, wd) {
 }
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
-for (s in c("write_tested_versions.R", "storage/write_throughput.R")) {
+keep <- any(toupper(commandArgs(TRUE)) == "KEEP_VERSIONS=TRUE")
+for (s in c(if (!keep) "write_tested_versions.R", "storage/write_throughput.R")) {
   r <- run(rscript, s, file.path(root, "bench"))
   if (r$status != 0) fail(s, " failed:\n", paste(utils::tail(r$out, 15), collapse = "\n"))
 }
