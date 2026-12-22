@@ -174,13 +174,39 @@ boot <- replicate(500, {
 
 ## Linear models: choose by the shape of the data
 
-The fastest function depends on how many rows and columns there are, and on whether most cells of the model matrix are zero.
+The fastest function depends on how many rows and columns there are, on whether most cells of the model matrix are zero and, for dense data, on the linear algebra library (BLAS) that your R uses. RcppEigen brings its own fast routines, while `lm()`, collapse and most other packages use the library of R.
+
+**Dense data.** How many times faster than `lm()`:
+
+```{r}
+dense <- c("Many rows, few columns" = "dense, 1,000,000 rows x 10 columns", "More columns" = "dense, 30,000 rows x 200 columns", "Nearly as many columns as rows" = "dense, 2,000 rows x 800 columns")
+eigen <- "RcppEigen::fastLmPure(method = 2)"; flm <- "collapse::flm(method = \"chol\")"
+# The notes of the benchmark name the library: R's own (libRblas, "built in" on Windows), Debian's reference library (libblas.so.3.x), or else OpenBLAS or Accelerate
+own <- unique(rows_of(lin)$platform[grepl("Rblas|built in|libblas[.]so[.]3[.]", rows_of(lin)$notes)])
+libraries <- list("reference BLAS" = own, "OpenBLAS or Accelerate" = setdiff(rows_of(lin)$platform, own)); libraries <- libraries[lengths(libraries) > 0]
+over_lm <- function(task, method, where) { g <- gain(lin, task, "lm()", method); g[names(g) %in% where] }
+dense_table <- do.call(rbind, lapply(names(dense), \(n) do.call(rbind, lapply(names(libraries), \(b) {
+  a <- over_lm(dense[[n]], eigen, libraries[[b]]); c <- over_lm(dense[[n]], flm, libraries[[b]])
+  stopifnot(if (b == "reference BLAS") a > 0.8 * c else c > 0.8 * a) # the sentence below the table
+  data.frame(Data = n, Tested = sub("^dense, ", "", dense[[n]]), `R uses` = sprintf("%s (%d platform%s)", b, length(a), if (length(a) == 1) "" else "s"), eigen = fmt_x(stats::median(a)), flm = fmt_x(stats::median(c)), check.names = FALSE)
+}))))
+names(dense_table)[4:5] <- code(c(eigen, flm)); md_table(dense_table)
+```
+
+`r source_note(lin, seconds = FALSE)`
+
+With the reference BLAS, which R for Windows and R for macOS use unless you change it`r cite("blas_windows_dll")``r cite("blas_macos_default")`, take RcppEigen. With OpenBLAS or Accelerate take collapse. `sessionInfo()` names the library on Linux and macOS. A faster library speeds up `lm()` as well, without a change to your code; see [Linear algebra](blas.qmd).
+
+```r
+X <- model.matrix(~ x1 + x2 + x3, data = d)
+b <- RcppEigen::fastLmPure(X, d$y, method = 2)$coefficients  # reference BLAS
+b <- collapse::flm(d$y, X, method = "chol")                 # OpenBLAS or Accelerate
+```
+
+**Other shapes.**
 
 ```{r}
 shapes <- list(
-  list("Many rows, few columns", "dense, 1,000,000 rows x 10 columns", "lm()"),
-  list("More columns", "dense, 30,000 rows x 200 columns", "lm()"),
-  list("Nearly as many columns as rows", "dense, 2,000 rows x 800 columns", "lm()"),
   list("Many small fits", "2,000 separate fits of 100 rows x 5 columns", "lm()"),
   list("A factor with many levels", "one factor with 200 levels, 100,000 rows", "lm()"),
   list("Two factors with very many levels", "two factors with 5,000 and 100 levels, 1,000,000 rows", "sparse.model.matrix() + Cholesky (Matrix)"),
@@ -194,8 +220,6 @@ md_table(do.call(rbind, lapply(shapes, function(s) {
 ```
 
 `r source_note(lin)` Only functions whose coefficients agreed to within 1e-6 on this data are considered. With factors, only the slopes of the two numeric predictors were compared. `.lm.fit()` needs the check of `rank` shown above.
-
-The timings depend on the linear algebra library (BLAS) that R uses. RcppEigen brings its own fast routines, while `lm()`, `crossprod()` and most packages use R's; see [Linear algebra](blas.qmd).
 
 ### Check the columns before using a fast solver
 
