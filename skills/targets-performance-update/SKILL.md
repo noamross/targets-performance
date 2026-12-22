@@ -30,9 +30,9 @@ Rscript ci_results.R     # import, and flag what changed since the previous run
 Rscript ci_vs_local.R    # where the local winner, which the references quote, loses on CI
 ```
 
-- `ci_results.R` copies the latest run per runner into `bench/ci-results/<label>/` (the cross-platform section of `benchmarks.md` reads it) and writes `bench/ci-results/flags.csv`: scripts that failed in CI, medians that moved more than 25% since the previous run, and tasks whose fastest method changed, each with the reference page it feeds.
+- `ci_results.R` copies the latest run per runner into `bench/ci-results/<label>/` (`benchmarks.md` and the "CI" columns and ranges of the other references read it) and writes `bench/ci-results/flags.csv`: scripts that failed in CI, medians that moved more than 25% since the previous run, and tasks whose fastest method changed, each with the reference page it feeds.
 - A failed row of topic `tests` comes first: a shipped script or the memory cap does not work on that platform.
-- A number from a task that `ci_vs_local.R` lists must not stand as general advice. Name the platforms it holds on, or recommend the method that is close to the best on all of them.
+- A number from a task that `ci_vs_local.R` lists must not stand as general advice. Name the platforms it holds on, or recommend the method that is close to the best on all of them. In a reference, `ci_range()` prints the range of a ratio over the platforms and `ci_ratio()` returns it per platform; `swap_tbl()` adds the range by itself.
 
 If the stored run is older than the latest package releases, ask the user before dispatching a fresh run (`gh workflow run benchmarks -f force=true`; it takes hours, uses CI minutes, and publishes the results site at the end).
 
@@ -104,7 +104,7 @@ Rscript bench/refresh_outputs.R    # keep_versions=TRUE when no benchmark was re
 Rscript bench/render_site.R        # the results site, from the fetched bench-results branch, into bench/site/_site/
 ```
 
-`refresh_outputs.R` writes `tested-versions.csv` and `format-throughput.csv`, renders every reference (`quarto render bench/report`), checks the source CSVs for malformed rows and greps `skills/` for patterns in the local `.private-names` file if present. A render error usually means a result row changed name or count: fix the `.qmd`, not the rendered `.md`.
+`refresh_outputs.R` writes `tested-versions.csv` and `format-throughput.csv`, renders every reference (`quarto render bench/report`), checks the source CSVs for malformed rows and greps `skills/` for patterns in the local `.private-names` file if present. A render error means that a result row changed name or count, or that a new result contradicts a sentence (`stopifnot()` in the page's first chunk): fix the `.qmd`, not the rendered `.md`. Give a new sentence that compares two results such a check.
 
 Read the reference diffs (`git diff skills/targets-performance/references`) and the CI cross-platform table. Where a ratio crossed a decision threshold, or the fastest method differs by platform, propose the text change (state which platforms it holds on).
 
@@ -113,7 +113,7 @@ The site is for people who use R but not this skill. A finding that helps them g
 - `bench/site/swaps.csv` holds replacements of one function by another; `bench/site/guide-*.qmd` hold strategies; `guides.csv` lists the guides. The numbers come from the results files through `_guide.R`, so read the rendered pages after new results: a sentence such as "twice as fast" must follow from a computed value or be reworded.
 - Readers copy the code. Show the code that was timed, and run it on awkward input before you publish it: missing values, columns in another order, duplicated columns, few groups. For a statistical shortcut compare everything that a reader uses next, not only the coefficients: standard errors, AIC and BIC, predictions, the smoothness of a curve. Where the fast version differs from the usual one, the page says so.
 - Swap tables, there and in the skill, hold only replacements that most pipelines could use. A special case (one model type, one file type) goes into the page about that subject.
-- `tests/test_site.R` checks menus, topics and file descriptions, `tests/test_guides.R` runs the code examples.
+- `tests/test_site.R` checks menus, topics and file descriptions, `tests/test_guides.R` runs the code examples; `tests/test_references.R` does the same for the references.
 
 ## 6. Re-verify sources
 
