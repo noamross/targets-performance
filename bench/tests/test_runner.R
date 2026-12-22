@@ -7,6 +7,7 @@ tmp <- normalizePath(tempfile("test-runner-"), mustWork = FALSE); dir.create(tmp
 f <- function(x) gsub("\\\\", "/", file.path(tmp, x))
 wait_for <- function(path, s = 60) { t0 <- Sys.time(); while (!file.exists(path)) { if (difftime(Sys.time(), t0, units = "secs") > s) stop("timeout waiting for ", path); Sys.sleep(0.1) } }
 handle <- function(pid) tryCatch(ps::ps_handle(as.integer(pid)), error = function(e) NULL)
+# In a container nobody collects dead processes, so they stay in the list as zombies
 alive <- function(pid) { h <- handle(pid); !is.null(h) && tryCatch(ps::ps_is_running(h) && ps::ps_status(h) != "zombie", error = function(e) FALSE) }
 write_suite <- function(file, scripts, cap_gb) utils::write.csv(data.frame(script = f(scripts), topic = "t", args = "", cap_gb = cap_gb, min_cores = 1, min_ram_gb = 0, est_min = 1, ci = TRUE, needs = "", notes = ""), f(file), row.names = FALSE)
 suite_args <- function(name) c("run_suite.R", paste0("suite=", f(paste0(name, ".csv"))), paste0("log=", f(paste0(name, "-log.csv"))))
@@ -31,7 +32,8 @@ ok <- c(ok, worker_was_detached = !unix || !as.integer(worker) %in% in_tree, kil
 invisible(bystander$kill()); if (alive(worker)) ps::ps_kill(handle(worker)); invisible(suite$kill())
 
 # 2. A script that ends but leaves a worker behind, and one that notes whether that worker is gone and is then killed by a signal
-writeLines(c(sprintf("idle <- as.integer(readLines('%s')); writeLines(as.character(!idle %%in%% ps::ps_pids()), '%s')", f("idle.pid"), f("gone.txt")), if (unix) "tools::pskill(Sys.getpid(), tools::SIGKILL); Sys.sleep(5)" else "quit(status = 3)"), f("crash.R"))
+dump(c("handle", "alive"), f("alive.R"))
+writeLines(c(sprintf("source('%s'); writeLines(as.character(!alive(readLines('%s'))), '%s')", f("alive.R"), f("idle.pid"), f("gone.txt")), if (unix) "tools::pskill(Sys.getpid(), tools::SIGKILL); Sys.sleep(5)" else "quit(status = 3)"), f("crash.R"))
 writeLines(c(leave_worker("idle.R"), sprintf("while (!file.exists('%s')) Sys.sleep(0.1)", f("idle.pid"))), f("leaver.R"))
 writeLines(c(say_pid("idle.pid"), "Sys.sleep(60)"), f("idle.R"))
 write_suite("crash.csv", c("leaver.R", "crash.R"), 1)
