@@ -1,0 +1,8 @@
+200 outcomes, same predictors, 20,000 rows
+  one lm() per outcome                              0.334 s  same TRUE  gap 0e+00
+  one lm() with a matrix of outcomes                0.285 s  same TRUE  gap 0e+00
+  one .lm.fit() with a matrix of outcomes           0.042 s  same TRUE  gap 0e+00
+500 refits on resampled rows, 2,000 rows
+  lm(formula, data[i, ])                            0.461 s  same TRUE  gap 0e+00
+  model.matrix() once, then .lm.fit(X[i, ], y[i])    0.033 s  same TRUE  gap 0e+00
+  row weights and crossprod(X, w * X)               0.021 s  same TRUE  gap 1e-16

@@ -1,0 +1,22 @@
+! Project is not synced. Run: rig proj sync
+whole table, default retrieval
+                                            task       n
+1 12 branches, each filters one big table by key 1200000
+                          method wall_s sum_meta_s loads load_s peak_rss_mb
+1 whole table, default retrieval  31.08      6.284    12      0    1791.926
+  sys_peak_mb
+1    1703.926
+whole table, retrieval = "worker"
+                                            task       n
+1 12 branches, each filters one big table by key 1200000
+                             method wall_s sum_meta_s loads load_s peak_rss_mb
+1 whole table, retrieval = "worker"  17.42      5.358    12      0    1285.172
+  sys_peak_mb
+1    1218.469
+one parquet file, each branch reads its key
+                                            task       n
+1 12 branches, each filters one big table by key 1200000
+                                       method wall_s sum_meta_s loads load_s
+1 one parquet file, each branch reads its key   10.5      8.341     0      0
+  peak_rss_mb sys_peak_mb
+1    841.9141    743.9297

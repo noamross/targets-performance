@@ -1,0 +1,32 @@
+! Project is not synced. Run: rig proj sync
+terra::wrap(), stored as qs
+                        task       n                      method wall_s
+1           build everything 1.6e+07 terra::wrap(), stored as qs  17.65
+2 after editing every reader 1.6e+07 terra::wrap(), stored as qs  16.84
+  sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1     25.439     0      0    2229.293    2135.105
+2     25.439     0      0    2036.270    2135.105
+geotargets::tar_terra_rast()
+                        task       n                       method wall_s
+1           build everything 1.6e+07 geotargets::tar_terra_rast()  20.83
+2 after editing every reader 1.6e+07 geotargets::tar_terra_rast()  18.88
+  sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1      8.485     0      0    1385.684     1313.27
+2      8.485     0      0    1263.289     1313.27
+geotargets::tar_terra_rast(), retrieval = "main"
+                        task       n
+1           build everything 1.6e+07
+2 after editing every reader 1.6e+07
+                                            method wall_s sum_meta_s loads
+1 geotargets::tar_terra_rast(), retrieval = "main"  19.21      8.608     0
+2 geotargets::tar_terra_rast(), retrieval = "main"  24.14      8.608     0
+  load_s peak_rss_mb sys_peak_mb
+1      0    2257.984    3156.562
+2      0    3148.258    3156.562
+GeoTIFF as a file target
+                        task       n                   method wall_s sum_meta_s
+1           build everything 1.6e+07 GeoTIFF as a file target  16.31     24.765
+2 after editing every reader 1.6e+07 GeoTIFF as a file target  15.26     24.765
+  loads load_s peak_rss_mb sys_peak_mb
+1     0      0    1343.414    1241.824
+2     0      0    1208.980    1241.824

@@ -1,0 +1,16 @@
+! Project is not synced. Run: rig proj sync
+The tzdb package is not installed. Timezones will not be available to Arrow compute functions. If you get errors when using Arrow on datetimes, try running `install.packages('tzdb')` and trying again.
+filter and compute, half of 5,000,000 rows
+  dbGetQuery(), then nanoparquet::write_parquet()    1.020 s  same TRUE  gap 0e+00
+  dbGetQuery(), then arrow::write_parquet()         1.121 s  same TRUE  gap 0e+00
+  dbGetQuery(), then qs2::qs_save()                 0.808 s  same TRUE  gap 0e+00
+  COPY (...) TO, duckdb writes the file             0.362 s  same TRUE  gap 0e+00
+  COPY (...) TO, all on 1 thread                    0.743 s  same TRUE  gap 0e+00
+  dbGetQuery(), then nanoparquet, all on 1 thread    0.944 s  same TRUE  gap 0e+00
+aggregate 5,000,000 rows to 50,000 groups
+  dbGetQuery(), then nanoparquet::write_parquet()    0.172 s  same TRUE  gap 0e+00
+  dbGetQuery(), then arrow::write_parquet()         0.194 s  same TRUE  gap 0e+00
+  dbGetQuery(), then qs2::qs_save()                 0.177 s  same TRUE  gap 0e+00
+  COPY (...) TO, duckdb writes the file             0.190 s  same TRUE  gap 0e+00
+  COPY (...) TO, all on 1 thread                    0.304 s  same TRUE  gap 0e+00
+  dbGetQuery(), then nanoparquet, all on 1 thread    0.313 s  same TRUE  gap 0e+00

@@ -1,0 +1,7 @@
+"topic","task","n","method","median_s","n_itr","identical_to_ref","max_diff","notes","packages","ratio_to_fastest","machine","cores","r_version","run_date"
+"models","200 outcomes, same predictors, 20,000 rows",20000,"one lm() per outcome",0.244278907775879,5,TRUE,0,"BLAS libblas.so.3","RcppEigen 0.5.0.1.1; Matrix 1.7.6",7.89760508120524,"gha-linux-x64",4,"4.6.2","2026-12-22"
+"models","200 outcomes, same predictors, 20,000 rows",20000,"one lm() with a matrix of outcomes",0.251948356628418,5,TRUE,0,"BLAS libblas.so.3","RcppEigen 0.5.0.1.1; Matrix 1.7.6",8.14556049732913,"gha-linux-x64",4,"4.6.2","2026-12-22"
+"models","200 outcomes, same predictors, 20,000 rows",20000,"one .lm.fit() with a matrix of outcomes",0.030930757522583,5,TRUE,0,"BLAS libblas.so.3","RcppEigen 0.5.0.1.1; Matrix 1.7.6",1,"gha-linux-x64",4,"4.6.2","2026-12-22"
+"models","500 refits on resampled rows, 2,000 rows",2000,"lm(formula, data[i, ])",0.42435884475708,5,TRUE,0,"BLAS libblas.so.3","RcppEigen 0.5.0.1.1; Matrix 1.7.6",25.5002220662187,"gha-linux-x64",4,"4.6.2","2026-12-22"
+"models","500 refits on resampled rows, 2,000 rows",2000,"model.matrix() once, then .lm.fit(X[i, ], y[i])",0.0284978151321411,5,TRUE,0,"BLAS libblas.so.3","RcppEigen 0.5.0.1.1; Matrix 1.7.6",1.71246722732417,"gha-linux-x64",4,"4.6.2","2026-12-22"
+"models","500 refits on resampled rows, 2,000 rows",2000,"row weights and crossprod(X, w * X)",0.01664137840271,5,TRUE,9.58434720477186e-17,"BLAS libblas.so.3","RcppEigen 0.5.0.1.1; Matrix 1.7.6",1,"gha-linux-x64",4,"4.6.2","2026-12-22"

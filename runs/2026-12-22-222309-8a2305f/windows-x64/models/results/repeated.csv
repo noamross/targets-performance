@@ -1,0 +1,7 @@
+"topic","task","n","method","median_s","n_itr","identical_to_ref","max_diff","notes","packages","ratio_to_fastest","machine","cores","r_version","run_date"
+"models","200 outcomes, same predictors, 20,000 rows",20000,"one lm() per outcome",0.512588300000061,5,TRUE,0,"BLAS built in","RcppEigen 0.5.0.1.1; Matrix 1.7.6",6.70576007326665,"gha-windows-x64",4,"4.6.2","2026-12-22"
+"models","200 outcomes, same predictors, 20,000 rows",20000,"one lm() with a matrix of outcomes",0.268987000000038,5,TRUE,0,"BLAS built in","RcppEigen 0.5.0.1.1; Matrix 1.7.6",3.5189298796477,"gha-windows-x64",4,"4.6.2","2026-12-22"
+"models","200 outcomes, same predictors, 20,000 rows",20000,"one .lm.fit() with a matrix of outcomes",0.0764399999999341,5,TRUE,0,"BLAS built in","RcppEigen 0.5.0.1.1; Matrix 1.7.6",1,"gha-windows-x64",4,"4.6.2","2026-12-22"
+"models","500 refits on resampled rows, 2,000 rows",2000,"lm(formula, data[i, ])",0.798241299999972,5,TRUE,0,"BLAS built in","RcppEigen 0.5.0.1.1; Matrix 1.7.6",14.2284182888808,"gha-windows-x64",4,"4.6.2","2026-12-22"
+"models","500 refits on resampled rows, 2,000 rows",2000,"model.matrix() once, then .lm.fit(X[i, ], y[i])",0.071050600000035,5,TRUE,0,"BLAS built in","RcppEigen 0.5.0.1.1; Matrix 1.7.6",1.26645621628007,"gha-windows-x64",4,"4.6.2","2026-12-22"
+"models","500 refits on resampled rows, 2,000 rows",2000,"row weights and crossprod(X, w * X)",0.0561018999999305,5,TRUE,5.13478148889135e-16,"BLAS built in","RcppEigen 0.5.0.1.1; Matrix 1.7.6",1,"gha-windows-x64",4,"4.6.2","2026-12-22"

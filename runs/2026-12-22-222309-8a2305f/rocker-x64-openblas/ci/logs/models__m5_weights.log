@@ -1,0 +1,51 @@
+logistic, 500,000 rows of which 400 are distinct
+  glm() on all rows                                 1.746 s  same TRUE  gap 0e+00
+  glm(weights = n) on distinct rows                 0.007 s  same TRUE  gap 3e-12
+  glm(weights = n) on distinct rows, aggregate()    0.330 s  same TRUE  gap 3e-12
+  glm(cbind(yes, no)) on counts per combination     0.329 s  same TRUE  gap 8e-13
+  fastglm::fastglm() on all rows                    0.504 s  same TRUE  gap 2e-14
+      task                            method rows_fitted max_coef_diff
+1 logistic glm(weights = n) on distinct rows         400  3.010925e-12
+  max_shift_in_se se_ratio     aic_diff df_residual
+1     2.06625e-10        1 1.164153e-10         383
+      task                        method rows_fitted max_coef_diff
+1 logistic glm(cbind(yes, no)) on counts         200  8.074652e-13
+  max_shift_in_se se_ratio  aic_diff df_residual
+1    5.841996e-11        1 -580578.2         183
+lasso logistic path, same data
+  glmnet::glmnet() on all rows                      7.895 s  same TRUE  gap 0e+00
+  glmnet::glmnet(weights = n) on distinct rows      0.006 s  same TRUE  gap 4e-13
+linear, 1,000,000 rows, 1,000 distinct predictor rows
+  lm() on all rows                                  1.302 s  same TRUE  gap 0e+00
+  lm(weights = n) on group means                    0.024 s  same TRUE  gap 3e-13
+  lm(weights = n) on group means, aggregate()       0.635 s  same TRUE  gap 3e-13
+    task                                     method rows_fitted max_coef_diff
+1 linear lm(weights = n) on group means, as printed        1000  2.857714e-13
+  max_shift_in_se  se_ratio aic_diff df_residual
+1    4.516862e-11 0.9962498 -2840066         970
+    task                                         method rows_fitted
+1 linear the same, with the residual variance corrected        1000
+  max_coef_diff max_shift_in_se se_ratio aic_diff df_residual
+1  2.857714e-13    4.516862e-11        1 -2840066         970
+logistic, 2 continuous predictors, 500,000 rows
+  glm() on all rows                                 0.544 s  same TRUE  gap 0e+00
+  200 bins per predictor, glm(weights = n)          0.109 s  same TRUE  gap 2e-04
+  50 bins per predictor, glm(weights = n)           0.054 s  same TRUE  gap 2e-03
+  10 bins per predictor, glm(weights = n)           0.053 s  same FALSE  gap 4e-02
+                               task                          method rows_fitted
+1 logistic, 2 continuous predictors 200 bins per predictor, weights       43837
+  max_coef_diff max_shift_in_se  se_ratio aic_diff df_residual
+1  0.0001619821      0.05112758 0.9999919 14.12077       43834
+                               task                         method rows_fitted
+1 logistic, 2 continuous predictors 50 bins per predictor, weights        3662
+  max_coef_diff max_shift_in_se  se_ratio aic_diff df_residual
+1     0.0018314       0.5780581 0.9999603 123.7432        3659
+                               task                         method rows_fitted
+1 logistic, 2 continuous predictors 10 bins per predictor, weights         185
+  max_coef_diff max_shift_in_se se_ratio aic_diff df_residual
+1     0.0393318        12.41458 0.999733 2582.686         182
+logistic with 2 smooth terms, 100,000 rows (compares fitted probabilities)
+  mgcv::gam() on all rows                           2.947 s  same TRUE  gap 0e+00
+  mgcv::gam(weights = n), 100 bins per predictor    0.380 s  same TRUE  gap 9e-04
+  mgcv::gam(weights = n), 30 bins per predictor     0.050 s  same TRUE  gap 2e-03
+  mgcv::bam(discrete = TRUE)                        0.201 s  same TRUE  gap 3e-04
