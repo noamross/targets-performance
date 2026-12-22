@@ -2,6 +2,7 @@
 source("_data.R")
 res <- read_results()
 res <- res[res$dir == topic_dir, ]
+gone <- read_results(stopped = TRUE)
 about <- topics$about[topics$dir == topic_dir]
 ```
 
@@ -21,7 +22,7 @@ cat(src, "\n")
 ```{r}
 #| output: asis
 dir.create("figures", showWarnings = FALSE)
-if (!nrow(res)) cat("No results stored for this topic yet.\n")
+if (!nrow(res)) cat("No results stored for this topic yet. The guides show measurements from one machine until then.\n")
 for (f in sort(unique(res$file))) {
   d <- res[res$file == f, ]
   info <- file_info(f)
@@ -40,6 +41,11 @@ for (f in sort(unique(res$file))) {
     "Fastest method per task, with the median time of the next fastest and the slowest relative to it:\n\n")
   print(knitr::kable(tab, row.names = FALSE))
   cat("\n\n")
+  if (any(gone$file == f)) {
+    who <- stats::aggregate(label ~ task + method, gone[gone$file == f, ], \(l) paste(sort(unique(l)), collapse = ", "))
+    cat("Stopped because it used too much memory, so missing from the table and the chart on the platforms named:\n\n")
+    cat(sprintf("- %s, %s: %s\n", esc(who$task), esc(who$method), who$label), "\n", sep = "")
+  }
   tasks <- unique(d$task)
   groups <- split(tasks, ceiling(seq_along(tasks) / 8))
   for (g in seq_along(groups)) {

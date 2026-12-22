@@ -1,0 +1,106 @@
+---
+title: "Results that change by themselves"
+---
+
+```{r}
+source("_guide.R")
+runs <- "repeatable/results/runs.csv"; plat <- "repeatable/results/platforms.csv"
+t_order <- "duckdb: row order of GROUP BY, 100,000 groups"; t_sum <- "duckdb: aggregates of decimal numbers, with ORDER BY"
+t_thr <- "grouped sum while the thread count changes"; t_one <- "sum of one column while the thread count changes"; t_rng <- "random numbers in a parallel map, 2 and 4 workers"
+again <- function(task, show_gap = FALSE) {
+  d <- pick_rows(runs, task); ms <- unique(d$method)
+  worst <- vapply(ms, \(m) max(d$distinct[d$method == m]), 0); gap <- vapply(ms, \(m) { v <- d$max_diff[d$method == m]; if (all(is.na(v))) NA else max(v, na.rm = TRUE) }, 0)
+  out <- data.frame(Code = code(ms), r = ifelse(worst == 1, sprintf("none in %g runs", d$runs[match(ms, d$method)]), sprintf("%g in %g runs", worst, d$runs[match(ms, d$method)])), g = ifelse(is.na(gap) | gap == 0, "", formatC(gap, format = "g", digits = 1)))
+  names(out) <- c("Code", if (platforms_in(runs) > 1) "Different results (worst platform)" else "Different results", "Largest difference"); if (!show_gap) out[[3]] <- NULL
+  md_table(out)
+}
+```
+
+The same code and data can give a slightly different result on the next run or on another machine. That matters when a pipeline tool compares results to decide what to rerun, when you compare two versions of a function, or when others should be able to reproduce your numbers. The usual causes are row order in SQL, sums of decimal numbers on several threads, random numbers in parallel code, and differences between machines.
+
+## Row order in SQL
+
+A query without `ORDER BY` may return its rows in any order`r cite("duckdb_group_by_order")`. How often the order changed in repeated runs with several threads:
+
+```{r}
+again(t_order)
+```
+
+`r source_note(runs, seconds = FALSE)`
+
+End every query whose result you keep with `ORDER BY` over columns that identify a row.
+
+## Sums and averages of decimal numbers
+
+Adding decimal numbers in a different order changes the last digits. Several threads add in a different order each time`r cite("duckdb_sum_order")`. In duckdb, with `ORDER BY` in place:
+
+```{r}
+again(t_sum, show_gap = TRUE)
+```
+
+- `fsum()` and `favg()` add more exactly`r cite("duckdb_fsum_kahan")`. They are the simplest cure. A few equal runs do not prove that no data will ever show a difference, but the remaining differences are far smaller.
+- A sum of `DECIMAL` or integer values is exact, so its result cannot change. It suits money and counts.
+- `round()` is not a cure. Some values lie next to a rounding boundary and still flip.
+
+The same question in R, while the number of threads changes from run to run. First a sum for each group:
+
+```{r}
+again(t_thr)
+```
+
+Then one sum over 4,000,000 numbers:
+
+```{r}
+again(t_one, show_gap = TRUE)
+```
+
+A function that shares one sum between threads adds in an order that depends on their number. Set the number of threads yourself where the last digits matter.
+
+`r source_note(runs, seconds = FALSE)`
+
+## Random numbers in parallel code
+
+`set.seed()` in the main session does not reach other R processes. With [mirai](https://mirai.r-lib.org), pass the seed to `daemons()`. Each task then gets its own stream of random numbers`r cite("mirai_seed_per_task")`, so the result depends on how the work is cut into tasks:
+
+```{r}
+again(t_rng)
+```
+
+`r source_note(runs, seconds = FALSE)`
+
+Cut the work into a fixed number of chunks, not into one chunk per worker. The result is then the same with 2 workers or 20:
+
+```r
+chunks <- split(1:1000, rep(1:20, each = 50))  # always 20 tasks
+mirai::daemons(4, seed = 42)
+res <- mirai::mirai_map(chunks, \(ids) vapply(ids, \(i) mean(rnorm(100)), 0))[]
+mirai::daemons(0)
+```
+
+In a {targets} pipeline each target already has its own fixed seed. Workers that you start inside a target do not know it, so hand it on: `mirai::daemons(4, seed = targets::tar_seed_get())`.
+
+## Different machines
+
+```{r}
+#| output: asis
+d <- rows_of(plat); np <- platforms_in(plat)
+if (np < 2) {
+  cat("Every platform of the test suite computes the same values and stores a hash of each result. The comparison appears here once more than one platform has run the script.\n")
+} else {
+  k <- unique(d[c("task", "method")])
+  k$groups <- vapply(seq_len(nrow(k)), \(i) { s <- d[d$task == k$task[i] & d$method == k$method[i], ]; length(unique(s$hash)) }, 0)
+  k$n <- vapply(seq_len(nrow(k)), \(i) sum(d$task == k$task[i] & d$method == k$method[i]), 0)
+  k$who <- vapply(seq_len(nrow(k)), \(i) { s <- d[d$task == k$task[i] & d$method == k$method[i], ]; g <- split(s$platform, s$hash); if (length(g) == 1) "" else { g <- g[order(-lengths(g))]; paste(vapply(g[-1], paste, "", collapse = ", "), collapse = "; ") } }, "")
+  cat(sprintf("%d platforms computed the same values from the same input. %d of the %d computations gave exactly the same bits everywhere.\n\n", np, sum(k$groups == 1), nrow(k)))
+  out <- data.frame(Computation = k$task, Code = code(k$method), `Exactly the same` = ifelse(k$groups == 1, "yes", "**no**"), `Platforms that differ from the majority` = k$who, check.names = FALSE)
+  print(md_table(out))
+}
+```
+
+`r source_note(plat, seconds = FALSE)`
+
+Typical causes are the type R uses to add up numbers in `sum()`, `mean()` and similar functions (it holds more digits on some processors`r cite("r_sum_extended_precision")`), the linear algebra library, and the sort order of text, which depends on the language settings of the machine.
+
+- Compare numbers from two machines with a tolerance, `all.equal(a, b)`, not with `identical(a, b)`.
+- Sort text with `sort(x, method = "radix")` or `dplyr::arrange()` when the order has to be the same everywhere.
+- Do not use a rounded value to decide whether something changed, for the same reason that `round()` did not help above.

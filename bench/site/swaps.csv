@@ -1,0 +1,20 @@
+section,instead_of,use,file,task,slow,fast,note
+Groups,"`dplyr`: `summarise(mean(x), .by = g)`, 100,000 groups","`collapse::fmean(x, g)`",vectorize/results/b2_groups.csv,"group mean, 1e+06 rows, 100000 groups",dplyr_by,collapse_fmean,skips missing values unless `na.rm = FALSE`; returns a named vector sorted by group
+Groups,"`lapply(split(x, g), mean)`, 100,000 groups","`rowsum(x, g) / tabulate(g)`, base R",vectorize/results/b2_groups.csv,"group mean, 1e+06 rows, 100000 groups",split_lapply,rowsum_tabulate,"groups must be numbered 1, 2, 3 without gaps"
+Groups,"`dplyr`: `summarise(median(x), .by = g)`, 1,000,000 groups","`data.table`: `DT[, median(x), by = g]`",fastfns/results/b1_grouped.csv,grouped_median_int_many,dplyr,DT,call the statistic directly inside the brackets
+Groups,"`ave(x, g, FUN = cumsum)`","`collapse::fcumsum(x, g)`",fastfns/results/b4_ifelse_lag.csv,cumsum_grouped,base_ave_cumsum,collapse_fcumsum,last digits can differ; carries on after a missing value instead of returning `NA` from there on
+Rows and columns of a matrix,"`apply(m, 1, mean)`","`rowMeans(m)`, base R",vectorize/results/b3_elementwise.csv,row mean/sum of 10-col matrix,apply_mean,rowMeans,
+Rows and columns of a matrix,"`apply(m, 2, var)`","`Rfast::colVars(m)`",fastfns/results/b2_matrix.csv,matrix_colVar,base_apply,Rfast,last digits can differ; no missing values allowed
+Rows and columns of a matrix,"`apply(m, 1, median)`","`Rfast::rowMedians(m)`",fastfns/results/b2_matrix.csv,matrix_rowMedian,base_apply,Rfast,last digits can differ; no missing values allowed
+Loops over elements,"`sapply(x, function(v) if (v > 0.5) v * 2 else v + 1)`","`ifelse(x > 0.5, x * 2, x + 1)`, base R",vectorize/results/b3_elementwise.csv,scalar op over vector,sapply,vectorized,
+Loops over elements,"`mapply(min, a, b)`","`pmin(a, b)`, base R",vectorize/results/b4_pairs.csv,pairwise min,mapply_min,pmin,
+Loops over elements,"`sapply(x, switch, ...)` to recode values","`new[match(x, old)]`, base R",vectorize/results/b4_pairs.csv,recode 3 levels,sapply_switch,match_idx,values that are not in `old` become `NA`
+Loops over elements,"`ifelse(test, a, b)`","`data.table::fifelse(test, a, b)`",fastfns/results/b4_ifelse_lag.csv,ifelse2,base_ifelse,DT_fifelse,keeps dates as dates; stops when one of `a` and `b` is text and the other a number
+Combining tables,"`do.call(rbind, dfs)`, 1,000 pieces","`data.table::rbindlist(dfs)`",vectorize/results/b1_rbind.csv,rbind 1000 dfs x 10 rows,do_call_rbind,rbindlist,matches columns by position unless `use.names = TRUE`; returns a data.table
+Combining tables,"`Reduce(rbind, dfs)`, 1,000 pieces","`purrr::list_rbind(dfs)`",vectorize/results/b1_rbind.csv,rbind 1000 dfs x 10 rows,Reduce_rbind,list_rbind,
+Combining tables,"`dplyr::left_join(x, y)`, one match per row","`collapse::join(x, y)`",fastfns/results/b4_join.csv,join_left_m1,dplyr,collapse,keeps only the first match unless `multiple = TRUE`
+Combining tables,"`Reduce(merge, tables)`, 20 tables","`Reduce(collapse::join, tables)`",vectorize/results/b7_join_cbind.csv,combine 20 tables x 10000 keys,reduce_merge,collapse_join,"a left join unless `how = ""inner""`; keeps only the first match unless `multiple = TRUE`"
+Sorting and matching,"`order(x)` for text","`order(x, method = ""radix"")`, base R",fastfns/results/b3_sortuniq.csv,su_order_chr,base,base_radix,"another order: capitals come before small letters, on every machine"
+Sorting and matching,"`unique(x)` for whole numbers","`collapse::funique(x)`",fastfns/results/b3_sortuniq.csv,su_unique_int,base,collapse_funique,
+Sorting and matching,"`match(x, table)` for decimal numbers","`collapse::fmatch(x, table)`",fastfns/results/b3_sortuniq.csv,su_match_dbl,base,collapse_fmatch,
+Sorting and matching,"`table(x)` for text","`collapse::fcount(x)`",fastfns/results/b3_sortuniq.csv,su_count_chr,base_table,collapse_fcount,"returns a data frame, not a table; counts missing values too"

@@ -1,0 +1,60 @@
+---
+title: "Common replacements"
+---
+
+```{r}
+source("_guide.R")
+s <- utils::read.csv("swaps.csv", stringsAsFactors = FALSE)
+s$r <- vapply(seq_len(nrow(s)), \(i) stats::median(gain(s$file[i], s$task[i], s$slow[i], s$fast[i])), 0)
+s$range <- vapply(seq_len(nrow(s)), \(i) times_range(s$file[i], s$task[i], s$slow[i], s$fast[i]), "")
+```
+
+Slow R code often uses a general function, or a loop, where a specific function exists. The tables show pairs that do the same job, and how many times faster the second one was. The first number is the median over all platforms that ran the test, on tables and vectors with 10,000 to 10,000,000 elements.
+
+```{r}
+#| output: asis
+for (k in unique(s$section)) {
+  d <- s[s$section == k, ]; d <- d[order(-d$r), ]
+  cat("\n\n## ", k, "\n\n", sep = "")
+  print(md_table(data.frame(`Instead of` = d$instead_of, Use = d$use, `Times faster` = fmt_x(d$r), `Range over platforms` = d$range, `What to know` = d$note, check.names = FALSE)))
+}
+```
+
+`r source_note(unique(s$file), seconds = FALSE)`
+
+The topic pages compare more functions and sizes: [fast functions](fastfns.qmd) and [vectorization](vectorize.qmd).
+
+## Before you replace anything
+
+- Find out where the time goes first, for example with `profvis::profvis()`. A function that takes a millisecond is not worth replacing.
+- Compare old and new results on your own data, including missing values, empty groups and the order of rows:
+
+  ```r
+  old <- tapply(x, g, mean)
+  new <- collapse::fmean(x, g)
+  all.equal(c(old), new)
+  bench::mark(tapply(x, g, mean), collapse::fmean(x, g), check = FALSE)
+  ```
+- A loop that needs the result of the step before cannot be vectorized, but it can be compiled. See below.
+
+## Loops that depend on the previous step
+
+```{r}
+seq_f <- "vectorize/results/b8_sequential.csv"
+versus(seq_f, "running total that never drops below zero", "for loop")
+```
+
+`r source_note(seq_f)` 1,000,000 steps.
+
+`Reduce()` and `vapply()` are no shortcut: here they took `r times(seq_f, "running total that never drops below zero", "Reduce(accumulate = TRUE)", "for loop")` and `r times(seq_f, "running total that never drops below zero", "vapply() with <<-", "for loop")` the time of a plain `for` loop that fills a vector of known length. For long vectors, use a few lines of C++:
+
+```r
+Rcpp::cppFunction("
+NumericVector running_total(NumericVector x) {
+  int n = x.size(); NumericVector y(n); double s = 0;
+  for (int i = 0; i < n; i++) { s = std::max(s + x[i], 0.0); y[i] = s; }
+  return y;
+}")
+```
+
+Compiling takes a second or more in every new R session, so it pays for long loops or many calls. A compiled function cannot be sent to another R process: in parallel code, compile it on each worker or put it in a package. Check for a built-in function first: for exponential smoothing with weight `a` for the newest value, `stats::filter(a * x, 1 - a, method = "recursive", init = x[1])` was `r times(seq_f, "exponential smoothing", "for loop", "stats::filter(method = \"recursive\")")` faster than the loop, without a compiler.

@@ -1,0 +1,97 @@
+---
+title: "Reading, writing and storing data"
+---
+
+```{r}
+source("_guide.R")
+txt <- "textfiles/results/text.csv"; typ <- "storage/results/types.csv"; sto <- "storage/results/storage.csv"
+t_read <- "read the whole CSV"; t_cols <- "read 2 of the 6 columns"; t_write <- "write the CSV"; t_date <- "turn 500,000 date strings (1,500 distinct) into dates"
+pq <- "nanoparquet::read_parquet() of a parquet copy"
+size_of <- \(what) sprintf("%.0f MB", as.numeric(sub(paste0(".*", what, " ([0-9.]+) MB.*"), "\\1", rows_of(txt)$notes[1])))
+```
+
+## Reading a CSV file
+
+A file of 500,000 rows and 6 columns (`r size_of("CSV file")`):
+
+```{r}
+versus(txt, t_read, "read.csv()")
+```
+
+`r source_note(txt)` Same result: the same number of rows, column sums, text lengths and groups.
+
+If you need only some columns, say so. With 2 of the 6 columns:
+
+```{r}
+versus(txt, t_cols, "read.csv(colClasses = \"NULL\")", base_label = "read.csv()")
+```
+
+If you read the same file more than a few times, make a parquet copy once and read that. The copy keeps the column types, so they no longer have to be guessed, and it is smaller (`r size_of("parquet copy")`). It also needs only one thread to be quick: reading it took `r secs(txt, t_read, pq)` for the whole table and `r secs(txt, t_cols, pq)` for two columns; `fread()` with up to 4 threads took `r secs(txt, t_read, "data.table::fread(), up to 4 threads")` and `r secs(txt, t_cols, "data.table::fread(select = ), up to 4 threads")`.
+
+```r
+d <- data.table::fread("in.csv")
+nanoparquet::write_parquet(d, "in.parquet")
+d2 <- nanoparquet::read_parquet("in.parquet", col_select = c("g", "x"))
+```
+
+## Writing a CSV file
+
+```{r}
+versus(txt, t_write, "write.csv()")
+```
+
+`r source_note(txt)`
+
+## Turning text into dates
+
+Long columns often hold few distinct dates. Convert each distinct value once:
+
+```r
+u <- unique(x)
+dates <- as.Date(u)[match(x, u)]
+```
+
+```{r}
+versus(txt, t_date, "as.Date(x)")
+```
+
+`r source_note(txt)` The same trick works for any slow function that is applied to a long vector with few distinct values.
+
+## Saving R objects
+
+How many times faster than `saveRDS()` and `readRDS()`:
+
+```{r}
+ms <- c("`saveRDS()`" = "rds_gzip", "`saveRDS(compress = FALSE)`" = "rds_none", "`qs2::qs_save()`, 1 thread" = "qs2_t1", "`qs2::qs_save()`, 4 threads" = "qs2_t4",
+  "`nanoparquet::write_parquet()`" = "np_snappy", "`arrow::write_parquet()`" = "arrow_snappy")
+g <- function(t) vapply(ms, \(m) if (m == "rds_gzip") "" else times(sto, t, "rds_gzip", m), "")
+size <- function(t) { d <- pick_rows(sto, t); d <- d[d$platform == ref_platform(rows_of(sto)), ]; sprintf("%.0f MB", d$file_mb[match(ms, d$method)]) }
+md_table(data.frame(Function = names(ms), `Numbers: write` = g("a_numdf_write"), `Numbers: read` = g("a_numdf_read"), `Numbers: file` = size("a_numdf_write"),
+  `Text: write` = g("b_chartbl_write"), `Text: read` = g("b_chartbl_read"), `Text: file` = size("b_chartbl_write"), check.names = FALSE))
+```
+
+`r source_note(sto, seconds = FALSE)` Numbers: 10 columns of random numbers and integers. Text: a table with a long text column.
+
+- `qs2` stores any R object and is the simplest replacement for `saveRDS()`.
+- Parquet stores tables only. In return, a reader can load some of the columns or rows, and other software can open the file.
+- Without compression `saveRDS()` is much faster but makes larger files. That is fine for a local disk.
+
+More formats and the effect of threads are on the [storage page](storage.qmd).
+
+## Which formats keep what
+
+A column of each type was written and read again. "Yes" means that the result is identical to the original.
+
+```{r}
+d <- rows_of(typ); d <- d[d$platform == ref_platform(d), ]; fs <- unique(d$method)
+cell <- function(t, f) {
+  r <- d[d$task == t & d$method == f, ]; if (!nrow(r)) return("not run")
+  switch(r$outcome[1], same = "yes", `same values` = paste0("yes, but ", r$detail[1]), changed = paste0("**", r$detail[1], "**"), error = "**cannot be written**")
+}
+out <- data.frame(Type = unique(d$task)); for (f in fs) out[[f]] <- vapply(out$Type, cell, "", f = f)
+md_table(out)
+```
+
+`r source_note(typ, seconds = FALSE)`
+
+If a factor, a time zone or a label matters, check it after the first read, or store the table with `qs2`.

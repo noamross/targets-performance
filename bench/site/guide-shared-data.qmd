@@ -1,0 +1,155 @@
+---
+title: "One big table that many steps use"
+---
+
+```{r}
+source("_guide.R")
+rd <- "targets_mech/results/c11_partial_readers.csv"; key <- "targets_mech/results/c12_keys_filter.csv"
+ras <- "targets_mech/results/c15_rasters.csv"; cp <- "remote/results/copy.csv"; t_big <- "filter and compute, half of 5,000,000 rows"
+steps <- c("Build everything" = "build everything", "Edit all 8 readers" = "after editing every reader", "Edit one reader" = "after editing one reader", "New data for one key" = "after new data for one key")
+t_key <- "12 branches, each filters one big table by key"
+whole <- "whole object, qs format"; pq <- "one parquet file, readers use duckdb"; parts <- "one parquet file per key"
+```
+
+This page is for pipelines built with [{targets}](https://books.ropensci.org/targets/), where one step (a *target*) makes a big table and several later steps each need some of its columns or rows. By default every later step loads the whole table. With parallel *workers* (background R processes), each worker loads its own copy.
+
+## Which layout to use
+
+| Situation | Store the table as |
+|---|---|
+| The usual case | one parquet file; each step reads only its columns and rows |
+| New data arrives for a few keys, and the steps are slow | one parquet file per key, so that only the steps for those keys rerun |
+| Many steps on one machine use most of the table, in one long run | shared memory ([mori](https://github.com/r-lib/mori), [example](#shared-memory)) |
+| Very many steps of a few milliseconds each | anything, with the steps grouped into a few targets, because each target [costs time of its own](targets_mech.qmd) |
+| Only one step uses the table, or it is small | an ordinary target |
+
+One parquet file also keeps the pipeline short: one target for the file, no branches, and any tool can open it.
+
+```r
+# _targets.R
+library(targets)
+
+write_big <- function(d, path) {
+  nanoparquet::write_parquet(d, path)
+  path
+}
+read_part <- function(path, id) {
+  con <- DBI::dbConnect(duckdb::duckdb())
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
+  DBI::dbExecute(con, "SET threads = 1")  # the workers already use the cores
+  DBI::dbGetQuery(con, "SELECT x1, x2 FROM read_parquet(?) WHERE key = ?", params = list(path, id))
+}
+
+list(
+  tar_target(big_file, write_big(make_big_table(), "big.parquet"), format = "file"),
+  tar_target(total_a, colSums(read_part(big_file, "a"))),
+  tar_target(total_b, colSums(read_part(big_file, "b")))
+)
+```
+
+`format = "file"` makes {targets} track the content of the file, so the readers rerun when it changes.
+
+## Measured
+
+A table of `r fmt_n(rows_of(rd)$n[1])` rows and 12 columns, two of them text. Eight readers each use 2 columns and one of 8 keys, and then work for 0.2 seconds.
+
+```{r}
+ms <- unique(rows_of(rd)$method)
+md_table(grid_of(rd, ms, steps, first = "Layout"))
+```
+
+`r source_note(rd)` Seconds for one `tar_make()` with up to 3 workers, start-up included.
+
+Number of targets that ran:
+
+```{r}
+md_table(grid_of(rd, ms, steps, value = "completed", format = as.character, first = "Layout"))
+```
+
+- Against storing the whole object, one parquet file was `r times(rd, steps[[1]], whole, pq)` faster for the full build and `r times(rd, steps[[2]], whole, pq)` faster after editing the readers.
+- Shared memory saves reading the table again for each reader, but every new R session has to load and share it again, however little has to run.
+- One file per key adds targets to the full build (`r secs(rd, steps[[1]], parts)`, against `r secs(rd, steps[[1]], pq)` with one file) and reruns fewer of them when one key changes (`r secs(rd, steps[[4]], parts)` against `r secs(rd, steps[[4]], pq)`). The longer the readers take, the more it saves.
+- Branches from `tar_group` rerun the fewest targets, but the whole table is still stored as one object first, and that slows down every step.
+- Parquet keeps numbers, text, dates and logicals, but not every R class. See [which formats keep what](guide-files.qmd#which-formats-keep-what).
+
+## Shared memory {#shared-memory}
+
+This layout pays when the steps use most of the table, so that a parquet file would be read almost whole each time. The main process reads the table once and all workers on the machine use that one copy:
+
+```r
+shared <- tar_format(
+  read = function(path) mori::share(qs2::qs_read(path)),
+  write = function(object, path) qs2::qs_save(rlang::duplicate(object), path)  # store the data, not its address
+)
+list(
+  tar_target(big, mori::share(make_big_table()), format = shared, memory = "persistent",
+    deployment = "main", storage = "main", retrieval = "main"),
+  tar_target(means, colMeans(big[c("x1", "x2")]), retrieval = "main")  # the worker gets only the address
+)
+```
+
+It does not work across machines. A script that reads such a target with `tar_read()` has to set `Sys.setenv(TAR_ASK = "false")` first, because {targets} asks before it runs the code of a custom format.
+
+## Branches that each filter the same table
+
+A common pattern maps over keys and filters a big table in each branch:
+
+```r
+tar_target(part, summarise_key(big[big$key == keys, ]), pattern = map(keys))
+```
+
+With parallel workers and the default settings, the main R process reads the table once for each branch and sends it to a worker. With 12 branches:
+
+```{r}
+out <- grid_of(key, unique(rows_of(key)$method), c(Time = t_key), first = "Setting")
+out$`Peak memory of all processes` <- column(key, out$Setting, t_key, "peak_rss_mb", fmt_gb)
+out$`Reads of the whole table` <- column(key, out$Setting, t_key, "loads", as.character)
+md_table(out)
+```
+
+`r source_note(key)`
+
+Adding `retrieval = "worker"` to the branched target is the quick fix (`r times(key, t_key, "whole table, default retrieval", "whole table, retrieval = \"worker\"")` faster here). This table has text columns, which are slow to read and to send. With numbers only, expect the gain in memory rather than in time. Reading each key from a parquet file is better (`r times(key, t_key, "whole table, default retrieval", "one parquet file, each branch reads its key")`), because no worker has to hold the whole table, and the main process does not send it.
+
+## Rasters
+
+The same idea works for a big raster: store it as a GeoTIFF and let each step read only its window, for example with `terra::values(r, row = 1, nrows = 250)`. Either use a `format = "file"` target and call `terra::rast(path)` in each step, or let `geotargets::tar_terra_rast()` store the file and hand each step an open raster.
+
+```{r}
+ms <- unique(rows_of(ras)$method); t_ras <- c("Build everything" = "build everything", "Edit all 8 readers" = "after editing every reader")
+out <- grid_of(ras, ms, t_ras, first = "Layout")
+out$`Peak memory of all processes` <- column(ras, out$Layout, t_ras[[1]], "peak_rss_mb", fmt_gb)
+md_table(out)
+```
+
+`r source_note(ras)` Eight readers each use an eighth of the rows of a raster with `r fmt_n(rows_of(ras)$n[1])` values (`r sprintf("%.0f", rows_of(ras)$n[1] * 8 / 1e6)` MB in memory).
+
+What a file saves is mostly memory: `terra::wrap()` copies the whole raster into the store, and back into memory for every step. `retrieval = "main"` makes the main process read the whole raster and send it to each worker, so leave it at the default, or set `"worker"` for branches.
+
+An ordinary target cannot store a `SpatRaster` at all: the object only holds a pointer to memory outside R, which is lost when it is saved.
+
+## Big results of an SQL query
+
+If a query makes the table, let duckdb write the file. The rows then never pass through R:
+
+```r
+write_query <- function(input, output) {
+  con <- DBI::dbConnect(duckdb::duckdb())
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
+  sql <- "COPY (SELECT id, x + y AS z FROM '%s' ORDER BY id) TO '%s' (FORMAT parquet)"
+  DBI::dbExecute(con, sprintf(sql, input, output))
+  output
+}
+
+tar_target(result, write_query(big_file, "result.parquet"), format = "file")
+```
+
+Pass the input file as an argument, as here. {targets} finds dependencies by the names in the command. If the file name stands only inside the SQL text, the query does not run again when the file changes. `ORDER BY` keeps the output [the same on every run](guide-repeatable.qmd).
+
+```{r}
+md_table(grid_of(cp, unique(rows_of(cp)$method), c("2,500,000 rows of result" = t_big, "50,000 rows of result" = "aggregate 5,000,000 rows to 50,000 groups"), first = "How the result is stored"))
+```
+
+`r source_note(cp)` The query ran on up to 4 threads where the table does not say 1.
+
+Part of the gain comes from threads: duckdb writes the file with several, the R packages with one. With everything on one thread, `COPY` was `r times(cp, t_big, "dbGetQuery(), then nanoparquet, all on 1 thread", "COPY (...) TO, all on 1 thread")` faster for the big result. It also needs less memory, because R never holds the rows. For the small result, `COPY` took `r secs(cp, "aggregate 5,000,000 rows to 50,000 groups", "COPY (...) TO, duckdb writes the file")` and the way through R `r secs(cp, "aggregate 5,000,000 rows to 50,000 groups", "dbGetQuery(), then nanoparquet::write_parquet()")`.

@@ -1,0 +1,256 @@
+---
+title: "Fitting models faster"
+---
+
+```{r}
+source("_guide.R")
+wt <- "models/results/weights.csv"; chk <- "models/results/weights_check.csv"; rep_f <- "models/results/repeated.csv"
+lin <- "models/results/linear.csv"; acc <- "models/results/accuracy.csv"; pen <- "models/results/penalized.csv"; logit <- "models/results/glm.csv"
+t_cat <- "logistic, 500,000 rows of which 400 are distinct"
+t_num <- "linear, 1,000,000 rows, 1,000 distinct predictor rows"
+t_bins <- "logistic, 2 continuous predictors, 500,000 rows"
+t_smooth <- "logistic with 2 smooth terms, 100,000 rows (compares fitted probabilities)"
+cnt <- "models/results/counts.csv"; crit <- "models/results/criteria.csv"
+```
+
+Try these in order: fit fewer rows, reuse the work that several fits share, then choose a faster function. Each step below was timed on one thread unless a table says otherwise, and the results were compared with those of the usual function.
+
+**Missing values.** `lm()` and `glm()` leave out rows with missing values. Most of the faster functions and the code on this page do not, so drop those rows first:
+
+```r
+d <- d[complete.cases(d), ]  # d holds only the columns that the model uses
+```
+
+## Fit fewer rows: collapse identical rows and use weights
+
+When many rows have the same values, many models need each distinct row only once, with a weight that says how often it occurs. That is common with categories, counts, ages, years and rounded measurements.
+
+For a yes/no outcome, count the distinct rows, with the outcome as one of the columns:
+
+```r
+u <- collapse::fcount(d, f1, f2, f3, y, name = "n")
+fit <- glm(y ~ f1 + f2 + f3, family = binomial, data = u, weights = n)
+```
+
+Without the collapse package, `aggregate(n ~ f1 + f2 + f3 + y, data = transform(d, n = 1), FUN = sum)` makes the same table, more slowly. With 500,000 rows and 400 distinct ones the model was `r times(wt, t_cat, "glm() on all rows", "glm(weights = n) on distinct rows")` faster, counting with `fcount()` included:
+
+```{r}
+versus(wt, t_cat, "glm() on all rows", show = c("glm(weights = n) on distinct rows" = "glm(weights = n) on distinct rows, counted with collapse::fcount()",
+  "glm(weights = n) on distinct rows, aggregate()" = "glm(weights = n) on distinct rows, counted with aggregate()",
+  "glm(cbind(yes, no)) on counts per combination" = "glm(cbind(yes, no)) on counts, counted with aggregate()"))
+```
+
+`r source_note(wt)`
+
+A path of 50 lasso fits with `glmnet::glmnet(weights = u$n)` on the same data was `r times(wt, "lasso logistic path, same data", "glmnet::glmnet() on all rows", "glmnet::glmnet(weights = n) on distinct rows")` faster.
+
+For a numeric outcome the rows differ in the outcome, so keep the mean of the outcome for each combination of predictors, and the number of rows behind it:
+
+```r
+g <- collapse::GRP(d, c("f1", "f2", "x"))
+u <- data.frame(g$groups, n = g$group.sizes, y = collapse::fmean(d$y, g, use.g.names = FALSE))
+fit <- lm(y ~ f1 + f2 + x, data = u, weights = n)
+```
+
+This was `r times(wt, t_num, "lm() on all rows", "lm(weights = n) on group means")` faster for 1,000,000 rows with 1,000 combinations of predictors. With base R's `aggregate()` in place of collapse it was `r times(wt, t_num, "lm() on all rows", "lm(weights = n) on group means, aggregate()")` faster.
+
+What stays the same and what does not:
+
+```{r}
+d <- rows_of(chk); se_of <- \(m) d$se_ratio[d$task == "linear, 6 groups" & grepl(m, d$method) & d$platform == ref_platform(d)]
+fits <- d[d$platform == ref_platform(d) & d$task %in% c("logistic", "linear"), ]
+md_table(data.frame(Model = fits$task, Fit = fits$method, `Rows fitted` = fmt_n(fits$rows_fitted), `Largest change in a coefficient` = sprintf("%.0e", fits$max_coef_diff),
+  `Standard errors, collapsed / full` = sprintf("%.4f", fits$se_ratio), `Difference in AIC` = format(round(fits$aic_diff), big.mark = ","), check.names = FALSE))
+```
+
+`r source_note(chk, seconds = FALSE)`
+
+- Coefficients agree to rounding error. So do the standard errors of the logistic model.
+- `summary()` of the linear model on group means estimates the residual variance from the differences between groups only. With many groups that is close. With few it is not: with 6 groups the standard errors were less than `r sprintf("%.2f", se_of("lowest 5%"))` or more than `r sprintf("%.2f", se_of("highest 5%"))` times the right ones in a tenth of 200 simulated data sets. To get the standard errors of the full fit, add the spread inside the groups back in:
+
+  ```r
+  rss <- sum(u$n * residuals(fit)^2) + sum(d$y^2) - sum(u$n * u$y^2)
+  s2 <- rss / (nrow(d) - length(coef(fit)))
+  se <- sqrt(diag(summary(fit)$cov.unscaled) * s2)
+  ```
+- R², residual degrees of freedom and residual plots describe the collapsed rows. AIC and BIC [need care](#aic-and-bic).
+- For cross-validation or the bootstrap, split or resample the original rows first and collapse each part afterwards.
+
+### Check that the function reads weights as counts
+
+In some functions a weight of 10 does not mean "ten such rows". The same models on all rows of a small data set, and on its distinct rows with counts as weights:
+
+```{r}
+d <- rows_of(cnt); d <- d[d$platform == ref_platform(d), ]
+est <- ifelse(d$max_diff < 1e-6, "same", ifelse(is.na(d$shift_in_se), "**differ**", ifelse(d$shift_in_se < 0.05, "nearly the same", sprintf("**differ**, by up to %.1f standard errors", d$shift_in_se))))
+off <- pmax(abs(d$se_high - 1), abs(d$se_low - 1))
+ses <- ifelse(is.na(off), "has none", ifelse(off < 0.01, "same", ifelse(off < 0.1, "nearly the same", sprintf("**up to %.0f times too large**", d$se_high))))
+md_table(data.frame(Function = code(d$method), `Coefficients or predictions` = est, `Standard errors` = ses, check.names = FALSE))
+```
+
+`r source_note(cnt, seconds = FALSE)`
+
+- `lm()`, `nls()` and the quasi families take the number of distinct rows for the number of observations. If the outcome is one of the columns that define a row, only that number is wrong, and `se * sqrt(df.residual(fit) / (sum(u$n) - length(coef(fit))))` puts it right.
+- `gam()` with a numeric outcome also uses that number to choose how smooth the curve is, so the curve itself changes. Fit group means, or all rows with `bam(discrete = TRUE)`.
+- Of `loess()`, use the curve only.
+- `MASS::rlm()` needs `wt.method = "case"`.
+- `rpart()` applies `minsplit` and `minbucket` to rows, not weights, so on distinct rows it can stop splitting too early. With both set low, as in the table, the tree was the same. Then check yourself that no end group holds too few of the original rows.
+- Robust (sandwich) standard errors need the original rows.
+
+### AIC and BIC
+
+By how much each criterion favours a model with a second predictor over the model without it. The outcome is one of the columns that define a row:
+
+```{r}
+d <- rows_of(crit); d <- d[d$platform == ref_platform(d), ]; num <- \(x) format(round(x, 1), big.mark = ",", nsmall = 1, trim = TRUE)
+md_table(data.frame(Function = code(d$method), `AIC, all rows` = num(d$aic_all), `AIC, distinct rows` = num(d$aic_distinct), `BIC, all rows` = num(d$bic_all), `BIC, distinct rows` = num(d$bic_distinct), check.names = FALSE))
+```
+
+`r source_note(crit, seconds = FALSE)`
+
+- For `glm()` with a yes/no outcome or counts, AIC is right. BIC is not, because its penalty depends on the number of rows. `AIC(fit, k = log(sum(u$n)))` gives the right one.
+- For `lm()` on distinct rows neither can be used: they see far too little support for a predictor that matters. Fit group means. AIC and BIC then compare models that are fitted to the same group means, but not with models fitted to all rows.
+
+### Round continuous predictors first
+
+Continuous predictors rarely repeat, but they do after rounding. The fit is then an approximation, and the width of the grid decides how good it is. Judge the change against the standard error, not against zero:
+
+```{r}
+d <- rows_of(chk); d <- d[d$platform == ref_platform(d) & grepl("continuous", d$task), ]; bins <- sub(" bins.*", "", d$method)
+stored <- sprintf("%s bins per predictor, glm(weights = n)", bins)
+md_table(data.frame(Fit = c("all rows", paste(bins, "bins per predictor")), `Rows fitted` = c(fmt_n(d$n[1]), fmt_n(d$rows_fitted)),
+  Time = c(secs(wt, t_bins, "glm() on all rows"), vapply(stored, \(m) secs(wt, t_bins, m), "")),
+  `Largest shift of a coefficient, in standard errors` = c("", sprintf("%.2f", d$max_shift_in_se)), check.names = FALSE))
+```
+
+`r source_note(wt, chk)`
+
+```r
+to_grid <- function(v, bins) {
+  r <- range(v); width <- diff(r) / bins
+  r[1] + width * (pmin(floor((v - r[1]) / width), bins - 1) + 0.5)  # centre of the bin
+}
+```
+
+Fit with one grid and again with bins half as wide. If the coefficients move by a small part of a standard error, the first grid was fine enough. More rows need a finer grid: standard errors shrink as rows are added, while the rounding error stays the same.
+
+For models with smooth terms, `mgcv::bam(discrete = TRUE)` does the rounding itself`r cite("mgcv_bam_discrete")`. Only the name of the function and one argument change (here `gam()` used `method = "REML"`, not its default):
+
+```{r}
+versus(wt, t_smooth, "mgcv::gam() on all rows")
+```
+
+`r source_note(wt)` Same result: fitted probabilities within 0.005 everywhere.
+
+## Reuse the work that several fits share
+
+```{r}
+md_table(rbind(
+  data.frame(Job = "200 outcomes, the same predictors", `Instead of` = "one `lm()` per outcome", Use = "one `lm()` with a matrix of outcomes",
+    Faster = times(rep_f, "200 outcomes, same predictors, 20,000 rows", "one lm() per outcome", "one lm() with a matrix of outcomes"), check.names = FALSE),
+  data.frame(Job = "500 refits on resampled rows", `Instead of` = "`lm(y ~ x1 + x2 + x3, d[i, ])`", Use = "`model.matrix()` once, then `.lm.fit(X[i, ], y[i])`",
+    Faster = times(rep_f, "500 refits on resampled rows, 2,000 rows", "lm(formula, data[i, ])", "model.matrix() once, then .lm.fit(X[i, ], y[i])"), check.names = FALSE)))
+```
+
+`r source_note(rep_f, seconds = FALSE)`
+
+```r
+coef(lm(Y ~ x1 + x2 + x3, data = d))  # Y is a matrix with one column per outcome
+
+X <- model.matrix(~ x1 + x2 + x3, data = d)
+boot <- replicate(500, {
+  i <- sample(nrow(X), replace = TRUE)
+  fit <- .lm.fit(X[i, ], d$y[i])
+  if (fit$rank < ncol(X)) rep(NA, ncol(X)) else fit$coefficients
+})
+```
+
+- With a matrix of outcomes, `lm()` leaves out every row in which any of the outcomes is missing. Fit outcomes with different gaps separately.
+- `.lm.fit()` does no checks. When one column is a copy or a sum of others, which happens easily when a resample misses a level of a factor, it returns the coefficients in a different order, without a warning. That is what the test of `rank` is for.
+
+## Linear models: choose by the shape of the data
+
+The fastest function depends on how many rows and columns there are, and on whether most cells of the model matrix are zero.
+
+```{r}
+shapes <- list(
+  list("Many rows, few columns", "dense, 1,000,000 rows x 10 columns", "lm()"),
+  list("More columns", "dense, 30,000 rows x 200 columns", "lm()"),
+  list("Nearly as many columns as rows", "dense, 2,000 rows x 800 columns", "lm()"),
+  list("Many small fits", "2,000 separate fits of 100 rows x 5 columns", "lm()"),
+  list("A factor with many levels", "one factor with 200 levels, 100,000 rows", "lm()"),
+  list("Two factors with very many levels", "two factors with 5,000 and 100 levels, 1,000,000 rows", "sparse.model.matrix() + Cholesky (Matrix)"),
+  list("Mostly zeros", "1% of cells filled, 20,000 rows x 400 columns", "lm.fit() on the dense matrix"))
+unsafe <- "glmnet::glmnet(lambda = 0)"
+md_table(do.call(rbind, lapply(shapes, function(s) {
+  best <- winner(lin, s[[2]], drop = unsafe)
+  data.frame(Data = s[[1]], Tested = s[[2]], `Usual function` = sprintf("`%s`, %s", s[[3]], secs(lin, s[[2]], s[[3]])),
+    Fastest = sprintf("`%s`, %s", best, secs(lin, s[[2]], best)), Faster = times(lin, s[[2]], s[[3]], best), check.names = FALSE)
+})))
+```
+
+`r source_note(lin)` Only functions whose coefficients agreed to within 1e-6 on this data are considered. With factors, only the slopes of the two numeric predictors were compared. `.lm.fit()` needs the check of `rank` shown above.
+
+The timings depend on the linear algebra library (BLAS) that R uses. RcppEigen brings its own fast routines, while `lm()`, `crossprod()` and most packages use R's; see [Linear algebra](blas.qmd).
+
+### Check the columns before using a fast solver
+
+`lm()` and `.lm.fit()` use a QR decomposition. Most of the fast functions solve the normal equations with a Cholesky decomposition, which loses accuracy when columns are nearly copies of each other. The table shows the largest error in any coefficient when the right answer is known:
+
+```{r}
+d <- rows_of(acc); d <- d[d$platform == ref_platform(d), ]; k <- sort(unique(d$condition))
+cell <- function(m, k) { r <- d[d$method == m & d$condition == k, ]; if (!nrow(r)) "not run" else if (is.na(r$max_error[1])) r$outcome[1] else if (r$max_error[1] > 1e-6) sprintf("**%.0e**", r$max_error[1]) else sprintf("%.0e", r$max_error[1]) }
+ms <- unique(d$method); ms <- ms[order(vapply(ms, \(m) { e <- d$max_error[d$method == m & d$condition == max(k)]; if (is.na(e)) Inf else e }, 0))]
+out <- data.frame(Function = code(ms)); for (i in k) out[[sprintf("Condition number %s", format(i, big.mark = ",", scientific = FALSE))]] <- vapply(ms, cell, "", k = i)
+md_table(out)
+```
+
+`r source_note(acc, seconds = FALSE)` Errors above 1e-6 are bold.
+
+`rcond(crossprod(X))` is a quick check. It was `r paste(sprintf("%.0e", sort(unique(d$rcond), decreasing = TRUE)), collapse = ", ")` for the three cases above. Below about 1e-10, use `lm()`, `.lm.fit()` or `RcppEigen::fastLmPure(X, y, method = 0)`. Putting columns on a similar scale helps too.
+
+`glmnet::glmnet(lambda = 0)` was fast on very sparse data, but it is not made for unpenalized fits: with two similar columns it stops early or returns wrong coefficients. It is left out of the table of fastest functions.
+
+### Factors and sparse data
+
+- When you do not need the coefficients of a factor with many levels, let `fixest::feols(y ~ x1 + x2 | f1 + f2, d)` remove its effect instead of building a column for every level. Fitting `r fmt_n(1e6)` rows with two factors took `r secs(lin, "two factors with 5,000 and 100 levels, 1,000,000 rows", "fixest::feols(y ~ x1 + x2 | f1 + f2)")`; the dense model matrix that `lm()` would build has `r fmt_n(3 + 4999 + 99)` columns and needs about `r round(1e6 * (3 + 4999 + 99) * 8 / 1e9)` GB.
+- When you do need them, or most cells are zero for another reason, keep the model matrix sparse:
+
+  ```r
+  library(Matrix)
+  X <- sparse.model.matrix(~ x1 + x2 + f1, data = d)
+  b <- solve(crossprod(X), crossprod(X, d$y))
+  ```
+
+## Lasso and other penalized models
+
+All packages fitted the same 100 penalties. `r local({ d <- rows_of(pen); off <- unique(d$method[!as.logical(d$identical_to_ref)]); same <- "Fitted values agreed to within 1% of the standard deviation of the outcome"; if (length(off)) paste0(same, ", except those of ", paste(code(off), collapse = ", "), " in some tests.") else paste0(same, ".") })`
+
+```{r}
+long <- "lasso path, dense, 100,000 rows x 200 columns"; square <- "lasso path, dense, 5,000 rows x 5,000 columns"; wide <- "lasso path, dense, 1,000 rows x 20,000 columns"
+dense <- c("100,000 x 200" = long, "5,000 x 5,000" = square, "1,000 x 20,000" = wide)
+ms <- unique(rows_of(pen)$method); ms <- ms[!grepl("sparse", ms)]
+grid <- grid_of(pen, stats::setNames(ms, code(ms)), dense, first = "Function"); oem <- grepl("oem", grid$Function); grid[oem, ][grid[oem, ] == "not run"] <- "not run*"; md_table(grid)
+behind <- vapply(dense, \(t) stats::median(gain(pen, t, "glmnet::glmnet()", winner(pen, t))), 0)
+sp <- "lasso path, 1% of cells filled, 50,000 rows x 5,000 columns"
+```
+
+`r source_note(pen)` *`oem` works on `crossprod(X)`, so it suits data with many more rows than columns. It was left out where that is not the case.
+
+On these three shapes `glmnet` took at most `r fmt_x(max(behind))` the time of the fastest package`r if (max(behind) < 2) ", so it is a good first choice"`. It also reads sparse matrices directly. With 1% of cells filled, `r secs(pen, sp, "glmnet::glmnet() on the sparse matrix")` was enough for 50,000 rows and 5,000 columns. The other packages are worth a test when they do something that `glmnet` does not, such as group penalties in `adelie``r cite("adelie_group_penalties")` or data larger than memory in `biglasso``r cite("biglasso_out_of_core")`.
+
+## Logistic regression
+
+If rows repeat, collapse them first. That saves more than changing the package. Otherwise:
+
+```{r}
+versus(logit, "logistic, 300,000 rows x 20 columns", "glm()")
+```
+
+`r source_note(logit)`
+
+## In a {targets} pipeline
+
+- Put many quick fits into one target. Each target costs time of its own; see [Pipeline mechanics](targets_mech.qmd).
+- Return what later steps use, such as coefficients and predictions. A fitted `lm` or `glm` also carries its data; see [Storage formats](storage.qmd).
+- Keep each fit on one thread when several workers run at the same time.

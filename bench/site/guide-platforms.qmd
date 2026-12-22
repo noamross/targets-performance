@@ -1,0 +1,81 @@
+---
+title: "Do these results hold on my machine?"
+---
+
+```{r}
+source("_guide.R")
+res <- read_results()
+res <- res[!res$file %in% Filter(by_platform, unique(res$file)) & res$dir != "targets_mech" & res$method != "(unnamed)", ]
+res$key <- paste(res$file, res$task)
+# Compare a task only at the size that most platforms ran
+res <- res[res$n == stats::ave(res$n, res$key, FUN = \(n) as.numeric(names(which.max(table(n))))), ]
+np <- tapply(res$label, res$key, \(l) length(unique(l))); res <- res[np[res$key] >= 2, ]
+res$ratio <- res$seconds / stats::ave(res$seconds, res$label, res$key, FUN = min)
+med <- stats::aggregate(ratio ~ key + method, res, stats::median)
+best <- do.call(rbind, lapply(split(med, med$key), \(d) d[which.min(d$ratio), ]))
+won <- merge(res, stats::setNames(best[c("key", "method")], c("key", "overall")), by = "key")
+hit <- won[won$method == won$overall, ]
+worst <- tapply(hit$ratio, hit$key, max)
+```
+
+The benchmarks run on `r length(labels)` platforms: Linux, macOS and Windows, on Intel/AMD (x64) and ARM processors, with several linear algebra libraries. This page shows how often they agree.
+
+## How often the ranking changes
+
+`r length(worst)` tasks ran on more than one platform. The function that was fastest overall was also the fastest on every platform where it ran in `r sum(worst == 1)` of them (`r sprintf("%.0f%%", 100 * mean(worst == 1))`), and within 1.5 times the fastest on every platform in `r sum(worst < 1.5)` (`r sprintf("%.0f%%", 100 * mean(worst < 1.5))`).
+
+A big advantage carries over; a small one does not. For every pair of functions that do the same task:
+
+```{r}
+pairs <- do.call(rbind, lapply(split(res, res$key), function(d) {
+  w <- tapply(log(d$seconds), list(d$label, d$method), stats::median); ms <- colnames(w); if (length(ms) < 2) return(NULL)
+  cb <- utils::combn(ms, 2)
+  do.call(rbind, lapply(seq_len(ncol(cb)), \(i) { x <- w[, cb[1, i]] - w[, cb[2, i]]; x <- x[!is.na(x)]; if (length(x) < 2) NULL else data.frame(med = exp(abs(stats::median(x))), same = all(x > 0) || all(x < 0)) }))
+}))
+cuts <- c(1, 1.2, 1.5, 2, 3, Inf); pairs$bin <- cut(pairs$med, cuts, right = FALSE)
+md_table(data.frame(`Median advantage of the faster one` = c("less than 1.2x", "1.2x to 1.5x", "1.5x to 2x", "2x to 3x", "3x or more"), Pairs = format(as.integer(table(pairs$bin)), big.mark = ","),
+  `Same order on every platform` = sprintf("%.0f%%", 100 * tapply(pairs$same, pairs$bin, mean)), check.names = FALSE))
+```
+
+`r src` Percentages are shares of the pairs in each row. Pipeline benchmarks are left out.
+
+## Where they disagree most
+
+Tasks in which the overall winner was slow on some platform:
+
+```{r}
+ex <- hit[order(-hit$ratio), ]; ex <- ex[!duplicated(ex$key), ]; ex <- ex[ex$ratio >= 1.5, ]; ex <- ex[seq_len(min(12, nrow(ex))), ]
+there <- vapply(seq_len(nrow(ex)), \(i) { d <- res[res$key == ex$key[i] & res$label == ex$label[i], ]; d$method[which.min(d$seconds)] }, "")
+md_table(data.frame(Benchmark = vapply(ex$file, \(f) sprintf("[%s](%s.qmd)", file_info(f)$title, sub("/.*", "", f)), ""), Task = ex$task, `Fastest overall` = ex$overall, `Slow on` = ex$label, `Slower than the best there` = fmt_x(ex$ratio), `Best there` = there, check.names = FALSE))
+```
+
+`r src`
+
+## Why platforms differ
+
+**Adding up numbers.** Base R's `sum()`, `rowSums()` and similar functions use a more precise number type where the processor has one`r cite("r_sum_extended_precision")`. On some platforms that type is slow. How many times faster `Rfast::rowsums(m)` was than `rowSums(m)`:
+
+```{r}
+g <- gain("fastfns/results/b2_matrix.csv", "matrix_rowSums", "base", "Rfast"); g <- sort(g)
+md_table(data.frame(Platform = names(g), `Times faster` = fmt_x(g), check.names = FALSE))
+```
+
+`r source_note("fastfns/results/b2_matrix.csv", seconds = FALSE)`
+
+**Linear algebra.** Matrix products, `lm()` and `svd()` use the BLAS library that R is linked to. The library can matter more than the choice of function; see [Linear algebra](blas.qmd).
+
+**Cores and threads.** Functions that use several threads gain little on a machine with few cores, or inside a parallel pipeline that already uses all of them. Some packages, such as `kit`, are built without thread support on macOS.
+
+## Test it yourself
+
+Time both versions on your own data, with the sizes you really use, and compare the results:
+
+```r
+bench::mark(
+  base = rowSums(m),
+  Rfast = Rfast::rowsums(m),
+  min_iterations = 5
+)
+```
+
+`bench::mark()` stops if the two results are not equal. The scripts behind these pages are in [`bench/`](https://github.com/noamross/targets-performance/tree/main/bench) and run on Linux, macOS and Windows with `Rscript run_suite.R topics=fastfns`.

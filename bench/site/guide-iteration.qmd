@@ -1,0 +1,122 @@
+---
+title: "Changing code without rebuilding everything"
+---
+
+```{r}
+source("_guide.R")
+ed <- "targets_mech/results/c13_edit_loop.csv"; ver <- "targets_mech/results/c14_versions.csv"
+t_ed <- "one changed target among 940"
+ran <- function(task, method) { d <- pick_rows(ver, task, method); d[d$platform == ref_platform(rows_of(ver)), ] }
+reran <- function(task, methods = unique(pick_rows(ver, task)$method)) {
+  md_table(do.call(rbind, lapply(methods, \(m) { r <- ran(task, m); data.frame(Setup = m, `Steps that ran` = sprintf("%d of %d", r$completed, r$completed + r$skipped), Time = fmt_s(r$wall_s), check.names = FALSE) })))
+}
+```
+
+This page is for pipelines built with [{targets}](https://books.ropensci.org/targets/). A pipeline is rebuilt in full now and then, but edited many times a day. These settings and layouts make the small rebuilds quick and keep results that are still valid.
+
+## Start-up time of a small rebuild
+
+One quick step is out of date, and about 940 are not. What `tar_make()` costs before and after the real work:
+
+```{r}
+versus(ed, t_ed, "tar_make() with a crew controller")
+```
+
+`r source_note(ed)`
+
+- Starting parallel workers for one small step costs more than the step. While you edit, turn them off and name the target you are working on: `tar_make(my_plot, use_crew = FALSE)`.
+- `shortcut = TRUE` does not look at the targets before the one you name. It takes for granted that they are up to date`r cite("targets_shortcut_caution")`, so an edit further up goes unnoticed.
+- `callr_function = NULL` also skips the fresh R session. Objects in your session can then leak into the result, and the {targets} documentation advises against it for final results`r cite("targets_callr_null")`. Use it for a quick look, in a session you have just restarted.
+
+## Keep an edit from spreading
+
+{targets} compares the value of a step, not only its code. If a step runs again and returns the same value, the steps after it are skipped:
+
+```{r}
+reran("a step is edited, its result stays the same")
+```
+
+You can use this. When a table changes often in columns that most steps do not need, put a small step in between that picks the columns they do need:
+
+```r
+list(
+  tar_target(big, make_table()),
+  tar_target(big_x, big["x"]),        # reruns, but its value is usually the same
+  tar_target(model, fit_model(big_x)) # so this one is skipped
+)
+```
+
+```{r}
+reran("a column that no step uses changes")
+```
+
+`r source_note(ver)`
+
+Values that change on every run, such as a time stamp inside the returned object, defeat this. Results that change by themselves have [a page of their own](guide-repeatable.qmd).
+
+## Going back to an earlier version
+
+The default store keeps one version of each result. When you undo a change or switch to another git branch, the steps that differ run again, although you computed the same results before. A store that names files by their content (content-addressed storage, CAS) keeps all versions:
+
+```r
+# _targets.R
+tar_option_set(repository = tar_repository_cas_local("cas"))
+```
+
+Commit `_targets/meta/meta` to git with the code. This file says which stored version belongs to which target, so each git branch then finds its own results`r cite("targets_cas_revert")`. Both parts are needed. For four steps in a row, after switching to a version that changed the second one, and back:
+
+```{r}
+reran("switch back to an earlier version")
+```
+
+A second checkout of the project, for example a git worktree, can share the results in the same way if both use the same absolute path for the CAS folder:
+
+```{r}
+reran("first build in a second checkout")
+```
+
+`r source_note(ver)`
+
+Before you switch a project to CAS:
+
+- {targets} still calls this feature experimental`r cite("targets_cas_experimental")`.
+- **Do not put raw input files in it.** A `format = "file"` target moves its file into the CAS folder. If the target is later removed from the pipeline and from the metadata (`tar_prune()`), `tar_repository_cas_local_gc()` deletes the only copy, because it deletes every file that the current metadata does not name`r cite("targets_cas_gc_deletes")`. Give targets that point to raw files `repository = "local"`.
+- The folder grows with every version. `tar_repository_cas_local_gc()` keeps only what the current checkout uses. Other branches and checkouts that share the folder then rebuild what they had there.
+- Add the CAS folder to `.gitignore`. Only the metadata file belongs in git.
+- Merging two branches gives a conflict in `_targets/meta/meta`. Either version is safe to keep: {targets} checks each step again and reruns those that do not match.
+
+### With one big parquet file
+
+If the pipeline shares [one big parquet file](guide-shared-data.qmd) between steps, the name of the file matters. With a fixed name, each version overwrites the other:
+
+```{r}
+reran("switch back, one parquet file with 12 readers")
+```
+
+`r source_note(ver)`
+
+A name that contains a hash of the content keeps both versions, and the readers open the file in place instead of each fetching a copy from the CAS folder:
+
+```r
+write_big <- function(d, dir = "data") {
+  dir.create(dir, showWarnings = FALSE)
+  tmp <- tempfile(tmpdir = dir, fileext = ".parquet")
+  nanoparquet::write_parquet(d, tmp)
+  path <- file.path(dir, sprintf("big-%s.parquet", substr(tools::md5sum(tmp), 1, 12)))
+  file.rename(tmp, path)
+  path
+}
+
+tar_target(big_file, write_big(make_table()), format = "file", repository = "local")
+```
+
+## Downloads that run only when you ask
+
+A step that downloads data should not run again because you renamed a variable in its function. This target ignores changes in its code and inputs and runs again only when the environment variable `UPDATE` is set:
+
+```r
+tar_target(raw, download_data(as_of),
+  cue = tarchetypes::tar_cue_force(Sys.getenv("UPDATE") == "1", command = FALSE, depend = FALSE))
+```
+
+To refresh it, run `Sys.setenv(UPDATE = "1")` before `tar_make()` and `Sys.unsetenv("UPDATE")` after. A new `as_of` date does not trigger a download either, so set `UPDATE` when you change the date.
