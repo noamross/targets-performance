@@ -146,8 +146,9 @@ versus(wt, t_smooth, "mgcv::gam() on all rows")
 
 ```{r}
 md_table(rbind(
-  data.frame(Job = "200 outcomes, the same predictors", `Instead of` = "one `lm()` per outcome", Use = "one `lm()` with a matrix of outcomes",
-    Faster = times(rep_f, "200 outcomes, same predictors, 20,000 rows", "one lm() per outcome", "one lm() with a matrix of outcomes"), check.names = FALSE),
+  data.frame(Job = "200 outcomes, the same predictors", `Instead of` = "one `lm()` per outcome", Use = c("one `.lm.fit()` with a matrix of outcomes", "one `lm()` with a matrix of outcomes"),
+    Faster = c(times(rep_f, "200 outcomes, same predictors, 20,000 rows", "one lm() per outcome", "one .lm.fit() with a matrix of outcomes"),
+      times(rep_f, "200 outcomes, same predictors, 20,000 rows", "one lm() per outcome", "one lm() with a matrix of outcomes")), check.names = FALSE),
   data.frame(Job = "500 refits on resampled rows", `Instead of` = "`lm(y ~ x1 + x2 + x3, d[i, ])`", Use = "`model.matrix()` once, then `.lm.fit(X[i, ], y[i])`",
     Faster = times(rep_f, "500 refits on resampled rows, 2,000 rows", "lm(formula, data[i, ])", "model.matrix() once, then .lm.fit(X[i, ], y[i])"), check.names = FALSE)))
 ```
@@ -155,9 +156,12 @@ md_table(rbind(
 `r source_note(rep_f, seconds = FALSE)`
 
 ```r
-coef(lm(Y ~ x1 + x2 + x3, data = d))  # Y is a matrix with one column per outcome
-
 X <- model.matrix(~ x1 + x2 + x3, data = d)
+
+fit <- .lm.fit(X, Y)  # Y is a matrix with one column per outcome
+stopifnot(fit$rank == ncol(X))
+b <- fit$coefficients  # rows in the order of colnames(X); the same as coef(lm(Y ~ x1 + x2 + x3, data = d))
+
 boot <- replicate(500, {
   i <- sample(nrow(X), replace = TRUE)
   fit <- .lm.fit(X[i, ], d$y[i])
@@ -165,7 +169,7 @@ boot <- replicate(500, {
 })
 ```
 
-- With a matrix of outcomes, `lm()` leaves out every row in which any of the outcomes is missing. Fit outcomes with different gaps separately.
+- With a matrix of outcomes, `lm()` leaves out every row in which any of the outcomes is missing, and `.lm.fit()` stops. Fit outcomes with different gaps separately.
 - `.lm.fit()` does no checks. When one column is a copy or a sum of others, which happens easily when a resample misses a level of a factor, it returns the coefficients in a different order, without a warning. That is what the test of `rank` is for.
 
 ## Linear models: choose by the shape of the data
