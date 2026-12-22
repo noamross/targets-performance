@@ -4,8 +4,8 @@ Groups,"`lapply(split(x, g), mean)`, 100,000 groups","`rowsum(x, g) / tabulate(g
 Groups,"`dplyr`: `summarise(median(x), .by = g)`, 1,000,000 groups","`data.table`: `DT[, median(x), by = g]`",fastfns/results/b1_grouped.csv,grouped_median_int_many,dplyr,DT,call the statistic directly inside the brackets
 Groups,"`ave(x, g, FUN = cumsum)`","`collapse::fcumsum(x, g)`",fastfns/results/b4_ifelse_lag.csv,cumsum_grouped,base_ave_cumsum,collapse_fcumsum,last digits can differ; carries on after a missing value instead of returning `NA` from there on
 Rows and columns of a matrix,"`apply(m, 1, mean)`","`rowMeans(m)`, base R",vectorize/results/b3_elementwise.csv,row mean/sum of 10-col matrix,apply_mean,rowMeans,
-Rows and columns of a matrix,"`apply(m, 2, var)`","`Rfast::colVars(m)`",fastfns/results/b2_matrix.csv,matrix_colVar,base_apply,Rfast,last digits can differ; no missing values allowed
-Rows and columns of a matrix,"`apply(m, 1, median)`","`Rfast::rowMedians(m)`",fastfns/results/b2_matrix.csv,matrix_rowMedian,base_apply,Rfast,last digits can differ; no missing values allowed
+Rows and columns of a matrix,"`apply(m, 2, var)`","`Rfast::colVars(m)`",fastfns/results/b2_matrix.csv,matrix_colVar,base_apply,Rfast,last digits can differ; drops the names
+Rows and columns of a matrix,"`apply(m, 1, median)`","`Rfast::rowMedians(m)`",fastfns/results/b2_matrix.csv,matrix_rowMedian,base_apply,Rfast,last digits can differ; drops the names
 Loops over elements,"`sapply(x, function(v) if (v > 0.5) v * 2 else v + 1)`","`ifelse(x > 0.5, x * 2, x + 1)`, base R",vectorize/results/b3_elementwise.csv,scalar op over vector,sapply,vectorized,
 Loops over elements,"`mapply(min, a, b)`","`pmin(a, b)`, base R",vectorize/results/b4_pairs.csv,pairwise min,mapply_min,pmin,
 Loops over elements,"`sapply(x, switch, ...)` to recode values","`new[match(x, old)]`, base R",vectorize/results/b4_pairs.csv,recode 3 levels,sapply_switch,match_idx,values that are not in `old` become `NA`

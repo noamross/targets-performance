@@ -49,12 +49,13 @@ A memoized connection, created inside targets (never returned as a target value)
 get_con <- local({
   con <- NULL
   function(threads = NULL, memory_limit = NULL) {
+    requireNamespace("duckdb", quietly = TRUE)  # so that dbIsValid() recognizes a dead connection copied from the main process
     if (is.null(con) || !DBI::dbIsValid(con)) {
       cfg <- Filter(Negate(is.null), list(threads = threads, memory_limit = memory_limit))
       con <<- DBI::dbConnect(duckdb::duckdb(config = cfg))
       DBI::dbExecute(con, "INSTALL httpfs; LOAD httpfs;")
       DBI::dbExecute(con, "SET http_retries = 6; SET http_retry_wait_ms = 500;")
-      # S3/R2: CREATE SECRET with KEY_ID getenv('...'), never paste key values into SQL strings
+      # private buckets: LOAD aws; then CREATE SECRET as under "Traps". Never paste key values into SQL strings
     }
     con
   }
@@ -71,7 +72,7 @@ Each crew worker builds its own connection; set `threads` and `memory_limit` per
 | 20 cols        | 2.4 s        | 154 ms                     | 1.4                |
 | all cols (110) | 22 s         | 811 ms                     | 0.2                |
 
-Source: benchmark results `remote/b4.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03). Whole-file download: 3.3 s with `curl::multi_download()`. Break-even = download time / (remote − local) per query.
+Source: benchmark results `remote/b4.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms). Whole-file download: 3.3 s with `curl::multi_download()`. Break-even = download time / (remote − local) per query.
 
 Rule: one narrow query, read remotely; two or more queries, or a large share of the columns, download once (as a `format = "file"` target) and query locally. The break-even scales with link speed and file size: on a slow link or a multi-GB file, narrow remote reads win for more queries.
 
@@ -95,23 +96,40 @@ Rule: one narrow query, read remotely; two or more queries, or a large share of 
 
   Keep the catalog and data directory outside the `{targets}` store and track them with a file target, or fetch into the catalog in one explicit target.
 
+  The catalog can also be a local file while the data files stay on a server[^6]. Download the catalog in a `format = "file"` target and attach the copy with `ATTACH 'ducklake:catalog.ducklake' AS lake (READ_ONLY)`. Several workers can do that at once, planning a query needs no network, and the copy fixes the version of the data. DuckLake never changes a data file[^7], so a disk cache cannot become stale. (Tested with the public `https://blobs.duckdb.org/datalake/tpch-sf1.ducklake`, not benchmarked.)
+
+## Files that several workers share
+
+- **A duckdb database file**: write it in one target, close the connection with `shutdown = TRUE`, and return the path with `format = "file"`. Every reader opens it with `duckdb::duckdb("ref.duckdb", read_only = TRUE)`. One process can write or several can read[^8]: while one has the file open for writing, the others stop with `Could not set lock on file`.
+
+- **New data under a new name.** Write snapshots to dated paths (`snapshots/2026-12-01/x.parquet`) instead of overwriting a file, and keep the date in a target of its own. Results can then be repeated, and no cache can serve an old copy.
+
+- **A cache must not be able to stop the build.** Load optional extensions so that the pipeline goes on without them:
+
+  ``` r
+  disk_cache <- tryCatch({
+    DBI::dbExecute(con, "INSTALL cache_httpfs FROM community; LOAD cache_httpfs;")
+    TRUE
+  }, error = function(e) { message("no disk cache: ", conditionMessage(e)); FALSE })
+  ```
+
 ## Downloading many files
 
 | Need | Tool |
 |----|----|
-| Many files, no extra packages | `download.file(urls, destfiles, method = "libcurl")`: simultaneous; `method = "libcurl"` must be given explicitly; check `attr(res, "retvals")` per file[^6] |
+| Many files, no extra packages | `download.file(urls, destfiles, method = "libcurl")`: simultaneous; `method = "libcurl"` must be given explicitly; check `attr(res, "retvals")` per file[^9] |
 | Many files, resumable | `curl::multi_download(urls, destfiles, resume = TRUE)`; returns a status table |
-| Many API calls, pipeline already uses httr2 | `httr2::req_perform_parallel(reqs, max_active = )` with `req_throttle()` and `req_retry()`[^7] |
-| Custom handlers | `curl::curl_fetch_multi()` with a `new_pool(host_con = )`[^8] |
+| Many API calls, pipeline already uses httr2 | `httr2::req_perform_parallel(reqs, max_active = )` with `req_throttle()` and `req_retry()`[^10] |
+| Custom handlers | `curl::curl_fetch_multi()` with a `new_pool(host_con = )`[^11] |
 | One huge file | `aria2c -x4 -s4` (parallel ranges; measured 1.2 s vs 3.3 s for curl on one run, so not a reliable win for a single file); verify a checksum |
 | One huge file, R only | ranged requests: one `curl::new_handle(range = "<from>-<to>")` per part in `curl_fetch_multi()`, then concatenate the parts in order and verify a checksum. Not tested here. |
 | Crawling a site | `wget -m -np --wait=1 --random-wait`; respects robots.txt |
 
 In the pipeline:
 
-- Make network fetches explicit targets with a refresh policy (`tarchetypes::tar_age()`, or a force cue from an environment variable), so code edits do not re-fetch. Track a remote file with `format = "url"` (needs an ETag or Last-Modified header) or `tarchetypes::tar_download()`.
+- Make network fetches explicit targets with a refresh policy (`tarchetypes::tar_age()` with a cue that ignores code, or a force cue from an environment variable), so code edits do not re-fetch. `iteration.md`, "Fetches that code edits do not repeat", has the code and what happens to an as-of date. Track a remote file with `format = "url"` (needs an ETag or Last-Modified header) or `tarchetypes::tar_download()`.
 - Put each rate-limited host on its own one-worker crew controller in a `crew_controller_group()`, and pin its fetch targets with `tar_resources_crew(controller = )`; other targets keep the main pool.
-- Retry at two levels: duckdb `http_retries` / `http_retry_wait_ms` (defaults 3 and 100 ms[^9]) and an R-level retry around `collect()` for transient network errors.
+- Retry at two levels: duckdb `http_retries` / `http_retry_wait_ms` (defaults 3 and 100 ms[^12]) and an R-level retry around `collect()` for transient network errors.
 
 ## How to measure
 
@@ -127,7 +145,7 @@ Sum the response `Content-Length` of GET requests for bytes; `EXPLAIN` shows whi
 
 - `union_by_name = true` over many remote files reads every file's schema up front.
 - Parquet files with few, huge row groups cannot use many threads or skip much.
-- Never interpolate secret values into SQL strings (they appear in logs and error messages); use `getenv()` inside `CREATE SECRET`.
+- Never paste secret values into SQL strings: they appear in logs and error messages. Let duckdb read `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from the environment: `INSTALL aws; LOAD aws; CREATE SECRET (TYPE s3, PROVIDER credential_chain, CHAIN 'env', REGION '...')`[^13]; other S3-compatible stores also need `ENDPOINT`. The SQL function `getenv()` exists only in duckdb's command-line client[^14].
 - A remote object replaced under the same name is invisible to cache_httpfs until you clear its cache.
 - Connections and lazy tables are external pointers: never store them as target values.
 - Not tested here: duckdb 1.x behaviour, S3/R2 with credentials, arrow on S3.
@@ -142,10 +160,20 @@ Sum the response `Content-Length` of GET requests for bytes; `EXPLAIN` shows whi
 
 [^5]: Source: <https://ducklake.select/docs/stable/duckdb/usage/paths> (retrieved 2026-11-02; Default Path Structure).
 
-[^6]: Source: R 4.6.2 help page ?utils::download.file (retrieved 2026-11-03; Arguments section (url) and Value section).
+[^6]: Source: <https://ducklake.select/docs/stable/duckdb/guides/using_a_remote_data_path> (retrieved 2026-12-22; We initialize the DataLake using the remote URL as the data path ... ATTACH 'tpch-sf1.ducklake' AS tpch_sf1_ducklake (TYPE ducklake, DATA_PATH 'https://blobs.duckdb.org/datalake/tpch-sf1')).
 
-[^7]: Source: <https://httr2.r-lib.org/reference/req_perform_parallel.html> (retrieved 2026-11-03; Usage: max_active = 10; Limitations: "This makes it most suitable for performing many parallel requests to the same host"; "it does not respect the max_tries argument to req_retry()").
+[^7]: Source: <https://ducklake.select/docs/stable/duckdb/usage/choosing_storage> (retrieved 2026-12-22; DuckLake as a concept will never change existing files, neither by changing existing content nor by appending to existing files. This ... greatly simplifies caching.).
 
-[^8]: Source: <https://jeroen.r-universe.dev/curl/doc/manual.html> (retrieved 2026-11-03; total_con: max total concurrent connections; host_con: max concurrent connections per host).
+[^8]: Source: <https://duckdb.org/docs/2.0/connect/concurrency.html> (retrieved 2026-12-22; Read-write mode: one process can both read and write to the database. Read-only mode: multiple processes can read from the database, but no processes can write (access_mode = 'READ_ONLY').).
 
-[^9]: Source: <https://duckdb.org/docs/2.0/configuration/overview.html> (retrieved 2026-11-02; http_retries).
+[^9]: Source: R 4.6.2 help page ?utils::download.file (retrieved 2026-11-03; Arguments section (url) and Value section).
+
+[^10]: Source: <https://httr2.r-lib.org/reference/req_perform_parallel.html> (retrieved 2026-11-03; Usage: max_active = 10; Limitations: "This makes it most suitable for performing many parallel requests to the same host"; "it does not respect the max_tries argument to req_retry()").
+
+[^11]: Source: <https://jeroen.r-universe.dev/curl/doc/manual.html> (retrieved 2026-11-03; total_con: max total concurrent connections; host_con: max concurrent connections per host).
+
+[^12]: Source: <https://duckdb.org/docs/2.0/configuration/overview.html> (retrieved 2026-11-02; http_retries).
+
+[^13]: Source: <https://duckdb.org/docs/2.0/core_extensions/aws.html> (retrieved 2026-12-22; DuckDB also allows specifying a specific chain using the CHAIN keyword. ... The possible values for CHAIN are the following: ... env).
+
+[^14]: Source: <https://duckdb.org/docs/2.0/sql/functions/utility.html> (retrieved 2026-12-22; Returns the value of the environment variable var. Only available in the command line client.).

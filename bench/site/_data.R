@@ -1,5 +1,6 @@
 # Readers for the bench-results branch checkout (BENCH_RESULTS), shared by the site pages.
 library(ggplot2)
+source(file.path("..", "platform_results.R"))
 
 br <- Sys.getenv("BENCH_RESULTS")
 if (!nzchar(br) || !file.exists(file.path(br, "index.csv"))) {
@@ -35,43 +36,13 @@ status_name <- function(status, killed) {
         ifelse(killed == "timeout", "killed: timeout", "failed"))))
 }
 
-# Results rows with a timing column, from every label's latest/ results CSVs,
-# at the largest n each platform ran per task. `ratio` is the time relative to
-# the fastest method for that task on that platform. With `stopped = TRUE`: the
-# rows without a time instead, because the method was stopped at the memory cap.
+# Results of every platform (platform_results.R), with the operating system for the colours
 read_results <- function(stopped = FALSE) {
-  rows <- list()
-  for (label in labels) {
-    files <- list.files(file.path(br, "latest", label), pattern = "\\.csv$", recursive = TRUE, full.names = TRUE)
-    for (f in grep("/results/", files, value = TRUE)) {
-      d <- tryCatch(utils::read.csv(f, stringsAsFactors = FALSE), error = function(e) NULL)
-      tcol <- intersect(c("median_s", "wall_s"), names(d))[1]
-      if (is.null(d) || is.na(tcol) || !all(c("topic", "task", "n", "method") %in% names(d))) next
-      rows[[length(rows) + 1]] <- data.frame(
-        label = label, task = d$task, n = d$n, method = d$method,
-        seconds = d[[tcol]], measure = tcol, file = sub(".*/latest/[^/]+/", "", f),
-        same = if ("identical_to_ref" %in% names(d)) as.logical(d$identical_to_ref) else NA,
-        killed = if ("notes" %in% names(d)) grepl("KILLED", d$notes) else FALSE
-      )
-    }
-  }
-  d <- do.call(rbind, rows)
-  if (stopped) return(d[is.na(d$seconds) & d$killed, ])
-  d <- d[is.finite(d$seconds) & d$seconds > 0, ]
-  d$method[is.na(d$method) | !nzchar(d$method)] <- "(unnamed)"
-  d$n[is.na(d$n)] <- 0
-  # Mark methods whose output was recorded as not identical to the reference on any platform.
-  differs <- stats::ave(d$same %in% FALSE, d$file, d$task, d$method, FUN = any)
-  d$method <- paste0(d$method, ifelse(differs, DIFF_MARK, ""))
-  d <- d[d$n == stats::ave(d$n, d$label, d$task, d$file, FUN = max), ]
-  key <- paste(d$label, d$task, d$file)
-  d$ratio <- d$seconds / stats::ave(d$seconds, key, FUN = min)
-  d$dir <- sub("/.*", "", d$file)
+  d <- platform_results(file.path(br, "latest"), labels, stopped)
   d$os <- os_family(d$label)
   d
 }
 
-DIFF_MARK <- " †"
 diff_note <- "† This method's output was not identical to the reference method's on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark."
 
 os_family <- function(label) {

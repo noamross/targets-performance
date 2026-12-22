@@ -7,6 +7,8 @@ source("_helpers.R")
 od <- "remote/results/ordering.csv"
 ss <- csv("remote/results/ordering_store_size.csv")
 o <- function(task, eng) x(ratio(csv(od), paste0(eng, "_bad"), paste0(eng, "_good"), task = task))
+runs <- "repeatable/results/runs.csv"
+cp <- "remote/results/copy.csv"; t_big <- "filter and compute, half of 5,000,000 rows"; t_small <- "aggregate 5,000,000 rows to 50,000 groups"
 ```
 
 **When this matters.** A target filters, joins, aggregates or sorts a large table and spends its time on rows or columns it later drops; or big intermediate targets are cached only to be filtered downstream. Database optimizers reorder such work automatically. dplyr, data.table and base R run your steps in the order written.
@@ -18,7 +20,7 @@ o <- function(task, eng) x(ratio(csv(od), paste0(eng, "_bad"), paste0(eng, "_goo
 3. **Aggregate before joining** when the join only adds labels to a summary.
 4. **Filter with a semi-join** (or filter the small table) before an expensive join.
 5. **Deduplicate before costly per-row work**: run `distinct()` / `unique()` on the inputs of an expensive function, compute, then join or `match()` back (`vectorization.md`).
-6. **Sort last**, or not at all.
+6. **Sort last.** Intermediate results need no sort. A result that a target stores needs a fixed order (see "A stored SQL result must be the same on every run").
 7. **Avoid wide intermediates**: do not join everything into one wide table "just in case".
 
 ## Measured: wrong order vs right order
@@ -55,11 +57,53 @@ tbl(data.frame(stored = ss$object, `in memory` = mb(ss$ram_mb), qs2 = mb(ss$qs2_
 
 Smaller stored targets save write time, every downstream load, memory per worker, and the hidden I/O `tar_profile.R` reports. Split a "clean everything" target into a filtered, selected core plus separate targets for the rarely used columns.
 
+## A stored SQL result must be the same on every run
+
+A target whose value differs in row order or in the last digits counts as changed: everything downstream reruns, and `tar_snapshot.R compare` reports a difference that no edit caused. duckdb returns rows in any order without `ORDER BY``r ffn("duckdb_group_by_order")`, and several threads add up decimal numbers in a different order each time`r ffn("duckdb_sum_order")`. Distinct results in repeated runs of one query:
+
+```{r}
+d <- csv(runs); d <- d[grepl("^duckdb", d$task), ]
+tbl(data.frame(query = ifelse(grepl("row order", d$task), sprintf("`GROUP BY k`, %s", ifelse(d$method == "no ORDER BY", "no `ORDER BY`", "`ORDER BY k`")), sprintf("`%s`, with `ORDER BY`", d$method)),
+               `different results` = sprintf("%d in %d runs", d$distinct, d$runs), `largest difference` = ifelse(grepl("row order", d$task) | d$max_diff == 0, "", formatC(d$max_diff, format = "g", digits = 1)), check.names = FALSE))
+```
+
+`r src_line(runs)` 8,000,000 rows, `r d$notes[1]` where the table does not say 1.
+
+- End every stored query with `ORDER BY` over columns that identify a row.
+- For sums and averages of decimal numbers use `fsum()` and `favg()``r ffn("duckdb_fsum_kahan")`, a sum of `DECIMAL` values (exact: money, counts) or one thread (`SET threads = 1`), which is also the way for `stddev()` and other statistics that have no exact version. `round()` is no cure: some values lie next to a rounding boundary.
+- A few equal runs prove nothing: on small tables the difference rarely shows.
+- The same holds for `collapse::fsum(x, nthreads = )` on one long vector: its last digits depend on the number of threads (`r v1(runs, method = "collapse::fsum(x, nthreads = )", col = "distinct")` results in `r v1(runs, method = "collapse::fsum(x, nthreads = )", col = "runs")` runs with 1, 2 and 4 threads).
+
+## Let duckdb write a big result
+
+When a query makes a big table, the rows need not pass through R. Let duckdb write the parquet file and return its path from a `format = "file"` target:
+
+```r
+write_query <- function(input, output) {
+  dir.create(dirname(output), showWarnings = FALSE, recursive = TRUE)
+  con <- DBI::dbConnect(duckdb::duckdb())
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
+  sql <- "COPY (SELECT id, x + y AS z FROM '%s' ORDER BY id) TO '%s' (FORMAT parquet)"
+  DBI::dbExecute(con, sprintf(sql, input, output))
+  output
+}
+tar_target(result, write_query(big_file, "data/result.parquet"), format = "file")  # big_file: an upstream file target
+```
+
+```{r}
+ms <- unique(csv(cp)$method)
+tbl(data.frame(`how the result is stored` = ms, `2,500,000 rows of result` = secs(vapply(ms, \(m) v1(cp, task = t_big, method = m), 0)), `50,000 rows of result` = secs(vapply(ms, \(m) v1(cp, task = t_small, method = m), 0)), check.names = FALSE))
+```
+
+`r src_line(cp)` Up to 4 threads where the table does not say 1.
+
+Much of the gain is threads: with one thread everywhere it was `r sp(cp, "dbGetQuery(), then nanoparquet, all on 1 thread", "COPY (...) TO, all on 1 thread", task = t_big)`. A small result gains nothing. R never holds the rows, so memory falls too. Pass the input path as an argument: a path that stands only inside the SQL text is no dependency for {targets}. Later targets then read the parts they need (`shared-inputs.md`).
+
 ## Hand-ordering vs letting duckdb order
 
 - Rewriting a dplyr pipeline in the right order keeps the output identical and needs no new dependency. Do this first.
 - Running it through duckdb (`duckplyr::as_duckdb_tibble()`, or dbplyr on a duckdb connection) also gets pushdown for free, and pays most for data that already live in parquet or a database (`remote-data.md`).
-- `library(duckplyr)` replaces dplyr verbs for **all** data frames in the session. Use `duckplyr::` calls or `duckplyr::methods_restore()` to keep it local.
+- `library(duckplyr)` replaces dplyr verbs for **all** data frames in the session. To keep it local, do not attach it: `duckplyr::as_duckdb_tibble(d)`, then ordinary dplyr verbs.
 - duckplyr optimizes only functions it can translate. `gsub()`, `sub()` and `grepl()` translated; `toupper()`, `nchar()`, `paste0()`, `substr()` and `stringr::str_replace_all()` did not. With `prudence = "stingy"` that is an error; with the default it silently falls back to dplyr, without the optimizer. dbplyr translates `str_replace_all()`/`str_detect()` but passes `gsub()` through to SQL, where it fails.
 
 ## How to check
@@ -74,5 +118,5 @@ dplyr::explain(lazy_query)      # duckplyr / dbplyr: look for Filters and Projec
 
 - A filter moved before a join changes results if it tests a column the join creates or fills (e.g. `NA` from a left join). Check that the filter uses only columns that exist before the join with the same values.
 - Moving `distinct()` earlier is exact only if the expensive function is element-wise and pure.
-- Sorting differences: grouped results may come back in a different order; compare after sorting.
+- Sorting differences: grouped results may come back in a different order; compare after sorting, and store them sorted.
 - An early `select()` that drops a column a later step needs fails loudly, which is fine; one that drops an ID column needed to join back fails silently in logic. Keep keys.

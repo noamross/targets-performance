@@ -54,6 +54,14 @@ reran("a column that no step uses changes")
 
 Values that change on every run, such as a time stamp inside the returned object, defeat this. Results that change by themselves have [a page of their own](guide-repeatable.qmd).
 
+Comments and layout in a function do not count as an edit. There is an exception. If a list or an R6 class holds the function, every edit of its file counts, also of a comment. For three steps that use the function:
+
+```{r}
+reran("a comment is added to the file of the functions")
+```
+
+`r source_note(ver)`
+
 ## Going back to an earlier version
 
 The default store keeps one version of each result. When you undo a change or switch to another git branch, the steps that differ run again, although you computed the same results before. A store that names files by their content (content-addressed storage, CAS) keeps all versions:
@@ -61,6 +69,9 @@ The default store keeps one version of each result. When you undo a change or sw
 ```r
 # _targets.R
 tar_option_set(repository = tar_repository_cas_local("cas"))
+
+# in the list of targets: raw input files stay outside
+tar_target(raw_csv, "data/raw.csv", format = "file", repository = "local")
 ```
 
 Commit `_targets/meta/meta` to git with the code. This file says which stored version belongs to which target, so each git branch then finds its own results`r cite("targets_cas_revert")`. Both parts are needed. For four steps in a row, after switching to a version that changed the second one, and back:
@@ -80,7 +91,8 @@ reran("first build in a second checkout")
 Before you switch a project to CAS:
 
 - {targets} still calls this feature experimental`r cite("targets_cas_experimental")`.
-- **Do not put raw input files in it.** A `format = "file"` target moves its file into the CAS folder. If the target is later removed from the pipeline and from the metadata (`tar_prune()`), `tar_repository_cas_local_gc()` deletes the only copy, because it deletes every file that the current metadata does not name`r cite("targets_cas_gc_deletes")`. Give targets that point to raw files `repository = "local"`.
+- **Do not put raw input files in it.** Give every `format = "file"` target that points to a raw file `repository = "local"`, as above, before the first build with CAS. Otherwise {targets} keeps its own copy and no longer looks at your file. If you edit the file, nothing reruns, and the next step that reads it puts the old version back over your edit. If you later remove the target from the pipeline and from the metadata (`tar_prune()`), `tar_repository_cas_local_gc()` deletes the only copy, because it deletes every file that the current metadata does not name`r cite("targets_cas_gc_deletes")`.
+- **The switch reruns the whole pipeline once**, slow downloads included, also those that you protected as described [below](#downloads-that-run-only-when-you-ask). To keep a download, give its target `repository = "local"` before you change the option.
 - The folder grows with every version. `tar_repository_cas_local_gc()` keeps only what the current checkout uses. Other branches and checkouts that share the folder then rebuild what they had there.
 - Add the CAS folder to `.gitignore`. Only the metadata file belongs in git.
 - Merging two branches gives a conflict in `_targets/meta/meta`. Either version is safe to keep: {targets} checks each step again and reruns those that do not match.

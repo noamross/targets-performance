@@ -1,0 +1,169 @@
+---
+title: "Changing code often: rebuild quickly, rerun less, keep old results"
+---
+
+```{r}
+source("_helpers.R")
+ed <- "targets_mech/results/c13_edit_loop.csv"
+ver <- "targets_mech/results/c14_versions.csv"
+e13 <- function(m) v1(ed, method = m, col = "wall_s")
+ran <- function(task, methods) {
+  d <- csv(ver)
+  tbl(do.call(rbind, lapply(methods, \(m) { r <- d[d$task == task & d$method == m, ]; stopifnot(nrow(r) == 1); data.frame(setup = m, `targets that ran` = sprintf("%d of %d", r$completed, r$completed + r$skipped), wall = secs(r$wall_s), check.names = FALSE) })))
+}
+of <- function(task, method) { r <- csv(ver); r <- r[r$task == task & r$method == method, ]; stopifnot(nrow(r) == 1); sprintf("%d of %d", r$completed, r$completed + r$skipped) }
+cm <- "a comment is added to the file of the functions"
+```
+
+**When this matters.** The pipeline is edited and rebuilt many times a day, or it lives in several versions (git branches, worktrees), and each change reruns more targets, or takes longer, than it should. Ask the user two questions: how often do you rebuild after a small edit, and do you switch branches or use worktrees?
+
+## Rebuild quickly after a small edit
+
+One quick target is out of date, `r num(csv(ed)$skipped[1])` are not:
+
+```{r}
+d <- csv(ed)
+tbl(data.frame(call = sub("` with a crew controller`", "` with a crew controller", sub("^tar_make\\(\\) with", "tar_make()` with", sprintf("`%s`", sub("last", "my_target", d$method))), fixed = TRUE), wall = secs(d$wall_s), check.names = FALSE))
+```
+
+`r src_line(ed)` Median of 5 edits.
+
+- **`use_crew = FALSE`** ignores the controller for this one run. Starting workers costs more than a few quick targets take.
+- **Name the target you work on**: `tar_make(my_target, use_crew = FALSE)`. `shortcut = TRUE` also skips the check of everything upstream of it and takes for granted that it is up to date`r ffn("targets_shortcut_caution")`: an edit further up goes unnoticed.
+- **`callr_function = NULL`** skips the fresh R session. Objects of the current session can leak into the result, so use it only to look at something, never for results to keep`r ffn("targets_callr_null")`.
+- **A small-data project** builds the whole graph on a sample. Give it a store of its own and choose it with an environment variable:
+
+  ```yaml
+  # _targets.yaml
+  main:
+    store: _targets
+  small:
+    inherits: main
+    store: _targets_small
+  ```
+
+  ```r
+  # _targets.R; run with TAR_PROJECT=small Rscript -e 'targets::tar_make()'
+  n_max <- if (Sys.getenv("TAR_PROJECT") == "small") 1e4 else Inf
+  ```
+- **A few branches first**: `pattern = head(map(file), n = 3)`. After you remove `head()`, only the other branches run.
+
+Fixed costs of every run (`.Rprofile`, packages, the check of the store) are in `diagnose.md` and `environment.md`.
+
+## Rerun less
+
+`tar_blast.R` lists, for each project function and global object, how many targets an edit can rerun and how long their commands took last time. Look at functions that are edited often and stand high in that list.
+
+{targets} compares values, not only code: a target that reruns and returns the same value stops the spread (`r of("a step is edited, its result stays the same", "4 steps in a row, edit the second")` targets ran after such an edit). Comments and layout do not count as an edit.
+
+- **No unused inputs.** Every target and function that a command names is a dependency, also one that is only passed on. Leave out the argument.
+- **No functions in lists or R6 classes that many targets use.** {targets} compares a function by its code. A list or a class that holds functions counts as changed after every edit of its file: an added comment reran `r of(cm, "functions in a list")` targets, against `r of(cm, "each function on its own")` with plain functions. Define each function on its own, or give the list a file that seldom changes.
+- **Keep what changes often out of what is expensive.** Labels, themes, messages and table formats belong in a function that only a late, quick target calls, not in a helper that the model target also reaches.
+- **Rules in small tables.** Thresholds, code lists and mappings in a table target (or a CSV as a `format = "file"` target) rerun only what reads that table. The same values inside a widely used function rerun everything that calls it.
+- **The same value on every run.** Time stamps inside a value, rows without a fixed order, sums over several threads (`query-order.md`) and random numbers that depend on the number of workers (`parallelism.md`) make a value new each time.
+- **A small target that picks columns**, when the readers are slow and other columns change often. A change in a column that no step uses:
+
+```{r}
+ran("a column that no step uses changes", c("3 steps take the whole table", "a small step picks the column first"))
+```
+
+`r src_line(ver)` When the readers are quick, let them read their columns from one parquet file instead: all of them rerun, but the pipeline is simpler (`shared-inputs.md`).
+
+## Several versions of the code
+
+The default store keeps one version of each value. Going back to an earlier version of the code (undo, `git switch`) therefore reruns every step that differs, although its result was once there. A content-addressed store (CAS) names files by their content and keeps all versions. It only helps if the metadata file, which says which version belongs to which target, moves with the code`r ffn("targets_cas_revert")`:
+
+```r
+# _targets.R
+tar_option_set(repository = tar_repository_cas_local("/path/shared/by/all/checkouts/cas"))
+# in the list of targets: raw input files, and fetches that must not run again, stay outside
+tar_target(raw_csv, "data/raw.csv", format = "file", repository = "local")
+```
+
+```sh
+# .gitignore: track _targets/meta/meta, nothing else of the store
+_targets/*
+!_targets/meta
+_targets/meta/*
+!_targets/meta/meta
+cas/
+# .gitattributes: no conflict when two branches both rebuilt something
+_targets/meta/meta merge=union
+```
+
+Four steps in a row; switching back to a version that differs in the second one:
+
+```{r}
+ran("switch back to an earlier version", c("default store", "default store + metadata in git", "CAS", "CAS + metadata in git"))
+```
+
+A second checkout, such as a worktree:
+
+```{r}
+ran("first build in a second checkout", c("empty store", "copied store", "shared CAS + metadata in git"))
+```
+
+`r src_line(ver)`
+
+- **Without CAS**, one store per worktree works too: copy `_targets/` into the new worktree (`cp -Rc` on macOS and `cp -r --reflink=auto` on Linux share the disk blocks where the file system can).
+- After a merge conflict in the metadata file either side is safe to keep: {targets} checks each target again and reruns what does not match.
+- **One parquet file with many readers** needs a name per version. With a fixed name each version overwrites the other; the CAS or a content hash in the name keeps both:
+
+```{r}
+ran("switch back, one parquet file with 12 readers", c("local file, one fixed name", "file target in the CAS", "local file, content hash in its name"))
+```
+
+```r
+write_big <- function(d, dir = "data") {
+  dir.create(dir, showWarnings = FALSE)
+  tmp <- tempfile(tmpdir = dir, fileext = ".parquet")
+  nanoparquet::write_parquet(d, tmp)
+  path <- file.path(dir, sprintf("big-%s.parquet", substr(tools::md5sum(tmp), 1, 12)))
+  file.rename(tmp, path)
+  path
+}
+tar_target(big_file, write_big(make_big()), format = "file", repository = "local")
+```
+
+Before you propose CAS, tell the user:
+
+- {targets} still calls it experimental`r ffn("targets_cas_experimental")`.
+- **Raw input files must stay out of it.** Give every `format = "file"` target that points to a raw file `repository = "local"` before the first build with CAS. Otherwise {targets} keeps its own copy and no longer looks at the file: an edit of the raw file goes unnoticed, and the next reader that runs puts the old version back over the edit. If such a target is later removed, pruning the metadata and collecting garbage deletes the only copy.
+- **The switch reruns the whole pipeline once, slow or paid fetches included.** A new `repository` or `format` makes a target outdated, also behind `tar_cue_force()` with `command = FALSE, depend = FALSE`. Write the current values into the fetch targets first (`repository = "local"` and their `format`), then change the option.
+- **Garbage collection looks at one checkout only.** `tar_repository_cas_local_gc()` deletes every object that the metadata of this checkout does not name`r ffn("targets_cas_gc_deletes")`, also those that other branches and worktrees still need; they then rebuild. The folder grows until you run it.
+- Scripts that read the store need `TAR_ASK=false` (`storage-formats.md`).
+
+## Fetches that code edits do not repeat
+
+| Target | Rule |
+|---|---|
+| Computed values | the default cue |
+| Slow, limited or paid fetch | `tar_cue_force()` as below: runs only on request |
+| Fetch that should refresh by age | `tarchetypes::tar_age(name, command, age = as.difftime(7, units = "days"), cue = tar_cue(command = FALSE, depend = FALSE))`; without `cue =` it also runs after a code edit |
+| Local file | `format = "file"` |
+| Remote file with an ETag or Last-Modified header | `format = "url"` |
+| Quick check whose value rarely changes | `tar_cue("always")`; its readers rerun only when the value is new |
+
+```r
+tar_target(as_of, as.Date("2026-12-01")),
+tar_target(raw, download_data(as_of),
+  cue = tarchetypes::tar_cue_force(Sys.getenv("UPDATE") == "1", command = FALSE, depend = FALSE))
+```
+
+`UPDATE=1 Rscript -e 'targets::tar_make()'` fetches again. Editing `download_data()` does not. With `depend = FALSE` a new `as_of` date does not either: set `UPDATE=1` when you change the date.
+
+## Long builds that survive an error
+
+```r
+tar_option_set(error = Sys.getenv("TARGETS_ERROR", "stop"), workspace_on_error = TRUE)
+```
+
+- `TARGETS_ERROR=continue` for a build that runs overnight: everything that does not need the failed target is built, also the other branches of its pattern. `"trim"` does not start those other branches. Do not use `"null"`: it hands `NULL` to later targets, which can then finish with wrong values.
+- Afterwards, `tar_meta(fields = error, complete_only = TRUE)` lists the errors, and `tar_workspace(<name>)` loads the inputs and the seed of a failed target.
+- On CI, restore `_targets/` from a cache or a branch before `tar_make()`, or every run starts from nothing. `targets::tar_github_actions()` writes such a workflow.
+
+## Traps
+
+- `tar_make(names = )` leaves everything else out of date. Run a plain `tar_make()` before you trust a report.
+- Renaming a target, a branch key or a function's argument reruns it. Do that together with a change that reruns it anyway.
+- In CI and in a second checkout the time stamps of files differ. {targets} then compares hashes, which takes longer but reruns nothing`r ffn("targets_trust_timestamps")`.

@@ -24,6 +24,16 @@ for (i in seq_len(nrow(swaps))) {
   need(paste("swaps.csv row", i, "asks for methods that do not exist"), setdiff(c(swaps$slow[i], swaps$fast[i]), m))
 }
 
+# How far platforms agree, on made-up seconds for three platforms: x wins t1 everywhere; x wins t2 overall but loses on C;
+# in t4 only the number of threads changes places; t3 ran on one platform and the pipeline benchmark does not count
+p <- new.env(); sys.source("platform_results.R", p)
+seconds <- function(task, method, s, dir = "t") data.frame(label = LETTERS[seq_along(s)], task, n = 1, method, seconds = s, file = paste0(dir, "/results/a.csv"), dir)
+d <- rbind(seconds("t1", "x", c(1, 1, 1)), seconds("t1", "y", c(2, 3, 2)), seconds("t1", "z", c(4, 4, 8)), seconds("t2", "x", c(1, 1, 3)), seconds("t2", "y", c(2, 1.2, 1)),
+  seconds("t3", "x", 5), seconds("t3", "y", 1), seconds("t4", "f, 2 threads", c(1, 1, 4)), seconds("t4", "f, 4 threads", c(2, 2, 1)), seconds("t5", "x", c(1, 9, 1), "targets_mech"), seconds("t5", "y", c(2, 1, 2), "targets_mech"))
+a <- p$platform_agreement(d); ex <- p$platform_exceptions(a); pairs <- p$platform_pairs(a)
+stopifnot(all.equal(as.vector(a$worst), c(1, 3, 4)), nrow(ex) == 1, ex$label == "C", ex$ratio == 3, ex$overall == "x", ex$best_there == "y",
+  all.equal(sort(pairs$med), c(1.2, 2, 2, 2, 4)), sum(pairs$same) == 3, !pairs$same[which.min(pairs$med)])
+
 # Helpers of the guides, on results of two made-up platforms: methods stopped at the memory cap on one or both, one with a different result
 if (requireNamespace("ggplot2", quietly = TRUE)) {
   br <- tempfile("results-"); row <- function(method, wall_s, same = TRUE) data.frame(topic = "t", task = "job", n = 1, method, wall_s, peak_rss_mb = 1000, identical_to_ref = same, notes = if (is.na(wall_s)) "KILLED at memory cap" else "")

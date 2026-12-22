@@ -24,12 +24,16 @@ f_mb <- function(method, obj = "a_numdf", sizes = big_n) pk(obj, "write", method
 tsr <- function(method, col = "wall_tar_make_s") pick(csv(ts), method = method, col = col)
 net <- function(task, method) pick(csv(rss), task = task, method = method, col = "net_rss_mb")
 mo <- "storage/results/models.csv"
+ty <- "storage/results/types.csv"; tx <- "textfiles/results/text.csv"; ras <- "targets_mech/results/c15_rasters.csv"; plt <- "storage/results/plots.csv"
+# The CI platforms ran objects a and b at a smaller size than the local machine
+ci_n <- vapply(names(big_n), \(o) { n <- unique(csv(file.path("ci-results", "linux-x64", st))$n[csv(file.path("ci-results", "linux-x64", st))$task == paste0(o, "_write")]); stopifnot(length(n) == 1); n }, 0)
+plot_times <- paste0("`", sub("() on a sample", "()` on a sample", paste0(csv(plt)$method, ifelse(grepl(" on a sample", csv(plt)$method), "", "`")), fixed = TRUE), " ", secs(csv(plt)$median_s), collapse = "; ")
 mof <- function(kind, method, col = "file_mb", op = "write") pick(csv(mo), task = paste0(kind, "_", op), method = method, col = col)
 # Names of the objects in the environment of the ggplot built inside the data function, as code
 env_held <- paste0("`", strsplit(sub(".*plot_env holds: ", "", mof("ggmeans", "plot_built_in_data_function", "notes")), " ")[[1]], "`", collapse = ", ")
 ```
 
-**When this matters.** `tar_profile.R` shows big targets in `rds` format, a large share of build time that is not in `tar_meta()` seconds, or big objects read by many targets. Saving and loading are hidden costs: `tar_meta()$seconds` times the command only. In a test the save of a `r mb(tsr("sav_qs", "bytes_meta") / 1e6)` target showed `r tsr("sav_qs", "seconds_meta")` s in `tar_meta()` while `tar_make()` took `r secs(tsr("sav_qs"))`.
+**When this matters.** `tar_profile.R` shows big targets in `rds` format, much time outside the commands, or big objects read by many targets. Saving and loading are hidden costs: `tar_meta()$seconds` times the command only. In a test the save of a `r mb(tsr("sav_qs", "bytes_meta") / 1e6)` target showed `r tsr("sav_qs", "seconds_meta")` s in `tar_meta()` while `tar_make()` took `r secs(tsr("sav_qs"))`.
 
 ## The default: `format = "qs"`
 
@@ -43,17 +47,18 @@ rows <- lapply(names(objs), function(o) data.frame(
   `qs2 1 thread` = secs(w("qs2_t1", o)),
   `qs2 4 threads` = secs(w("qs2_t4", o)),
   `rds / qs2 4t` = x(w("rds_gzip", o) / w("qs2_t4", o)),
+  `same on CI (platforms)` = ci_range(st, "rds_gzip", "qs2_t4", task = paste0(o, "_write"), n = ci_n[[o]]),
   `read rds` = secs(r("rds_gzip", o)), `read qs2 1t` = secs(r("qs2_t1", o)),
   `MB rds / qs2` = paste(round(f_mb("rds_gzip", o)), "/", round(f_mb("qs2_t1", o))),
   check.names = FALSE))
 tbl(do.call(rbind, rows))
 ```
 
-`r src_line(st)`
+`r src_line(st)` The CI platforms wrote smaller tables (`r sci(ci_n[["a_numdf"]])` and `r sci(ci_n[["b_chartbl"]])` rows).
 
-Inside a pipeline the same holds: saving a `r mb(tsr("sav_rds", "bytes_meta") / 1e6)` text table took `r secs(tsr("sav_rds"))` as `rds`, `r secs(tsr("sav_qs"))` as `qs` and `r secs(tsr("sav_qs4"))` with `tar_resources_qs(nthreads = 4)`. Every load pays the read side of this too, once per downstream target under worker retrieval (`branching.md`, `memory.md`).
+Inside a pipeline the same holds: saving a `r mb(tsr("sav_rds", "bytes_meta") / 1e6)` text table took `r secs(tsr("sav_rds"))` as `rds`, `r secs(tsr("sav_qs"))` as `qs` and `r secs(tsr("sav_qs4"))` with `tar_resources_qs(nthreads = 4L)`. Every load pays the read side of this too, once per downstream target under worker retrieval (`branching.md`, `memory.md`).
 
-**Threads.** qs2 threads help big flat buffers and hurt small ones. On a list of 1e5 small data frames, reading with 4 threads took `r secs(r("qs2_t4", "c_listdf"))` vs `r secs(r("qs2_t1", "c_listdf"))` with 1. Use `tar_resources_qs(nthreads = k)` on the few big targets when cores are free, and 1 thread inside parallel workers (see `parallelism.md`). Multi-threaded qs2 needs a build with TBB (Intel's Threading Building Blocks library, which RcppParallel provides); without it, it warns and uses 1 thread.
+**Threads.** qs2 threads help big flat buffers and hurt small ones. On a list of 1e5 small data frames, reading with 4 threads took `r secs(r("qs2_t4", "c_listdf"))` vs `r secs(r("qs2_t1", "c_listdf"))` with 1. Use `tar_resources_qs(nthreads = 4L)` on the few big targets when cores are free, and `1L` inside parallel workers (see `parallelism.md`); {targets} stops at a number without the `L`. Multi-threaded qs2 needs a build with TBB (Intel's Threading Building Blocks library, which RcppParallel provides); without it, it warns and uses 1 thread.
 
 **Compression.** Random doubles barely compress (matrix of `r mb(pick(csv(st), task = "d_matrix_write", method = "rds_none", col = "file_mb"))` uncompressed vs `r mb(pick(csv(st), task = "d_matrix_write", method = "qs2_t1", col = "file_mb"))` in qs2). Compression level is rarely worth tuning.
 
@@ -71,12 +76,22 @@ tbl(wide[c("feature", "rds", "qs2", "rws", "zap", "qd", "nanoparquet", "arrow", 
 
 `r src_line(fid)` "lossy" = round trip not identical (class, row names, attributes or types changed); `ERROR` = cannot store.
 
-- **qd** (`qs2::qd_save`) replaces functions, environments, formulas and S4 objects with `NULL` (warning once per object type per session). A fitted model lost its closure and environment members. It was not faster than `qs_save` here (`r secs(w("qd_t1"))` vs `r secs(w("qs2_t1"))` on the numeric table), and its ALTREP string reading (lazy, deferred materialization of character vectors) is disabled in qs2 0.3.1. No reason to use it in a pipeline.
-- **nanoparquet** returns a `tbl`, drops row names and attributes, turns ordered factors into factors, and cannot store list columns of data frames, complex or raw.
-- **arrow** keeps tibble, grouped_df, factor, Date and time zone (it stores R metadata) but turns a plain data.frame into a tibble.
-- **duckdb** returns factors as character.
+- **qd** (`qs2::qd_save()`) replaces functions, environments, formulas and S4 objects with `NULL` (one warning per object type and session), so a fitted model loses its closure and its environment. Numbers are not faster than with `qs_save()` (`r secs(w("qd_t1"))` and `r secs(w("qs2_t1"))` for the numeric table). Text columns are read lazily since qs2 0.4.0`r ffn("qs2_040_qd_altrep")`, which the README calls about 10x faster`r ffn("qs2_040_qd_strings_10x")`; 0.5.0 removed most of the extra time that 0.4.0 needed for many short vectors`r ffn("qs2_050_short_strings")`. On the CI platforms (qs2 0.5.0) a lazy read of a text table was `r ci_range(st, "qd_noalt_read", "qd_alt_read", task = "altrep_qd_b2e5")` faster than a full one, but reading and then using every text was not (`r ci_range(st, "qd_noalt_read_then_touch", "qd_alt_read_then_touch", task = "altrep_qd_b2e5")`). It pays only if most of the text is never used; then a parquet file read with `col_select` is simpler.
 - **zap** (GitHub only, needs R ≥ 4.5; its current release needed a patch to build on R 4.6) round-trips everything qs2 does with slightly smaller files; keep it experimental.
 - **fst** failed to load on the macOS test machine (OpenMP symbol missing); no numbers.
+- **Tables as parquet**: nanoparquet and duckdb drop row names, attributes and classes such as `grouped_df`; arrow keeps them for tibbles and turns a plain data frame into a tibble. No parquet writer here could store a list column of data frames.
+
+Column types, one column of each written and read back. `rds` and `qs` keep all of them:
+
+```{r}
+d <- csv(ty); stopifnot(all(d$outcome[d$method %in% c("saveRDS()", "qs2::qs_save()")] == "same"))
+fs <- c(nanoparquet = "nanoparquet", `arrow (parquet)` = "arrow", `duckdb (parquet)` = "duckdb", `CSV, data.table` = "CSV with data.table", `CSV, readr` = "CSV with readr")
+cell <- function(t, m) { r <- d[d$task == t & d$method == m, ]; stopifnot(nrow(r) == 1); switch(r$outcome, same = "kept", `same values` = paste0("same values; ", r$detail), changed = paste0("**", r$detail, "**"), stop(r$outcome)) }
+out <- data.frame(`column type` = unique(d$task), check.names = FALSE); for (m in names(fs)) out[[fs[[m]]]] <- vapply(out[[1]], cell, "", m = m)
+tbl(out[rowSums(out[-1] != "kept") > 0, ])
+```
+
+`r src_line(ty)` Dates stored as integers print the same and compare equal, but fail `identical()`. If a factor, a time zone or a 64-bit id matters downstream, use arrow or `"qs"`, or convert after reading.
 
 ## Models and plots: store less of them
 
@@ -142,6 +157,7 @@ tbl(data.frame(
 - **Better: keep the plot out of the store and draw it at the last step.** Make the target the plot data (a summary, or only the plotted columns), and call the plotting function where the picture is consumed: in a chunk of the Quarto or R Markdown report (`plot_means(tar_read(group_means))`), or in a `format = "file"` target that writes the image. The store then holds `r small(mof("ggmeans", "plot_data_only_drawn_later"))` for the bar chart, and nothing downstream loads a plot object.
 - **An image file target moves the drawing cost into the pipeline**: `ggsave()` of the scatter took `r secs(mof("ggpoints", "png_file", "median_s"))` for a `r small(mof("ggpoints", "png_file"))` file. That is right when the image is the deliverable, and it is then rebuilt only when its data or the plotting function changes.
 - Summarise or thin the data before plotting when the picture allows it; a ggplot target can never be smaller than the data it draws.
+- **Hundreds of thousands of points** take seconds to draw. `r num(csv(plt)$n[1])` points to a PNG file: `r plot_times`. Each of these is a different picture, so report it as a changed output, not as a speed-up. `r src_line(plt)`
 
 ```r
 # R/plot_means.R: a small function, called late
@@ -177,12 +193,13 @@ rows <- lapply(names(robjs), function(o) data.frame(
 tbl(do.call(rbind, rows))
 ```
 
-`r src_line(st)` rws rows and the qs2 rows beside them are from the 2026-12-20 run; objects a and b were run at a smaller size than in the first table.
+`r src_line(st)` rws rows and the qs2 rows beside them are from the 2026-12-20 run; the numeric and the text table are smaller than in the first table.
 
 - **Shared data.** The list of 10 elements that hold one data frame took `r mb(f_mb("rws", "f_shared10"))` on disk with rws and `r mb(f_mb("qs2_t1", "f_shared10"))` with qs2 (`r mb(f_mb("rds_none", "f_shared10"))` as uncompressed rds), because qs2 and rds write the data frame once per element. Writing was `r x(w("qs2_t4", "f_shared10") / w("rws", "f_shared10"))` faster than qs2 with 4 threads and reading `r x(r("qs2_t4", "f_shared10") / r("rws", "f_shared10"))` faster.
 - **Objects with nothing shared.** On the numeric data frame rws wrote in `r secs(w("rws", "a_numdf", rws_n))` against `r secs(w("qs2_t4", "a_numdf", rws_n))` for qs2 with 4 threads, with similar file sizes. The text table's small rws file probably reflects its repeated strings (20,000 distinct texts); text with few repeats was not tested.
 - **Compression modes.** `compress = "fast"` gave the same size and speed as the default on the numeric table (`r secs(w("rws_fast", "a_numdf", rws_n))`); `"compact"` cost `r x(w("rws_compact", "b_chartbl", rws_n) / w("rws", "b_chartbl", rws_n))` the write time on the text table for `r mb(f_mb("rws_compact", "b_chartbl", rws_n))` against `r mb(f_mb("rws", "b_chartbl", rws_n))`. Keep the default.
 - **Round trips.** rws returned an `identical()` object for every feature in the table above that qs2 does.
+- **On the CI platforms**, against qs2 with 4 threads: the shared list `r ci_range(st, "qs2_t4", "rws", task = "f_shared10_write")` faster to write and `r ci_range(st, "qs2_t4", "rws", task = "f_shared10_read")` to read, the text table `r ci_range(st, "qs2_t4", "rws", task = "b_chartbl_write", n = ci_n[["b_chartbl"]])` and `r ci_range(st, "qs2_t4", "rws", task = "b_chartbl_read", n = ci_n[["b_chartbl"]])`, the numeric table `r ci_range(st, "qs2_t4", "rws", task = "a_numdf_write", n = ci_n[["a_numdf"]])` and `r ci_range(st, "qs2_t4", "rws", task = "a_numdf_read", n = ci_n[["a_numdf"]])`.
 - **In a pipeline** it needs a custom format. A `r mb(tsr("sav_qs", "bytes_meta") / 1e6)` (as `qs`) text table was stored in `r mb(tsr("sav_fmt_rws", "bytes_meta") / 1e6)`, built in `r secs(tsr("sav_fmt_rws"))` (`qs`: `r secs(tsr("sav_qs"))`) and read back with `tar_read()` in `r secs(tsr("sav_fmt_rws", "tar_read_s"))` (`qs`: `r secs(tsr("sav_qs", "tar_read_s"))`). `r src_line(ts)`
 
 ```r
@@ -196,12 +213,11 @@ tar_target(fits, fit_all(data), format = format_rws)
 Before proposing it:
 
 - It is not on CRAN and its file format may still change, after which a newer rws may not read an existing store`r ffn("rws_format_unstable")``r ffn("rws_github_only")`. Use it only for targets that can be rebuilt, pin the installed commit, and expect one rebuild when rws is upgraded. Ask before installing.
-- Since targets 1.12.1, `tar_read()`, `tar_load()` and `tar_workspace()` on a store with `tar_format()` targets ask for confirmation, and stop in a non-interactive session (`Rscript`, CI) unless `TAR_ASK=false` is set; a running pipeline never asks`r ffn("tar_ask_custom_format")`.
-- Numbers here are from one machine and one rws commit; `benchmarks.md` has the other platforms once CI has run it.
+- Scripts that read such a target need `TAR_ASK=false` (see Traps).
 
 ## Parquet: partial reads
 
-Parquet pays when downstream targets need a few columns or rows of a big table. A full read is no faster than qs2; the gains come from not reading:
+Parquet pays when downstream targets need a few columns or rows of a big table. Reading a whole table is about as fast as with qs2 or faster (text table: arrow `r secs(r("arrow_snappy", "b_chartbl"))`, nanoparquet `r secs(r("np_snappy", "b_chartbl"))`, qs2 `r secs(r("qs2_t1", "b_chartbl"))` with 1 thread and `r secs(r("qs2_t4", "b_chartbl"))` with 4), but some types change (see above) and arrow needs more memory (below). The larger gains come from not reading:
 
 ```{r}
 pc <- function(t, m) v1(st, task = t, method = m)
@@ -224,50 +240,91 @@ Row filters only skip data when the file is **sorted by the filter column** (row
 
 ## Partial loads in a pipeline
 
-Three ways to let a consumer read part of a big table:
+`shared-inputs.md` says when to use a partial load and compares the layouts (one file, one file per key, shared memory, or leave it alone). The usual answer is a `format = "file"` target that writes one parquet file; the readers get its path as an ordinary argument. If the table has to stay in the targets store, read it there in place:
 
-1. **`format = "file"` parquet target** (simplest): the command writes `data/big.parquet` and returns the path; consumers read with `col_select` or duckdb. Dependencies work naturally; you manage the file's location.
-2. **Store format parquet + `retrieval = "none"`**: keep the target in the store and read it in place.
+```r
+tar_target(big, make_big(), format = tarchetypes::tar_format_nanoparquet())
+tar_target(
+  two_cols,
+  nanoparquet::read_parquet(
+    tar_path_target(big, store = tar_path_store()),  # the symbol `big` declares the dependency; it is never evaluated
+    col_select = c("x1", "x2")
+  ),
+  retrieval = "none"
+)
+```
 
-   ```r
-   tar_target(big, make_big(), format = tarchetypes::tar_format_nanoparquet())
-   tar_target(
-     two_cols,
-     nanoparquet::read_parquet(
-       tar_path_target(big, store = tar_path_store()),  # symbol `big` declares the dependency; never evaluated
-       col_select = c("x1", "x2")
-     ),
-     retrieval = "none"
-   )
-   ```
-
-   Serial, this cut the consumer's peak RSS from `r mb(v1(c9, method = "normal retrieval, then subset 2 cols (nanoparquet format)", col = "peak_rss_mb"))` to `r mb(v1(c9, method = "retrieval none + nanoparquet col_select 2 cols", col = "peak_rss_mb"))` for a 300 MB table. With 3 crew workers: `r mb(v1(c9, method = "nproc=3 retrieval=none storage=worker, nanoparquet col_select", col = "peak_rss_mb"))` vs `r mb(v1(c9, method = "nproc=3 normal retrieval=worker", col = "peak_rss_mb"))` (normal worker retrieval) vs `r mb(v1(c9, method = "nproc=3 normal retrieval=main (big shipped by main)", col = "peak_rss_mb"))` (main retrieval). A `format = "file"` target gave the same `r mb(v1(c9, method = "format = file parquet target; consumer reads path with col_select", col = "peak_rss_mb"))`. `r src_line(c9)`
-3. **Split the object** into the column sets consumers need (upstream targets).
+For a 300 MB table this lowered the peak memory of the reader from `r mb(v1(c9, method = "normal retrieval, then subset 2 cols (nanoparquet format)", col = "peak_rss_mb"))` to `r mb(v1(c9, method = "retrieval none + nanoparquet col_select 2 cols", col = "peak_rss_mb"))` in a serial build. With 3 crew workers it was `r mb(v1(c9, method = "nproc=3 retrieval=none storage=worker, nanoparquet col_select", col = "peak_rss_mb"))`, against `r mb(v1(c9, method = "nproc=3 normal retrieval=worker", col = "peak_rss_mb"))` with worker retrieval and `r mb(v1(c9, method = "nproc=3 normal retrieval=main (big shipped by main)", col = "peak_rss_mb"))` with main retrieval. The `format = "file"` target gave the same `r mb(v1(c9, method = "format = file parquet target; consumer reads path with col_select", col = "peak_rss_mb"))`. `r src_line(c9)`
 
 A qs2 target cannot be read partially: `retrieval = "none"` + `qs_read()` only moves the full read into the command.
+
+## Text files
+
+A table of `r num(csv(tx)$n[1])` rows and 6 columns (`r sub(";.*", "", sub("CSV file ", "", csv(tx)$notes[1]))` as CSV):
+
+```{r}
+t_read <- "read the whole CSV"; t_cols <- "read 2 of the 6 columns"; t_write <- "write the CSV"; n_tx <- csv(tx)$n[1]
+t_date <- grep("into dates", unique(csv(tx)$task), value = TRUE); stopifnot(length(t_date) == 1)
+row <- function(what, use, task, slow, fast, trap = "") list(what = what, use = use, path = tx, task = task, n = n_tx, slow = slow, fast = fast, trap = trap)
+swap_tbl(list(
+  row("`read.csv(f)`", "`data.table::fread(f)`, up to 4 threads", t_read, "read.csv()", "data.table::fread(), up to 4 threads", "returns a data.table (`data.table = FALSE`: data frame); dates become `IDate`"),
+  row("same", "`data.table::fread(f)`, 1 thread", t_read, "read.csv()", "data.table::fread(), 1 thread", "for use inside parallel workers"),
+  row("same", "`readr::read_csv(f)`, up to 4 threads", t_read, "read.csv()", "readr::read_csv(), up to 4 threads", "empty text becomes `NA`; whole numbers become doubles"),
+  row("same, 2 of 6 columns", "`data.table::fread(f, select = )`, up to 4 threads", t_cols, "read.csv(colClasses = \"NULL\")", "data.table::fread(select = ), up to 4 threads"),
+  row("same, 2 of 6 columns", "`nanoparquet::read_parquet(copy, col_select = )`", t_cols, "read.csv(colClasses = \"NULL\")", "nanoparquet::read_parquet() of a parquet copy", "needs a parquet copy; 1 thread"),
+  row("`write.csv(d, f)`", "`data.table::fwrite(d, f)`, up to 4 threads", t_write, "write.csv()", "data.table::fwrite(), up to 4 threads", "last digits of decimals can differ; quotes only where needed"),
+  row("`as.Date(x)` on text", "`u <- unique(x); as.Date(u)[match(x, u)]`", t_date, "as.Date(x)", "as.Date(unique(x))[match(x, unique(x))]", sub(".*\\((.*) distinct\\).*", "pays when values repeat (\\1 distinct here)", t_date))
+))
+```
+
+`r src_line(tx)`
+
+- **More than one target reads the same raw file?** Convert it once, in a `format = "file"` target that writes a parquet copy, and let the others read their columns from the copy (`shared-inputs.md`). The copy also keeps the column types. A CSV file has none, so every reader guesses them again, and a guess can change when new rows arrive: name them (`colClasses =`, `col_types =`).
+- The unique-value trick works for every slow function of a long vector with few distinct values (`vectorization.md`).
+
+## Objects that live outside R
+
+Rasters (`terra`), tensors, `xgboost` matrices, `xml2` documents and database connections are only usable in the session that made them`r ffn("targets_non_exportable")`: a plain format stores a pointer to memory that is gone. Store a file made for the object. One raster of `r num(csv(ras)$n[1])` values (`r sprintf("%.0f", csv(ras)$n[1] * 8 / 1e6)` MB in memory), 8 readers that each need an eighth of its rows, 3 workers:
+
+```{r}
+d <- csv(ras); ms <- unique(d$method); g <- function(t, col, f) vapply(ms, \(m) { v <- d[[col]][d$task == t & d$method == m]; if (is.na(v)) "stopped" else f(v) }, "")
+capped <- grepl("KILLED", d$notes[d$task == "build everything"])
+lab <- c("terra::wrap(), stored as qs" = "`terra::wrap()`, stored as `qs`", "geotargets::tar_terra_rast()" = "`geotargets::tar_terra_rast()`", "geotargets::tar_terra_rast(), retrieval = \"main\"" = "same, `retrieval = \"main\"`", "GeoTIFF as a file target" = "GeoTIFF as a `format = \"file\"` target"); stopifnot(ms %in% names(lab))
+tbl(data.frame(layout = lab[ms], `build everything` = g("build everything", "wall_s", secs), `after editing every reader` = g("after editing every reader", "wall_s", secs),
+  `peak memory` = paste0(ifelse(capped, "> ", ""), g("build everything", "peak_rss_mb", mb)), check.names = FALSE))
+```
+
+`r src_line(ras)` "stopped": over the memory cap of the benchmark.
+
+- Use `geotargets::tar_terra_rast()`, which writes and reads a file instead of the object`r ffn("geotargets_writes_files")`, or a GeoTIFF as a `format = "file"` target that each reader opens with `terra::rast(path)`. Either way, read only the window you need (`terra::values(r, row = , nrows = )`).
+- `terra::wrap()` works, but copies the whole raster into the store and back into memory for every reader.
+- Leave retrieval at the default, or `"worker"` for branches. With `retrieval = "main"` the main process reads the raster and sends a copy to each worker.
+- `torch` tensors and models: `format = "torch"`. Everything else: `tar_format()` with functions that write the object to a file and read it back. Open connections inside the command.
 
 ## Choosing
 
 | Object | Format |
 |---|---|
-| Anything (models, lists, closures, S4) | `"qs"`; `tar_resources_qs(nthreads = k)` on big targets when cores are free |
+| Anything (models, lists, closures, S4) | `"qs"`; more qs2 threads on big targets when cores are free |
+| Big data frame, consumers need few columns or rows | one parquet file as a `format = "file"` target, sorted by the main filter column (`shared-inputs.md`); `tar_format_nanoparquet()` if it has to be in the store |
+| Big data frame read whole | `"qs"`, which keeps every type; parquet if other tools read it, or if reading text takes most of the time |
+| Raw CSV file that several targets read | one parquet copy, as a `format = "file"` target |
 | Fitted models | `"qs"`, after keeping the function frame and the model frame out of the object (clean formula environment, `model = FALSE`, or `butcher`) |
 | Plots (ggplot and similar) | store the plot data, and draw in the report or in a `format = "file"` image target; if a plot object must be a target, build it in a small function |
-| Big data frame read whole | `"qs"`; parquet only for interop |
-| Big data frame, consumers need few columns or rows | parquet (`tar_format_nanoparquet()`, `format = "file"`), sorted by the main filter column |
 | Larger than available memory | `format = "file"` parquet (or a partitioned directory), read with duckdb with `memory_limit` set |
-| List columns of data frames | `"qs"` (arrow reads them back slowly; nanoparquet cannot write them) |
+| List columns of data frames | `"qs"` (no parquet writer here could store them) |
+| Rasters, tensors, other objects outside R | a file made for them (previous section) |
 | Objects whose parts hold the same data (benchmarked on an ideal case only) | `"qs"`; an rws custom format where an experimental, GitHub-only dependency is acceptable and the target can be rebuilt |
 | Lazy tables, connections, Arrow Datasets | never a target value; open them inside the command |
-| Shared across parallel readers | see `sharing-mori.md` |
-
+| Whole object used by many parallel readers | shared memory, `shared-inputs.md` |
+| Several versions of the code or data, switched often | content-addressed storage, `iteration.md` |
 Changing a target's format invalidates it and everything downstream once. `tar_format()` read/write functions must be self-contained (namespace every call, helpers inside the function).
 
 ## Traps
 
-- Since targets 1.12.1, non-interactive scripts that `tar_read()` or `tar_load()` from a store holding any `tar_format()` target stop unless `TAR_ASK=false` is set; `tar_make()` itself is not affected`r ffn("tar_ask_custom_format")`. The benchmark script that failed read a store with a `tarchetypes::tar_format_nanoparquet()` target.
-- `tar_meta()$seconds` excludes saving; estimate it from bytes (`tar_profile.R` does) or time `tar_make()`.
-- nanoparquet's zstd default produced larger files than snappy on these data (`r mb(f_mb("np_zstd", "b_chartbl"))` vs `r mb(f_mb("np_snappy", "b_chartbl"))` on text); check sizes before choosing.
+- **Custom formats ask for trust.** Since targets 1.12.1, `tar_read()`, `tar_load()` and `tar_workspace()` ask before they read a target whose format comes from `tar_format()` (`tarchetypes::tar_format_nanoparquet()` too) or that is in a content-addressed store. `Rscript` and CI cannot answer, so they stop unless `TAR_ASK=false` is set`r ffn("tar_ask_custom_format")`. Other targets in the same store read normally, the built-in `format = "parquet"` never asks, and a running pipeline never asks. Reports made by `tar_quarto()` or `tar_render()` are covered since tarchetypes 0.14.2`r ffn("tarchetypes_0142_tar_ask")`; `quarto render` by hand is not. The skill's scripts take `trust=TRUE`. Set it only for a store that you trust: reading runs code that the store holds.
+- `tar_meta()$seconds` excludes saving. `tar_profile.R` measures the time between commands after a serial build and estimates it otherwise.
+- **nanoparquet's `compression = "zstd"` does not compress at its default level** (0.5.2): the text table took `r mb(f_mb("np_zstd", "b_chartbl"))`, with its default codec snappy `r mb(f_mb("np_snappy", "b_chartbl"))`. For zstd add `options = nanoparquet::parquet_options(compression_level = 3)`.
 - `arrow::set_io_thread_count(1)` can hang reads; for single-threaded arrow use `set_cpu_count(1)` only. Single-threaded arrow reads were several times slower; nanoparquet is single-threaded by design and fast.
 - Character tables use more memory once read than `object.size()` suggests (strings materialize); budget from the serialized size.
 - `tar_path_target(big)` without `store = tar_path_store()` points to the default store even when `tar_make(store = )` uses another one. `tar_read()` inside a command errors. A hard-coded store path has no dependency edge.

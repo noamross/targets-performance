@@ -1,16 +1,16 @@
 ---
-title: "Benchmarks: machines, versions and full results"
+title: "Benchmarks: machines, versions, and how far results carry over"
 ---
 
 ```{r}
-source("_helpers.R")
+source("_helpers.R"); source(file.path(repo, "bench", "platform_results.R"))
 files <- sort(sub(paste0("^", file.path(repo, "bench"), "/"), "", Sys.glob(file.path(repo, "bench", "*", "results", "*.csv"))))
 tv <- utils::read.csv(file.path(repo, "skills", "targets-performance", "tested-versions.csv"))
 ```
 
-**When this matters.** To check where a number in another reference came from, to compare your machine with the test machines, or to rerun a benchmark. This file is long; search it rather than reading it whole. Every other reference cites the CSV each number comes from, as `<topic>/<file>.csv`.
+**When this matters.** To check where a number in another reference came from, or whether it holds on the user's machine. The other references cite the CSV of each number as `<topic>/<file>.csv`. `benchmarks-full.md` has every row of these files: search it for the task or the file name, never read it whole.
 
-**Where the results are.** The result CSVs, benchmark scripts and run logs are not shipped with the skill. They live in the skill's source repository (see its `README.md`) under `bench/<topic>/results/`; the tables below reproduce every row.
+The CSVs, benchmark scripts and run logs are not shipped with the skill. They are in its source repository under `bench/<topic>/results/`. The same results, with plots, are at <https://noamross.github.io/targets-performance/>.
 
 ## Machines
 
@@ -21,11 +21,12 @@ info <- do.call(rbind, lapply(files, function(p) {
              cores = if ("cores" %in% names(d)) unique(d$cores)[1] else NA,
              R = if ("r_version" %in% names(d)) unique(d$r_version)[1] else NA)
 }))
-info <- unique(info[info$machine != "(not recorded)", ])
-tbl(info)
+info <- info[info$machine != "(not recorded)", ]
+one <- \(v) paste(sort(unique(v[!is.na(v)])), collapse = ", ")
+tbl(stats::aggregate(info[c("cores", "R")], info["machine"], one))
 ```
 
-Two local machines contributed most of the rows the other references quote; they are informational, not the platforms the skill assumes. Cross-platform evidence is in the next section.
+Two local machines contributed most of the times that the other references quote. Evidence from other platforms is in "Cross-platform runs".
 
 - **macOS (local):** Apple Silicon (arm64), with R's reference BLAS except where the BLAS benchmark switched to Accelerate. Other work ran on the machine at the same time; numbers are medians and should be read as ratios.
 - **Linux (local container):** an ARM64 container (`rocker/r-ver` image, Ubuntu, in a Linux VM on the same Mac), run with explicit `--memory`, `--cpus` and `--shm-size` limits. The `cores` column is what the VM reports; the container's CPU quota was lower for the thread and BLAS runs. Not x86.
@@ -48,7 +49,6 @@ The Linux container used P3M binaries of the same CRAN versions, except where it
 
 ```{r}
 ci_dir <- file.path(repo, "bench", "ci-results")
-ci_labels <- basename(Sys.glob(file.path(ci_dir, "*", "ci")) |> dirname())
 read_opt <- function(f) if (file.exists(f)) utils::read.csv(f, stringsAsFactors = FALSE) else NULL
 grab <- function(f, pattern) {
   if (!file.exists(f)) return(NA)
@@ -69,11 +69,9 @@ if (!length(ci_labels)) {
                R = if (is.null(v)) NA else v$r_version[1],
                platform = if (is.null(v)) NA else v$platform[1],
                BLAS = sub(".*/([^/]+/[^/]+)$", "\\1", grab(file.path(d, "session_info.txt"), "^BLAS:")),
-               cores = grab(file.path(d, "machine_profile.txt"), "^cores logical / physical"),
-               ok = if (is.null(log)) NA else sum(log$status == 0),
-               failed = if (is.null(log)) NA else sum(!log$status %in% c(0, -1)),
-               skipped = if (is.null(log)) NA else sum(log$status == -1),
-               run_date = if (is.null(log)) NA else max(log$run_date))
+               cores = sub(" .*", "", grab(file.path(d, "machine_profile.txt"), "^cores logical / physical")),
+               `scripts that failed` = if (is.null(log)) NA else sum(!log$status %in% c(0, -1)),
+               run = if (is.null(log)) NA else max(log$run_date), check.names = FALSE)
   }))
   cat("GitHub Actions runners (shared virtual machines; read ratios, not seconds). Imported from the `bench-results` branch by `bench/ci_results.R`.\n\n")
   cat(tbl(runs), sep = "\n")
@@ -81,43 +79,20 @@ if (!length(ci_labels)) {
 ```
 
 ```{r}
-# Fastest method per task on each machine: where they disagree, advice measured
-# on the local machine may not carry over.
-if (length(ci_labels)) {
-  key <- c("topic", "task", "n", "method", "median_s")
-  timing <- function(paths, label) {
-    do.call(rbind, lapply(paths, function(p) {
-      d <- utils::read.csv(p, stringsAsFactors = FALSE)
-      if (!all(key %in% names(d))) return(NULL)
-      d <- d[is.finite(d$median_s), key]
-      if (nrow(d)) cbind(d, label = label) else NULL
-    }))
-  }
-  all_t <- rbind(
-    timing(Sys.glob(file.path(repo, "bench", "*", "results", "*.csv")), "local"),
-    do.call(rbind, lapply(ci_labels, \(l) timing(Sys.glob(file.path(ci_dir, l, "*", "results", "*.csv")), l)))
-  )
-  all_t <- all_t[!duplicated(all_t[c(key[1:4], "label")]), ]
-  g <- split(all_t, paste(all_t$topic, all_t$task, all_t$n, all_t$label, sep = "\r"))
-  best <- do.call(rbind, lapply(g, function(x) {
-    if (length(unique(x$method)) < 2) return(NULL)
-    x[which.min(x$median_s), c("topic", "task", "n", "label", "method")]
-  }))
-  wide <- split(best, paste(best$topic, best$task, best$n, sep = "\r"))
-  differ <- Filter(\(x) nrow(x) > 1 && length(unique(x$method)) > 1, wide)
-  if (length(differ)) {
-    tab <- do.call(rbind, lapply(differ, function(x) data.frame(
-      topic = x$topic[1], task = x$task[1], n = x$n[1],
-      fastest = paste(sprintf("%s: %s", x$label, x$method), collapse = "; ")
-    )))
-    cat(sprintf("\nTasks whose fastest method differs between machines (%d of %d tasks run on more than one machine):\n\n",
-                length(differ), sum(vapply(wide, nrow, 1L) > 1)))
-    cat(tbl(tab), sep = "\n")
-  } else {
-    cat("\nThe fastest method agrees across machines for every task run on more than one.\n")
-  }
-}
+d <- platform_results(ci_dir, ci_labels); info <- utils::read.csv(file.path(repo, "bench", "site", "files.csv"), stringsAsFactors = FALSE)
+agree <- platform_agreement(d, skip = info$file[as.logical(info$by_platform) %in% TRUE]); worst <- agree$worst; ex <- platform_exceptions(agree); pr <- platform_pairs(agree)
+kept <- \(lo, hi) pct(mean(pr$same[pr$med >= lo & pr$med < hi]))
 ```
+
+**How far a result carries over.** `r length(worst)` tasks ran on two or more of these platforms (pipeline benchmarks not counted). The method that was fastest overall was the fastest on every platform where it ran in `r pct(mean(worst == 1))` of the tasks, and within 1.5x of the fastest on every platform where it ran in `r pct(mean(worst < 1.5))`. The exceptions, each on its worst platform (without those that differ only in the number of threads):
+
+```{r}
+tbl(data.frame(file = paste0("`", sub("/results/", "/", ex$file, fixed = TRUE), "`"), task = ex$task, `fastest overall` = ex$overall, platform = ex$label, `slower than the best there` = x(ex$ratio), `best there` = ex$best_there, check.names = FALSE))
+```
+
+Codes in the storage rows: `a_numdf` numeric table, `b_chartbl` text table, `c_list*` 100,000 small tables, `d_matrix` matrix, `f_shared10` ten elements holding one table; `qs2_t4_l1` qs2 with 4 threads at level 1, `rws_*` the compression modes of rws, `qd` the qdata format, `np` nanoparquet (`np_zstd` at its default level, which does not compress). `dt_good` and `duckplyr_good`: data.table and duckplyr with the steps in the fast order.
+
+A big advantage carries over, a small one often does not. Of the pairs of methods with a median advantage of 3x or more, `r kept(3, Inf)` had the same order on every platform; from 2x to 3x `r kept(2, 3)`, from 1.5x to 2x `r kept(1.5, 2)`, below 1.2x `r kept(1, 1.2)`. For an advantage below 2x, or a task in this table, time it on the user's machine. A † marks a method whose output was not identical to that of the reference method on some platform.
 
 ## How to rerun
 
@@ -128,24 +103,3 @@ Rscript run_suite.R topics=storage   # or: Rscript run_capped.R <topic>/<script>
 ```
 
 Optional Linux container runs with CPU and memory limits: `bench/docker/`. Afterwards run `Rscript bench/refresh_outputs.R` from the repository root (tested versions, format throughput, these references). The `targets-performance-update` skill lists the full procedure.
-
-## Full results
-
-```{r}
-show_cols <- c("task", "n", "method", "median_s", "seconds", "wall_s", "ratio_to_fastest", "mb_fetched", "peak_rss_mb", "net_rss_mb",
-               "loads", "status", "file_mb", "identical_to_ref")
-out <- character(0)
-for (p in files) {
-  d <- unique(csv(p))
-  keep <- intersect(show_cols, names(d))
-  if (!length(intersect(c("task", "method"), keep))) keep <- names(d)
-  untimed <- !length(setdiff(keep, c("task", "n", "method")))
-  if (untimed) keep <- setdiff(names(d), c("topic", "machine", "cores", "r_version", "run_date", "packages", "notes"))
-  d <- d[keep]
-  for (k in names(d)) if (is.numeric(d[[k]])) d[[k]] <- signif(d[[k]], 4)
-  if (untimed) for (k in names(d)) if (is.double(d[[k]])) d[[k]] <- vapply(d[[k]], format, "") # values far apart in one column
-  out <- c(out, sprintf("<details><summary>%s %d rows</summary>\n", sub("\\.$", "", src_line(p)), nrow(d)),
-           "", tbl(d), "", "</details>", "")
-}
-cat(out, sep = "\n")
-```

@@ -40,6 +40,7 @@ again(t_sum, show_gap = TRUE)
 
 - `fsum()` and `favg()` add more exactly`r cite("duckdb_fsum_kahan")`. They are the simplest cure. A few equal runs do not prove that no data will ever show a difference, but the remaining differences are far smaller.
 - A sum of `DECIMAL` or integer values is exact, so its result cannot change. It suits money and counts.
+- One thread (`SET threads = 1`) adds in the same order on every run. This is also the way for `stddev()` and other statistics that have no exact version.
 - `round()` is not a cure. Some values lie next to a rounding boundary and still flip.
 
 The same question in R, while the number of threads changes from run to run. First a sum for each group:

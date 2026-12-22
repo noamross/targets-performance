@@ -90,7 +90,7 @@ md_table(data.frame(Function = code(d$method), `Coefficients or predictions` = e
 
 `r source_note(cnt, seconds = FALSE)`
 
-- `lm()`, `nls()` and the quasi families take the number of distinct rows for the number of observations. If the outcome is one of the columns that define a row, only that number is wrong, and `se * sqrt(df.residual(fit) / (sum(u$n) - length(coef(fit))))` puts it right.
+- `lm()`, `nls()` and every `glm()` family with an estimated dispersion (gaussian, Gamma, quasi) take the number of distinct rows for the number of observations. If the outcome is one of the columns that define a row, only that number is wrong, and `se * sqrt(df.residual(fit) / (sum(u$n) - length(coef(fit))))` puts it right.
 - `gam()` with a numeric outcome also uses that number to choose how smooth the curve is, so the curve itself changes. Fit group means, or all rows with `bam(discrete = TRUE)`.
 - Of `loess()`, use the curve only.
 - `MASS::rlm()` needs `wt.method = "case"`.
