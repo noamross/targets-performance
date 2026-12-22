@@ -12,7 +12,6 @@ Source for the `targets-performance` agent skill (speeding up R {targets} pipeli
 | Rerun or add a benchmark | `bench/<topic>/`, `bench/suite.csv`, `docs/architecture.md` |
 | Change the results site or its guides | `bench/site/` (`_guide.R`, `guides.csv`, `swaps.csv`), `docs/decisions.md` |
 | Check a claim's source | `data/sources/facts_*.csv`, `values_*.csv` |
-| Background: instructions and skills that shaped the skill | `context/README.md` |
 
 ## Layout
 
@@ -27,7 +26,7 @@ Source for the `targets-performance` agent skill (speeding up R {targets} pipeli
 - `bench/docker/`: optional Linux container runs with CPU/memory limits.
 - `bench/refresh_outputs.R`: regenerates tested-versions, format-throughput and references, then runs the CSV and private-name checks.
 - `data/sources/`: per-topic facts and values CSVs with source URLs.
-- `context/`: snapshots of instructions, skills and example code that shaped the skill (`context/README.md`). `notes/` (gitignored): the maintainer's local logs.
+- `notes/` (gitignored): the maintainer's local notes and approval sheets.
 
 ## How to run
 
@@ -60,5 +59,5 @@ Rscript bench/refresh_outputs.R                  # from the repo root; needs Qua
 
 ## Don't
 
-- Don't commit anything that names the maintainer's other projects, or code copied from them. Exceptions agreed for `context/`: duckspending example code. Other private material stays in `notes/` (gitignored).
+- Don't commit anything that names the maintainer's other projects, or code copied from them. Private material stays in `notes/` (gitignored).
 - Don't commit files over 50 MB (GitHub rejects > 100 MB); keep large outputs gitignored and commit a summary CSV.

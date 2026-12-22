@@ -42,7 +42,6 @@ Rscript path/to/skills/targets-performance/scripts/tar_profile.R _targets 20 scr
 | `bench/docker/` | optional Linux container runs with CPU/memory limits |
 | `bench/tests/`, `bench/blind_test/` | tests of the runner, the site and the shipped scripts; a pipeline with planted problems for trying the skill |
 | `data/sources/` | sourced facts and published values (URL, date, quote) |
-| `context/` | snapshots of the instructions, skills and example code that shaped the skill |
 | `docs/` | decisions and architecture |
 
 ## Rerun benchmarks and regenerate
