@@ -65,7 +65,7 @@ tbl(data.frame(
 
 - Matrix products and factorizations gain the most. `qr()` gains little because R's default `qr()` uses LINPACK (`dqrdc2`), which calls only level-1 (vector) BLAS; `qr(x, LAPACK = TRUE)` uses LAPACK instead (not measured here). `lm()` and `glm()` gain less than raw products because they do more than BLAS work.
 - **Results change in the last bits.** `identical()` regression checks fail after a switch; use `all.equal()` with a stated tolerance, and re-snapshot (`tar_snapshot.R`) after switching, not across the switch.
-- The setting applies to the whole R installation (every project on that R version) and usually needs admin rights. macOS: the R for macOS FAQ describes switching to `libRblas.vecLib.dylib`; [rig](https://github.com/r-lib/rig) wraps it (`rig system blas set accelerate <version>`). Linux: `update-alternatives` (below). Windows: replace `Rblas.dll` in R's `bin\x64` with an optimized build, keeping the original to undo. From R 4.5.0 on, a library that replaces R's own must contain `dgemmtr` and `zgemmtr``r ffn("blas_swap_gemmtr")`: OpenBLAS from version 0.3.29`r ffn("openblas_gemmtr")`.
+- The setting applies to the whole R installation (every project on that R version) and usually needs admin rights. macOS: the R for macOS FAQ describes switching to `libRblas.vecLib.dylib`; [rig](https://github.com/r-lib/rig) wraps it (`rig system blas set accelerate <version>`). Linux: `update-alternatives` (below). Windows: replace `Rblas.dll` in R's `bin\x64` with an optimized build, keeping the original to undo. From R 4.5.0 on, the new file must contain `dgemmtr` and `zgemmtr``r ffn("blas_swap_gemmtr")`, as OpenBLAS does from version 0.3.29`r ffn("openblas_gemmtr")`. The other two switches do not depend on this: CRAN's R for macOS is configured with `--with-2025blas`, and `update-alternatives` replaces LAPACK as well.
 - Predict the payoff before suggesting it: profile (`profile_pipeline.R`) and check the share of time in `%*%`, `crossprod`, `solve`, `chol`, `La_*`, `lm.fit`, `glm.fit`. If it is small, skip it.
 
 ## BLAS on Linux
@@ -108,7 +108,7 @@ tbl(out)
 
   Switching only `libblas.so.3` gave the wrong variant or a `symbol lookup error`. Verify afterwards in `/proc/self/maps`.
 - Avoid the OpenMP variant if code forks (`parallel::mclapply()`): forked children hung on BLAS after the parent had used OpenMP. The pthread variant did not.
-- MKL: x86-64 only; not tested here.
+- MKL: x86-64 Linux only; not tested here. On Windows and macOS it did not work with the compilers used for R`r ffn("mkl_linux_only")`.
 
 ## OpenMP builds of packages
 
