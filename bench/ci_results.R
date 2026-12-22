@@ -5,10 +5,12 @@
 # label's latest full run with the one before (index.csv) and writes
 # <out>/flags.csv, one row per change:
 #   failed   a script that failed in CI
+#   gone     "a: no time any more (3 rows)": method a had times in the run before; the task is the results file
+#   topic    "all methods: x2.00": the median change of a whole topic
 #   median   "a: x2.00": method a takes 2 times as long, compared with the rest of its topic on the same machine
 #   fastest  "a -> b (x1.33)": b is the fastest method now, a needs 1.33 times as long
-# Changes up to `threshold` are left out. `platforms` of the `of` platforms agree. Runners differ from run to run,
-# so only the `shared` changes (more than half of the platforms, or a failure) are printed.
+# Changes up to `threshold` are left out. `platforms` of the `of` platforms that have the row agree. Runners differ
+# from run to run, so only the `shared` changes (more than half of all platforms, or a failure) are printed.
 
 args <- commandArgs(trailingOnly = TRUE)
 kv <- function(key, default) {
@@ -113,14 +115,43 @@ timing_tables <- function(prefix) {
   )
   tabs <- lapply(fs, function(f) {
     d <- show_csv(f)
-    if (is.null(d) || !all(c(key_cols, "median_s") %in% names(d))) {
+    time <- intersect(c("median_s", "wall_s"), names(d))
+    if (!length(time) || !all(key_cols %in% names(d))) {
       return(NULL)
     }
-    d <- d[, c(key_cols, "median_s")]
-    d$file <- basename(f)
-    d
+    d <- data.frame(d[key_cols], time = d[[time[1]]], file = basename(f))
+    # The BLAS benchmark names its methods by the file of the library, which differs by platform
+    d$method[d$topic == "blas"] <- "BLAS"
+    d[is.finite(d$time) & d$time > 0, ]
   })
   do.call(rbind, tabs)
+}
+moved <- function(r) ifelse(r > threshold, "slower", ifelse(r < 1 / threshold, "faster", ""))
+# One row for each thing that both runs have; `change` is "" where nothing changed
+compare_runs <- function(old, new) {
+  m <- merge(old, new, by = c(key_cols, "file"), all.x = TRUE, suffixes = c("_old", "_new"))
+  m$task <- paste(m$task, m$n)
+  gone <- lapply(split(m, paste(m$topic, m$file, m$method, sep = "\r")), function(d) {
+    n <- sum(is.na(d$time_new))
+    data.frame(topic = d$topic[1], task = d$file[1], kind = "gone", what = d$method[1], change = if (n) "gone" else "", factor = n)
+  })
+  m <- m[!is.na(m$time_new), ]
+  r <- m$time_new / m$time_old
+  by_topic <- tapply(r, m$topic, stats::median)
+  rel <- r / as.vector(by_topic[m$topic])
+  fastest <- lapply(split(m, paste(m$topic, m$task, sep = "\r")), function(d) {
+    was <- d[which.min(d$time_old), ]
+    now <- d[which.min(d$time_new), ]
+    lost <- was$time_new / now$time_new
+    change <- if (lost > threshold) paste(was$method, "->", now$method) else ""
+    data.frame(topic = d$topic[1], task = d$task[1], kind = "fastest", what = "", change, factor = lost)
+  })
+  rbind(
+    do.call(rbind, gone),
+    data.frame(topic = names(by_topic), task = "all tasks", kind = "topic", what = "all methods", change = moved(as.vector(by_topic)), factor = as.vector(by_topic)),
+    data.frame(topic = m$topic, task = m$task, kind = "median", what = m$method, change = moved(rel), factor = rel),
+    do.call(rbind, fastest)
+  )
 }
 files_all <- git("ls-tree", "-r", "--name-only", ref)
 index <- show_csv("index.csv")
@@ -129,15 +160,16 @@ if (!is.null(index) && "scope" %in% names(index)) {
   index <- index[index$scope == "full", , drop = FALSE]
 }
 seen <- list()
-add <- function(label, topic, task, kind, change, factor) {
-  if (length(task)) seen[[length(seen) + 1]] <<- data.frame(label, topic, task, kind, change, factor)
-}
 compared <- character(0)
 for (label in labels) {
   log <- show_csv(paste0("latest/", label, "/ci/run_log.csv"))
   if (!is.null(log)) {
-    bad <- log[!log$status %in% c(0, -1), ]
-    add(label, bad$topic, bad$script, "failed", trimws(paste("status", bad$status, bad$killed)), NA)
+    log$killed[is.na(log$killed)] <- ""
+    bad <- !log$status %in% c(0, -1)
+    seen[[length(seen) + 1]] <- data.frame(
+      label, topic = log$topic, task = log$script, kind = "failed", what = "",
+      change = ifelse(bad, trimws(paste("status", log$status, log$killed)), ""), factor = NA
+    )
   }
   runs <- sort(unique(index$run[index$label == label]), decreasing = TRUE)
   if (length(runs) < 2) {
@@ -149,31 +181,19 @@ for (label in labels) {
     next
   }
   compared <- c(compared, label)
-  m <- merge(old, new, by = c(key_cols, "file"), suffixes = c("_old", "_new"))
-  m <- m[
-    is.finite(m$median_s_old) & is.finite(m$median_s_new) & m$median_s_old > 0,
-  ]
-  r <- m$median_s_new / m$median_s_old
-  r <- r / stats::ave(r, m$topic, FUN = stats::median)
-  i <- which(r > threshold | r < 1 / threshold)
-  add(label, m$topic[i], paste(m$task, m$n)[i], "median", paste(m$method, r > 1, sep = "\r")[i], r[i])
-  for (d in split(m, paste(m$topic, m$task, m$n, sep = "\r"))) {
-    was <- d[which.min(d$median_s_old), ]
-    now <- d[which.min(d$median_s_new), ]
-    lost <- was$median_s_new / now$median_s_new
-    if (lost > threshold) {
-      add(label, d$topic[1], paste(d$task[1], d$n[1]), "fastest", paste(was$method, "->", now$method), lost)
-    }
-  }
+  seen[[length(seen) + 1]] <- data.frame(label, compare_runs(old, new))
 }
 
 flag_df <- data.frame(
   topic = character(), task = character(), kind = character(), detail = character(), platforms = integer(),
   of = integer(), shared = logical(), labels = character(), reference = character()
 )
-if (length(seen)) {
-  s <- do.call(rbind, seen)
-  flag_df <- do.call(rbind, lapply(split(s, paste(s$topic, s$task, s$kind, s$change, sep = "\r")), function(d) {
+s <- do.call(rbind, seen)
+if (any(s$change != "")) {
+  s$id <- paste(s$topic, s$task, s$kind, s$what, sep = "\r")
+  of <- tapply(s$label, s$id, function(l) length(unique(l)))
+  s <- s[s$change != "", ]
+  flag_df <- do.call(rbind, lapply(split(s, paste(s$id, s$change, sep = "\r")), function(d) {
     x <- sprintf("x%.2f", stats::median(d$factor))
     n <- length(unique(d$label))
     data.frame(
@@ -183,17 +203,19 @@ if (length(seen)) {
       detail = switch(
         d$kind[1],
         failed = d$change[1],
-        median = paste0(sub("\r.*", "", d$change[1]), ": ", x),
-        fastest = paste0(d$change[1], " (", x, ")")
+        gone = sprintf("%s: no time any more (%g rows)", d$what[1], stats::median(d$factor)),
+        fastest = paste0(d$change[1], " (", x, ")"),
+        paste0(d$what[1], ": ", x)
       ),
       platforms = n,
-      of = length(compared),
+      of = of[[d$id[1]]],
       shared = d$kind[1] == "failed" || n > length(compared) / 2,
       labels = toString(unique(d$label)),
       reference = if (d$topic[1] %in% names(topic_refs)) topic_refs[[d$topic[1]]] else d$topic[1]
     )
   }))
-  flag_df <- flag_df[order(flag_df$kind != "failed", -flag_df$platforms, flag_df$topic, flag_df$task, flag_df$kind), ]
+  kinds <- c("failed", "gone", "topic", "fastest", "median")
+  flag_df <- flag_df[order(flag_df$kind != "failed", -flag_df$platforms, match(flag_df$kind, kinds), flag_df$topic, flag_df$task), ]
 }
 utils::write.csv(flag_df, file.path(out, "flags.csv"), row.names = FALSE)
 shared <- flag_df[flag_df$shared, ]
