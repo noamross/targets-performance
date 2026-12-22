@@ -123,7 +123,7 @@ compare_after <- function(change) { change(); call(troubled, "tar_snapshot.R", "
 # A pipeline built one target at a time spends time outside its commands, and one worker needs the sum of all.
 cases <- list(
   "check_versions.R" = case(\() call(plain, "check_versions.R"), "skill tested"),
-  "machine_profile.R" = case(\() call(plain, "machine_profile.R"), "cores"),
+  "machine_profile.R" = case(\() expect(call(plain, "machine_profile.R"), \(out) !grepl("check path", out)), c("cores", "BLAS")), # every CI platform has a known BLAS
   "tar_profile.R" = case(\() expect(call(plain, "tar_profile.R", "measure=none"), \(out)
     # `keys` has three values but is one reader; `part` reads the table in each of its three branches
     cell(out, "table", "downstream") == 9 && cell(out, "table", "loads") == 11), c("by_format", "one at a time", "s outside them")),
