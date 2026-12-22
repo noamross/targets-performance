@@ -73,6 +73,9 @@ num <- function(v, d = 0) formatC(v, format = "f", digits = d, big.mark = ",")
 sci <- function(n) sub("e\\+0*", "e", format(n, scientific = TRUE))
 pct <- function(v, d = 0) paste0(formatC(100 * v, format = "f", digits = d), "%")
 
+# A backslash in a quoted source is not markup
+verbatim <- function(quote) gsub("\\", "\\\\", quote, fixed = TRUE)
+
 # Published values from research (data/sources/values_*.csv) ----
 values <- function() {
   if (is.null(.cache$values)) {
@@ -103,7 +106,7 @@ fn <- function(key) {
   hit <- v[v$key == key, , drop = FALSE]
   if (nrow(hit) != 1) stop("values key ", key, " matched ", nrow(hit), " rows")
   url <- src_label(hit$source_url)
-  sprintf("^[Source: %s (retrieved %s; %s).]", url, hit$retrieved, hit$quote_or_location)
+  sprintf("^[Source: %s (retrieved %s; %s).]", url, hit$retrieved, verbatim(hit$quote_or_location))
 }
 
 # Provenance line for a table or section ----
@@ -177,5 +180,5 @@ ffn <- function(key) {
   hit <- f[f$key == key, , drop = FALSE]
   if (nrow(hit) != 1) stop("facts key ", key, " matched ", nrow(hit), " rows")
   url <- src_label(hit$source_url)
-  sprintf("^[Source: %s (retrieved %s; %s).]", url, hit$retrieved, hit$quote_or_location)
+  sprintf("^[Source: %s (retrieved %s; %s).]", url, hit$retrieved, verbatim(hit$quote_or_location))
 }
