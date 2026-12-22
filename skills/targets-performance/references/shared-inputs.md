@@ -97,8 +97,8 @@ The one-line fix is `retrieval = "worker"` on that pattern. Reading each key fro
 
 Source: benchmark results `targets_mech/c5_mori.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). Peak memory adds up all R processes and counts shared pages once per process, so it overstates mori.
 
-- Here mori was 1.1x (100 MB) and 1.3x (300 MB) faster than the better of the other two. On the CI platforms, against main retrieval: 1.0x to 1.3x (8) and 1.1x to 2.2x (8). Worker retrieval was not measured there.
-- Memory: compare the drop in free system memory, which does not count shared pages twice. Against worker retrieval, the default for such readers, mori saved little or nothing with 3 workers: 1.6 GB and 1.7 GB at 100 MB, 2.8 GB and 1.7 GB at 300 MB. Its copy does not grow with the number of workers, so it pays with many. Main retrieval used 1.7x to 5.1x (8) as much as mori at 100 MB and 1.4x to 2.9x (8) at 300 MB on the CI platforms.
+- Here mori was 1.1x (100 MB) and 1.3x (300 MB) faster than the better of the other two. On 8 CI platforms, against main retrieval: 1.0x to 1.3x and 1.1x to 2.2x. Worker retrieval was not measured there.
+- Memory: compare the drop in free system memory, which does not count shared pages twice. Against worker retrieval, the default for such readers, mori saved little or nothing with 3 workers: 1.6 GB and 1.7 GB at 100 MB, 2.8 GB and 1.7 GB at 300 MB. Its copy does not grow with the number of workers, so it pays with many. Main retrieval used 1.7x to 5.1x as much as mori at 100 MB and 1.4x to 2.9x at 300 MB on the CI platforms.
 - A second `tar_make()` with everything up to date ran 0 targets: the shared format does not invalidate anything downstream.
 
 `scripts/formats.R` defines the formats. Copy them into the project, or source the file in `_targets.R`. A new default format reruns the whole pipeline once, slow or paid fetches included: write their current `format` into those targets first.

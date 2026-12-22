@@ -49,11 +49,14 @@ ci_ratio <- function(path, slow, fast, ...) {
   }, 0)
   r[!is.na(r)]
 }
-# As text: "1.0x to 43x (9)", the lowest and highest ratio and the number of platforms
-ci_range <- function(...) {
+# As text: "1.0x to 43x", the lowest and highest ratio, for a sentence that names the number of platforms once
+ci_span <- function(...) {
   r <- ci_ratio(...)
-  if (!length(r)) "not run" else sprintf("%s to %s (%d)", x(min(r)), x(max(r)), length(r))
+  if (length(r)) paste(x(min(r)), "to", x(max(r))) else "not run"
 }
+ci_count <- function(...) length(ci_ratio(...))
+# With the number of platforms, for a table cell: "1.0x to 43x (9)"
+ci_range <- function(...) paste0(ci_span(...), if (ci_count(...)) sprintf(" (%d)", ci_count(...)))
 
 # Formatters ----
 x <- function(r) {
