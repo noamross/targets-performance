@@ -1,0 +1,52 @@
+   task                             method                     
+1  sum of 100,000 decimals          sum(x)                     
+2  sum of 100,000 decimals          collapse::fsum(x)          
+3  sum of 100,000 decimals          Rfast::colsums(matrix)     
+4  mean                             mean(x)                    
+5  mean                             collapse::fmean(x)         
+6  variance                         var(x)                     
+7  variance                         collapse::fvar(x)          
+8  row sums                         rowSums(m)                 
+9  row sums                         Rfast::rowsums(m)          
+10 running total                    cumsum(x)                  
+11 running total                    collapse::fcumsum(x)       
+12 exponential and logarithm        exp(x / 50)                
+13 exponential and logarithm        log(x + 1)                 
+14 exponential and logarithm        sqrt(x)                    
+15 linear model                     coef(lm(y ~ m))            
+16 linear model                     crossprod(m)               
+17 quantiles                        quantile(x)                
+18 sort text                        sort(txt)                  
+19 sort text                        sort(txt, method = "radix")
+20 sort text                        dplyr::arrange()           
+21 random numbers after set.seed(1) runif(1000)                
+22 random numbers after set.seed(1) rnorm(1000)                
+23 random numbers after set.seed(1) sample(1000)               
+24 row sums                         signif(rowSums(m), 10)     
+25 linear model                     signif(coef(lm(y ~ m)), 10)
+   hash                             value                
+1  88a80a63aecee9f21caa0246d3f1acff 5015119.1113339979   
+2  31cbae3fbb59471932948cfd7bd09e15 5015119.1113340035   
+3  7af43d33d2395ba5d41ef6f726364007 5015119.1113340016   
+4  5bf64f8957180ad4f925c60e30465052 50.151191113340019   
+5  f4cd3060b1ee35d71dc332674155fb7a 50.151191113340026   
+6  65a5a24d1b6571941a48f2e0618c8c18 838.38505131859472   
+7  991670944fc614c4f1ba7667922b39da 838.38505131858994   
+8  179331c0c9480618137e39d3fa215e48 523.87161484453361   
+9  179331c0c9480618137e39d3fa215e48 523.87161484453361   
+10 1a2d0ad6c6b72fd7756de7757c77a616 7.9428284854563689   
+11 1a2d0ad6c6b72fd7756de7757c77a616 7.9428284854563689   
+12 93b12a067fa26857f254b0e3b0bec2f5 1.1721698099662614   
+13 e238fb6c78fd066cf28f2dc470948231 2.1908519245439213   
+14 de5d0628676ca3e6e0451907f01a4587 2.8183024119949174   
+15 38adb514239f420cf3e03d7b0644b9e3 512.97448145345402   
+16 1e1ce5ea78703e904a976766d08c4493 33535653.798032988   
+17 f4be848d4401a98107c786f35e92cad5 0.0010030090270812437
+18 11c9122ed5d282e6b71ab890beff7600 _x 10 9 a A b        
+19 2023c0adc9efaaf8f82a233ab19e81f3 10 9 A B C Zoe       
+20 2023c0adc9efaaf8f82a233ab19e81f3 10 9 A B C Zoe       
+21 f029a0bd691684e17afc4fab43d04694 0.26550866314209998  
+22 b181dedcfa1871e7cd8d5ad47da5aae0 -0.62645381074233242 
+23 fb8aae2a2536b47b3d21a87d10f1315a 836                  
+24 612dc6336643b94f0b4dcb3bdd673c83 523.87161479999997   
+25 06871482d77b8c0fecc1ed478751ddb1 512.97448150000002   

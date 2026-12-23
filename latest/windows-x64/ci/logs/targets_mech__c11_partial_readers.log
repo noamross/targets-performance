@@ -1,0 +1,68 @@
+! Project is not synced. Run: rig proj sync
+whole object, qs format
+                        task       n                  method wall_s sum_meta_s
+1           build everything 1200000 whole object, qs format  12.44      6.172
+2 after editing every reader 1200000 whole object, qs format  13.93      6.172
+3   after editing one reader 1200000 whole object, qs format   9.72      6.172
+4 after new data for one key 1200000 whole object, qs format  17.43      6.172
+  loads load_s peak_rss_mb sys_peak_mb
+1     0      0    1609.598    1560.184
+2     0      0          NA    1560.184
+3     0      0          NA    1560.184
+4     0      0          NA    1560.184
+one parquet file, readers use nanoparquet
+                        task       n                                    method
+1           build everything 1200000 one parquet file, readers use nanoparquet
+2 after editing every reader 1200000 one parquet file, readers use nanoparquet
+3   after editing one reader 1200000 one parquet file, readers use nanoparquet
+4 after new data for one key 1200000 one parquet file, readers use nanoparquet
+  wall_s sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1   7.61      6.328     0      0     1023.25    1059.438
+2   9.41      6.328     0      0          NA    1059.438
+3   8.24      6.328     0      0          NA    1059.438
+4  12.91      6.328     0      0          NA    1059.438
+one parquet file, readers use duckdb
+                        task       n                               method
+1           build everything 1200000 one parquet file, readers use duckdb
+2 after editing every reader 1200000 one parquet file, readers use duckdb
+3   after editing one reader 1200000 one parquet file, readers use duckdb
+4 after new data for one key 1200000 one parquet file, readers use duckdb
+  wall_s sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1   7.29      5.859     0      0    1141.977    1178.305
+2   9.22      5.859     0      0          NA    1178.305
+3   8.03      5.859     0      0          NA    1178.305
+4  12.67      5.859     0      0          NA    1178.305
+skipping shared memory (mori): package or platform missing
+tar_group branches
+                        task       n             method wall_s sum_meta_s loads
+1           build everything 1200000 tar_group branches  11.22       5.44     0
+2 after editing every reader 1200000 tar_group branches  11.97       5.44     0
+3   after editing one reader 1200000 tar_group branches   9.89       5.44     0
+4 after new data for one key 1200000 tar_group branches  14.45       5.44     0
+  load_s peak_rss_mb sys_peak_mb
+1      0    1445.328    1365.207
+2      0          NA    1365.207
+3      0          NA    1365.207
+4      0          NA    1365.207
+one parquet file per key
+                        task       n                   method wall_s sum_meta_s
+1           build everything 1200000 one parquet file per key   8.39      5.659
+2 after editing every reader 1200000 one parquet file per key   9.00      5.659
+3   after editing one reader 1200000 one parquet file per key   7.93      5.659
+4 after new data for one key 1200000 one parquet file per key  11.69      5.659
+  loads load_s peak_rss_mb sys_peak_mb
+1     0      0    1198.719     1119.75
+2     0      0          NA     1119.75
+3     0      0          NA     1119.75
+4     0      0          NA     1119.75
+one target, inner pool (mizu)
+                        task       n                        method wall_s
+1           build everything 1200000 one target, inner pool (mizu)   9.61
+2 after editing every reader 1200000 one target, inner pool (mizu)  12.11
+3   after editing one reader 1200000 one target, inner pool (mizu)  12.08
+4 after new data for one key 1200000 one target, inner pool (mizu)  14.64
+  sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1      6.484     0      0    3054.258    2100.578
+2      6.484     0      0          NA    2100.578
+3      6.484     0      0          NA    2100.578
+4      6.484     0      0          NA    2100.578

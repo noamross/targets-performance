@@ -1,0 +1,15 @@
+new connection + INSTALL/LOAD httpfs + secret, SELECT 1        1.41 s total,    70 ms/call
+memoized connection, SELECT 1                                  0.09 s total,     5 ms/call
+new connection each call, remote count(*)                     15.01 s total,   751 ms/call
+memoized connection, remote count(*)                           6.39 s total,   320 ms/call
+  threads memory_limit max_memory
+1       4     12.4 GiB   12.4 GiB
+RAM 15.6 GiB; default memory_limit per process = 80%; N workers can claim N x 12.4 GiB
+  threads memory_limit
+1       2      1.8 GiB
+[1] 0
+  threads
+1       1
+threads  1  remote 3-col cold  3.30 s  GET 64  47.3 MB
+threads  2  remote 3-col cold  2.55 s  GET 72  45.5 MB
+threads  4  remote 3-col cold  2.07 s  GET 88  40.1 MB

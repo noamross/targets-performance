@@ -1,0 +1,25 @@
+read the whole CSV
+  read.csv()                                        1.505 s  same TRUE  gap 0e+00
+  readr::read_csv(), up to 4 threads                0.292 s  same TRUE  gap 0e+00
+  data.table::fread(), 1 thread                     0.146 s  same TRUE  gap 0e+00
+  data.table::fread(), up to 4 threads              0.120 s  same TRUE  gap 0e+00
+  arrow::read_csv_arrow(), up to 4 threads          0.141 s  same TRUE  gap 0e+00
+  duckdb: read_csv() in SQL, up to 4 threads        0.353 s  same TRUE  gap 0e+00
+  nanoparquet::read_parquet() of a parquet copy     0.088 s  same TRUE  gap 0e+00
+read 2 of the 6 columns
+  read.csv(colClasses = "NULL")                     0.513 s  same TRUE  gap 0e+00
+  readr::read_csv(col_select = ), up to 4 threads    0.107 s  same TRUE  gap 0e+00
+  data.table::fread(select = ), up to 4 threads     0.032 s  same TRUE  gap 0e+00
+  duckdb: read_csv() in SQL, up to 4 threads        0.207 s  same TRUE  gap 0e+00
+  nanoparquet::read_parquet() of a parquet copy     0.019 s  same TRUE  gap 0e+00
+write the CSV
+  write.csv()                                       0.824 s  same TRUE  gap 0e+00
+  readr::write_csv(), up to 4 threads               0.111 s  same TRUE  gap 0e+00
+  data.table::fwrite(), 1 thread                    0.155 s  same TRUE  gap 0e+00
+  data.table::fwrite(), up to 4 threads             0.060 s  same TRUE  gap 0e+00
+turn 500,000 date strings (1,500 distinct) into dates
+  as.Date(x)                                        1.265 s  same TRUE  gap 0e+00
+  as.Date(x, format = "%Y-%m-%d")                   2.245 s  same TRUE  gap 0e+00
+  as.Date(unique(x))[match(x, unique(x))]           0.018 s  same TRUE  gap 0e+00
+  lubridate::ymd(x)                                 0.050 s  same TRUE  gap 0e+00
+  readr::parse_date(x)                              0.118 s  same TRUE  gap 0e+00

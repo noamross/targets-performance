@@ -1,0 +1,77 @@
+whole object, qs format
+                        task       n                  method wall_s sum_meta_s
+1           build everything 1200000 whole object, qs format  9.325      5.063
+2 after editing every reader 1200000 whole object, qs format  7.147      5.063
+3   after editing one reader 1200000 whole object, qs format  3.435      5.063
+4 after new data for one key 1200000 whole object, qs format  9.082      5.063
+  loads load_s peak_rss_mb sys_peak_mb
+1     0      0    1470.941    1169.848
+2     0      0          NA    1169.848
+3     0      0          NA    1169.848
+4     0      0          NA    1169.848
+one parquet file, readers use nanoparquet
+                        task       n                                    method
+1           build everything 1200000 one parquet file, readers use nanoparquet
+2 after editing every reader 1200000 one parquet file, readers use nanoparquet
+3   after editing one reader 1200000 one parquet file, readers use nanoparquet
+4 after new data for one key 1200000 one parquet file, readers use nanoparquet
+  wall_s sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1  5.341       5.76     0      0    1086.875    570.2578
+2  3.250       5.76     0      0          NA    570.2578
+3  2.169       5.76     0      0          NA    570.2578
+4  5.805       5.76     0      0          NA    570.2578
+one parquet file, readers use duckdb
+                        task       n                               method
+1           build everything 1200000 one parquet file, readers use duckdb
+2 after editing every reader 1200000 one parquet file, readers use duckdb
+3   after editing one reader 1200000 one parquet file, readers use duckdb
+4 after new data for one key 1200000 one parquet file, readers use duckdb
+  wall_s sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1  5.032      4.653     0      0    1072.777    499.8242
+2  2.913      4.653     0      0          NA    499.8242
+3  2.018      4.653     0      0          NA    499.8242
+4  5.432      4.653     0      0          NA    499.8242
+shared memory (mori)
+                        task       n               method wall_s sum_meta_s
+1           build everything 1200000 shared memory (mori)  5.701      3.842
+2 after editing every reader 1200000 shared memory (mori)  4.164      3.842
+3   after editing one reader 1200000 shared memory (mori)  3.314      3.842
+4 after new data for one key 1200000 shared memory (mori)  5.836      3.842
+  loads load_s peak_rss_mb sys_peak_mb
+1     0      0    1296.789    649.1562
+2     0      0          NA    649.1562
+3     0      0          NA    649.1562
+4     0      0          NA    649.1562
+tar_group branches
+                        task       n             method wall_s sum_meta_s loads
+1           build everything 1200000 tar_group branches  8.502      3.694     0
+2 after editing every reader 1200000 tar_group branches  5.191      3.694     0
+3   after editing one reader 1200000 tar_group branches  3.736      3.694     0
+4 after new data for one key 1200000 tar_group branches  6.654      3.694     0
+  load_s peak_rss_mb sys_peak_mb
+1      0    1476.531    968.1719
+2      0          NA    968.1719
+3      0          NA    968.1719
+4      0          NA    968.1719
+one parquet file per key
+                        task       n                   method wall_s sum_meta_s
+1           build everything 1200000 one parquet file per key  6.014      4.905
+2 after editing every reader 1200000 one parquet file per key  2.761      4.905
+3   after editing one reader 1200000 one parquet file per key  2.026      4.905
+4 after new data for one key 1200000 one parquet file per key  4.945      4.905
+  loads load_s peak_rss_mb sys_peak_mb
+1     0      0    1113.465    838.4805
+2     0      0          NA    838.4805
+3     0      0          NA    838.4805
+4     0      0          NA    838.4805
+one target, inner pool (mizu)
+                        task       n                        method wall_s
+1           build everything 1200000 one target, inner pool (mizu)  7.176
+2 after editing every reader 1200000 one target, inner pool (mizu)  5.085
+3   after editing one reader 1200000 one target, inner pool (mizu)  5.137
+4 after new data for one key 1200000 one target, inner pool (mizu)  7.371
+  sum_meta_s loads load_s peak_rss_mb sys_peak_mb
+1      5.131     0      0    2993.918    1651.738
+2      5.131     0      0          NA    1651.738
+3      5.131     0      0          NA    1651.738
+4      5.131     0      0          NA    1651.738

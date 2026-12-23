@@ -1,0 +1,137 @@
+pool_start / mizu_pool
+pool_start / mirai daemons
+pool_start / parallel PSOCK cluster
+map_medium / lapply (serial)
+map_medium / mizu_map .template
+map_medium / mirai_map
+map_medium / parLapply (PSOCK, chunked)
+map_medium / mclapply (fork)
+map_skewed / lapply (serial)
+map_skewed / mizu_map .template
+map_skewed / mirai_map
+map_skewed / mirai_map over W chunks
+map_skewed / parLapply (PSOCK, chunked)
+map_skewed / parLapplyLB (PSOCK, load-balanced)
+map_skewed / mclapply (fork)
+map_bigconst / lapply (serial)
+map_bigconst / mclapply (fork)
+map_bigconst / mizu_map constant
+map_bigconst / mirai_map .args (copy per task)
+map_bigconst / mirai everywhere + mirai_map (copy per worker)
+map_bigconst / mori::share + mirai_map
+map_bigconst / clusterExport + parLapply (copy per worker)
+map_tiny / lapply (serial)
+map_tiny / mclapply (fork)
+map_tiny / mizu_map .template
+map_tiny / mizu_map list
+map_tiny / mirai_map
+map_tiny / mirai_map over W chunks
+map_tiny / parLapply (PSOCK, chunked)
+ task                  n      method                                        
+ pool_start                 4 mizu_pool                                     
+ pool_start                 4 mirai daemons                                 
+ pool_start                 4 parallel PSOCK cluster                        
+ map_medium               240 lapply (serial)                               
+ map_medium               240 mizu_map .template                            
+ map_medium               240 mirai_map                                     
+ map_medium               240 parLapply (PSOCK, chunked)                    
+ map_medium               240 mclapply (fork)                               
+ map_skewed               240 lapply (serial)                               
+ map_skewed               240 mizu_map .template                            
+ map_skewed               240 mirai_map                                     
+ map_skewed               240 mirai_map over W chunks                       
+ map_skewed               240 parLapply (PSOCK, chunked)                    
+ map_skewed               240 parLapplyLB (PSOCK, load-balanced)            
+ map_skewed               240 mclapply (fork)                               
+ map_bigconst              19 lapply (serial)                               
+ map_bigconst              19 mclapply (fork)                               
+ map_bigconst              19 mizu_map constant                             
+ map_bigconst              19 mirai_map .args (copy per task)               
+ map_bigconst              19 mirai everywhere + mirai_map (copy per worker)
+ map_bigconst              19 mori::share + mirai_map                       
+ map_bigconst              19 clusterExport + parLapply (copy per worker)   
+ map_tiny              100000 lapply (serial)                               
+ map_tiny              100000 mclapply (fork)                               
+ map_tiny              100000 mizu_map .template                            
+ map_tiny              100000 mizu_map list                                 
+ map_tiny              100000 mirai_map                                     
+ map_tiny              100000 mirai_map over W chunks                       
+ map_tiny              100000 parLapply (PSOCK, chunked)                    
+ in_target_main        500000 lapply (serial)                               
+ in_target_main        500000 mizu pool in target                           
+ in_target_main        500000 mirai daemons in target, W chunks             
+ in_target_crew_worker 500000 lapply (serial)                               
+ in_target_crew_worker 500000 mizu pool in target                           
+ in_target_crew_worker 500000 mirai daemons in target, W chunks             
+ median_s ratio_to_fastest identical_to_ref
+ 0.307     1.203922          NA            
+ 0.519     2.035294          NA            
+ 0.255     1.000000          NA            
+ 2.803     2.387564          NA            
+ 1.174     1.000000        TRUE            
+ 1.251     1.065588        TRUE            
+ 1.222     1.040886        TRUE            
+ 1.281     1.091141        TRUE            
+ 2.702     2.335350          NA            
+ 1.157     1.000000        TRUE            
+ 1.205     1.041487        TRUE            
+ 1.830     1.581677        TRUE            
+ 1.950     1.685393        TRUE            
+ 1.441     1.245462        TRUE            
+ 1.266     1.094209        TRUE            
+ 0.459     2.378238          NA            
+ 0.198     1.025907        TRUE            
+ 0.193     1.000000        TRUE            
+ 0.494     2.559585        TRUE            
+ 0.296     1.533679        TRUE            
+ 0.224     1.160622        TRUE            
+ 0.285     1.476684        TRUE            
+ 0.300     2.307692          NA            
+ 0.184     1.415385        TRUE            
+ 0.130     1.000000        TRUE            
+ 0.161     1.238462        TRUE            
+ 8.716    67.046154        TRUE            
+ 0.163     1.253846        TRUE            
+ 0.153     1.176923        TRUE            
+ 1.588     1.623722          NA            
+ 0.978     1.000000        TRUE            
+ 1.248     1.276074        TRUE            
+ 1.719     1.743408          NA            
+ 0.986     1.000000        TRUE            
+ 1.264     1.281947        TRUE            
+ notes                                                                                        
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+ 16 tasks; data frame of 19 MB sent with each call (not cached on workers between repetitions)
+                                                                                              
+                                                                                              
+                                                                                              
+                                                                                              
+ 1 repetition (slow); others 5                                                                
+                                                                                              
+                                                                                              
+ target seconds from tar_meta                                                                 
+ target seconds from tar_meta; includes starting and stopping the inner pool                  
+ target seconds from tar_meta; includes starting and stopping the inner pool                  
+ target seconds from tar_meta                                                                 
+ target seconds from tar_meta; includes starting and stopping the inner pool                  
+ target seconds from tar_meta; includes starting and stopping the inner pool                  

@@ -1,20 +1,20 @@
 duckdb keeps downloaded extensions and secrets in a temporary directory:
-ℹ /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T//RtmpAA0zs1/duckdb
+ℹ /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T//RtmplYtRQW/duckdb
 This is removed when the R session ends.
 • Extensions are re-downloaded each session.
 • Secrets are lost.
 ℹ Run duckdb(shared_home = TRUE) (or create ~/.duckdb) to keep them (suitable for most users).
 ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
 ℹ See ?duckdb_storage for details and alternatives.
-duckplyr read_parquet_duckdb run1 cold            1.99 s rows 17866
-duckplyr read_parquet_duckdb run2 same session    0.36 s rows 17866
-dbplyr tbl(sql read_parquet) run1 cold            3.04 s rows 17866
-dbplyr tbl(sql read_parquet) run2 same session    1.10 s rows 17866
-dbplyr tbl(I(url))           run1 cold            1.04 s rows 17866
-dbplyr tbl(I(url))           run2 same session    1.05 s rows 17866
+duckplyr read_parquet_duckdb run1 cold            2.21 s rows 17866
+duckplyr read_parquet_duckdb run2 same session    0.29 s rows 17866
+dbplyr tbl(sql read_parquet) run1 cold            3.10 s rows 17866
+dbplyr tbl(sql read_parquet) run2 same session    1.09 s rows 17866
+dbplyr tbl(I(url))           run1 cold            1.01 s rows 17866
+dbplyr tbl(I(url))           run2 same session    0.96 s rows 17866
   arrow open_dataset(https) FAILED: Invalid: Unrecognized filesystem type in URI: https://blobs.duckdb.org/flight-data-partitioned/Year=2024/data_0.parquet
-arrow read_parquet(https)    run1 cold            3.35 s rows 17866
-arrow read_parquet(https)    run2 same session    4.38 s rows 17866
+arrow read_parquet(https)    run1 cold            2.23 s rows 17866
+arrow read_parquet(https)    run2 same session    6.07 s rows 17866
 identical to duckplyr result (sorted, ignoring attrs): dbplyr = TRUE
 identical to duckplyr result (sorted, ignoring attrs): dbplyr2 = TRUE
 identical to duckplyr result (sorted, ignoring attrs): arrow = NA

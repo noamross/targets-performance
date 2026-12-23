@@ -1,0 +1,232 @@
+a parquet sizes MB: 94 102 106 102 106 102 106
+           task                  method   median_s ratio_to_fastest
+ a_partial_cols    qs2_full_then_subset 0.10588787         3.620056
+ a_partial_cols qs2_t1_full_then_subset 0.16158662         5.524264
+ a_partial_cols     np_full_then_subset 0.24353217         8.325788
+ a_partial_cols           np_col_select 0.10650053         3.641001
+ a_partial_cols        arrow_col_select 0.02925034         1.000000
+ a_partial_cols     arrow_col_select_1t 0.04237006         1.448532
+ a_partial_cols             duck_select 0.08989357         3.073248
+ a_partial_cols          duck_select_1t 0.07701821         2.633070
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+                              task                    method  median_s
+ a_partial_filter_rg10000_unsorted arrow_open_dataset_filter 0.1347454
+ a_partial_filter_rg10000_unsorted           arrow_filter_1t 0.3275730
+ a_partial_filter_rg10000_unsorted                duck_where 0.2918608
+ a_partial_filter_rg10000_unsorted             duck_where_1t 0.2184470
+ a_partial_filter_rg10000_unsorted       np_full_then_filter 0.3469905
+ ratio_to_fastest identical_to_ref
+         1.000000             TRUE
+         2.431051             TRUE
+         2.166017             TRUE
+         1.621183             TRUE
+         2.575157             TRUE
+                            task                    method   median_s
+ a_partial_filter_rg10000_sorted arrow_open_dataset_filter 0.02263171
+ a_partial_filter_rg10000_sorted           arrow_filter_1t 0.03248647
+ a_partial_filter_rg10000_sorted                duck_where 0.04914252
+ a_partial_filter_rg10000_sorted             duck_where_1t 0.03170493
+ a_partial_filter_rg10000_sorted       np_full_then_filter 0.44772836
+ ratio_to_fastest identical_to_ref
+         1.000000             TRUE
+         1.435440             TRUE
+         2.171401             TRUE
+         1.400907             TRUE
+        19.783229             TRUE
+                               task                    method  median_s
+ a_partial_filter_rg122880_unsorted arrow_open_dataset_filter 0.1513103
+ a_partial_filter_rg122880_unsorted           arrow_filter_1t 0.2700832
+ a_partial_filter_rg122880_unsorted                duck_where 0.3052744
+ a_partial_filter_rg122880_unsorted             duck_where_1t 0.2918948
+ a_partial_filter_rg122880_unsorted       np_full_then_filter 0.4563715
+ a_partial_filter_rg122880_unsorted      qs2_full_then_filter 0.1595630
+ ratio_to_fastest identical_to_ref
+         1.000000             TRUE
+         1.784962             TRUE
+         2.017539             TRUE
+         1.929114             TRUE
+         3.016130             TRUE
+         1.054541             TRUE
+                             task                    method   median_s
+ a_partial_filter_rg122880_sorted arrow_open_dataset_filter 0.02562340
+ a_partial_filter_rg122880_sorted           arrow_filter_1t 0.03495709
+ a_partial_filter_rg122880_sorted                duck_where 0.02555091
+ a_partial_filter_rg122880_sorted             duck_where_1t 0.03564417
+ a_partial_filter_rg122880_sorted       np_full_then_filter 0.40012577
+ ratio_to_fastest identical_to_ref
+         1.002837             TRUE
+         1.368135             TRUE
+         1.000000             TRUE
+         1.395025             TRUE
+        15.659940             TRUE
+                                task                    method  median_s
+ a_partial_filter_rg1000000_unsorted arrow_open_dataset_filter 0.1268286
+ a_partial_filter_rg1000000_unsorted           arrow_filter_1t 0.2255772
+ a_partial_filter_rg1000000_unsorted                duck_where 0.2864898
+ a_partial_filter_rg1000000_unsorted             duck_where_1t 0.3057199
+ a_partial_filter_rg1000000_unsorted       np_full_then_filter 0.3752382
+ ratio_to_fastest identical_to_ref
+         1.000000             TRUE
+         1.778599             TRUE
+         2.258874             TRUE
+         2.410496             TRUE
+         2.958624             TRUE
+                              task                    method   median_s
+ a_partial_filter_rg1000000_sorted arrow_open_dataset_filter 0.09315065
+ a_partial_filter_rg1000000_sorted           arrow_filter_1t 0.13410073
+ a_partial_filter_rg1000000_sorted                duck_where 0.09533459
+ a_partial_filter_rg1000000_sorted             duck_where_1t 0.09787819
+ a_partial_filter_rg1000000_sorted       np_full_then_filter 0.23728602
+ ratio_to_fastest identical_to_ref
+         1.000000             TRUE
+         1.439611             TRUE
+         1.023445             TRUE
+         1.050752             TRUE
+         2.547336             TRUE
+                                  method  peak_mb  base_mb net_mb
+                       qs2_full@full.qs2 331.2188 162.6406    169
+                  qs2_full_cols@full.qs2 380.7344 162.6406    218
+               qs2_full_cols_1t@full.qs2 294.1719 162.6406    132
+       np_full@rg122880_unsorted.parquet 363.5625 162.6406    201
+       np_cols@rg122880_unsorted.parquet 163.4688 162.6406      1
+    arrow_full@rg122880_unsorted.parquet 401.9688 162.6406    239
+    arrow_cols@rg122880_unsorted.parquet 235.0625 162.6406     72
+     duck_cols@rg122880_unsorted.parquet 260.1875 162.6406     98
+  duck_cols_1t@rg122880_unsorted.parquet 208.7344 162.6406     46
+ arrow_cols_1t@rg122880_unsorted.parquet 229.2031 162.6406     67
+  arrow_filter@rg122880_unsorted.parquet 342.9531 162.6406    180
+   duck_filter@rg122880_unsorted.parquet 319.6719 162.6406    157
+    arrow_filter@rg122880_sorted.parquet 183.8906 162.6406     21
+     duck_filter@rg122880_sorted.parquet 159.9844 162.6406     -3
+  np_full_filter@rg122880_sorted.parquet 325.9062 162.6406    163
+                qs2_full_filter@full.qs2 386.7812 162.6406    224
+          used (Mb) gc trigger  (Mb) limit (Mb) max used  (Mb)
+Ncells 1387170 74.1    2102648 112.3         NA  2102648 112.3
+Vcells 2385595 18.3   57962520 442.3      16384 72250602 551.3
+Warning messages:
+1: Some expressions had a GC in every iteration; so filtering is disabled. 
+2: Some expressions had a GC in every iteration; so filtering is disabled. 
+3: Some expressions had a GC in every iteration; so filtering is disabled. 
+4: Some expressions had a GC in every iteration; so filtering is disabled. 
+5: Some expressions had a GC in every iteration; so filtering is disabled. 
+b parquet sizes MB: 38 36 36 7 7 13 13
+           task                  method    median_s ratio_to_fastest
+ b_partial_cols    qs2_full_then_subset 0.200997375       165.945941
+ b_partial_cols qs2_t1_full_then_subset 0.315705576       260.650464
+ b_partial_cols     np_full_then_subset 0.127754688       105.475865
+ b_partial_cols           np_col_select 0.001211222         1.000000
+ b_partial_cols        arrow_col_select 0.003014607         2.488897
+ b_partial_cols     arrow_col_select_1t 0.002926129         2.415849
+ b_partial_cols             duck_select 0.013388488        11.053703
+ b_partial_cols          duck_select_1t 0.012903233        10.653070
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+                              task                    method   median_s
+ b_partial_filter_rg10000_unsorted arrow_open_dataset_filter 0.06054493
+ b_partial_filter_rg10000_unsorted           arrow_filter_1t 0.13272124
+ b_partial_filter_rg10000_unsorted                duck_where 0.15290774
+ b_partial_filter_rg10000_unsorted             duck_where_1t 0.15423991
+ b_partial_filter_rg10000_unsorted       np_full_then_filter 0.34927970
+ ratio_to_fastest identical_to_ref
+         1.000000             TRUE
+         2.192112             TRUE
+         2.525525             TRUE
+         2.547528             TRUE
+         5.768934             TRUE
+                            task                    method   median_s
+ b_partial_filter_rg10000_sorted arrow_open_dataset_filter 0.01699044
+ b_partial_filter_rg10000_sorted           arrow_filter_1t 0.01803656
+ b_partial_filter_rg10000_sorted                duck_where 0.02342441
+ b_partial_filter_rg10000_sorted             duck_where_1t 0.02237419
+ b_partial_filter_rg10000_sorted       np_full_then_filter 0.40871522
+ ratio_to_fastest identical_to_ref
+         1.000000             TRUE
+         1.061571             TRUE
+         1.378682             TRUE
+         1.316869             TRUE
+        24.055598             TRUE
+                               task                    method   median_s
+ b_partial_filter_rg122880_unsorted arrow_open_dataset_filter 0.07571778
+ b_partial_filter_rg122880_unsorted           arrow_filter_1t 0.10001966
+ b_partial_filter_rg122880_unsorted                duck_where 0.06774569
+ b_partial_filter_rg122880_unsorted             duck_where_1t 0.07056863
+ b_partial_filter_rg122880_unsorted       np_full_then_filter 0.14924775
+ b_partial_filter_rg122880_unsorted      qs2_full_then_filter 0.25190257
+ ratio_to_fastest identical_to_ref
+         1.117677             TRUE
+         1.476399             TRUE
+         1.000000             TRUE
+         1.041670             TRUE
+         2.203059             TRUE
+         3.718355             TRUE
+                             task                    method   median_s
+ b_partial_filter_rg122880_sorted arrow_open_dataset_filter 0.08567499
+ b_partial_filter_rg122880_sorted           arrow_filter_1t 0.08288455
+ b_partial_filter_rg122880_sorted                duck_where 0.03930822
+ b_partial_filter_rg122880_sorted             duck_where_1t 0.04268453
+ b_partial_filter_rg122880_sorted       np_full_then_filter 0.15113699
+ ratio_to_fastest identical_to_ref
+         2.179570             TRUE
+         2.108581             TRUE
+         1.000000             TRUE
+         1.085893             TRUE
+         3.844921             TRUE
+                                task                    method   median_s
+ b_partial_filter_rg1000000_unsorted arrow_open_dataset_filter 0.11666148
+ b_partial_filter_rg1000000_unsorted           arrow_filter_1t 0.12613740
+ b_partial_filter_rg1000000_unsorted                duck_where 0.04120184
+ b_partial_filter_rg1000000_unsorted             duck_where_1t 0.03867678
+ b_partial_filter_rg1000000_unsorted       np_full_then_filter 0.06378883
+ ratio_to_fastest identical_to_ref
+         3.016319             TRUE
+         3.261322             TRUE
+         1.065286             TRUE
+         1.000000             TRUE
+         1.649280             TRUE
+                              task                    method   median_s
+ b_partial_filter_rg1000000_sorted arrow_open_dataset_filter 0.08774324
+ b_partial_filter_rg1000000_sorted           arrow_filter_1t 0.10916217
+ b_partial_filter_rg1000000_sorted                duck_where 0.03597910
+ b_partial_filter_rg1000000_sorted             duck_where_1t 0.03618734
+ b_partial_filter_rg1000000_sorted       np_full_then_filter 0.06670294
+ ratio_to_fastest identical_to_ref
+         2.438728             TRUE
+         3.034044             TRUE
+         1.000000             TRUE
+         1.005788             TRUE
+         1.853936             TRUE
+                                  method  peak_mb  base_mb net_mb
+                       qs2_full@full.qs2 289.1719 160.4219    129
+                  qs2_full_cols@full.qs2 288.5625 160.4219    128
+               qs2_full_cols_1t@full.qs2 184.7500 160.4219     24
+       np_full@rg122880_unsorted.parquet 315.4219 160.4219    155
+       np_cols@rg122880_unsorted.parquet 156.1562 160.4219     -4
+    arrow_full@rg122880_unsorted.parquet 624.1719 160.4219    464
+    arrow_cols@rg122880_unsorted.parquet 166.1406 160.4219      6
+     duck_cols@rg122880_unsorted.parquet 184.4062 160.4219     24
+  duck_cols_1t@rg122880_unsorted.parquet 164.2500 160.4219      4
+ arrow_cols_1t@rg122880_unsorted.parquet 155.8750 160.4219     -5
+  arrow_filter@rg122880_unsorted.parquet 447.2656 160.4219    287
+   duck_filter@rg122880_unsorted.parquet 247.0938 160.4219     87
+    arrow_filter@rg122880_sorted.parquet 375.8281 160.4219    215
+     duck_filter@rg122880_sorted.parquet 175.9688 160.4219     16
+  np_full_filter@rg122880_sorted.parquet 307.4688 160.4219    147
+                qs2_full_filter@full.qs2 282.9688 160.4219    123
+          used (Mb) gc trigger  (Mb) limit (Mb) max used  (Mb)
+Ncells 1393536 74.5    2973065 158.8         NA  2973065 158.8
+Vcells 2465481 18.9   37096013 283.1      16384 72250602 551.3

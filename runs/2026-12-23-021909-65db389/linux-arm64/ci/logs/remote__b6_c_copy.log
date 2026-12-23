@@ -1,0 +1,14 @@
+filter and compute, half of 5,000,000 rows
+  dbGetQuery(), then nanoparquet::write_parquet()    0.845 s  same TRUE  gap 0e+00
+  dbGetQuery(), then arrow::write_parquet()         0.909 s  same TRUE  gap 0e+00
+  dbGetQuery(), then qs2::qs_save()                 0.792 s  same TRUE  gap 0e+00
+  COPY (...) TO, duckdb writes the file             0.214 s  same TRUE  gap 0e+00
+  COPY (...) TO, all on 1 thread                    0.689 s  same TRUE  gap 0e+00
+  dbGetQuery(), then nanoparquet, all on 1 thread    0.827 s  same TRUE  gap 0e+00
+aggregate 5,000,000 rows to 50,000 groups
+  dbGetQuery(), then nanoparquet::write_parquet()    0.119 s  same TRUE  gap 0e+00
+  dbGetQuery(), then arrow::write_parquet()         0.123 s  same TRUE  gap 0e+00
+  dbGetQuery(), then qs2::qs_save()                 0.115 s  same TRUE  gap 0e+00
+  COPY (...) TO, duckdb writes the file             0.116 s  same TRUE  gap 0e+00
+  COPY (...) TO, all on 1 thread                    0.330 s  same TRUE  gap 0e+00
+  dbGetQuery(), then nanoparquet, all on 1 thread    0.327 s  same TRUE  gap 0e+00
