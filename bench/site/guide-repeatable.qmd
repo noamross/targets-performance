@@ -100,7 +100,7 @@ if (np < 2) {
 
 `r source_note(plat, seconds = FALSE)`
 
-Typical causes are the type R uses to add up numbers in `sum()`, `mean()` and similar functions (it holds more digits on some processors`r cite("r_sum_extended_precision")`), the linear algebra library, and the sort order of text, which depends on the language settings of the machine.
+Typical causes are the type R uses to add up numbers in `sum()`, `rowSums()` and similar functions (it holds more digits on some processors`r cite("r_sum_extended_precision")`), the system's own code for `exp()` and `log()`, and the linear algebra library. The sort order of text can differ as well, because it depends on the language settings of the machine.
 
 - Compare numbers from two machines with a tolerance, `all.equal(a, b)`, not with `identical(a, b)`.
 - Sort text with `sort(x, method = "radix")` or `dplyr::arrange()` when the order has to be the same everywhere.

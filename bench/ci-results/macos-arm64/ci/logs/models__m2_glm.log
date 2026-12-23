@@ -1,0 +1,8 @@
+logistic, 300,000 rows x 20 columns
+  glm()                                             1.898 s  same TRUE  gap 0e+00
+  glm.fit()                                         1.557 s  same TRUE  gap 0e+00
+  fastglm::fastglm(method = 2)                      0.186 s  same TRUE  gap 2e-14
+  speedglm::speedglm.wfit()                         0.856 s  same TRUE  gap 3e-14
+  fixest::feglm.fit()                               1.022 s  same TRUE  gap 3e-14
+  Rfast::glm_logistic()                             1.354 s  same TRUE  gap 4e-11
+  parglm::parglm.fit(), up to 4 threads             0.385 s  same TRUE  gap 2e-14

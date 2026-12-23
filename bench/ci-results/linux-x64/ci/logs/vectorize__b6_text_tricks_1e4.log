@@ -1,21 +1,21 @@
 n 10000 mean nchar 1654.902 
-                                       task     n          method  median_s
- G1 fixed prefilter, rare literal (hit ~1%) 10000      regex_only 1.4727096
- G1 fixed prefilter, rare literal (hit ~1%) 10000 fixed_prefilter 0.1436633
+                                       task     n          method   median_s
+ G1 fixed prefilter, rare literal (hit ~1%) 10000      regex_only 0.98765049
+ G1 fixed prefilter, rare literal (hit ~1%) 10000 fixed_prefilter 0.03987467
  ratio_to_fastest identical_to_ref
-         10.25112             TRUE
+         24.76887             TRUE
           1.00000             TRUE
                                              task     n          method
  G1 fixed prefilter, common literal (hit ~50-90%) 10000      regex_only
  G1 fixed prefilter, common literal (hit ~50-90%) 10000 fixed_prefilter
  median_s ratio_to_fastest identical_to_ref
- 2.126182         1.018737             TRUE
- 2.087076         1.000000             TRUE
-                                     task     n     method  median_s
- G2 windowed regex anchored on rare token 10000 full_regex 1.4722454
- G2 windowed regex anchored on rare token 10000   windowed 0.1942099
+ 1.424394         1.045939             TRUE
+ 1.361832         1.000000             TRUE
+                                     task     n     method   median_s
+ G2 windowed regex anchored on rare token 10000 full_regex 0.97678129
+ G2 windowed regex anchored on rare token 10000   windowed 0.06673239
  ratio_to_fastest identical_to_ref
-          7.58069             TRUE
+         14.63729             TRUE
           1.00000             TRUE
 G4 mismatch cells (doc x term) vs fixed ci: stri_tolower 9971 base tolower 194 regex ci 0 of 900000 
 ASCII-only docs: 22 mismatch there (stri_tolower): 0 
@@ -25,8 +25,8 @@ terms with mismatch: σaσ
  G4 lowercase once vs case_insensitive per term 10000
  G4 lowercase once vs case_insensitive per term 10000
  G4 lowercase once vs case_insensitive per term 10000
-                      method   median_s ratio_to_fastest identical_to_ref
-      fixed_case_insensitive 10.8863866        20.330641             TRUE
-              lowercase_once  0.5354670         1.000000            FALSE
- lowercase_once_base_tolower  0.7486325         1.398093            FALSE
-      regex_case_insensitive  6.5610035        12.252863             TRUE
+                      method  median_s ratio_to_fastest identical_to_ref
+      fixed_case_insensitive 9.3688073        68.567404             TRUE
+              lowercase_once 0.1366365         1.000000            FALSE
+ lowercase_once_base_tolower 0.2647279         1.937462            FALSE
+      regex_case_insensitive 4.8712060        35.650851             TRUE

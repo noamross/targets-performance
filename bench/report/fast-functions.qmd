@@ -95,7 +95,7 @@ tbl(out)
 `r src_line(c(th, thl))` Linux = ARM64 container limited to 6 CPUs.
 
 - data.table defaults to half the logical CPUs; collapse, kit and qs2 default to 1 thread; Rfast threads only with `parallel = TRUE` (`cores = 0` means all cores).
-- kit uses OpenMP only where it was built with it: the macOS CRAN build prints "OPENMP disabled", the Linux build "OPENMP enabled using 1 thread". `kit::iif(nThread =)` scales on Linux only; the one-step drop on macOS is not threading (OpenMP is off there, and the time stays flat from 2 to 8 threads). `machine_profile.R` reports which build you have.
+- kit uses OpenMP only where it was built with it: the macOS CRAN build prints "OPENMP disabled", the Linux build "OPENMP enabled using 1 thread". `kit::iif(nThread =)` scales on Linux and Windows (`r { r <- ci_ratio(th, "threads_1", "threads_4", task = "kit_iif"); r <- r[!grepl("macos", names(r))]; stopifnot(min(r) > 2); paste(x(min(r)), "to", x(max(r))) }` faster with 4 threads on `r length(r)` CI platforms), not on macOS: OpenMP is off there, and the one-step drop is not threading, since the time stays flat from 2 to 8 threads. `machine_profile.R` reports which build you have.
 - Not every function threads: `collapse::fsum(x, g)` on a grouped vector and `kit::psort` did not scale on either OS.
 - Threads compete with pipeline workers. See `parallelism.md` before turning them on inside parallel targets.
 

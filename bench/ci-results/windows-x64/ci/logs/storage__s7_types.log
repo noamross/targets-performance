@@ -1,0 +1,92 @@
+! Project is not synced. Run: rig proj sync
+whole numbers (integer)          saveRDS()          same         
+whole numbers (integer)          qs2::qs_save()     same         
+whole numbers (integer)          nanoparquet        same         
+whole numbers (integer)          arrow (parquet)    same         
+whole numbers (integer)          duckdb (parquet)   same         
+whole numbers (integer)          CSV, data.table    same         
+whole numbers (integer)          CSV, readr         changed      becomes numeric
+decimal numbers                  saveRDS()          same         
+decimal numbers                  qs2::qs_save()     same         
+decimal numbers                  nanoparquet        same         
+decimal numbers                  arrow (parquet)    same         
+decimal numbers                  duckdb (parquet)   same         
+decimal numbers                  CSV, data.table    same values  the last digits can differ
+decimal numbers                  CSV, readr         same         
+text                             saveRDS()          same         
+text                             qs2::qs_save()     same         
+text                             nanoparquet        same         
+text                             arrow (parquet)    same         
+text                             duckdb (parquet)   same         
+text                             CSV, data.table    same         
+text                             CSV, readr         changed      empty text becomes missing
+true/false                       saveRDS()          same         
+true/false                       qs2::qs_save()     same         
+true/false                       nanoparquet        same         
+true/false                       arrow (parquet)    same         
+true/false                       duckdb (parquet)   same         
+true/false                       CSV, data.table    same         
+true/false                       CSV, readr         same         
+factor                           saveRDS()          same         
+factor                           qs2::qs_save()     same         
+factor                           nanoparquet        same         
+factor                           arrow (parquet)    same         
+factor                           duckdb (parquet)   changed      becomes character
+factor                           CSV, data.table    changed      becomes character
+factor                           CSV, readr         changed      becomes character
+ordered factor                   saveRDS()          same         
+ordered factor                   qs2::qs_save()     same         
+ordered factor                   nanoparquet        changed      becomes factor
+ordered factor                   arrow (parquet)    same         
+ordered factor                   duckdb (parquet)   changed      becomes character
+ordered factor                   CSV, data.table    changed      becomes character
+ordered factor                   CSV, readr         changed      becomes character
+date                             saveRDS()          same         
+date                             qs2::qs_save()     same         
+date                             nanoparquet        same values  stored as integer, not double
+date                             arrow (parquet)    same         
+date                             duckdb (parquet)   same         
+date                             CSV, data.table    changed      becomes IDate
+date                             CSV, readr         same         
+date-time, UTC                   saveRDS()          same         
+date-time, UTC                   qs2::qs_save()     same         
+date-time, UTC                   nanoparquet        same         
+date-time, UTC                   arrow (parquet)    same         
+date-time, UTC                   duckdb (parquet)   same         
+date-time, UTC                   CSV, data.table    same         
+date-time, UTC                   CSV, readr         changed      fractions of a second lost
+date-time, other time zone       saveRDS()          same         
+date-time, other time zone       qs2::qs_save()     same         
+date-time, other time zone       nanoparquet        changed      same instant, time zone becomes UTC
+date-time, other time zone       arrow (parquet)    same         
+date-time, other time zone       duckdb (parquet)   changed      same instant, time zone becomes UTC
+date-time, other time zone       CSV, data.table    changed      same instant, time zone becomes UTC
+date-time, other time zone       CSV, readr         changed      same instant, time zone becomes UTC
+duration (difftime)              saveRDS()          same         
+duration (difftime)              qs2::qs_save()     same         
+duration (difftime)              nanoparquet        same values  unit becomes secs
+duration (difftime)              arrow (parquet)    same values  unit becomes secs
+duration (difftime)              duckdb (parquet)   same values  unit becomes secs
+duration (difftime)              CSV, data.table    changed      becomes numeric
+duration (difftime)              CSV, readr         changed      becomes numeric
+64-bit whole number (bit64)      saveRDS()          same         
+64-bit whole number (bit64)      qs2::qs_save()     same         
+64-bit whole number (bit64)      nanoparquet        changed      becomes numeric
+64-bit whole number (bit64)      arrow (parquet)    same         
+64-bit whole number (bit64)      duckdb (parquet)   changed      becomes numeric
+64-bit whole number (bit64)      CSV, data.table    same         
+64-bit whole number (bit64)      CSV, readr         changed      becomes numeric
+list of vectors                  saveRDS()          same         
+list of vectors                  qs2::qs_save()     same         
+list of vectors                  nanoparquet        same         
+list of vectors                  arrow (parquet)    changed      becomes arrow_list
+list of vectors                  duckdb (parquet)   same         
+list of vectors                  CSV, data.table    changed      becomes character
+list of vectors                  CSV, readr         changed      becomes logical
+column with a label attribute    saveRDS()          same         
+column with a label attribute    qs2::qs_save()     same         
+column with a label attribute    nanoparquet        changed      attribute lost: label
+column with a label attribute    arrow (parquet)    same         
+column with a label attribute    duckdb (parquet)   changed      attribute lost: label
+column with a label attribute    CSV, data.table    changed      attribute lost: label
+column with a label attribute    CSV, readr         changed      attribute lost: label

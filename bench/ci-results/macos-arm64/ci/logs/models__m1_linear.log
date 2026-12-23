@@ -1,0 +1,63 @@
+dense, 1,000,000 rows x 10 columns
+  lm()                                              0.398 s  same TRUE  gap 0e+00
+Registered S3 methods overwritten by 'RcppArmadillo':
+  method               from     
+  predict.fastLm       RcppEigen
+  print.fastLm         RcppEigen
+  summary.fastLm       RcppEigen
+  print.summary.fastLm RcppEigen
+  lm.fit()                                          0.190 s  same TRUE  gap 0e+00
+  .lm.fit()                                         0.195 s  same TRUE  gap 0e+00
+  chol() of crossprod(X)                            0.100 s  same TRUE  gap 1e-13
+  RcppEigen::fastLmPure(method = 2)                 0.029 s  same TRUE  gap 1e-13
+  RcppArmadillo::fastLmPure()                       0.257 s  same TRUE  gap 2e-13
+  Rfast::lmfit()                                    0.137 s  same TRUE  gap 1e-13
+  collapse::flm(method = "chol")                    0.110 s  same TRUE  gap 1e-13
+  fixest::feols.fit()                               0.233 s  same TRUE  gap 1e-13
+dense, 30,000 rows x 200 columns
+  lm()                                              1.159 s  same TRUE  gap 0e+00
+  lm.fit()                                          1.066 s  same TRUE  gap 0e+00
+  .lm.fit()                                         1.177 s  same TRUE  gap 0e+00
+  chol() of crossprod(X)                            0.950 s  same TRUE  gap 4e-14
+  RcppEigen::fastLmPure(method = 2)                 0.048 s  same TRUE  gap 5e-14
+  RcppArmadillo::fastLmPure()                       2.157 s  same TRUE  gap 3e-14
+  Rfast::lmfit()                                    0.922 s  same TRUE  gap 4e-14
+  collapse::flm(method = "chol")                    1.077 s  same TRUE  gap 4e-14
+  fixest::feols.fit()                               1.788 s  same TRUE  gap 4e-14
+dense, 2,000 rows x 800 columns
+  lm()                                              1.183 s  same TRUE  gap 0e+00
+  lm.fit()                                          0.998 s  same TRUE  gap 0e+00
+  .lm.fit()                                         0.890 s  same TRUE  gap 0e+00
+  chol() of crossprod(X)                            1.129 s  same TRUE  gap 2e-14
+  RcppEigen::fastLmPure(method = 2)                 0.070 s  same TRUE  gap 1e-14
+  RcppArmadillo::fastLmPure()                       3.047 s  same TRUE  gap 2e-14
+  Rfast::lmfit()                                    1.014 s  same TRUE  gap 2e-14
+  collapse::flm(method = "chol")                    1.219 s  same TRUE  gap 2e-14
+  fixest::feols.fit()                               1.925 s  same TRUE  gap 3e-14
+2,000 separate fits of 100 rows x 5 columns
+  lm()                                              0.728 s  same TRUE  gap 0e+00
+  lm.fit()                                          0.065 s  same TRUE  gap 0e+00
+  .lm.fit()                                         0.024 s  same TRUE  gap 0e+00
+  chol() of crossprod(X)                            0.032 s  same TRUE  gap 6e-16
+  RcppEigen::fastLmPure(method = 2)                 0.028 s  same TRUE  gap 1e-15
+  RcppArmadillo::fastLmPure()                       0.034 s  same TRUE  gap 2e-16
+  Rfast::lmfit()                                    0.028 s  same TRUE  gap 6e-16
+  collapse::flm(method = "chol")                    0.023 s  same TRUE  gap 6e-16
+  fixest::feols.fit()                               5.663 s  same TRUE  gap 6e-16
+one factor with 200 levels, 100,000 rows
+  lm()                                              4.660 s  same TRUE  gap 0e+00
+  sparse.model.matrix() + Cholesky (Matrix)         0.042 s  same TRUE  gap 2e-14
+  fixest::feols(y ~ x1 + x2 | f)                    0.013 s  same TRUE  gap 2e-14
+  collapse::fwithin() + flm()                       0.005 s  same TRUE  gap 2e-14
+two factors with 5,000 and 100 levels, 1,000,000 rows
+  sparse.model.matrix() + Cholesky (Matrix)         0.702 s  same TRUE  gap 0e+00
+  fixest::feols(y ~ x1 + x2 | f1 + f2)              0.245 s  same TRUE  gap 1e-14
+  fixest::feols(), up to 4 threads                  0.164 s  same TRUE  gap 1e-14
+1% of cells filled, 20,000 rows x 400 columns
+  lm.fit() on the dense matrix                      3.143 s  same TRUE  gap 0e+00
+  qr() of the sparse matrix (Matrix)                3.188 s  same TRUE  gap 1e-12
+  Cholesky of crossprod(X) (Matrix)                 0.018 s  same TRUE  gap 7e-13
+  glmnet::glmnet(lambda = 0)                        0.094 s  same TRUE  gap 9e-09
+0.2% of cells filled, 300,000 rows x 2,000 columns
+  Cholesky of crossprod(X) (Matrix)                 1.456 s  same TRUE  gap 0e+00
+  glmnet::glmnet(lambda = 0)                        0.055 s  same TRUE  gap 2e-09

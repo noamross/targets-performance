@@ -41,6 +41,7 @@ The topic pages compare more functions and sizes: [fast functions](fastfns.qmd) 
 
 ```{r}
 seq_f <- "vectorize/results/b8_sequential.csv"
+cs <- as.numeric(sub(".*once took ([0-9.]+) s.*", "\\1", rows_of(seq_f)$notes)); stopifnot(!anyNA(cs))
 versus(seq_f, "running total that never drops below zero", "for loop")
 ```
 
@@ -57,4 +58,4 @@ NumericVector running_total(NumericVector x) {
 }")
 ```
 
-Compiling takes a second or more in every new R session, so it pays for long loops or many calls. A compiled function cannot be sent to another R process: in parallel code, compile it on each worker or put it in a package. Check for a built-in function first: for exponential smoothing with weight `a` for the newest value, `stats::filter(a * x, 1 - a, method = "recursive", init = x[1])` was `r times(seq_f, "exponential smoothing", "for loop", "stats::filter(method = \"recursive\")")` faster than the loop, without a compiler.
+Compiling the two functions took `r sprintf("%.0f to %.0f", min(cs), max(cs))` seconds, and every new R session has to do it again, so it pays for long loops or many calls. A compiled function cannot be sent to another R process: in parallel code, compile it on each worker or put it in a package. Check for a built-in function first: for exponential smoothing with weight `a` for the newest value, `stats::filter(a * x, 1 - a, method = "recursive", init = x[1])` was `r times(seq_f, "exponential smoothing", "for loop", "stats::filter(method = \"recursive\")")` faster than the loop, without a compiler.

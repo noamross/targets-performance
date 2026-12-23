@@ -63,7 +63,7 @@ Running totals with a floor, state machines, recursive filters: these cannot be 
 
 ```{r}
 d <- csv(sq); lp <- vapply(split(d, d$task), \(k) k$median_s[k$method == "for loop"], 0)
-tbl(data.frame(task = d$task, code = paste0("`", d$method, "`"), time = secs(d$median_s), `against the loop` = x(lp[d$task] / d$median_s), check.names = FALSE))
+tbl(data.frame(task = d$task, code = paste0("`", d$method, "`"), time = secs(d$median_s), `against the loop` = x(lp[d$task] / d$median_s), `CI: lowest to highest (platforms)` = mapply(\(t, m) if (m == "for loop") "" else ci_range(sq, "for loop", m, task = t), d$task, d$method), check.names = FALSE))
 ```
 
 `r src_line(sq)` Results equal to within `r formatC(max(d$max_diff), format = "e", digits = 0)`. `Reduce()` and `vapply()` with `<<-` are slower than a plain `for` loop that fills a vector of known length. Here, `r sub(".*(compiling.*)", "\\1", d$notes[1])`; that is paid in every new R session.
@@ -99,7 +99,7 @@ tbl(d)
 
 `r src_line(tx)` 1e5 documents of about 300 characters; values above 1 are slower.
 
-- `stri_replace_all_fixed(x, pats, reps, vectorize_all = FALSE)` was only `r sp(tx, "loop", "vectorize_all_FALSE", task = "replace 200-term dictionary", n = 1e4)` faster than a loop for a 200-term dictionary. It applies replacements in sequence, so an earlier replacement can create a match for a later pattern, as in a loop.
+- `stri_replace_all_fixed(x, pats, reps, vectorize_all = FALSE)` was `r sp(tx, "loop", "vectorize_all_FALSE", task = "replace 200-term dictionary", n = 1e4)` faster than a loop for a 200-term dictionary (`r ci_span(tx, "loop", "vectorize_all_FALSE", task = "replace 200-term dictionary", n = 1e4)` on `r ci_count(tx, "loop", "vectorize_all_FALSE", task = "replace 200-term dictionary", n = 1e4)` CI platforms). It applies replacements in sequence, so an earlier replacement can create a match for a later pattern, as in a loop.
 - Literal matching (`stri_*_fixed`) beats regex for literals; character classes (`stri_replace_all_charclass`) beat regex for one-character classes: removing punctuation and digits `r sp(gt, "regex", "charclass", task = "G6 remove punct+digits: charclass vs regex", n = 5e4)`, collapsing whitespace runs `r sp(gt, "regex", "charclass_merge", task = "G6 collapse whitespace runs: charclass vs regex", n = 5e4)`, a single literal character via `fixed` `r sp(gt, "regex", "fixed", task = "G6 remove single char ',': fixed vs charclass vs regex", n = 5e4)`. All identical.
 
 The real wins skip work. Each trick below was measured on synthetic text (Zipf vocabulary, mixed case, some non-ASCII words) and checked with `identical()`:

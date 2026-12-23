@@ -33,7 +33,7 @@ Read it as:
 - With 3 workers, main retrieval of a 300 MB object was killed at the benchmark's memory cap (at 4.2 GB or more): main holds the object plus a serialized copy for each task in flight. At 100 MB it fit, at 2.2 GB vs 1.3 GB with worker retrieval.
 - Under crew, keep worker storage and retrieval for big objects read by ordinary (static) consumers; for patterns that map over a big target, the default `"auto"` is better (`branching.md`). To stop repeated reads, choose a layout by what each reader uses: `shared-inputs.md`.
 
-`garbage_collection = 0`, 1 or 10 made no measurable difference to wall time (5.9 s, 6.0 s, 5.8 s) or peak memory: R already collects when it allocates large vectors. Leave it at 0 unless a target keeps big intermediates alive; then set target-level `garbage_collection = TRUE` on that target. Source: benchmark results `targets_mech/c4_gc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+`garbage_collection = 1`, which collects before every target, made serial builds 6% to 18% slower on 9 CI platforms and did not lower peak memory; 10 made no clear difference. R already collects when it allocates large vectors. Leave it at 0 unless a target keeps big intermediates alive; then set target-level `garbage_collection = TRUE` on that target. Source: benchmark results `targets_mech/c4_gc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
 
 ## The budget
 
@@ -72,7 +72,7 @@ tar_option_set(
 
 ## Monitoring a run
 
-- The memory of your session says nothing about the build: `tar_make()` runs in a child process, crew's local workers are children of that one, and mirai daemons are detached from all of them. Watch the available memory of the system, or sum RSS over all R processes (`ps::ps()` filtered on name).
+- The memory of your session says nothing about the build: `tar_make()` runs in a child process, crew's local workers are children of that one, and mirai daemons are detached from all of them. Watch the available memory of the system, or sum RSS over all R processes (`ps::ps()` filtered on name). With shared memory (mori, mizu) that sum counts shared pages once per process; on Linux add up the proportional set sizes instead, `ps::ps_memory_full_info(handle)[["pss"]]`.
 
 - `tar_meta()` has no memory field. In a parallel build, `crew_options_metrics()` (code above) makes each worker log its memory, with the name of the running target in the column `phase`. The peak per target:
 

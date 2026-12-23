@@ -37,7 +37,7 @@ A table of 1,200,000 rows and 12 columns, two of them text; 8 readers of 2 colum
 | one parquet file per key | 5.0 s (17) | 2.4 s (8) | 1.8 s (1) | 3.9 s (3) | 1.3 GB |
 | one target, inner pool (mizu) | 5.6 s (2) | 4.0 s (1) | 3.9 s (1) | 5.4 s (2) | 3.2 GB |
 
-Source: benchmark results `targets_mech/c11_partial_readers.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `targets_mech/c11_partial_readers.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 - **One parquet file** beat the whole object in every step: 1.6x for the first build, 2.0x after editing the readers. nanoparquet (columns only) and duckdb (columns and rows) were about equal here.
 - **One file per key** pays when data changes for a few keys and the readers are slow: 3 targets ran after new data for one key, against 9. With readers of 0.2 s that saved 391 ms.
@@ -81,7 +81,7 @@ list(
 | whole table, retrieval = "worker" | 6.4 s | 1.3 GB | 12 |
 | one parquet file, each branch reads its key | 2.8 s | 905 MB | 0 |
 
-Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms). Tables with much text are slow to load and to send; for a purely numeric table expect less gain in time than in memory (`branching.md`, layout C).
+Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). Tables with much text are slow to load and to send; for a purely numeric table expect less gain in time than in memory (`branching.md`, layout C).
 
 The one-line fix is `retrieval = "worker"` on that pattern. Reading each key from one parquet file is better, because no process ever holds the whole table. `tar_partial.R` and `tar_dag.R` name such patterns.
 
@@ -97,8 +97,8 @@ The one-line fix is `retrieval = "worker"` on that pattern. Reading each key fro
 
 Source: benchmark results `targets_mech/c5_mori.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). Peak memory adds up all R processes and counts shared pages once per process, so it overstates mori.
 
-- Here mori was 1.1x (100 MB) and 1.3x (300 MB) faster than the better of the other two. On 8 CI platforms, against main retrieval: 1.0x to 1.3x and 1.1x to 2.2x. Worker retrieval was not measured there.
-- Memory: compare the drop in free system memory, which does not count shared pages twice. Against worker retrieval, the default for such readers, mori saved little or nothing with 3 workers: 1.6 GB and 1.7 GB at 100 MB, 2.8 GB and 1.7 GB at 300 MB. Its copy does not grow with the number of workers, so it pays with many. Main retrieval used 1.7x to 5.1x as much as mori at 100 MB and 1.4x to 2.9x at 300 MB on the CI platforms.
+- Here mori was 1.1x (100 MB) and 1.3x (300 MB) faster than the better of the other two. On 8 CI platforms, against main retrieval: 1.1x to 1.2x and 1.1x to 3.3x. Worker retrieval was not measured there.
+- Memory: compare the drop in free system memory, which does not count shared pages twice. Against worker retrieval, the default for such readers, mori saved little or nothing with 3 workers: 1.6 GB and 1.7 GB at 100 MB, 2.8 GB and 1.7 GB at 300 MB. Its copy does not grow with the number of workers, so it pays with many. Main retrieval used 1.6x to 6.1x as much as mori at 100 MB and 1.3x to 3.0x at 300 MB on the CI platforms.
 - A second `tar_make()` with everything up to date ran 0 targets: the shared format does not invalidate anything downstream.
 
 `scripts/formats.R` defines the formats. Copy them into the project, or source the file in `_targets.R`. A new default format reruns the whole pipeline once, slow or paid fetches included: write their current `format` into those targets first.

@@ -51,7 +51,7 @@ Rscript bench/refresh_outputs.R                  # from the repo root; needs Qua
 - 2026-11-03: local commits in this repo.
 - 2026-11-03: create a public repo under github.com/noamross for this project, push to it, and dispatch the `benchmarks` workflow to test CI.
 - 2026-11-02: install zap, Rfast2, fastverse, kit, fst in the benchmark library.
-- 2026-12-22: push feature branches; dispatch `benchmarks`, whose `site` job publishes the results site; repair and rerun failed jobs. The merge of `public-resource` into `main` was approved on that day for that branch only: ask before the next merge or push to `main`.
+- 2026-12-22: push feature branches; dispatch `benchmarks`, whose `site` job publishes the results site; repair and rerun failed jobs. The merge of `public-resource` into `main` was approved twice, for that branch only: 0.6.0 (merged 2026-12-22), then 0.6.1 with the repairs after its CI run ("When current issues are fixed, merge, push, rebuild site"). Ask before the next merge or push to `main`.
 
 ## Package notes
 
