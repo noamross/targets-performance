@@ -163,6 +163,8 @@ jobs:
         working-directory: bench
         env:
           GITHUB_PAT: ${{ github.token }}
+          # fastglm needs up to 5 GB per compiler process; four of them exhaust a 16 GB runner, which then dies
+          MAKEFLAGS: "-j2"
           TOPICS: ${{ matrix.shard.topics }}
         run: Rscript install_extra.R "topics=$TOPICS"
       - name: Switch BLAS (macOS Accelerate)
