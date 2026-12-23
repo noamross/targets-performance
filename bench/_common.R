@@ -136,6 +136,7 @@ write_result <- function(rows, file) {
     old <- utils::read.csv(file, stringsAsFactors = FALSE)
     key <- \(d) paste(d$topic, d$task, d$n, d$method)
     old <- old[!key(old) %in% key(rows), , drop = FALSE]
+    for (new_col in setdiff(names(rows), names(old))) old[[new_col]] <- rep(NA, nrow(old))
     rows <- rbind(old[, names(rows), drop = FALSE], rows)
   }
   utils::write.csv(rows, file, row.names = FALSE)

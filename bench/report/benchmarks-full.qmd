@@ -10,7 +10,7 @@ files <- sort(sub(paste0("^", file.path(repo, "bench"), "/"), "", Sys.glob(file.
 This file is hundreds of kilobytes long. Search it for a task, a method or a file (`grep -n "matrix_rowSums" benchmarks-full.md`), then read a few lines around the hit; `grep -n "^## "` lists the files. The column names stand in the first row of each table. Times are in seconds, from the machine named above the table; `benchmarks.md` describes the machines and says how far results carry over to others.
 
 ```{r}
-show_cols <- c("task", "n", "method", "median_s", "seconds", "wall_s", "ratio_to_fastest", "mb_fetched", "peak_rss_mb", "net_rss_mb",
+show_cols <- c("task", "n", "method", "median_s", "seconds", "wall_s", "ratio_to_fastest", "mb_fetched", "peak_rss_mb", "pss_peak_mb", "net_rss_mb",
                "loads", "status", "file_mb", "identical_to_ref")
 out <- character(0)
 for (p in files) {
@@ -19,7 +19,7 @@ for (p in files) {
   if (!length(intersect(c("task", "method"), keep))) keep <- names(d)
   untimed <- !length(setdiff(keep, c("task", "n", "method")))
   if (untimed) keep <- setdiff(names(d), c("topic", "machine", "cores", "r_version", "run_date", "packages", "notes"))
-  d <- d[keep]
+  d <- d[keep]; d <- d[!vapply(d, \(v) all(is.na(v)), NA)]
   for (k in names(d)) if (is.numeric(d[[k]])) d[[k]] <- signif(d[[k]], 4)
   if (untimed) for (k in names(d)) if (is.double(d[[k]])) d[[k]] <- vapply(d[[k]], format, "") # values far apart in one column
   out <- c(out, paste("##", sub("/results/", "/", p, fixed = TRUE)), "", src_line(p), "", tbl(d), "")

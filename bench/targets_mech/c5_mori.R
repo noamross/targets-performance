@@ -1,28 +1,33 @@
 # Case 5: mori-shared big target (skills/targets-performance/scripts/formats.R) vs no mori; guard test; anti-pattern.
 source("targets_mech/_tm.R")
-OUT <- "targets_mech/results/c5_mori.csv"
+# Run it in a Linux container as well, where memory can be measured with shared pages counted once (from the repo root):
+#   B7_ENV="-e C5_OUT=targets_mech/results/c5_mori_linux.csv -e BENCH_MEM_CAP_MB=7000" bench/docker/run.sh 8g 6 4g Rscript targets_mech/c5_mori.R
+OUT <- Sys.getenv("C5_OUT", "targets_mech/results/c5_mori.csv")
 FMT <- normalizePath("../skills/targets-performance/scripts/formats.R")
 rows <- list(); notes_txt <- character()
 add <- function(...) rows[[length(rows) + 1]] <<- tm_row(...)
-cons <- function(retrieval) sprintf('cons <- lapply(1:6, function(i) tar_target_raw(paste0("c", i), substitute({ spin(1); consume(big, I) }, list(I = i)), format = "rds", retrieval = "%s"))', retrieval)
+cons <- function(retrieval, readers = 6) sprintf('cons <- lapply(1:%d, function(i) tar_target_raw(paste0("c", i), substitute({ spin(1); consume(big, I) }, list(I = i)), format = "rds", retrieval = "%s"))', readers, retrieval)
 
-# (a) wall + peak RSS: NPROC=3, 6 consumers
-pipe_a <- function(mb, kind) {
+# (a) wall and peak memory: 2 consumers per worker; the larger object also with more workers
+pipe_a <- function(mb, kind, np) {
   retr <- if (kind == "default") "worker" else "main"
-  pre <- tm_prelude(NP3, memory = "persistent", retrieval = retr)
+  pre <- tm_prelude(np, memory = "persistent", retrieval = retr)
   big <- switch(kind,
     default = sprintf('tar_target(big, make_big(%d), format = format_qs_unshared, memory = "auto")', mb),
     nomori_main = sprintf('tar_target(big, make_big(%d), format = format_qs_unshared, memory = "persistent", deployment = "main", storage = "main", retrieval = "main")', mb),
     mori_main = sprintf('tar_target(big, mori::share(make_big(%d)), format = format_qs_shared, memory = "persistent", deployment = "main", storage = "main", retrieval = "main")', mb))
-  paste(pre, sprintf('source("%s")', FMT), cons(retr), sprintf("c(list(%s), cons)", big), sep = "\n")
+  paste(pre, sprintf('source("%s")', FMT), cons(retr, 2 * np), sprintf("c(list(%s), cons)", big), sep = "\n")
 }
-for (mb in c(100, 300)) for (kind in c("default", "nomori_main", "mori_main")) {
-  message("a: ", mb, " ", kind)
-  if (!tm_fits(mb * (2 + 2 * NP3), sprintf("c5 a %g MB", mb))) next
-  r <- tm_run("c5a", pipe_a(mb, kind), makes = if (kind == "mori_main") 2 else 1)
-  add(sprintf("a_big%d_nproc%d", mb, NP3), mb, switch(kind, default = "no mori, worker retrieval", nomori_main = "no mori, main retrieval (qs2)", mori_main = "mori format_qs_shared, main retrieval"), r,
-      notes = sprintf("6 consumers (spin 1 s + 90 MB matrix); NPROC=%d; tree RSS double-counts shared pages (see sys_peak_mb)", NP3))
-  if (kind == "mori_main" && !isTRUE(r$capped)) {
+cases <- expand.grid(kind = c("default", "nomori_main", "mori_main"), mb = c(100, 300), np = unique(c(NP3, NP6)), stringsAsFactors = FALSE)
+cases <- cases[cases$np == NP3 | (cases$mb == 300 & cases$kind != "nomori_main"), ]
+for (i in seq_len(nrow(cases))) {
+  mb <- cases$mb[i]; kind <- cases$kind[i]; np <- cases$np[i]
+  message("a: ", mb, " ", kind, " ", np)
+  if (!tm_fits(mb * (2 + 2 * np), sprintf("c5 a %g MB", mb))) next
+  r <- tm_run("c5a", pipe_a(mb, kind, np), makes = if (kind == "mori_main") 2 else 1)
+  add(sprintf("a_big%d_nproc%d", mb, np), mb, switch(kind, default = "no mori, worker retrieval", nomori_main = "no mori, main retrieval (qs2)", mori_main = "mori format_qs_shared, main retrieval"), r,
+      notes = sprintf("%d consumers (spin 1 s + 90 MB matrix); NPROC=%d; tree RSS double-counts shared pages (see pss_peak_mb)", 2 * np, np))
+  if (kind == "mori_main" && np == NP3 && !isTRUE(r$capped)) {
     # (b) second make: everything up to date
     add(sprintf("b_rerun_big%d", mb), mb, "mori format_qs_shared: 2nd tar_make", r, k = 2,
         notes = sprintf("2nd make: completed=%d skipped=%d (up to date = skipped all)", r$completed[2], r$skipped[2]))
@@ -52,7 +57,7 @@ r <- tryCatch(tm_run("c5d", pipe_d("transient"), makes = 1), error = function(e)
 if (is.character(r)) {
   msg <- paste(gsub("\\s+", " ", utils::tail(strsplit(r, "\n")[[1]], 4)), collapse = " ")
   rows[[length(rows) + 1]] <- data.frame(topic = "targets_mech", task = "d_antipattern", n = 20, method = "share() target cue always, memory=transient (default-like)",
-    wall_s = NA, sum_meta_s = NA, n_targets = NA, completed = NA, skipped = NA, loads = NA, load_s = NA, writes = NA, write_s = NA, peak_rss_mb = NA, sys_peak_mb = NA, errors = NA,
+    wall_s = NA, sum_meta_s = NA, n_targets = NA, completed = NA, skipped = NA, loads = NA, load_s = NA, writes = NA, write_s = NA, peak_rss_mb = NA, pss_peak_mb = NA, errors = NA,
     notes = paste("FAILED in the first tar_make:", msg), packages = pkg_versions(c("targets", "mori")))
 }
 r <- tm_run("c5d", pipe_d("persistent"), makes = 3, after = 'res$read_shared <- tryCatch(callr::r(function() nrow(targets::tar_read(shared)), libpath = .libPaths()), error = function(e) conditionMessage(e))')

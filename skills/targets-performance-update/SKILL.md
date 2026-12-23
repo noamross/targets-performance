@@ -97,6 +97,7 @@ Check these for every new or changed benchmark, and for an old one whose result 
 - **The work is done.** ALTREP columns, arrow and duckplyr tables, and lazy readers postpone it: time the read together with a use of the values.
 - **Nothing is reused between repetitions.** Some objects store their factorization, and duckdb and the operating system cache files: build a fresh object, and say whether the file was cached.
 - **Each case has its own R process** when memory is compared. Peaks and grown heaps carry over to the next case.
+- **Memory counts each page once.** The sum over processes counts shared memory several times, and the drop in free memory is wrong while workers of the case before still exit. Use the proportional set size, which only Linux reports (`pss_mb()` in `bench/targets_mech/_tm.R`; elsewhere run the case in `bench/docker/`). A figure below the size of the data that the processes must hold is an error.
 - **Threads were set before R started.** BLAS and OpenMP read their variables at start-up, so `Sys.setenv()` in the script is too late.
 - **Rows are distinct.** A row with the same topic, task, n and method replaces the earlier one: anything else that varies goes into `task` or `method`.
 - **Results were compared** with the slow method, with `identical()` or a stated tolerance, on data that has missing values, ties and small groups.

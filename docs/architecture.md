@@ -3,7 +3,7 @@
 | Path | Made by | From |
 |---|---|---|
 | `bench/<topic>/results/*.csv` | `bench/<topic>/*.R` via `bench/run_suite.R` or `run_capped.R` | synthetic data, package versions in rows |
-| `bench/*/results/*_linux.csv` | `bench/docker/*.R`, `*.sh` via `bench/docker/run.sh` | Linux container (`bench/docker/Dockerfile`) |
+| `bench/*/results/*_linux.csv` | `bench/docker/*.R`, `*.sh` via `bench/docker/run.sh`; `c5_mori_linux.csv` by `bench/targets_mech/c5_mori.R` with `C5_OUT` set | Linux container (`bench/docker/Dockerfile`) |
 | `bench/docker/results/b7_duckdb_spill.csv` | transcribed by hand from the `bench/docker/b7_mem_duckdb.R` run log | Linux container, `--memory=2g` |
 | `skills/targets-performance/references/<name>.md` | `quarto render bench/report` (`bench/report/<name>.qmd`, `_helpers.R`); `benchmarks.md` also with `bench/platform_results.R`; `benchmarks-full.md` holds every local row, for searching | `bench/*/results/*.csv`, `data/sources/values_*.csv`, `facts_*.csv`, `skills/targets-performance/tested-versions.csv`, `format-throughput.csv`, `bench/ci-results/`, `bench/site/files.csv` (which files compare platforms, not methods) |
 | `data/sources/facts_*.csv`, `values_*.csv` | research agents; `facts_G.csv` holds the facts first cited by the site guides and the references of 2026-12-22; `values_case.csv` transcribed from unpublished case notes | web sources, local help pages, unpublished case notes |
