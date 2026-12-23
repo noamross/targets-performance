@@ -32,9 +32,19 @@ Rscript ci_vs_local.R    # where the local winner, which the references quote, l
 
 - `ci_results.R` copies the latest run per runner into `bench/ci-results/<label>/` (`benchmarks.md` and the "CI" columns and ranges of the other references read it) and compares it with the full run before. It prints the scripts that failed and what more than half of the platforms agree on: methods that give no time any more, and changes of more than 25% of one method, of the fastest method or of a whole topic. Each line names the reference page it feeds. Look for their cause in the NEWS (step 2) and check what that page says about them. All other changes are in `bench/ci-results/flags.csv`. They are mostly chance, because the runners differ from run to run; read those whose `labels` have something in common, such as the operating system or the BLAS.
 - A failed row of topic `tests` comes first: a shipped script or the memory cap does not work on that platform.
-- A number from a task that `ci_vs_local.R` lists must not stand as general advice. Name the platforms it holds on, or recommend the method that is close to the best on all of them. In a reference, `ci_range()` prints the range of a ratio over the platforms and `ci_ratio()` returns it per platform; `swap_tbl()` adds the range by itself.
+- A number from a task that `ci_vs_local.R` lists must not stand as general advice. Name the platforms it holds on, or recommend the method that is close to the best on all of them. In a reference, `ci_range()` prints the range of a ratio over the platforms for a table, `ci_span()` and `ci_count()` give it for a sentence, and `ci_ratio()` returns it per platform; `swap_tbl()` adds the range by itself.
+- A check in a page that compares timings (`stopifnot()`) uses the median over the platforms and leaves room for noise: single times vary by a quarter or more from run to run, and a check that stops in a guide stops the publication of the whole site.
 
 If the stored run is older than the latest package releases, ask the user before dispatching a fresh run (`gh workflow run benchmarks -f force=true`; it takes hours, uses CI minutes, and publishes the results site at the end).
+
+Starting and repairing runs:
+
+- After a change to scripts or to the workflow, first run only the changed scripts on every platform: `gh workflow run benchmarks --ref <branch> -f force=true -f scripts=<topic>/<script>.R`. The results go to `runs/`, not to `latest/`. It also shows whether the jobs that store results and publish the site still work. Then start the full run. Both take an hour or more, because R-devel compiles every package.
+- `gh run watch <id> --compact --exit-status` follows a run. A failed script stops neither the other jobs nor the storing of results; its log is in the artifact `bench-<label>-s<shard>` under `ci/logs/`.
+- A repair needs a commit and a new run: `gh run rerun --failed` repeats the old commit.
+- Stop a full run with `gh run cancel --force <id>`. Without `--force`, the job that stores results may still run and put unfinished results in the place of complete ones.
+- "The hosted runner lost communication with the server" usually means that the machine ran out of memory. There is no log then: look at what that step runs in parallel.
+- A test that passes on a normal machine can fail in a container, where stopped processes stay in the list as zombies, and on Windows, where R ends the processes that `system2()` started when it ends itself.
 
 ## 2. Check NEWS and recent developments
 
