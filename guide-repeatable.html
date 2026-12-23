@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -274,7 +274,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <thead>
 <tr class="header">
 <th style="text-align: left;">Code</th>
-<th style="text-align: left;">Different results</th>
+<th style="text-align: left;">Different results (worst platform)</th>
 </tr>
 </thead>
 <tbody>
@@ -290,7 +290,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/repeatable/results/runs.csv"><code>repeatable/results/runs.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv"><code>repeatable/results/runs.csv</code></a>: 9 platforms, run 2026-12-23.</p>
 <p>End every query whose result you keep with <code>ORDER BY</code> over columns that identify a row.</p>
 </section>
 <section id="sums-and-averages-of-decimal-numbers" class="level2">
@@ -299,10 +299,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 44%">
+<col style="width: 24%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Code</th>
-<th style="text-align: left;">Different results</th>
+<th style="text-align: left;">Different results (worst platform)</th>
 <th style="text-align: left;">Largest difference</th>
 </tr>
 </thead>
@@ -310,16 +315,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;"><code>sum(x)</code></td>
 <td style="text-align: left;">8 in 8 runs</td>
-<td style="text-align: left;">1e-09</td>
+<td style="text-align: left;">5e-09</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>avg(x)</code></td>
 <td style="text-align: left;">8 in 8 runs</td>
-<td style="text-align: left;">5e-13</td>
+<td style="text-align: left;">1e-12</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>round(sum(x), 6)</code></td>
-<td style="text-align: left;">6 in 8 runs</td>
+<td style="text-align: left;">7 in 8 runs</td>
 <td style="text-align: left;">1e-06</td>
 </tr>
 <tr class="even">
@@ -340,7 +345,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;"><code>stddev(x)</code></td>
 <td style="text-align: left;">8 in 8 runs</td>
-<td style="text-align: left;">4e-13</td>
+<td style="text-align: left;">5e-13</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>count(*)</code></td>
@@ -371,10 +376,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 51%">
+<col style="width: 48%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Code</th>
-<th style="text-align: left;">Different results</th>
+<th style="text-align: left;">Different results (worst platform)</th>
 </tr>
 </thead>
 <tbody>
@@ -399,14 +408,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 47%">
-<col style="width: 25%">
-<col style="width: 27%">
+<col style="width: 37%">
+<col style="width: 40%">
+<col style="width: 21%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Code</th>
-<th style="text-align: left;">Different results</th>
+<th style="text-align: left;">Different results (worst platform)</th>
 <th style="text-align: left;">Largest difference</th>
 </tr>
 </thead>
@@ -414,7 +423,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;"><code>collapse::fsum(x, nthreads = )</code></td>
 <td style="text-align: left;">3 in 6 runs</td>
-<td style="text-align: left;">4e-06</td>
+<td style="text-align: left;">5e-05</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>arrow: sum(table$x)</code></td>
@@ -431,7 +440,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>A function that shares one sum between threads adds in an order that depends on their number. Set the number of threads yourself where the last digits matter.</p>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/repeatable/results/runs.csv"><code>repeatable/results/runs.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv"><code>repeatable/results/runs.csv</code></a>: 9 platforms, run 2026-12-23.</p>
 </section>
 <section id="random-numbers-in-parallel-code" class="level2">
 <h2 class="anchored" data-anchor-id="random-numbers-in-parallel-code">Random numbers in parallel code</h2>
@@ -442,7 +451,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <thead>
 <tr class="header">
 <th style="text-align: left;">Code</th>
-<th style="text-align: left;">Different results</th>
+<th style="text-align: left;">Different results (worst platform)</th>
 </tr>
 </thead>
 <tbody>
@@ -462,7 +471,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/repeatable/results/runs.csv"><code>repeatable/results/runs.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv"><code>repeatable/results/runs.csv</code></a>: 9 platforms, run 2026-12-23.</p>
 <p>Cut the work into a fixed number of chunks, not into one chunk per worker. The result is then the same with 2 workers or 20:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>chunks <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">1000</span>, <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, <span class="at">each =</span> <span class="dv">50</span>))  <span class="co"># always 20 tasks</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>mirai<span class="sc">::</span><span class="fu">daemons</span>(<span class="dv">4</span>, <span class="at">seed =</span> <span class="dv">42</span>)</span>
@@ -472,8 +481,176 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="different-machines" class="level2">
 <h2 class="anchored" data-anchor-id="different-machines">Different machines</h2>
-<p>Every platform of the test suite computes the same values and stores a hash of each result. The comparison appears here once more than one platform has run the script.</p>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/repeatable/results/platforms.csv"><code>repeatable/results/platforms.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>9 platforms computed the same values from the same input. 14 of the 25 computations gave exactly the same bits everywhere.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 16%">
+<col style="width: 9%">
+<col style="width: 55%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Computation</th>
+<th style="text-align: left;">Code</th>
+<th style="text-align: left;">Exactly the same</th>
+<th style="text-align: left;">Platforms that differ from the majority</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">sum of 100,000 decimals</td>
+<td style="text-align: left;"><code>sum(x)</code></td>
+<td style="text-align: left;"><strong>no</strong></td>
+<td style="text-align: left;">macos-arm64, macos-arm64-accelerate</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sum of 100,000 decimals</td>
+<td style="text-align: left;"><code>collapse::fsum(x)</code></td>
+<td style="text-align: left;"><strong>no</strong></td>
+<td style="text-align: left;">macos-arm64, macos-arm64-accelerate, macos-x64</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">sum of 100,000 decimals</td>
+<td style="text-align: left;"><code>Rfast::colsums(matrix)</code></td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">mean</td>
+<td style="text-align: left;"><code>mean(x)</code></td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">mean</td>
+<td style="text-align: left;"><code>collapse::fmean(x)</code></td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">variance</td>
+<td style="text-align: left;"><code>var(x)</code></td>
+<td style="text-align: left;"><strong>no</strong></td>
+<td style="text-align: left;">macos-arm64, macos-arm64-accelerate</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">variance</td>
+<td style="text-align: left;"><code>collapse::fvar(x)</code></td>
+<td style="text-align: left;"><strong>no</strong></td>
+<td style="text-align: left;">linux-arm64, macos-arm64, macos-arm64-accelerate</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">row sums</td>
+<td style="text-align: left;"><code>rowSums(m)</code></td>
+<td style="text-align: left;"><strong>no</strong></td>
+<td style="text-align: left;">macos-arm64, macos-arm64-accelerate</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">row sums</td>
+<td style="text-align: left;"><code>Rfast::rowsums(m)</code></td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">running total</td>
+<td style="text-align: left;"><code>cumsum(x)</code></td>
+<td style="text-align: left;"><strong>no</strong></td>
+<td style="text-align: left;">macos-arm64, macos-arm64-accelerate; linux-arm64</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">running total</td>
+<td style="text-align: left;"><code>collapse::fcumsum(x)</code></td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">exponential and logarithm</td>
+<td style="text-align: left;"><code>exp(x / 50)</code></td>
+<td style="text-align: left;"><strong>no</strong></td>
+<td style="text-align: left;">macos-arm64, macos-arm64-accelerate; windows-x64; macos-x64</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">exponential and logarithm</td>
+<td style="text-align: left;"><code>log(x + 1)</code></td>
+<td style="text-align: left;"><strong>no</strong></td>
+<td style="text-align: left;">macos-arm64, macos-arm64-accelerate, macos-x64; windows-x64</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">exponential and logarithm</td>
+<td style="text-align: left;"><code>sqrt(x)</code></td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">linear model</td>
+<td style="text-align: left;"><code>coef(lm(y ~ m))</code></td>
+<td style="text-align: left;"><strong>no</strong></td>
+<td style="text-align: left;">linux-x64, linux-x64-devel; linux-arm64; rocker-x64-openblas; macos-arm64-accelerate; macos-arm64</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">linear model</td>
+<td style="text-align: left;"><code>crossprod(m)</code></td>
+<td style="text-align: left;"><strong>no</strong></td>
+<td style="text-align: left;">macos-x64, rocker-x64-reference, windows-x64; macos-arm64-accelerate; macos-arm64; linux-arm64</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">quantiles</td>
+<td style="text-align: left;"><code>quantile(x)</code></td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sort text</td>
+<td style="text-align: left;"><code>sort(txt)</code></td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">sort text</td>
+<td style="text-align: left;"><code>sort(txt, method = "radix")</code></td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sort text</td>
+<td style="text-align: left;"><code>dplyr::arrange()</code></td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">random numbers after set.seed(1)</td>
+<td style="text-align: left;"><code>runif(1000)</code></td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">random numbers after set.seed(1)</td>
+<td style="text-align: left;"><code>rnorm(1000)</code></td>
+<td style="text-align: left;"><strong>no</strong></td>
+<td style="text-align: left;">linux-arm64, macos-arm64, macos-arm64-accelerate</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">random numbers after set.seed(1)</td>
+<td style="text-align: left;"><code>sample(1000)</code></td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">row sums</td>
+<td style="text-align: left;"><code>signif(rowSums(m), 10)</code></td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">linear model</td>
+<td style="text-align: left;"><code>signif(coef(lm(y ~ m)), 10)</code></td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/repeatable/results/platforms.csv"><code>repeatable/results/platforms.csv</code></a>: 9 platforms, run 2026-12-23.</p>
 <p>Typical causes are the type R uses to add up numbers in <code>sum()</code>, <code>mean()</code> and similar functions (it holds more digits on some processors<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a>), the linear algebra library, and the sort order of text, which depends on the language settings of the machine.</p>
 <ul>
 <li>Compare numbers from two machines with a tolerance, <code>all.equal(a, b)</code>, not with <code>identical(a, b)</code>.</li>

@@ -46,7 +46,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -228,7 +228,7 @@ ul.task-list li input[type="checkbox"] {
 
 <p>Matrix operations under the BLAS library that each runner's R is linked to. Each platform has one BLAS, so the comparison is between platforms.</p>
 <p><strong>How to read the charts.</strong> Each panel is one task and each row is one platform, with the seconds it took. The runners are shared virtual machines of different speeds, so differences between platforms mix hardware and software.</p>
-<p>Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
 <section id="linear-algebra-under-different-blas-libraries" class="level2">
 <h2 class="anchored" data-anchor-id="linear-algebra-under-different-blas-libraries">Linear algebra under different BLAS libraries</h2>
 <p>Times eight linear algebra operations on random data: crossprod, matrix multiply, solve and Cholesky on 2000 x 2000 matrices, svd on a 1000 x 1000 block, qr, and least squares and logistic regression fits on a 2e5 x 51 design matrix (task names: crossprod, matmul, solve, chol, svd_1000, qr, lm_fit_2e5x51, glm_logit_2e5x51). Each platform runs them with the BLAS library its R is linked to: the reference BLAS that ships with R, OpenBLAS, or Apple Accelerate.</p>
@@ -237,10 +237,10 @@ ul.task-list li input[type="checkbox"] {
 <p>Fastest and slowest platform per task:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 15%">
+<col style="width: 16%">
 <col style="width: 5%">
-<col style="width: 39%">
-<col style="width: 40%">
+<col style="width: 36%">
+<col style="width: 41%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -254,57 +254,57 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">crossprod</td>
 <td style="text-align: left;">2,000</td>
-<td style="text-align: left;">rocker-x64-openblas (libblas.so.3), 85 ms</td>
-<td style="text-align: left;">macos-x64 (libRblas.0.dylib), 6.1 s (71x)</td>
+<td style="text-align: left;">linux-x64 (libblas.so.3), 58 ms</td>
+<td style="text-align: left;">macos-arm64 (libRblas.0.dylib), 5.3 s (92x)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">matmul</td>
 <td style="text-align: left;">2,000</td>
-<td style="text-align: left;">rocker-x64-openblas (libblas.so.3), 147 ms</td>
-<td style="text-align: left;">macos-x64 (libRblas.0.dylib), 8.8 s (60x)</td>
+<td style="text-align: left;">linux-x64 (libblas.so.3), 90 ms</td>
+<td style="text-align: left;">macos-x64 (libRblas.0.dylib), 6.8 s (75x)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">solve</td>
 <td style="text-align: left;">2,000</td>
-<td style="text-align: left;">linux-arm64 (libblas.so.3), 259 ms</td>
-<td style="text-align: left;">macos-x64 (libRblas.0.dylib), 10.4 s (40x)</td>
+<td style="text-align: left;">linux-x64-devel (libblas.so.3), 197 ms</td>
+<td style="text-align: left;">macos-x64 (libRblas.0.dylib), 7.6 s (38x)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">chol</td>
 <td style="text-align: left;">2,000</td>
-<td style="text-align: left;">linux-arm64 (libblas.so.3), 34 ms</td>
-<td style="text-align: left;">macos-arm64 (libRblas.0.dylib), 1.7 s (48x)</td>
+<td style="text-align: left;">linux-x64 (libblas.so.3), 32 ms</td>
+<td style="text-align: left;">macos-arm64 (libRblas.0.dylib), 1.5 s (49x)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">svd_1000</td>
 <td style="text-align: left;">2,000</td>
-<td style="text-align: left;">rocker-x64-openblas (libblas.so.3), 213 ms</td>
-<td style="text-align: left;">macos-x64 (libRblas.0.dylib), 4.9 s (23x)</td>
+<td style="text-align: left;">linux-x64 (libblas.so.3), 263 ms</td>
+<td style="text-align: left;">macos-x64 (libRblas.0.dylib), 3.5 s (13x)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">qr</td>
 <td style="text-align: left;">2,000</td>
-<td style="text-align: left;">rocker-x64-openblas (libblas.so.3), 1.0 s</td>
-<td style="text-align: left;">macos-x64 (libRblas.0.dylib), 5.8 s (5.7x)</td>
+<td style="text-align: left;">linux-x64 (libblas.so.3), 986 ms</td>
+<td style="text-align: left;">macos-x64 (libRblas.0.dylib), 4.4 s (4.5x)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">lm_fit_2e5x51</td>
 <td style="text-align: left;">2,000</td>
-<td style="text-align: left;">linux-arm64 (libblas.so.3), 117 ms</td>
-<td style="text-align: left;">macos-x64 (libRblas.0.dylib), 911 ms (7.8x)</td>
+<td style="text-align: left;">linux-arm64 (libblas.so.3), 113 ms</td>
+<td style="text-align: left;">macos-x64 (libRblas.0.dylib), 668 ms (5.9x)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">glm_logit_2e5x51</td>
 <td style="text-align: left;">2,000</td>
 <td style="text-align: left;">linux-arm64 (libblas.so.3), 1.7 s</td>
-<td style="text-align: left;">macos-x64 (libRblas.0.dylib), 10.0 s (5.8x)</td>
+<td style="text-align: left;">macos-x64 (libRblas.0.dylib), 12.1 s (7.3x)</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/blas-results-blas-1.png" class="img-fluid figure-img" alt="Seconds per platform for 8 tasks from blas/results/blas.csv"></p>
-<figcaption>Linear algebra under different BLAS libraries. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Linear algebra under different BLAS libraries. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 

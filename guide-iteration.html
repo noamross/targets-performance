@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -275,43 +275,49 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 47%">
-<col style="width: 6%">
-<col style="width: 45%">
+<col style="width: 35%">
+<col style="width: 4%">
+<col style="width: 34%">
+<col style="width: 25%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Function</th>
 <th style="text-align: left;">Time</th>
 <th style="text-align: left;">Compared with tar_make() with a crew controller</th>
+<th style="text-align: left;">Range over platforms (times faster)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">tar_make() with a crew controller</td>
-<td style="text-align: left;">1.9 s</td>
+<td style="text-align: left;">3.3 s</td>
+<td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">tar_make(use_crew = FALSE)</td>
-<td style="text-align: left;">962 ms</td>
-<td style="text-align: left;">2.0x faster</td>
+<td style="text-align: left;">1.8 s</td>
+<td style="text-align: left;">1.8x faster</td>
+<td style="text-align: left;">1.2x to 1.9x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">tar_make(last, use_crew = FALSE, shortcut = TRUE)</td>
-<td style="text-align: left;">905 ms</td>
-<td style="text-align: left;">2.2x faster</td>
+<td style="text-align: left;">1.6 s</td>
+<td style="text-align: left;">2.0x faster</td>
+<td style="text-align: left;">1.2x to 2.1x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">tar_make(use_crew = FALSE, callr_function = NULL)</td>
-<td style="text-align: left;">312 ms</td>
-<td style="text-align: left;">6.3x faster</td>
+<td style="text-align: left;">747 ms</td>
+<td style="text-align: left;">4.5x faster</td>
+<td style="text-align: left;">1.4x to 7.0x</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/targets_mech/results/c13_edit_loop.csv"><code>targets_mech/results/c13_edit_loop.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/targets_mech/results/c13_edit_loop.csv"><code>targets_mech/results/c13_edit_loop.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 <ul>
 <li>Starting parallel workers for one small step costs more than the step. While you edit, turn them off and name the target you are working on: <code>tar_make(my_plot, use_crew = FALSE)</code>.</li>
 <li><code>shortcut = TRUE</code> does not look at the targets before the one you name. It takes for granted that they are up to date<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>, so an edit further up goes unnoticed.</li>
@@ -335,7 +341,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;">4 steps in a row, edit the second</td>
 <td style="text-align: left;">1 of 4</td>
-<td style="text-align: left;">1.0 s</td>
+<td style="text-align: left;">1.4 s</td>
 </tr>
 </tbody>
 </table>
@@ -361,18 +367,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;">3 steps take the whole table</td>
 <td style="text-align: left;">4 of 4</td>
-<td style="text-align: left;">425 ms</td>
+<td style="text-align: left;">849 ms</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a small step picks the column first</td>
 <td style="text-align: left;">2 of 5</td>
-<td style="text-align: left;">426 ms</td>
+<td style="text-align: left;">822 ms</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 <p>Values that change on every run, such as a time stamp inside the returned object, defeat this. Results that change by themselves have <a href="./guide-repeatable.html">a page of their own</a>.</p>
 <p>Comments and layout in a function do not count as an edit. There is an exception. If a list or an R6 class holds the function, every edit of its file counts, also of a comment. For three steps that use the function:</p>
 <div class="cell">
@@ -389,23 +395,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;">each function on its own</td>
 <td style="text-align: left;">0 of 3</td>
-<td style="text-align: left;">438 ms</td>
+<td style="text-align: left;">805 ms</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">functions in a list</td>
 <td style="text-align: left;">3 of 3</td>
-<td style="text-align: left;">415 ms</td>
+<td style="text-align: left;">833 ms</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">functions in an R6 class</td>
 <td style="text-align: left;">3 of 3</td>
-<td style="text-align: left;">435 ms</td>
+<td style="text-align: left;">920 ms</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 </section>
 <section id="going-back-to-an-earlier-version" class="level2">
 <h2 class="anchored" data-anchor-id="going-back-to-an-earlier-version">Going back to an earlier version</h2>
@@ -430,22 +436,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;">default store</td>
 <td style="text-align: left;">3 of 4</td>
-<td style="text-align: left;">2.1 s</td>
+<td style="text-align: left;">2.4 s</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">default store + metadata in git</td>
 <td style="text-align: left;">3 of 4</td>
-<td style="text-align: left;">2.1 s</td>
+<td style="text-align: left;">2.4 s</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">CAS</td>
 <td style="text-align: left;">3 of 4</td>
-<td style="text-align: left;">2.1 s</td>
+<td style="text-align: left;">2.4 s</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">CAS + metadata in git</td>
 <td style="text-align: left;">0 of 4</td>
-<td style="text-align: left;">506 ms</td>
+<td style="text-align: left;">823 ms</td>
 </tr>
 </tbody>
 </table>
@@ -466,23 +472,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;">empty store</td>
 <td style="text-align: left;">4 of 4</td>
-<td style="text-align: left;">2.6 s</td>
+<td style="text-align: left;">3.0 s</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">copied store</td>
 <td style="text-align: left;">0 of 4</td>
-<td style="text-align: left;">488 ms</td>
+<td style="text-align: left;">825 ms</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">shared CAS + metadata in git</td>
 <td style="text-align: left;">0 of 4</td>
-<td style="text-align: left;">458 ms</td>
+<td style="text-align: left;">841 ms</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 <p>Before you switch a project to CAS:</p>
 <ul>
 <li>{targets} still calls this feature experimental<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a>.</li>
@@ -509,23 +515,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;">file target in the CAS</td>
 <td style="text-align: left;">0 of 13</td>
-<td style="text-align: left;">462 ms</td>
+<td style="text-align: left;">866 ms</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">local file, one fixed name</td>
 <td style="text-align: left;">1 of 13</td>
-<td style="text-align: left;">1.6 s</td>
+<td style="text-align: left;">2.0 s</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">local file, content hash in its name</td>
 <td style="text-align: left;">0 of 13</td>
-<td style="text-align: left;">417 ms</td>
+<td style="text-align: left;">843 ms</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 <p>A name that contains a hash of the content keeps both versions, and the readers open the file in place instead of each fetching a copy from the CAS folder:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>write_big <span class="ot">&lt;-</span> <span class="cf">function</span>(d, <span class="at">dir =</span> <span class="st">"data"</span>) {</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dir.create</span>(dir, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>

@@ -46,7 +46,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -195,8 +195,14 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#reading-and-writing-csv-files" id="toc-reading-and-writing-csv-files" class="nav-link active" data-scroll-target="#reading-and-writing-csv-files">Reading and writing CSV files</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -221,11 +227,71 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>Reading and writing CSV files, whole or some columns, and turning text into dates.</p>
-<p><strong>How to read the charts.</strong> Each panel is one task and each row is one platform, with the seconds it took. The runners are shared virtual machines of different speeds, so differences between platforms mix hardware and software.</p>
-<p>Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
-<p>No results stored for this topic yet. The guides show measurements from one machine until then.</p>
+<p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method's time divided by the fastest method's time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
+<section id="reading-and-writing-csv-files" class="level2">
+<h2 class="anchored" data-anchor-id="reading-and-writing-csv-files">Reading and writing CSV files</h2>
+<p>Times reading a CSV of 500,000 rows and 6 columns, reading 2 of its columns, writing it, and turning a text column of dates into dates.</p>
+<p>The comparison checks the number of rows, column sums, text length and number of groups. Reading a parquet copy of the same table is included for scale.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/textfiles"><code>bench/textfiles/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/textfiles/results/text.csv"><code>textfiles/results/text.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="./guide-files.html">Reading, writing and storing data</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 3%">
+<col style="width: 30%">
+<col style="width: 23%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">read the whole CSV</td>
+<td style="text-align: left;">500,000</td>
+<td style="text-align: left;">nanoparquet::read_parquet() of a parquet copy (fastest on 8 of 9)</td>
+<td style="text-align: left;">data.table::fread(), up to 4 threads, 1.2x</td>
+<td style="text-align: left;">read.csv(), 17x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">read 2 of the 6 columns</td>
+<td style="text-align: left;">500,000</td>
+<td style="text-align: left;">nanoparquet::read_parquet() of a parquet copy (fastest on 9 of 9)</td>
+<td style="text-align: left;">data.table::fread(select = ), up to 4 threads, 1.9x</td>
+<td style="text-align: left;">read.csv(colClasses = "NULL"), 31x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">write the CSV</td>
+<td style="text-align: left;">500,000</td>
+<td style="text-align: left;">data.table::fwrite(), up to 4 threads (fastest on 9 of 9)</td>
+<td style="text-align: left;">readr::write_csv(), up to 4 threads, 1.5x</td>
+<td style="text-align: left;">write.csv(), 13x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">turn 500,000 date strings (1,500 distinct) into dates</td>
+<td style="text-align: left;">500,000</td>
+<td style="text-align: left;">as.Date(unique(x))[match(x, unique(x))] (fastest on 9 of 9)</td>
+<td style="text-align: left;">lubridate::ymd(x), 2.7x</td>
+<td style="text-align: left;">as.Date(x, format = "%Y-%m-%d"), 99x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/textfiles-results-text-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from textfiles/results/text.csv"></p>
+<figcaption>Reading and writing CSV files. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
+</figure>
+</div>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

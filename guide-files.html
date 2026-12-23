@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -272,122 +272,138 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 51%">
-<col style="width: 7%">
-<col style="width: 27%">
-<col style="width: 13%">
+<col style="width: 36%">
+<col style="width: 5%">
+<col style="width: 19%">
+<col style="width: 28%">
+<col style="width: 9%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Function</th>
 <th style="text-align: left;">Time</th>
 <th style="text-align: left;">Compared with read.csv()</th>
+<th style="text-align: left;">Range over platforms (times faster)</th>
 <th style="text-align: left;">Same result</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">read.csv()</td>
-<td style="text-align: left;">1.0 s</td>
+<td style="text-align: left;">1.6 s</td>
+<td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">duckdb: read_csv() in SQL, up to 4 threads</td>
-<td style="text-align: left;">180 ms</td>
-<td style="text-align: left;">5.7x faster</td>
+<td style="text-align: left;">330 ms</td>
+<td style="text-align: left;">4.3x faster</td>
+<td style="text-align: left;">3.6x to 5.5x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">readr::read_csv(), up to 4 threads</td>
-<td style="text-align: left;">134 ms</td>
-<td style="text-align: left;">7.7x faster</td>
+<td style="text-align: left;">230 ms</td>
+<td style="text-align: left;">5.9x faster</td>
+<td style="text-align: left;">4.4x to 7.5x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">data.table::fread(), 1 thread</td>
-<td style="text-align: left;">81 ms</td>
-<td style="text-align: left;">13x faster</td>
-<td style="text-align: left;">yes</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">arrow::read_csv_arrow(), up to 4 threads</td>
-<td style="text-align: left;">63 ms</td>
-<td style="text-align: left;">16x faster</td>
-<td style="text-align: left;">yes</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">nanoparquet::read_parquet() of a parquet copy</td>
-<td style="text-align: left;">51 ms</td>
-<td style="text-align: left;">20x faster</td>
+<td style="text-align: left;">132 ms</td>
+<td style="text-align: left;">11x faster</td>
+<td style="text-align: left;">8.5x to 12x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">data.table::fread(), up to 4 threads</td>
-<td style="text-align: left;">51 ms</td>
-<td style="text-align: left;">20x faster</td>
+<td style="text-align: left;">107 ms</td>
+<td style="text-align: left;">13x faster</td>
+<td style="text-align: left;">12x to 19x</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">arrow::read_csv_arrow(), up to 4 threads</td>
+<td style="text-align: left;">97 ms</td>
+<td style="text-align: left;">13x faster</td>
+<td style="text-align: left;">6.5x to 16x</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">nanoparquet::read_parquet() of a parquet copy</td>
+<td style="text-align: left;">76 ms</td>
+<td style="text-align: left;">17x faster</td>
+<td style="text-align: left;">14x to 21x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/textfiles/results/text.csv"><code>textfiles/results/text.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/textfiles/results/text.csv"><code>textfiles/results/text.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 <p>Same result: the same number of rows, column sums, text lengths and groups.</p>
 <p>If you need only some columns, say so. With 2 of the 6 columns:</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 52%">
-<col style="width: 7%">
-<col style="width: 27%">
-<col style="width: 13%">
+<col style="width: 37%">
+<col style="width: 5%">
+<col style="width: 19%">
+<col style="width: 28%">
+<col style="width: 9%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Function</th>
 <th style="text-align: left;">Time</th>
 <th style="text-align: left;">Compared with read.csv()</th>
+<th style="text-align: left;">Range over platforms (times faster)</th>
 <th style="text-align: left;">Same result</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">read.csv(colClasses = "NULL")</td>
-<td style="text-align: left;">350 ms</td>
+<td style="text-align: left;">446 ms</td>
+<td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">duckdb: read_csv() in SQL, up to 4 threads</td>
-<td style="text-align: left;">102 ms</td>
-<td style="text-align: left;">3.4x faster</td>
+<td style="text-align: left;">174 ms</td>
+<td style="text-align: left;">2.6x faster</td>
+<td style="text-align: left;">2.3x to 3.4x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">readr::read_csv(col_select = ), up to 4 threads</td>
-<td style="text-align: left;">50 ms</td>
-<td style="text-align: left;">6.9x faster</td>
+<td style="text-align: left;">72 ms</td>
+<td style="text-align: left;">5.5x faster</td>
+<td style="text-align: left;">4.2x to 6.6x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">data.table::fread(select = ), up to 4 threads</td>
-<td style="text-align: left;">12 ms</td>
-<td style="text-align: left;">28x faster</td>
+<td style="text-align: left;">27 ms</td>
+<td style="text-align: left;">16x faster</td>
+<td style="text-align: left;">15x to 28x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">nanoparquet::read_parquet() of a parquet copy</td>
-<td style="text-align: left;">12 ms</td>
-<td style="text-align: left;">30x faster</td>
+<td style="text-align: left;">17 ms</td>
+<td style="text-align: left;">31x faster</td>
+<td style="text-align: left;">26x to 43x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>If you read the same file more than a few times, make a parquet copy once and read that. The copy keeps the column types, so they no longer have to be guessed, and it is smaller (14 MB). It also needs only one thread to be quick: reading it took 51 ms for the whole table and 12 ms for two columns; <code>fread()</code> with up to 4 threads took 51 ms and 12 ms.</p>
+<p>If you read the same file more than a few times, make a parquet copy once and read that. The copy keeps the column types, so they no longer have to be guessed, and it is smaller (14 MB). It also needs only one thread to be quick: reading it took 76 ms for the whole table and 17 ms for two columns; <code>fread()</code> with up to 4 threads took 107 ms and 27 ms.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> data.table<span class="sc">::</span><span class="fu">fread</span>(<span class="st">"in.csv"</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>nanoparquet<span class="sc">::</span><span class="fu">write_parquet</span>(d, <span class="st">"in.parquet"</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>d2 <span class="ot">&lt;-</span> nanoparquet<span class="sc">::</span><span class="fu">read_parquet</span>(<span class="st">"in.parquet"</span>, <span class="at">col_select =</span> <span class="fu">c</span>(<span class="st">"g"</span>, <span class="st">"x"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -398,49 +414,55 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 45%">
-<col style="width: 8%">
 <col style="width: 31%">
-<col style="width: 14%">
+<col style="width: 5%">
+<col style="width: 21%">
+<col style="width: 30%">
+<col style="width: 10%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Function</th>
 <th style="text-align: left;">Time</th>
 <th style="text-align: left;">Compared with write.csv()</th>
+<th style="text-align: left;">Range over platforms (times faster)</th>
 <th style="text-align: left;">Same result</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">write.csv()</td>
-<td style="text-align: left;">584 ms</td>
+<td style="text-align: left;">801 ms</td>
+<td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">data.table::fwrite(), 1 thread</td>
-<td style="text-align: left;">78 ms</td>
-<td style="text-align: left;">7.5x faster</td>
+<td style="text-align: left;">206 ms</td>
+<td style="text-align: left;">5.8x faster</td>
+<td style="text-align: left;">3.8x to 28x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">readr::write_csv(), up to 4 threads</td>
-<td style="text-align: left;">62 ms</td>
-<td style="text-align: left;">9.5x faster</td>
+<td style="text-align: left;">165 ms</td>
+<td style="text-align: left;">7.8x faster</td>
+<td style="text-align: left;">4.7x to 27x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">data.table::fwrite(), up to 4 threads</td>
-<td style="text-align: left;">27 ms</td>
-<td style="text-align: left;">21x faster</td>
+<td style="text-align: left;">130 ms</td>
+<td style="text-align: left;">13x faster</td>
+<td style="text-align: left;">6.1x to 73x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/textfiles/results/text.csv"><code>textfiles/results/text.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/textfiles/results/text.csv"><code>textfiles/results/text.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 </section>
 <section id="turning-text-into-dates" class="level2">
 <h2 class="anchored" data-anchor-id="turning-text-into-dates">Turning text into dates</h2>
@@ -451,49 +473,62 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 48%">
-<col style="width: 7%">
+<col style="width: 33%">
+<col style="width: 5%">
+<col style="width: 21%">
 <col style="width: 30%">
-<col style="width: 14%">
+<col style="width: 10%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Function</th>
 <th style="text-align: left;">Time</th>
 <th style="text-align: left;">Compared with as.Date(x)</th>
+<th style="text-align: left;">Range over platforms (times faster)</th>
 <th style="text-align: left;">Same result</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">as.Date(x)</td>
-<td style="text-align: left;">1.7 s</td>
+<td style="text-align: left;">1.6 s</td>
+<td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">as.Date(x, format = "%Y-%m-%d")</td>
-<td style="text-align: left;">1.2 s</td>
-<td style="text-align: left;">1.5x faster</td>
+<td style="text-align: left;">1.6 s</td>
+<td style="text-align: left;">1.0x faster</td>
+<td style="text-align: left;">0.6x to 1.1x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">readr::parse_date(x)</td>
-<td style="text-align: left;">63 ms</td>
-<td style="text-align: left;">28x faster</td>
+<td style="text-align: left;">96 ms</td>
+<td style="text-align: left;">13x faster</td>
+<td style="text-align: left;">2.0x to 21x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">lubridate::ymd(x)</td>
+<td style="text-align: left;">45 ms</td>
+<td style="text-align: left;">28x faster</td>
+<td style="text-align: left;">4.4x to 41x</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">as.Date(unique(x))[match(x, unique(x))]</td>
 <td style="text-align: left;">16 ms</td>
-<td style="text-align: left;">109x faster</td>
+<td style="text-align: left;">77x faster</td>
+<td style="text-align: left;">11x to 111x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/textfiles/results/text.csv"><code>textfiles/results/text.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/textfiles/results/text.csv"><code>textfiles/results/text.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 <p>The same trick works for any slow function that is applied to a long vector with few distinct values.</p>
 </section>
 <section id="saving-r-objects" class="level2">
@@ -534,54 +569,54 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>saveRDS(compress = FALSE)</code></td>
-<td style="text-align: left;">11x</td>
+<td style="text-align: left;">15x</td>
 <td style="text-align: left;">5.3x</td>
 <td style="text-align: left;">134 MB</td>
-<td style="text-align: left;">7.5x</td>
-<td style="text-align: left;">2.7x</td>
+<td style="text-align: left;">12x</td>
+<td style="text-align: left;">2.5x</td>
 <td style="text-align: left;">88 MB</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>qs2::qs_save()</code>, 1 thread</td>
-<td style="text-align: left;">11x</td>
-<td style="text-align: left;">5.0x</td>
+<td style="text-align: left;">13x</td>
+<td style="text-align: left;">4.7x</td>
 <td style="text-align: left;">94 MB</td>
 <td style="text-align: left;">5.6x</td>
-<td style="text-align: left;">2.5x</td>
+<td style="text-align: left;">2.4x</td>
 <td style="text-align: left;">25 MB</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>qs2::qs_save()</code>, 4 threads</td>
-<td style="text-align: left;">16x</td>
-<td style="text-align: left;">8.1x</td>
+<td style="text-align: left;">17x</td>
+<td style="text-align: left;">11x</td>
 <td style="text-align: left;">94 MB</td>
-<td style="text-align: left;">10x</td>
-<td style="text-align: left;">3.1x</td>
+<td style="text-align: left;">13x</td>
+<td style="text-align: left;">3.2x</td>
 <td style="text-align: left;">25 MB</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>nanoparquet::write_parquet()</code></td>
-<td style="text-align: left;">9.0x</td>
-<td style="text-align: left;">9.3x</td>
+<td style="text-align: left;">9.5x</td>
+<td style="text-align: left;">6.8x</td>
 <td style="text-align: left;">122 MB</td>
-<td style="text-align: left;">6.0x</td>
-<td style="text-align: left;">2.1x</td>
+<td style="text-align: left;">8.7x</td>
+<td style="text-align: left;">2.2x</td>
 <td style="text-align: left;">43 MB</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>arrow::write_parquet()</code></td>
-<td style="text-align: left;">7.7x</td>
-<td style="text-align: left;">7.7x</td>
+<td style="text-align: left;">7.9x</td>
+<td style="text-align: left;">7.4x</td>
 <td style="text-align: left;">131 MB</td>
-<td style="text-align: left;">5.7x</td>
-<td style="text-align: left;">2.5x</td>
+<td style="text-align: left;">7.0x</td>
+<td style="text-align: left;">2.6x</td>
 <td style="text-align: left;">43 MB</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/storage/results/storage.csv"><code>storage/results/storage.csv</code></a>: 9 platforms, run 2026-12-21.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/storage/results/storage.csv"><code>storage/results/storage.csv</code></a>: 9 platforms, run 2026-12-23.</p>
 <p>Numbers: 10 columns of random numbers and integers. Text: a table with a long text column.</p>
 <ul>
 <li><code>qs2</code> stores any R object and is the simplest replacement for <code>saveRDS()</code>.</li>
@@ -753,7 +788,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/storage/results/types.csv"><code>storage/results/types.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/storage/results/types.csv"><code>storage/results/types.csv</code></a>: 9 platforms, run 2026-12-23.</p>
 <p>If a factor, a time zone or a label matters, check it after the first read, or store the table with <code>qs2</code>.</p>
 
 

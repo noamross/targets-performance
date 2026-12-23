@@ -46,7 +46,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -200,7 +200,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#filter-join-and-aggregate-order-in-pipelines" id="toc-filter-join-and-aggregate-order-in-pipelines" class="nav-link active" data-scroll-target="#filter-join-and-aggregate-order-in-pipelines">Filter, join and aggregate order in pipelines</a></li>
+  <li><a href="#storing-the-result-of-an-sql-query" id="toc-storing-the-result-of-an-sql-query" class="nav-link active" data-scroll-target="#storing-the-result-of-an-sql-query">Storing the result of an SQL query</a></li>
+  <li><a href="#filter-join-and-aggregate-order-in-pipelines" id="toc-filter-join-and-aggregate-order-in-pipelines" class="nav-link" data-scroll-target="#filter-join-and-aggregate-order-in-pipelines">Filter, join and aggregate order in pipelines</a></li>
   </ul>
 </nav>
     </div>
@@ -228,7 +229,54 @@ ul.task-list li input[type="checkbox"] {
 
 <p>The same query written in different orders, such as filtering before or after a join, on several back ends.</p>
 <p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method's time divided by the fastest method's time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
-<p>Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
+<section id="storing-the-result-of-an-sql-query" class="level2">
+<h2 class="anchored" data-anchor-id="storing-the-result-of-an-sql-query">Storing the result of an SQL query</h2>
+<p>Times a duckdb query on a parquet file of 5,000,000 rows whose result is stored: fetched into R and then written, or written by duckdb itself.</p>
+<p>The gain depends on the size of the result, so there are two tasks: a large result and a small one.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/remote"><code>bench/remote/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/remote/results/copy.csv"><code>remote/results/copy.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="./guide-shared-data.html">One big table that many steps use</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 4%">
+<col style="width: 27%">
+<col style="width: 21%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">filter and compute, half of 5,000,000 rows</td>
+<td style="text-align: left;">5,000,000</td>
+<td style="text-align: left;">COPY (...) TO, duckdb writes the file (fastest on 9 of 9)</td>
+<td style="text-align: left;">COPY (...) TO, all on 1 thread, 2.3x</td>
+<td style="text-align: left;">dbGetQuery(), then arrow::write_parquet(), 3.2x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">aggregate 5,000,000 rows to 50,000 groups</td>
+<td style="text-align: left;">5,000,000</td>
+<td style="text-align: left;">dbGetQuery(), then qs2::qs_save() (fastest on 5 of 9)</td>
+<td style="text-align: left;">COPY (...) TO, duckdb writes the file, 1.0x</td>
+<td style="text-align: left;">dbGetQuery(), then nanoparquet, all on 1 thread, 2.4x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/remote-results-copy-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from remote/results/copy.csv"></p>
+<figcaption>Storing the result of an SQL query. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
+</figure>
+</div>
+</section>
 <section id="filter-join-and-aggregate-order-in-pipelines" class="level2">
 <h2 class="anchored" data-anchor-id="filter-join-and-aggregate-order-in-pipelines">Filter, join and aggregate order in pipelines</h2>
 <p>Times pairs of pipelines that give the same result with the steps in a different order, on a synthetic 2e6-row table (an id, a group key, a code, two numbers and a text column) and a 1000-row lookup table. Tasks: a1_mutate_filter (expensive regex mutate before or after a filter), a2a_join_filter_fact and a2b_join_filter_dim (join before or after filtering the fact or the lookup table), a2c_join_agg (join before or after aggregating), a3a_arrange_early (sort before or after filtering) and a3b_distinct_first (compute on all rows or only on distinct values). Each is written for dplyr, data.table, duckplyr and dbplyr on DuckDB.</p>
@@ -237,11 +285,11 @@ ul.task-list li input[type="checkbox"] {
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 21%">
-<col style="width: 10%">
-<col style="width: 31%">
 <col style="width: 20%">
-<col style="width: 16%">
+<col style="width: 9%">
+<col style="width: 33%">
+<col style="width: 19%">
+<col style="width: 15%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -256,51 +304,51 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">a1_mutate_filter</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">dt_good (fastest on 5 of 9)</td>
+<td style="text-align: left;">dt_good (fastest on 4 of 9)</td>
 <td style="text-align: left;">duckplyr_good, 1.0x</td>
-<td style="text-align: left;">dplyr_bad, 15x</td>
+<td style="text-align: left;">dt_bad, 14x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a2a_join_filter_fact</td>
 <td style="text-align: left;">2,000,000</td>
 <td style="text-align: left;">dt_good (fastest on 9 of 9)</td>
-<td style="text-align: left;">dplyr_good, 1.7x</td>
+<td style="text-align: left;">dplyr_good, 1.8x</td>
 <td style="text-align: left;">dt_bad, 20x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">a2b_join_filter_dim</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">dt_good (fastest on 5 of 9)</td>
-<td style="text-align: left;">duckplyr_bad, 1.1x</td>
-<td style="text-align: left;">dt_bad, 7.5x</td>
+<td style="text-align: left;">duckplyr_good (fastest on 3 of 9)</td>
+<td style="text-align: left;">dt_good, 1.1x</td>
+<td style="text-align: left;">dt_bad, 8.2x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a2c_join_agg</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">dt_good (fastest on 6 of 9)</td>
+<td style="text-align: left;">dt_good (fastest on 7 of 9)</td>
 <td style="text-align: left;">duckplyr_good, 1.1x</td>
 <td style="text-align: left;">dt_bad, 7.0x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">a3a_arrange_early</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">dt_good (fastest on 5 of 9)</td>
-<td style="text-align: left;">duckplyr_good, 1.1x</td>
+<td style="text-align: left;">duckplyr_good (fastest on 5 of 9)</td>
+<td style="text-align: left;">dt_good, 1.0x</td>
 <td style="text-align: left;">dplyr_bad, 4.8x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a3b_distinct_first</td>
 <td style="text-align: left;">2,000,000</td>
-<td style="text-align: left;">dplyr_good (fastest on 8 of 9)</td>
-<td style="text-align: left;">dt_good, 2.0x</td>
-<td style="text-align: left;">dplyr_bad, 20x</td>
+<td style="text-align: left;">dplyr_good (fastest on 9 of 9)</td>
+<td style="text-align: left;">dt_good, 1.8x</td>
+<td style="text-align: left;">dt_bad, 18x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/remote-results-ordering-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from remote/results/ordering.csv"></p>
-<figcaption>Filter, join and aggregate order in pipelines. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Filter, join and aggregate order in pipelines. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 

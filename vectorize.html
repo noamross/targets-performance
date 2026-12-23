@@ -46,7 +46,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -207,6 +207,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#searching-and-replacing-many-terms-in-text" id="toc-searching-and-replacing-many-terms-in-text" class="nav-link" data-scroll-target="#searching-and-replacing-many-terms-in-text">Searching and replacing many terms in text</a></li>
   <li><a href="#text-matching-shortcuts-on-larger-documents" id="toc-text-matching-shortcuts-on-larger-documents" class="nav-link" data-scroll-target="#text-matching-shortcuts-on-larger-documents">Text-matching shortcuts on larger documents</a></li>
   <li><a href="#combining-many-tables-by-key" id="toc-combining-many-tables-by-key" class="nav-link" data-scroll-target="#combining-many-tables-by-key">Combining many tables by key</a></li>
+  <li><a href="#loops-that-need-the-previous-step" id="toc-loops-that-need-the-previous-step" class="nav-link" data-scroll-target="#loops-that-need-the-previous-step">Loops that need the previous step</a></li>
   </ul>
 </nav>
     </div>
@@ -235,7 +236,7 @@ ul.task-list li input[type="checkbox"] {
 <p>R-level loops (lapply, map, apply, Reduce, do.call(rbind)) against vectorized equivalents, plus text-processing shortcuts.</p>
 <p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method's time divided by the fastest method's time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
 <p>† This method's output was not identical to the reference method's on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark.</p>
-<p>Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
 <section id="stacking-many-data-frames" class="level2">
 <h2 class="anchored" data-anchor-id="stacking-many-data-frames">Stacking many data frames</h2>
 <p>Times combining a list of data frames with the same three columns into one, in several shapes: 100, 1000 or 10000 frames of 10 rows, 100 frames of 1000 rows, 10 of 1e5 rows and 5 of 1e6 rows (task names read rbind &lt;frames&gt; dfs x &lt;rows&gt; rows). Methods compare do.call(rbind), Reduce(rbind), purrr list_rbind, vctrs vec_rbind, data.table rbindlist and collapse rowbind or unlist2d; _1thread rows run on one thread.</p>
@@ -243,11 +244,11 @@ ul.task-list li input[type="checkbox"] {
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 21%">
+<col style="width: 23%">
 <col style="width: 8%">
-<col style="width: 36%">
-<col style="width: 18%">
-<col style="width: 15%">
+<col style="width: 31%">
+<col style="width: 19%">
+<col style="width: 16%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -264,49 +265,49 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">1,000</td>
 <td style="text-align: left;">collapse_rbind (fastest on 8 of 9)</td>
 <td style="text-align: left;">collapse_rowbind, 1.1x</td>
-<td style="text-align: left;">Reduce_rbind, 158x</td>
+<td style="text-align: left;">Reduce_rbind, 159x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rbind 1000 dfs x 10 rows</td>
 <td style="text-align: left;">10,000</td>
-<td style="text-align: left;">collapse_rowbind_1thread (fastest on 5 of 9)</td>
-<td style="text-align: left;">collapse_rbind, 1.0x</td>
-<td style="text-align: left;">Reduce_rbind, 474x</td>
+<td style="text-align: left;">collapse_rbind (fastest on 5 of 9)</td>
+<td style="text-align: left;">collapse_rowbind, 1.0x</td>
+<td style="text-align: left;">Reduce_rbind, 454x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rbind 10000 dfs x 10 rows</td>
 <td style="text-align: left;">100,000</td>
-<td style="text-align: left;">collapse_rowbind (fastest on 6 of 9)</td>
+<td style="text-align: left;">collapse_rowbind (fastest on 5 of 9)</td>
 <td style="text-align: left;">collapse_rbind, 1.0x</td>
 <td style="text-align: left;">vec_rbind, 96x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rbind 100 dfs x 1000 rows</td>
 <td style="text-align: left;">100,000</td>
-<td style="text-align: left;">collapse_rowbind_1thread (fastest on 6 of 9)</td>
-<td style="text-align: left;">collapse_rbind, 1.0x</td>
-<td style="text-align: left;">Reduce_rbind, 717x</td>
+<td style="text-align: left;">collapse_rbind (fastest on 5 of 9)</td>
+<td style="text-align: left;">collapse_rowbind, 1.0x</td>
+<td style="text-align: left;">Reduce_rbind, 746x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">rbind 10 dfs x 100000 rows</td>
 <td style="text-align: left;">1,000,000</td>
-<td style="text-align: left;">collapse_rbind (fastest on 6 of 9)</td>
+<td style="text-align: left;">collapse_rbind (fastest on 5 of 9)</td>
 <td style="text-align: left;">collapse_rowbind, 1.0x</td>
-<td style="text-align: left;">Reduce_rbind, 73x</td>
+<td style="text-align: left;">Reduce_rbind, 79x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rbind 5 dfs x 1e+06 rows</td>
 <td style="text-align: left;">5,000,000</td>
-<td style="text-align: left;">collapse_rowbind (fastest on 7 of 9)</td>
-<td style="text-align: left;">collapse_rbind, 1.1x</td>
-<td style="text-align: left;">Reduce_rbind, 13x</td>
+<td style="text-align: left;">collapse_rbind (fastest on 5 of 9)</td>
+<td style="text-align: left;">collapse_rowbind, 1.0x</td>
+<td style="text-align: left;">Reduce_rbind, 26x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/vectorize-results-b1_rbind-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b1_rbind.csv"></p>
-<figcaption>Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 </section>
@@ -317,11 +318,11 @@ ul.task-list li input[type="checkbox"] {
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 26%">
+<col style="width: 27%">
 <col style="width: 7%">
 <col style="width: 31%">
 <col style="width: 21%">
-<col style="width: 13%">
+<col style="width: 12%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -336,51 +337,51 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">group mean, 1000 rows, 10 groups</td>
 <td style="text-align: left;">1,000</td>
-<td style="text-align: left;">collapse_fmean_4threads (fastest on 4 of 9)</td>
+<td style="text-align: left;">collapse_fmean (fastest on 5 of 9)</td>
 <td style="text-align: left;">collapse_fmean_3threads, 1.0x</td>
-<td style="text-align: left;">dplyr_by, 162x</td>
+<td style="text-align: left;">dplyr_by, 182x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">group mean, 1000 rows, 100 groups</td>
 <td style="text-align: left;">1,000</td>
 <td style="text-align: left;">collapse_fmean_1thread (fastest on 4 of 9)</td>
 <td style="text-align: left;">collapse_fmean, 1.0x</td>
-<td style="text-align: left;">split_df_map, 191x</td>
+<td style="text-align: left;">dplyr_by, 205x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">group mean, 100000 rows, 10 groups</td>
 <td style="text-align: left;">100,000</td>
-<td style="text-align: left;">collapse_fmean_1thread (fastest on 4 of 9)</td>
-<td style="text-align: left;">collapse_fmean_4threads, 1.0x</td>
-<td style="text-align: left;">split_df_map, 18x</td>
+<td style="text-align: left;">collapse_fmean_3threads (fastest on 2 of 9)</td>
+<td style="text-align: left;">collapse_fmean, 1.0x</td>
+<td style="text-align: left;">split_df_map, 22x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">group mean, 100000 rows, 10000 groups</td>
 <td style="text-align: left;">100,000</td>
-<td style="text-align: left;">collapse_fmean_4threads (fastest on 2 of 9)</td>
-<td style="text-align: left;">collapse_fmean_1thread, 1.0x</td>
-<td style="text-align: left;">dplyr_by, 98x</td>
+<td style="text-align: left;">collapse_fmean_4threads (fastest on 3 of 9)</td>
+<td style="text-align: left;">collapse_fmean, 1.0x</td>
+<td style="text-align: left;">dplyr_by, 106x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">group mean, 1e+06 rows, 10 groups</td>
 <td style="text-align: left;">1,000,000</td>
-<td style="text-align: left;">collapse_fmean (fastest on 5 of 9)</td>
-<td style="text-align: left;">collapse_fmean_4threads, 1.0x</td>
-<td style="text-align: left;">split_df_map, 16x</td>
+<td style="text-align: left;">collapse_fmean_4threads (fastest on 3 of 9)</td>
+<td style="text-align: left;">collapse_fmean, 1.0x</td>
+<td style="text-align: left;">split_df_map, 18x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">group mean, 1e+06 rows, 100000 groups</td>
 <td style="text-align: left;">1,000,000</td>
-<td style="text-align: left;">collapse_fmean_GRP (fastest on 6 of 9)</td>
-<td style="text-align: left;">collapse_fmean_3threads, 1.1x</td>
-<td style="text-align: left;">dplyr_by, 68x</td>
+<td style="text-align: left;">collapse_fmean_GRP (fastest on 4 of 9)</td>
+<td style="text-align: left;">collapse_fmean_4threads, 1.1x</td>
+<td style="text-align: left;">dplyr_by, 69x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/vectorize-results-b2_groups-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b2_groups.csv"></p>
-<figcaption>Group means by splitting or grouping. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Group means by splitting or grouping. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 </section>
@@ -411,36 +412,36 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">scalar op over vector</td>
 <td style="text-align: left;">1,000,000</td>
 <td style="text-align: left;">vec_fifelse (fastest on 9 of 9)</td>
-<td style="text-align: left;">vec_arith, 4.2x</td>
-<td style="text-align: left;">sapply, 110x</td>
+<td style="text-align: left;">vec_arith, 3.7x</td>
+<td style="text-align: left;">sapply, 104x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">sqrt over vector</td>
 <td style="text-align: left;">1,000,000</td>
 <td style="text-align: left;">vectorized (fastest on 9 of 9)</td>
-<td style="text-align: left;">map_dbl, 18x</td>
+<td style="text-align: left;">map_dbl, 19x</td>
 <td style="text-align: left;">lapply_unlist, 42x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">row mean/sum of 10-col matrix</td>
 <td style="text-align: left;">1,000,000</td>
 <td style="text-align: left;">Rfast_rowmeans (fastest on 7 of 9)</td>
-<td style="text-align: left;">rowMeans, 2.6x</td>
-<td style="text-align: left;">apply_mean, 437x</td>
+<td style="text-align: left;">rowMeans, 2.7x</td>
+<td style="text-align: left;">apply_mean, 488x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">row var of 10-col matrix</td>
 <td style="text-align: left;">1,000,000</td>
 <td style="text-align: left;">Rfast_rowVars (fastest on 9 of 9)</td>
-<td style="text-align: left;">vector_formula, 3.2x</td>
-<td style="text-align: left;">apply_var, 416x</td>
+<td style="text-align: left;">vector_formula, 5.9x</td>
+<td style="text-align: left;">apply_var, 341x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/vectorize-results-b3_elementwise-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from vectorize/results/b3_elementwise.csv"></p>
-<figcaption>Loops over elements versus vector operations. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Loops over elements versus vector operations. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 </section>
@@ -451,11 +452,11 @@ ul.task-list li input[type="checkbox"] {
 <p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 24%">
+<col style="width: 25%">
 <col style="width: 8%">
-<col style="width: 30%">
-<col style="width: 19%">
-<col style="width: 17%">
+<col style="width: 32%">
+<col style="width: 14%">
+<col style="width: 18%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -470,37 +471,37 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">pairwise min</td>
 <td style="text-align: left;">1,000,000</td>
-<td style="text-align: left;">kit_iif_4threads (fastest on 5 of 9)</td>
-<td style="text-align: left;">kit_iif_3threads, 1.1x</td>
-<td style="text-align: left;">ifelse, 6.9x</td>
+<td style="text-align: left;">kit_iif_4threads (fastest on 4 of 9)</td>
+<td style="text-align: left;">fifelse, 1.1x</td>
+<td style="text-align: left;">ifelse, 6.7x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">pairwise min (map2 1e6 incl)</td>
 <td style="text-align: left;">1,000,000</td>
 <td style="text-align: left;">pmin (fastest on 9 of 9)</td>
-<td style="text-align: left;">map2_dbl, 35x</td>
+<td style="text-align: left;">map2_dbl, 36x</td>
 <td style="text-align: left;"></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">flatten list of scalars</td>
 <td style="text-align: left;">1,000,000</td>
 <td style="text-align: left;">unlist (fastest on 9 of 9)</td>
-<td style="text-align: left;">do_call_c, 5.4x</td>
-<td style="text-align: left;">sapply_identity, 21x</td>
+<td style="text-align: left;">do_call_c, 6.1x</td>
+<td style="text-align: left;">sapply_identity, 24x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">recode 3 levels</td>
 <td style="text-align: left;">1,000,000</td>
 <td style="text-align: left;">match_idx (fastest on 9 of 9)</td>
-<td style="text-align: left;">lookup, 1.3x</td>
-<td style="text-align: left;">sapply_switch, 16x</td>
+<td style="text-align: left;">lookup, 1.4x</td>
+<td style="text-align: left;">sapply_switch, 18x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/vectorize-results-b4_pairs-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from vectorize/results/b4_pairs.csv"></p>
-<figcaption>Pairwise min, flattening and recoding. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Pairwise min, flattening and recoding. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 </section>
@@ -513,7 +514,7 @@ ul.task-list li input[type="checkbox"] {
 <colgroup>
 <col style="width: 25%">
 <col style="width: 5%">
-<col style="width: 31%">
+<col style="width: 30%">
 <col style="width: 20%">
 <col style="width: 17%">
 </colgroup>
@@ -530,22 +531,22 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">replace 200-term dictionary</td>
 <td style="text-align: left;">10,000</td>
-<td style="text-align: left;">vectorize_all_FALSE (fastest on 8 of 9)</td>
-<td style="text-align: left;">base_gsub_fixed_loop, 1.2x</td>
-<td style="text-align: left;">loop, 1.3x</td>
+<td style="text-align: left;">vectorize_all_FALSE (fastest on 9 of 9)</td>
+<td style="text-align: left;">base_gsub_fixed_loop, 1.3x</td>
+<td style="text-align: left;">loop, 1.4x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">any of 10 terms in text</td>
 <td style="text-align: left;">100,000</td>
-<td style="text-align: left;">base_grepl_fixed_loop (fastest on 6 of 9)</td>
-<td style="text-align: left;">stri_fixed_outer, 1.0x</td>
-<td style="text-align: left;">alternation_regex, 5.8x</td>
+<td style="text-align: left;">base_grepl_fixed_loop (fastest on 8 of 9)</td>
+<td style="text-align: left;">stri_fixed_outer_loop, 1.1x</td>
+<td style="text-align: left;">alternation_regex, 8.0x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">count 200 terms (per-term totals)</td>
 <td style="text-align: left;">100,000</td>
 <td style="text-align: left;">one_collapsed_text (fastest on 9 of 9)</td>
-<td style="text-align: left;">loop_count, 3.6x</td>
+<td style="text-align: left;">loop_count, 2.9x</td>
 <td style="text-align: left;"></td>
 </tr>
 </tbody>
@@ -553,7 +554,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/vectorize-results-b5_text-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 3 tasks from vectorize/results/b5_text.csv"></p>
-<figcaption>Searching and replacing many terms in text. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Searching and replacing many terms in text. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 </section>
@@ -585,13 +586,13 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">G1 fixed prefilter, rare literal (hit ~1%)</td>
 <td style="text-align: left;">10,000</td>
 <td style="text-align: left;">fixed_prefilter (fastest on 9 of 9)</td>
-<td style="text-align: left;">regex_only, 8.7x</td>
+<td style="text-align: left;">regex_only, 9.3x</td>
 <td style="text-align: left;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">G1 fixed prefilter, common literal (hit ~50-90%)</td>
 <td style="text-align: left;">10,000</td>
-<td style="text-align: left;">fixed_prefilter (fastest on 7 of 9)</td>
+<td style="text-align: left;">fixed_prefilter (fastest on 8 of 9)</td>
 <td style="text-align: left;">regex_only, 1.0x</td>
 <td style="text-align: left;"></td>
 </tr>
@@ -599,27 +600,27 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">G2 windowed regex anchored on rare token</td>
 <td style="text-align: left;">10,000</td>
 <td style="text-align: left;">windowed (fastest on 9 of 9)</td>
-<td style="text-align: left;">full_regex, 6.4x</td>
+<td style="text-align: left;">full_regex, 6.7x</td>
 <td style="text-align: left;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">G4 lowercase once vs case_insensitive per term</td>
 <td style="text-align: left;">10,000</td>
 <td style="text-align: left;">lowercase_once † (fastest on 9 of 9)</td>
-<td style="text-align: left;">lowercase_once_base_tolower †, 1.4x</td>
-<td style="text-align: left;">fixed_case_insensitive, 17x</td>
+<td style="text-align: left;">lowercase_once_base_tolower †, 1.5x</td>
+<td style="text-align: left;">fixed_case_insensitive, 19x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">G5 unique-then-match, dup rate 10% stri_trans_general</td>
 <td style="text-align: left;">100,000</td>
-<td style="text-align: left;">unique_match (fastest on 8 of 9)</td>
+<td style="text-align: left;">unique_match (fastest on 9 of 9)</td>
 <td style="text-align: left;">direct, 1.1x</td>
 <td style="text-align: left;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">G5 unique-then-match, dup rate 10% R-level per-string fn</td>
 <td style="text-align: left;">100,000</td>
-<td style="text-align: left;">unique_match (fastest on 8 of 9)</td>
+<td style="text-align: left;">unique_match (fastest on 9 of 9)</td>
 <td style="text-align: left;">direct, 1.1x</td>
 <td style="text-align: left;"></td>
 </tr>
@@ -641,42 +642,42 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">G5 unique-then-match, dup rate 90% stri_trans_general</td>
 <td style="text-align: left;">100,000</td>
 <td style="text-align: left;">unique_match (fastest on 9 of 9)</td>
-<td style="text-align: left;">direct, 9.0x</td>
+<td style="text-align: left;">direct, 8.9x</td>
 <td style="text-align: left;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">G5 unique-then-match, dup rate 90% R-level per-string fn</td>
 <td style="text-align: left;">100,000</td>
 <td style="text-align: left;">unique_match (fastest on 9 of 9)</td>
-<td style="text-align: left;">direct, 9.1x</td>
+<td style="text-align: left;">direct, 8.8x</td>
 <td style="text-align: left;"></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">G6 remove punct+digits: charclass vs regex</td>
 <td style="text-align: left;">50,000</td>
 <td style="text-align: left;">charclass (fastest on 9 of 9)</td>
-<td style="text-align: left;">regex, 1.8x</td>
-<td style="text-align: left;">regex_posix, 1.8x</td>
+<td style="text-align: left;">regex_posix, 1.9x</td>
+<td style="text-align: left;">regex, 1.9x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">G6 remove single char ',': fixed vs charclass vs regex</td>
 <td style="text-align: left;">50,000</td>
 <td style="text-align: left;">fixed (fastest on 9 of 9)</td>
-<td style="text-align: left;">base_gsub, 1.7x</td>
-<td style="text-align: left;">regex, 3.5x</td>
+<td style="text-align: left;">base_gsub, 1.5x</td>
+<td style="text-align: left;">regex, 3.4x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">G6 collapse whitespace runs: charclass vs regex</td>
 <td style="text-align: left;">50,000</td>
 <td style="text-align: left;">charclass_merge (fastest on 9 of 9)</td>
 <td style="text-align: left;">regex_trim, 1.9x</td>
-<td style="text-align: left;">regex, 2.7x</td>
+<td style="text-align: left;">regex, 2.6x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">G9 to_ascii: fixed table first, trans only on remaining</td>
 <td style="text-align: left;">50,000</td>
 <td style="text-align: left;">fixed_then_trans_on_remaining (fastest on 9 of 9)</td>
-<td style="text-align: left;">trans_general_all, 66x</td>
+<td style="text-align: left;">trans_general_all, 55x</td>
 <td style="text-align: left;"></td>
 </tr>
 </tbody>
@@ -684,13 +685,13 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/vectorize-results-b6_text_tricks-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from vectorize/results/b6_text_tricks.csv"></p>
-<figcaption>Text-matching shortcuts on larger documents, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Text-matching shortcuts on larger documents, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/vectorize-results-b6_text_tricks-2.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b6_text_tricks.csv"></p>
-<figcaption>Text-matching shortcuts on larger documents, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Text-matching shortcuts on larger documents, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 </section>
@@ -704,7 +705,7 @@ ul.task-list li input[type="checkbox"] {
 <col style="width: 27%">
 <col style="width: 8%">
 <col style="width: 29%">
-<col style="width: 14%">
+<col style="width: 15%">
 <col style="width: 19%">
 </colgroup>
 <thead>
@@ -720,7 +721,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">combine 5 tables x 1000 keys</td>
 <td style="text-align: left;">5,000</td>
-<td style="text-align: left;">collapse_join (fastest on 7 of 9)</td>
+<td style="text-align: left;">collapse_join (fastest on 6 of 9)</td>
 <td style="text-align: left;">vec_cbind, 1.1x</td>
 <td style="text-align: left;">reduce_left_join, 43x</td>
 </tr>
@@ -728,36 +729,83 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">combine 5 tables x 100000 keys</td>
 <td style="text-align: left;">500,000</td>
 <td style="text-align: left;">cbind_cols (fastest on 9 of 9)</td>
-<td style="text-align: left;">vec_cbind, 2.4x</td>
-<td style="text-align: left;">reduce_merge, 2,924x</td>
+<td style="text-align: left;">unlist_cols, 2.8x</td>
+<td style="text-align: left;">reduce_merge, 4,138x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">combine 20 tables x 10000 keys</td>
 <td style="text-align: left;">200,000</td>
-<td style="text-align: left;">cbind_cols (fastest on 8 of 9)</td>
-<td style="text-align: left;">vec_cbind, 1.1x</td>
-<td style="text-align: left;">reduce_merge, 260x</td>
+<td style="text-align: left;">cbind_cols (fastest on 9 of 9)</td>
+<td style="text-align: left;">vec_cbind, 1.5x</td>
+<td style="text-align: left;">reduce_merge, 322x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">combine 100 tables x 1000 keys</td>
 <td style="text-align: left;">100,000</td>
 <td style="text-align: left;">vec_cbind (fastest on 8 of 9)</td>
-<td style="text-align: left;">cbind_cols, 1.1x</td>
-<td style="text-align: left;">reduce_left_join, 86x</td>
+<td style="text-align: left;">cbind_cols, 1.0x</td>
+<td style="text-align: left;">reduce_left_join, 89x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">combine 100 tables x 10000 keys</td>
 <td style="text-align: left;">1,000,000</td>
-<td style="text-align: left;">cbind_cols (fastest on 9 of 9)</td>
-<td style="text-align: left;">vec_cbind, 1.4x</td>
-<td style="text-align: left;">reduce_left_join, 159x</td>
+<td style="text-align: left;">cbind_cols (fastest on 8 of 9)</td>
+<td style="text-align: left;">vec_cbind, 1.7x</td>
+<td style="text-align: left;">reduce_left_join, 175x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/vectorize-results-b7_join_cbind-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 5 tasks from vectorize/results/b7_join_cbind.csv"></p>
-<figcaption>Combining many tables by key. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Combining many tables by key. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
+</figure>
+</div>
+</section>
+<section id="loops-that-need-the-previous-step" class="level2">
+<h2 class="anchored" data-anchor-id="loops-that-need-the-previous-step">Loops that need the previous step</h2>
+<p>Times two calculations over 1,000,000 steps in which each step needs the result of the one before: a running total that never drops below zero, and exponential smoothing.</p>
+<p>Rcpp rows appear where a compiler is available; compiling is not included. Same result means within 1e-9.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/vectorize/results/b8_sequential.csv"><code>vectorize/results/b8_sequential.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="./guide-swaps.html">Common replacements</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 6%">
+<col style="width: 21%">
+<col style="width: 26%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">running total that never drops below zero</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">Rcpp function (fastest on 9 of 9)</td>
+<td style="text-align: left;">for loop, 70x</td>
+<td style="text-align: left;">Reduce(accumulate = TRUE), 465x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">exponential smoothing</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">Rcpp function (fastest on 9 of 9)</td>
+<td style="text-align: left;">stats::filter(method = "recursive"), 7.6x</td>
+<td style="text-align: left;">for loop, 23x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/vectorize-results-b8_sequential-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from vectorize/results/b8_sequential.csv"></p>
+<figcaption>Loops that need the previous step. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 

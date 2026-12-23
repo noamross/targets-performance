@@ -46,7 +46,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -230,7 +230,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Which way of doing a common job in R is fastest, and does it give the same result? These pages answer that with measurements on 9 platforms: Linux, macOS and Windows, x64 and arm64 processors, several linear algebra (BLAS) libraries, and the release and development versions of R. The tests run again each week when R or a package has a new version. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
+<p>Which way of doing a common job in R is fastest, and does it give the same result? These pages answer that with measurements on 9 platforms: Linux, macOS and Windows, x64 and arm64 processors, several linear algebra (BLAS) libraries, and the release and development versions of R. The tests run again each week when R or a package has a new version. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
 <section id="guides" class="level2">
 <h2 class="anchored" data-anchor-id="guides">Guides</h2>
 <p>What to use when, with the numbers behind it and code to copy. They are written for anyone who uses R; two are about pipelines built with <a href="https://books.ropensci.org/targets/">{targets}</a>.</p>
@@ -299,32 +299,44 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td style="text-align: left;"><a href="./vectorize.html">Vectorization</a></td>
 <td style="text-align: left;">R-level loops (lapply, map, apply, Reduce, do.call(rbind)) against vectorized equivalents, plus text-processing shortcuts.</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">42</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">44</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><a href="./storage.html">Storage formats</a></td>
 <td style="text-align: left;">Writing and reading R objects in formats a targets store can use (rds, qs2, parquet and others), with threads, and reading only some columns or rows.</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">41</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">42</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><a href="./targets_mech.html">Pipeline mechanics</a></td>
 <td style="text-align: left;">Small targets pipelines built end to end, where the methods are mostly pipeline settings (worker counts, memory and storage options, branching and batching) and the time is the wall time of one build; plus parallel loops inside a single target.</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">34</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">48</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><a href="./remote.html">Query order</a></td>
 <td style="text-align: left;">The same query written in different orders, such as filtering before or after a join, on several back ends.</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><a href="./blas.html">Linear algebra (BLAS)</a></td>
 <td style="text-align: left;">Matrix operations under the BLAS library that each runner's R is linked to. Each platform has one BLAS, so the comparison is between platforms.</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="./models.html">Model fitting</a></td>
+<td style="text-align: left;">Linear, logistic and penalized (lasso) models by the size and shape of the data, fitting on collapsed rows with weights, and many fits that share work.</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="./textfiles.html">Text files</a></td>
+<td style="text-align: left;">Reading and writing CSV files, whole or some columns, and turning text into dates.</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
 </tr>
 </tbody>
 </table>
@@ -353,105 +365,105 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">combine 5 tables x 100000 keys</td>
 <td style="text-align: left;">cbind_cols</td>
 <td style="text-align: left;">reduce_merge</td>
-<td style="text-align: left;">2,924x</td>
+<td style="text-align: left;">4,138x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><a href="./storage.html">Storage formats</a></td>
 <td style="text-align: left;">ggmeans_read</td>
 <td style="text-align: left;">plot_data_only_drawn_later</td>
 <td style="text-align: left;">plot_built_in_data_function</td>
-<td style="text-align: left;">1,771x</td>
+<td style="text-align: left;">1,594x</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="./fastfns.html">Fast functions</a></td>
-<td style="text-align: left;">grouped_sum_chr_many</td>
-<td style="text-align: left;">collapse_GRP</td>
-<td style="text-align: left;">base_aggregate †</td>
-<td style="text-align: left;">783x</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><a href="./fastfns.html">Fast functions</a></td>
 <td style="text-align: left;">grouped_quantile90_chr_many</td>
 <td style="text-align: left;">collapse_fnth_GRP †</td>
 <td style="text-align: left;">dplyr</td>
-<td style="text-align: left;">775x</td>
+<td style="text-align: left;">911x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="./fastfns.html">Fast functions</a></td>
+<td style="text-align: left;">grouped_sum_chr_many</td>
+<td style="text-align: left;">collapse_GRP</td>
+<td style="text-align: left;">base_aggregate †</td>
+<td style="text-align: left;">800x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><a href="./vectorize.html">Vectorization</a></td>
 <td style="text-align: left;">rbind 100 dfs x 1000 rows</td>
-<td style="text-align: left;">collapse_rowbind_1thread</td>
+<td style="text-align: left;">collapse_rbind</td>
 <td style="text-align: left;">Reduce_rbind</td>
-<td style="text-align: left;">717x</td>
+<td style="text-align: left;">746x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="./models.html">Model fitting</a></td>
+<td style="text-align: left;">lasso logistic path, same data</td>
+<td style="text-align: left;">glmnet::glmnet(weights = n) on distinct rows</td>
+<td style="text-align: left;">glmnet::glmnet() on all rows</td>
+<td style="text-align: left;">705x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="./models.html">Model fitting</a></td>
+<td style="text-align: left;">one factor with 200 levels, 100,000 rows</td>
+<td style="text-align: left;">collapse::fwithin() + flm()</td>
+<td style="text-align: left;">lm()</td>
+<td style="text-align: left;">536x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><a href="./fastfns.html">Fast functions</a></td>
 <td style="text-align: left;">grouped_mean_chr_many</td>
 <td style="text-align: left;">collapse_GRP †</td>
 <td style="text-align: left;">base_tapply</td>
-<td style="text-align: left;">513x</td>
+<td style="text-align: left;">522x</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="./vectorize.html">Vectorization</a></td>
-<td style="text-align: left;">rbind 1000 dfs x 10 rows</td>
-<td style="text-align: left;">collapse_rowbind_1thread</td>
-<td style="text-align: left;">Reduce_rbind</td>
-<td style="text-align: left;">474x</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><a href="./vectorize.html">Vectorization</a></td>
 <td style="text-align: left;">row mean/sum of 10-col matrix</td>
 <td style="text-align: left;">Rfast_rowmeans</td>
 <td style="text-align: left;">apply_mean</td>
-<td style="text-align: left;">437x</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="./vectorize.html">Vectorization</a></td>
-<td style="text-align: left;">row var of 10-col matrix</td>
-<td style="text-align: left;">Rfast_rowVars</td>
-<td style="text-align: left;">apply_var</td>
-<td style="text-align: left;">416x</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><a href="./storage.html">Storage formats</a></td>
-<td style="text-align: left;">ggmeans_write</td>
-<td style="text-align: left;">plot_data_only_drawn_later</td>
-<td style="text-align: left;">plot_built_in_data_function</td>
-<td style="text-align: left;">354x</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="./fastfns.html">Fast functions</a></td>
-<td style="text-align: left;">grouped_sum_int_few</td>
-<td style="text-align: left;">collapse_GRP</td>
-<td style="text-align: left;">base_aggregate †</td>
-<td style="text-align: left;">339x</td>
+<td style="text-align: left;">488x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><a href="./storage.html">Storage formats</a></td>
 <td style="text-align: left;">ggpoints_write</td>
 <td style="text-align: left;">plot_data_only_drawn_later</td>
 <td style="text-align: left;">png_file</td>
-<td style="text-align: left;">308x</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="./fastfns.html">Fast functions</a></td>
-<td style="text-align: left;">grouped_mean_int_many</td>
-<td style="text-align: left;">collapse_GRP †</td>
-<td style="text-align: left;">dplyr</td>
-<td style="text-align: left;">307x</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><a href="./fastfns.html">Fast functions</a></td>
-<td style="text-align: left;">grouped_sum_chr_few</td>
-<td style="text-align: left;">collapse_GRP</td>
-<td style="text-align: left;">base_aggregate †</td>
-<td style="text-align: left;">283x</td>
+<td style="text-align: left;">487x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><a href="./vectorize.html">Vectorization</a></td>
-<td style="text-align: left;">combine 20 tables x 10000 keys</td>
-<td style="text-align: left;">cbind_cols</td>
-<td style="text-align: left;">reduce_merge</td>
-<td style="text-align: left;">260x</td>
+<td style="text-align: left;">running total that never drops below zero</td>
+<td style="text-align: left;">Rcpp function</td>
+<td style="text-align: left;">Reduce(accumulate = TRUE)</td>
+<td style="text-align: left;">465x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="./vectorize.html">Vectorization</a></td>
+<td style="text-align: left;">rbind 1000 dfs x 10 rows</td>
+<td style="text-align: left;">collapse_rbind</td>
+<td style="text-align: left;">Reduce_rbind</td>
+<td style="text-align: left;">454x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="./models.html">Model fitting</a></td>
+<td style="text-align: left;">2,000 separate fits of 100 rows x 5 columns</td>
+<td style="text-align: left;">.lm.fit()</td>
+<td style="text-align: left;">fixest::feols.fit()</td>
+<td style="text-align: left;">396x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="./storage.html">Storage formats</a></td>
+<td style="text-align: left;">ggmeans_write</td>
+<td style="text-align: left;">plot_data_only_drawn_later</td>
+<td style="text-align: left;">png_file</td>
+<td style="text-align: left;">362x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="./fastfns.html">Fast functions</a></td>
+<td style="text-align: left;">grouped_sum_int_few</td>
+<td style="text-align: left;">collapse_GRP</td>
+<td style="text-align: left;">base_aggregate †</td>
+<td style="text-align: left;">361x</td>
 </tr>
 </tbody>
 </table>

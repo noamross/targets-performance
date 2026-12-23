@@ -46,7 +46,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -229,7 +229,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Whether each benchmark script ran on each platform in the latest weekly run, how long the suite took, and what changed since the run before. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
+<p>Whether each benchmark script ran on each platform in the latest weekly run, how long the suite took, and what changed since the run before. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
 <p>Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench"><code>bench/</code></a>; suite manifest: <a href="https://github.com/noamross/targets-performance/blob/main/bench/suite.csv"><code>bench/suite.csv</code></a>; workflow: <a href="https://github.com/noamross/targets-performance/blob/main/.github/workflows/benchmarks.yml"><code>benchmarks.yml</code></a>; run logs: <a href="https://github.com/noamross/targets-performance/tree/bench-results/latest"><code>bench-results</code> branch</a>.</p>
 <section id="latest-status-per-script-and-platform" class="level2">
 <h2 class="anchored" data-anchor-id="latest-status-per-script-and-platform">Latest status per script and platform</h2>
@@ -238,7 +238,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="status_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="960"></p>
-<figcaption>Exit status of each benchmark script in the latest full run per platform. Skipped = machine below the script's min_cores / min_ram_gb, or unix-only on Windows. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Exit status of each benchmark script in the latest full run per platform. Skipped = machine below the script's min_cores / min_ram_gb, or unix-only on Windows. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 </div>
@@ -260,9 +260,15 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="changes-since-the-previous-run" class="level2">
 <h2 class="anchored" data-anchor-id="changes-since-the-previous-run">Changes since the previous run</h2>
-<p>Two full runs are compared. Each time is judged against the rest of its topic on the same machine, because the machines differ from run to run. 3 changes appeared on more than half of the platforms. Another 1,532 appeared on fewer, which is mostly chance, and are not listed.</p>
-<p><code>a: x0.50</code> means that method a took half the time it took before; <code>a -&gt; b (x1.50)</code> that b is now the fastest method and a takes 1.5 times as long.</p>
+<p>Two full runs are compared. Each time is judged against the rest of its topic on the same machine, because the machines differ from run to run. 13 changes appeared on more than half of the platforms. Another 1,657 appeared on fewer, which is mostly chance, and are not listed. Downloads are not compared, because their time depends on the network.</p>
+<p><code>a: x0.50</code> means that method a took half the time it took before; <code>a -&gt; b (x1.50)</code> that b is now the fastest method and a takes 1.5 times as long; <code>all methods: x2.00</code> that the whole topic took twice the time. "No time any more" means that a method in the named results file ran before and did not run, or did not finish, this time.</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 45%">
+<col style="width: 33%">
+<col style="width: 10%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Topic</th>
@@ -273,21 +279,81 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">storage</td>
-<td style="text-align: left;">a_numdf_write 2500000</td>
-<td style="text-align: left;">qs2_t1_l1: x1.63</td>
+<td style="text-align: left;">fastfns</td>
+<td style="text-align: left;">su_sort_dbl 1000</td>
+<td style="text-align: left;">Rfast_Sort: x1.43</td>
+<td style="text-align: left;">6 of 9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">vectorize</td>
+<td style="text-align: left;">rbind 100 dfs x 1000 rows 1e+05</td>
+<td style="text-align: left;">collapse_rowbind_1thread: x1.43</td>
+<td style="text-align: left;">6 of 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">blas</td>
+<td style="text-align: left;">all tasks</td>
+<td style="text-align: left;">all methods: x0.74</td>
 <td style="text-align: left;">5 of 9</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">storage</td>
-<td style="text-align: left;">c_listcol_read 1e+05</td>
-<td style="text-align: left;">rws: x3.41</td>
+<td style="text-align: left;">fastfns</td>
+<td style="text-align: left;">collapse_fmean_matrix_cols 1e+07</td>
+<td style="text-align: left;">threads_2: x0.70</td>
 <td style="text-align: left;">5 of 9</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">storage</td>
-<td style="text-align: left;">d_matrix_write 2.5e+07</td>
-<td style="text-align: left;">qs2_t1: x1.38</td>
+<td style="text-align: left;">b_chartbl_write 1e+05</td>
+<td style="text-align: left;">rws_none: x0.50</td>
+<td style="text-align: left;">5 of 7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">vectorize</td>
+<td style="text-align: left;">any of 10 terms in text 1000</td>
+<td style="text-align: left;">base_grepl_fixed_loop: x0.38</td>
+<td style="text-align: left;">5 of 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">vectorize</td>
+<td style="text-align: left;">any of 10 terms in text 1000</td>
+<td style="text-align: left;">map_stri_fixed: x0.42</td>
+<td style="text-align: left;">5 of 9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">vectorize</td>
+<td style="text-align: left;">group mean, 100000 rows, 10000 groups 1e+05</td>
+<td style="text-align: left;">collapse_fmean_GRP: x1.29</td>
+<td style="text-align: left;">5 of 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">vectorize</td>
+<td style="text-align: left;">group mean, 1e+06 rows, 100000 groups 1e+06</td>
+<td style="text-align: left;">collapse_fmean_GRP: x1.80</td>
+<td style="text-align: left;">5 of 9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">vectorize</td>
+<td style="text-align: left;">group mean, 1e+06 rows, 100000 groups 1e+06</td>
+<td style="text-align: left;">rowsum_tabulate: x1.34</td>
+<td style="text-align: left;">5 of 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">vectorize</td>
+<td style="text-align: left;">rbind 5 dfs x 1e+06 rows 5e+06</td>
+<td style="text-align: left;">collapse_rbind: x0.69</td>
+<td style="text-align: left;">5 of 9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">vectorize</td>
+<td style="text-align: left;">rbind 5 dfs x 1e+06 rows 5e+06</td>
+<td style="text-align: left;">rbindlist: x1.53</td>
+<td style="text-align: left;">5 of 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">vectorize</td>
+<td style="text-align: left;">scalar op over vector 1e+05</td>
+<td style="text-align: left;">vec_fifelse: x1.47</td>
 <td style="text-align: left;">5 of 9</td>
 </tr>
 </tbody>
@@ -297,8 +363,8 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="package-versions-tested">Package versions tested</h2>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 16%">
-<col style="width: 14%">
+<col style="width: 18%">
+<col style="width: 13%">
 <col style="width: 14%">
 <col style="width: 13%">
 <col style="width: 26%">
@@ -321,7 +387,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">tarchetypes</td>
@@ -329,7 +395,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">crew</td>
@@ -337,7 +403,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">mirai</td>
@@ -345,15 +411,15 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">mizu</td>
-<td style="text-align: left;">0.1.1.9000</td>
-<td style="text-align: left;">b7d1330</td>
+<td style="text-align: left;">0.1.1</td>
+<td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">qs2</td>
@@ -361,7 +427,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">mori</td>
@@ -369,15 +435,15 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">rws</td>
-<td style="text-align: left;">0.2.0</td>
-<td style="text-align: left;">075c969</td>
+<td style="text-align: left;">0.3.0</td>
+<td style="text-align: left;">2c670d7</td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">nanoparquet</td>
@@ -385,7 +451,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">arrow</td>
@@ -393,7 +459,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">duckdb</td>
@@ -401,7 +467,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">duckplyr</td>
@@ -409,7 +475,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">dbplyr</td>
@@ -417,7 +483,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">collapse</td>
@@ -425,7 +491,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">data.table</td>
@@ -433,7 +499,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">kit</td>
@@ -441,7 +507,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Rfast</td>
@@ -449,7 +515,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Rfast2</td>
@@ -457,7 +523,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">fastverse</td>
@@ -465,7 +531,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">stringi</td>
@@ -473,7 +539,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">vctrs</td>
@@ -481,7 +547,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">purrr</td>
@@ -489,7 +555,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">dplyr</td>
@@ -497,7 +563,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">curl</td>
@@ -505,7 +571,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">httr2</td>
@@ -513,7 +579,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">bench</td>
@@ -521,7 +587,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">butcher</td>
@@ -529,7 +595,7 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ggplot2</td>
@@ -537,7 +603,143 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"></td>
 <td style="text-align: left;">4.6.2</td>
 <td style="text-align: left;">x86_64-pc-linux-gnu</td>
-<td style="text-align: left;">2026-12-21</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">terra</td>
+<td style="text-align: left;">1.9.67</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">geotargets</td>
+<td style="text-align: left;">0.3.1</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rcpp</td>
+<td style="text-align: left;">1.1.2</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">readr</td>
+<td style="text-align: left;">2.2.0</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">lubridate</td>
+<td style="text-align: left;">1.9.5</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">glmnet</td>
+<td style="text-align: left;">5.2</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RcppEigen</td>
+<td style="text-align: left;">0.5.0.1.1</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RcppArmadillo</td>
+<td style="text-align: left;">15.8.1.1</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">fixest</td>
+<td style="text-align: left;">0.14.2</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fastglm</td>
+<td style="text-align: left;">0.1.5</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">speedglm</td>
+<td style="text-align: left;">0.3.5</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">parglm</td>
+<td style="text-align: left;">0.2.1</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">adelie</td>
+<td style="text-align: left;">1.0.10</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">biglasso</td>
+<td style="text-align: left;">1.7.2</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ncvreg</td>
+<td style="text-align: left;">3.16.0</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">oem</td>
+<td style="text-align: left;">2.1.1</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">picasso</td>
+<td style="text-align: left;">2.0.1</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">4.6.2</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu</td>
+<td style="text-align: left;">2026-12-23</td>
 </tr>
 </tbody>
 </table>

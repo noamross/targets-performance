@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -291,29 +291,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;"><code>dplyr</code>: <code>summarise(mean(x), .by = g)</code>, 100,000 groups</td>
 <td style="text-align: left;"><code>collapse::fmean(x, g)</code></td>
-<td style="text-align: left;">58x</td>
-<td style="text-align: left;">42x to 70x</td>
+<td style="text-align: left;">52x</td>
+<td style="text-align: left;">38x to 95x</td>
 <td style="text-align: left;">skips missing values unless <code>na.rm = FALSE</code>; returns a named vector sorted by group</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>ave(x, g, FUN = cumsum)</code></td>
 <td style="text-align: left;"><code>collapse::fcumsum(x, g)</code></td>
-<td style="text-align: left;">27x</td>
-<td style="text-align: left;">20x to 60x</td>
+<td style="text-align: left;">29x</td>
+<td style="text-align: left;">16x to 51x</td>
 <td style="text-align: left;">last digits can differ; carries on after a missing value instead of returning <code>NA</code> from there on</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>dplyr</code>: <code>summarise(median(x), .by = g)</code>, 1,000,000 groups</td>
 <td style="text-align: left;"><code>data.table</code>: <code>DT[, median(x), by = g]</code></td>
-<td style="text-align: left;">23x</td>
-<td style="text-align: left;">20x to 33x</td>
+<td style="text-align: left;">24x</td>
+<td style="text-align: left;">21x to 30x</td>
 <td style="text-align: left;">call the statistic directly inside the brackets</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>lapply(split(x, g), mean)</code>, 100,000 groups</td>
 <td style="text-align: left;"><code>rowsum(x, g) / tabulate(g)</code>, base R</td>
 <td style="text-align: left;">3.9x</td>
-<td style="text-align: left;">2.8x to 5.1x</td>
+<td style="text-align: left;">2.7x to 5.4x</td>
 <td style="text-align: left;">groups must be numbered 1, 2, 3 without gaps</td>
 </tr>
 </tbody>
@@ -342,22 +342,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;"><code>apply(m, 1, mean)</code></td>
 <td style="text-align: left;"><code>rowMeans(m)</code>, base R</td>
-<td style="text-align: left;">165x</td>
-<td style="text-align: left;">36x to 533x</td>
+<td style="text-align: left;">150x</td>
+<td style="text-align: left;">37x to 570x</td>
 <td style="text-align: left;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>apply(m, 1, median)</code></td>
 <td style="text-align: left;"><code>Rfast::rowMedians(m)</code></td>
-<td style="text-align: left;">17x</td>
-<td style="text-align: left;">15x to 35x</td>
+<td style="text-align: left;">19x</td>
+<td style="text-align: left;">15x to 36x</td>
 <td style="text-align: left;">last digits can differ; drops the names</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>apply(m, 2, var)</code></td>
 <td style="text-align: left;"><code>Rfast::colVars(m)</code></td>
-<td style="text-align: left;">10x</td>
-<td style="text-align: left;">4.2x to 98x</td>
+<td style="text-align: left;">9.7x</td>
+<td style="text-align: left;">4.3x to 91x</td>
 <td style="text-align: left;">last digits can differ; drops the names</td>
 </tr>
 </tbody>
@@ -386,29 +386,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;"><code>mapply(min, a, b)</code></td>
 <td style="text-align: left;"><code>pmin(a, b)</code>, base R</td>
-<td style="text-align: left;">131x</td>
-<td style="text-align: left;">101x to 189x</td>
+<td style="text-align: left;">117x</td>
+<td style="text-align: left;">76x to 162x</td>
 <td style="text-align: left;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>sapply(x, function(v) if (v &gt; 0.5) v * 2 else v + 1)</code></td>
 <td style="text-align: left;"><code>ifelse(x &gt; 0.5, x * 2, x + 1)</code>, base R</td>
-<td style="text-align: left;">22x</td>
-<td style="text-align: left;">5.5x to 24x</td>
+<td style="text-align: left;">20x</td>
+<td style="text-align: left;">8.3x to 34x</td>
 <td style="text-align: left;"></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>sapply(x, switch, ...)</code> to recode values</td>
 <td style="text-align: left;"><code>new[match(x, old)]</code>, base R</td>
-<td style="text-align: left;">16x</td>
-<td style="text-align: left;">12x to 24x</td>
+<td style="text-align: left;">18x</td>
+<td style="text-align: left;">13x to 39x</td>
 <td style="text-align: left;">values that are not in <code>old</code> become <code>NA</code></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>ifelse(test, a, b)</code></td>
 <td style="text-align: left;"><code>data.table::fifelse(test, a, b)</code></td>
-<td style="text-align: left;">4.0x</td>
-<td style="text-align: left;">3.4x to 8.1x</td>
+<td style="text-align: left;">4.5x</td>
+<td style="text-align: left;">3.2x to 7.1x</td>
 <td style="text-align: left;">keeps dates as dates; stops when one of <code>a</code> and <code>b</code> is text and the other a number</td>
 </tr>
 </tbody>
@@ -437,29 +437,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;"><code>Reduce(rbind, dfs)</code>, 1,000 pieces</td>
 <td style="text-align: left;"><code>purrr::list_rbind(dfs)</code></td>
-<td style="text-align: left;">64x</td>
-<td style="text-align: left;">57x to 118x</td>
+<td style="text-align: left;">68x</td>
+<td style="text-align: left;">52x to 99x</td>
 <td style="text-align: left;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>Reduce(merge, tables)</code>, 20 tables</td>
 <td style="text-align: left;"><code>Reduce(collapse::join, tables)</code></td>
-<td style="text-align: left;">31x</td>
-<td style="text-align: left;">16x to 66x</td>
+<td style="text-align: left;">30x</td>
+<td style="text-align: left;">22x to 60x</td>
 <td style="text-align: left;">a left join unless <code>how = "inner"</code>; keeps only the first match unless <code>multiple = TRUE</code></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>do.call(rbind, dfs)</code>, 1,000 pieces</td>
 <td style="text-align: left;"><code>data.table::rbindlist(dfs)</code></td>
-<td style="text-align: left;">27x</td>
-<td style="text-align: left;">18x to 44x</td>
+<td style="text-align: left;">28x</td>
+<td style="text-align: left;">21x to 37x</td>
 <td style="text-align: left;">matches columns by position unless <code>use.names = TRUE</code>; returns a data.table</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>dplyr::left_join(x, y)</code>, one match per row</td>
 <td style="text-align: left;"><code>collapse::join(x, y)</code></td>
-<td style="text-align: left;">6.6x</td>
-<td style="text-align: left;">5.2x to 8.0x</td>
+<td style="text-align: left;">6.4x</td>
+<td style="text-align: left;">5.2x to 7.7x</td>
 <td style="text-align: left;">keeps only the first match unless <code>multiple = TRUE</code></td>
 </tr>
 </tbody>
@@ -488,34 +488,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;"><code>order(x)</code> for text</td>
 <td style="text-align: left;"><code>order(x, method = "radix")</code>, base R</td>
-<td style="text-align: left;">195x</td>
-<td style="text-align: left;">112x to 336x</td>
+<td style="text-align: left;">191x</td>
+<td style="text-align: left;">116x to 353x</td>
 <td style="text-align: left;">another order: capitals come before small letters, on every machine</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>table(x)</code> for text</td>
 <td style="text-align: left;"><code>collapse::fcount(x)</code></td>
-<td style="text-align: left;">42x</td>
-<td style="text-align: left;">19x to 49x</td>
+<td style="text-align: left;">39x</td>
+<td style="text-align: left;">31x to 56x</td>
 <td style="text-align: left;">returns a data frame, not a table; counts missing values too</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>match(x, table)</code> for decimal numbers</td>
 <td style="text-align: left;"><code>collapse::fmatch(x, table)</code></td>
-<td style="text-align: left;">2.9x</td>
-<td style="text-align: left;">2.3x to 3.6x</td>
+<td style="text-align: left;">2.6x</td>
+<td style="text-align: left;">2.2x to 3.5x</td>
 <td style="text-align: left;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>unique(x)</code> for whole numbers</td>
 <td style="text-align: left;"><code>collapse::funique(x)</code></td>
 <td style="text-align: left;">2.2x</td>
-<td style="text-align: left;">1.5x to 4.3x</td>
+<td style="text-align: left;">1.5x to 5.0x</td>
 <td style="text-align: left;"></td>
 </tr>
 </tbody>
 </table>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/vectorize/results/b2_groups.csv"><code>vectorize/results/b2_groups.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/fastfns/results/b4_ifelse_lag.csv"><code>fastfns/results/b4_ifelse_lag.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/vectorize/results/b3_elementwise.csv"><code>vectorize/results/b3_elementwise.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/fastfns/results/b2_matrix.csv"><code>fastfns/results/b2_matrix.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/vectorize/results/b4_pairs.csv"><code>vectorize/results/b4_pairs.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/vectorize/results/b1_rbind.csv"><code>vectorize/results/b1_rbind.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/fastfns/results/b4_join.csv"><code>fastfns/results/b4_join.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/vectorize/results/b7_join_cbind.csv"><code>vectorize/results/b7_join_cbind.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/fastfns/results/b3_sortuniq.csv"><code>fastfns/results/b3_sortuniq.csv</code></a>: 9 platforms, run 2026-12-21; <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/fastfns/results/b1_grouped.csv"><code>fastfns/results/b1_grouped.csv</code></a>: 7 platforms, run 2026-12-21.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/vectorize/results/b2_groups.csv"><code>vectorize/results/b2_groups.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/fastfns/results/b4_ifelse_lag.csv"><code>fastfns/results/b4_ifelse_lag.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/vectorize/results/b3_elementwise.csv"><code>vectorize/results/b3_elementwise.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/fastfns/results/b2_matrix.csv"><code>fastfns/results/b2_matrix.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/vectorize/results/b4_pairs.csv"><code>vectorize/results/b4_pairs.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/vectorize/results/b1_rbind.csv"><code>vectorize/results/b1_rbind.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/fastfns/results/b4_join.csv"><code>fastfns/results/b4_join.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/vectorize/results/b7_join_cbind.csv"><code>vectorize/results/b7_join_cbind.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/fastfns/results/b3_sortuniq.csv"><code>fastfns/results/b3_sortuniq.csv</code></a>: 9 platforms, run 2026-12-23; <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/fastfns/results/b1_grouped.csv"><code>fastfns/results/b1_grouped.csv</code></a>: 7 platforms, run 2026-12-23.</p>
 <p>The topic pages compare more functions and sizes: <a href="./fastfns.html">fast functions</a> and <a href="./vectorize.html">vectorization</a>.</p>
 </section>
 <section id="before-you-replace-anything" class="level2">
@@ -536,16 +536,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 38%">
-<col style="width: 10%">
-<col style="width: 33%">
-<col style="width: 17%">
+<col style="width: 25%">
+<col style="width: 6%">
+<col style="width: 22%">
+<col style="width: 34%">
+<col style="width: 11%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Function</th>
 <th style="text-align: left;">Time</th>
 <th style="text-align: left;">Compared with for loop</th>
+<th style="text-align: left;">Range over platforms (times faster)</th>
 <th style="text-align: left;">Same result</th>
 </tr>
 </thead>
@@ -553,41 +555,45 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;">Reduce(accumulate = TRUE)</td>
 <td style="text-align: left;">1.2 s</td>
-<td style="text-align: left;">6.6x slower</td>
+<td style="text-align: left;">6.2x slower</td>
+<td style="text-align: left;">0.1x to 0.2x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">vapply() with &lt;&lt;-</td>
-<td style="text-align: left;">394 ms</td>
-<td style="text-align: left;">2.1x slower</td>
+<td style="text-align: left;">531 ms</td>
+<td style="text-align: left;">2.5x slower</td>
+<td style="text-align: left;">0.2x to 0.5x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">for loop</td>
-<td style="text-align: left;">185 ms</td>
+<td style="text-align: left;">199 ms</td>
+<td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Rcpp function</td>
-<td style="text-align: left;">2 ms</td>
-<td style="text-align: left;">87x faster</td>
+<td style="text-align: left;">3 ms</td>
+<td style="text-align: left;">70x faster</td>
+<td style="text-align: left;">57x to 224x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/vectorize/results/b8_sequential.csv"><code>vectorize/results/b8_sequential.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/vectorize/results/b8_sequential.csv"><code>vectorize/results/b8_sequential.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 <p>1,000,000 steps.</p>
-<p><code>Reduce()</code> and <code>vapply()</code> are no shortcut: here they took 6.6x and 2.1x the time of a plain <code>for</code> loop that fills a vector of known length. For long vectors, use a few lines of C++:</p>
+<p><code>Reduce()</code> and <code>vapply()</code> are no shortcut: here they took 6.2x and 2.5x the time of a plain <code>for</code> loop that fills a vector of known length. For long vectors, use a few lines of C++:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Rcpp<span class="sc">::</span><span class="fu">cppFunction</span>(<span class="st">"</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="st">NumericVector running_total(NumericVector x) {</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="st">  int n = x.size(); NumericVector y(n); double s = 0;</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="st">  for (int i = 0; i &lt; n; i++) { s = std::max(s + x[i], 0.0); y[i] = s; }</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="st">  return y;</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="st">}"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Compiling takes a second or more in every new R session, so it pays for long loops or many calls. A compiled function cannot be sent to another R process: in parallel code, compile it on each worker or put it in a package. Check for a built-in function first: for exponential smoothing with weight <code>a</code> for the newest value, <code>stats::filter(a * x, 1 - a, method = "recursive", init = x[1])</code> was 5.6x faster than the loop, without a compiler.</p>
+<p>Compiling takes a second or more in every new R session, so it pays for long loops or many calls. A compiled function cannot be sent to another R process: in parallel code, compile it on each worker or put it in a package. Check for a built-in function first: for exponential smoothing with weight <code>a</code> for the newest value, <code>stats::filter(a * x, 1 - a, method = "recursive", init = x[1])</code> was 2.5x faster than the loop, without a compiler.</p>
 
 
 </section>

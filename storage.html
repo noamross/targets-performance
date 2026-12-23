@@ -46,7 +46,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -201,6 +201,7 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#fitted-models-and-plots-what-gets-stored" id="toc-fitted-models-and-plots-what-gets-stored" class="nav-link active" data-scroll-target="#fitted-models-and-plots-what-gets-stored">Fitted models and plots: what gets stored</a></li>
+  <li><a href="#scatter-plots-with-many-points" id="toc-scatter-plots-with-many-points" class="nav-link" data-scroll-target="#scatter-plots-with-many-points">Scatter plots with many points</a></li>
   <li><a href="#writing-and-reading-data-in-file-formats" id="toc-writing-and-reading-data-in-file-formats" class="nav-link" data-scroll-target="#writing-and-reading-data-in-file-formats">Writing and reading data in file formats</a></li>
   </ul>
 </nav>
@@ -230,7 +231,7 @@ ul.task-list li input[type="checkbox"] {
 <p>Writing and reading R objects in formats a targets store can use (rds, qs2, parquet and others), with threads, and reading only some columns or rows.</p>
 <p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method's time divided by the fastest method's time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
 <p>† This method's output was not identical to the reference method's on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark.</p>
-<p>Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
 <section id="fitted-models-and-plots-what-gets-stored" class="level2">
 <h2 class="anchored" data-anchor-id="fitted-models-and-plots-what-gets-stored">Fitted models and plots: what gets stored</h2>
 <p>Times writing and reading a fitted lm and glm (200,000 rows, 4 predictors) with qs2, stored as fitted inside a function and after four ways of shrinking the object. Task names read &lt;model&gt;_&lt;write|read&gt;. Methods: as_fitted, axe_env and butcher (the butcher package), clean_formula_env (the formula is built with an environment other than the fitting function), and clean_formula_env_model_FALSE (also without the stored model frame). The ggmeans (bar chart of 5 group means) and ggpoints (scatter of all rows) tasks store a ggplot built inside the data-preparation function, built by a small plotting function, the plot data alone, and a PNG file written with ggsave().</p>
@@ -259,27 +260,27 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">lm_write</td>
 <td style="text-align: left;">200,000</td>
 <td style="text-align: left;">clean_formula_env_model_FALSE (fastest on 9 of 9)</td>
-<td style="text-align: left;">butcher, 1.6x</td>
-<td style="text-align: left;">as_fitted, 2.7x</td>
+<td style="text-align: left;">butcher, 1.4x</td>
+<td style="text-align: left;">as_fitted, 2.6x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">lm_read</td>
 <td style="text-align: left;">200,000</td>
-<td style="text-align: left;">clean_formula_env_model_FALSE (fastest on 9 of 9)</td>
+<td style="text-align: left;">clean_formula_env_model_FALSE (fastest on 8 of 9)</td>
 <td style="text-align: left;">clean_formula_env, 1.3x</td>
-<td style="text-align: left;">as_fitted, 8.3x</td>
+<td style="text-align: left;">as_fitted, 6.9x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">glm_write</td>
 <td style="text-align: left;">200,000</td>
-<td style="text-align: left;">clean_formula_env_model_FALSE (fastest on 9 of 9)</td>
-<td style="text-align: left;">clean_formula_env, 1.2x</td>
+<td style="text-align: left;">clean_formula_env_model_FALSE (fastest on 8 of 9)</td>
+<td style="text-align: left;">clean_formula_env, 1.1x</td>
 <td style="text-align: left;">axe_env, 1.9x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">glm_read</td>
 <td style="text-align: left;">200,000</td>
-<td style="text-align: left;">clean_formula_env_model_FALSE (fastest on 8 of 9)</td>
+<td style="text-align: left;">clean_formula_env_model_FALSE (fastest on 9 of 9)</td>
 <td style="text-align: left;">clean_formula_env, 1.1x</td>
 <td style="text-align: left;">as_fitted, 1.9x</td>
 </tr>
@@ -287,36 +288,76 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">ggmeans_write</td>
 <td style="text-align: left;">200,000</td>
 <td style="text-align: left;">plot_data_only_drawn_later (fastest on 9 of 9)</td>
-<td style="text-align: left;">plot_built_by_small_function, 31x</td>
-<td style="text-align: left;">plot_built_in_data_function, 354x</td>
+<td style="text-align: left;">plot_built_by_small_function, 32x</td>
+<td style="text-align: left;">png_file, 362x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ggmeans_read</td>
 <td style="text-align: left;">200,000</td>
 <td style="text-align: left;">plot_data_only_drawn_later (fastest on 9 of 9)</td>
-<td style="text-align: left;">plot_built_by_small_function, 183x</td>
-<td style="text-align: left;">plot_built_in_data_function, 1,771x</td>
+<td style="text-align: left;">plot_built_by_small_function, 133x</td>
+<td style="text-align: left;">plot_built_in_data_function, 1,594x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">ggpoints_write</td>
 <td style="text-align: left;">200,000</td>
 <td style="text-align: left;">plot_data_only_drawn_later (fastest on 9 of 9)</td>
-<td style="text-align: left;">plot_built_by_small_function, 4.5x</td>
-<td style="text-align: left;">png_file, 308x</td>
+<td style="text-align: left;">plot_built_by_small_function, 4.8x</td>
+<td style="text-align: left;">png_file, 487x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ggpoints_read</td>
 <td style="text-align: left;">200,000</td>
 <td style="text-align: left;">plot_data_only_drawn_later (fastest on 9 of 9)</td>
-<td style="text-align: left;">plot_built_by_small_function, 5.2x</td>
-<td style="text-align: left;">plot_built_in_data_function, 38x</td>
+<td style="text-align: left;">plot_built_by_small_function, 5.3x</td>
+<td style="text-align: left;">plot_built_in_data_function, 35x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/storage-results-models-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from storage/results/models.csv"></p>
-<figcaption>Fitted models and plots: what gets stored. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Fitted models and plots: what gets stored. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
+</figure>
+</div>
+</section>
+<section id="scatter-plots-with-many-points" class="level2">
+<h2 class="anchored" data-anchor-id="scatter-plots-with-many-points">Scatter plots with many points</h2>
+<p>Times drawing 500,000 points to a PNG file: as ordinary points, as single pixels, as counts in a grid, and as a sample of 20,000 points.</p>
+<p>These are different pictures, so the faster ones are marked as not identical. Choose by what the reader has to see.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/storage"><code>bench/storage/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/storage/results/plots.csv"><code>storage/results/plots.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/targets-performance/blob/main/skills/targets-performance/references/storage-formats.md">storage-formats</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 5%">
+<col style="width: 35%">
+<col style="width: 19%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">scatter plot of 500,000 points to a PNG file</td>
+<td style="text-align: left;">500,000</td>
+<td style="text-align: left;">geom_point() on a sample of 20,000 † (fastest on 8 of 9)</td>
+<td style="text-align: left;">geom_bin2d(bins = 200) †, 1.7x</td>
+<td style="text-align: left;">geom_point(), 20x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/storage-results-plots-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from storage/results/plots.csv"></p>
+<figcaption>Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 </section>
@@ -347,264 +388,264 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">a_numdf_write</td>
 <td style="text-align: left;">2,500,000</td>
-<td style="text-align: left;">rws_fast (fastest on 2 of 7)</td>
-<td style="text-align: left;">qd_t4, 1.1x</td>
-<td style="text-align: left;">rds_gzip, 17x</td>
+<td style="text-align: left;">qs2_t4_l1 (fastest on 4 of 7)</td>
+<td style="text-align: left;">rws_fast, 1.1x</td>
+<td style="text-align: left;">rds_gzip, 20x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a_numdf_read</td>
 <td style="text-align: left;">2,500,000</td>
-<td style="text-align: left;">rws_none (fastest on 7 of 7)</td>
-<td style="text-align: left;">np_zstd †, 1.3x</td>
-<td style="text-align: left;">rds_gzip, 27x</td>
+<td style="text-align: left;">rws_none (fastest on 6 of 7)</td>
+<td style="text-align: left;">np_zstd †, 1.5x</td>
+<td style="text-align: left;">rds_gzip, 17x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">b_chartbl_write</td>
 <td style="text-align: left;">100,000</td>
-<td style="text-align: left;">rws_fast (fastest on 4 of 7)</td>
-<td style="text-align: left;">rws_none, 1.1x</td>
-<td style="text-align: left;">rds_gzip, 33x</td>
+<td style="text-align: left;">rws_none (fastest on 5 of 7)</td>
+<td style="text-align: left;">rws_fast, 1.1x</td>
+<td style="text-align: left;">rws_compact, 53x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">b_chartbl_read</td>
 <td style="text-align: left;">100,000</td>
-<td style="text-align: left;">rws_none (fastest on 5 of 7)</td>
-<td style="text-align: left;">rws_fast, 1.3x</td>
-<td style="text-align: left;">rds_gzip, 12x</td>
+<td style="text-align: left;">rws_none (fastest on 4 of 7)</td>
+<td style="text-align: left;">qd_t4, 1.1x</td>
+<td style="text-align: left;">rds_gzip, 13x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">c_listdf_write</td>
 <td style="text-align: left;">100,000</td>
-<td style="text-align: left;">qd_t4 (fastest on 4 of 7)</td>
-<td style="text-align: left;">qs2_t4_l1, 1.0x</td>
-<td style="text-align: left;">rds_gzip, 6.7x</td>
+<td style="text-align: left;">qd_t4 (fastest on 5 of 7)</td>
+<td style="text-align: left;">qs2_t4_l1, 1.1x</td>
+<td style="text-align: left;">rds_gzip, 8.1x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">c_listdf_read</td>
 <td style="text-align: left;">100,000</td>
 <td style="text-align: left;">rws_none (fastest on 5 of 7)</td>
 <td style="text-align: left;">rws_fast, 1.3x</td>
-<td style="text-align: left;">rds_none, 13x</td>
+<td style="text-align: left;">rds_none, 12x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">c_listcol_write</td>
 <td style="text-align: left;">100,000</td>
 <td style="text-align: left;">qd_t4 (fastest on 7 of 7)</td>
 <td style="text-align: left;">qs2_t4_l1, 1.1x</td>
-<td style="text-align: left;">duck_zstd †, 15x</td>
+<td style="text-align: left;">duck_zstd †, 17x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">c_listcol_read</td>
 <td style="text-align: left;">100,000</td>
-<td style="text-align: left;">rws_none (fastest on 4 of 7)</td>
-<td style="text-align: left;">rws_fast, 1.3x</td>
-<td style="text-align: left;">arrow_zstd †, 34x</td>
+<td style="text-align: left;">rws_compact (fastest on 4 of 7)</td>
+<td style="text-align: left;">qs2_t1, 2.6x</td>
+<td style="text-align: left;">arrow_zstd †, 32x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">d_matrix_write</td>
 <td style="text-align: left;">25,000,000</td>
-<td style="text-align: left;">qs2_t4_l1 (fastest on 4 of 7)</td>
+<td style="text-align: left;">qs2_t4_l1 (fastest on 2 of 7)</td>
 <td style="text-align: left;">qs2_t4, 1.1x</td>
-<td style="text-align: left;">rds_gzip, 8.9x</td>
+<td style="text-align: left;">rds_gzip, 12x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">d_matrix_read</td>
 <td style="text-align: left;">25,000,000</td>
-<td style="text-align: left;">qd_t4 (fastest on 5 of 7)</td>
-<td style="text-align: left;">qs2_t4_l1, 1.1x</td>
-<td style="text-align: left;">rds_gzip, 9.5x</td>
+<td style="text-align: left;">qd_t4 (fastest on 3 of 7)</td>
+<td style="text-align: left;">qs2_t4, 1.0x</td>
+<td style="text-align: left;">rds_gzip, 9.7x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">e_model_write</td>
 <td style="text-align: left;">1</td>
 <td style="text-align: left;">qd_t1 † (fastest on 7 of 7)</td>
-<td style="text-align: left;">rws, 1.7x</td>
-<td style="text-align: left;">rds_gzip, 20x</td>
+<td style="text-align: left;">rws, 1.8x</td>
+<td style="text-align: left;">rds_gzip, 25x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">e_model_read</td>
 <td style="text-align: left;">1</td>
 <td style="text-align: left;">qd_t1 † (fastest on 7 of 7)</td>
-<td style="text-align: left;">rws, 2.5x</td>
+<td style="text-align: left;">rws, 2.2x</td>
 <td style="text-align: left;">rds_gzip, 23x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">f_shared10_write</td>
 <td style="text-align: left;">1,000,000</td>
-<td style="text-align: left;">rws_fast (fastest on 4 of 7)</td>
-<td style="text-align: left;">rws, 1.1x</td>
-<td style="text-align: left;">qs2_t1, 12x</td>
+<td style="text-align: left;">rws (fastest on 3 of 7)</td>
+<td style="text-align: left;">rws_fast, 1.2x</td>
+<td style="text-align: left;">qs2_t1, 15x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">f_shared10_read</td>
 <td style="text-align: left;">1,000,000</td>
-<td style="text-align: left;">rws_none (fastest on 6 of 7)</td>
-<td style="text-align: left;">rws, 2.4x</td>
-<td style="text-align: left;">rds_none, 31x</td>
+<td style="text-align: left;">rws_none (fastest on 7 of 7)</td>
+<td style="text-align: left;">rws, 2.7x</td>
+<td style="text-align: left;">rds_none, 43x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">a_numdf_threads_write</td>
 <td style="text-align: left;">2,500,000</td>
-<td style="text-align: left;">qd_t4 (fastest on 4 of 9)</td>
+<td style="text-align: left;">qd_t4 (fastest on 5 of 9)</td>
 <td style="text-align: left;">qs2_t4, 1.0x</td>
-<td style="text-align: left;">duck_zstd, 2.2x</td>
+<td style="text-align: left;">duck_zstd, 3.0x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a_numdf_threads_read</td>
 <td style="text-align: left;">2,500,000</td>
-<td style="text-align: left;">qs2_t4 (fastest on 6 of 9)</td>
-<td style="text-align: left;">qd_t4, 1.1x</td>
-<td style="text-align: left;">duck_zstd, 6.8x</td>
+<td style="text-align: left;">qs2_t4 (fastest on 5 of 9)</td>
+<td style="text-align: left;">qd_t4, 1.0x</td>
+<td style="text-align: left;">duck_zstd, 6.1x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">b_chartbl_threads_write</td>
 <td style="text-align: left;">150,000</td>
-<td style="text-align: left;">qd_t4 (fastest on 5 of 9)</td>
-<td style="text-align: left;">qs2_t4, 1.0x</td>
-<td style="text-align: left;">arrow_zstd, 3.1x</td>
+<td style="text-align: left;">np_zstd † (fastest on 5 of 9)</td>
+<td style="text-align: left;">qd_t4, 1.1x</td>
+<td style="text-align: left;">arrow_zstd_1t, 4.2x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">b_chartbl_threads_read</td>
 <td style="text-align: left;">150,000</td>
 <td style="text-align: left;">qd_t4 (fastest on 7 of 9)</td>
-<td style="text-align: left;">qd_t1, 2.1x</td>
-<td style="text-align: left;">duck_zstd_1t †, 6.2x</td>
+<td style="text-align: left;">qd_t1, 2.0x</td>
+<td style="text-align: left;">duck_zstd †, 5.3x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">a_partial_cols</td>
 <td style="text-align: left;">2,500,000</td>
-<td style="text-align: left;">arrow_col_select (fastest on 9 of 9)</td>
+<td style="text-align: left;">arrow_col_select (fastest on 7 of 9)</td>
 <td style="text-align: left;">arrow_col_select_1t, 1.4x</td>
-<td style="text-align: left;">np_full_then_subset, 4.6x</td>
+<td style="text-align: left;">np_full_then_subset, 5.9x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a_partial_filter_rg10000_unsorted</td>
 <td style="text-align: left;">2,500,000</td>
 <td style="text-align: left;">arrow_open_dataset_filter (fastest on 8 of 9)</td>
-<td style="text-align: left;">duck_where_1t, 1.5x</td>
+<td style="text-align: left;">duck_where_1t, 1.6x</td>
 <td style="text-align: left;">np_full_then_filter, 2.4x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">a_partial_filter_rg10000_sorted</td>
 <td style="text-align: left;">2,500,000</td>
-<td style="text-align: left;">arrow_open_dataset_filter (fastest on 9 of 9)</td>
+<td style="text-align: left;">arrow_open_dataset_filter (fastest on 8 of 9)</td>
 <td style="text-align: left;">arrow_filter_1t, 1.1x</td>
 <td style="text-align: left;">np_full_then_filter, 15x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a_partial_filter_rg122880_unsorted</td>
 <td style="text-align: left;">2,500,000</td>
-<td style="text-align: left;">qs2_full_then_filter (fastest on 7 of 9)</td>
+<td style="text-align: left;">qs2_full_then_filter (fastest on 6 of 9)</td>
 <td style="text-align: left;">arrow_open_dataset_filter, 1.2x</td>
-<td style="text-align: left;">np_full_then_filter, 4.0x</td>
+<td style="text-align: left;">np_full_then_filter, 3.6x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">a_partial_filter_rg122880_sorted</td>
 <td style="text-align: left;">2,500,000</td>
-<td style="text-align: left;">arrow_open_dataset_filter (fastest on 8 of 9)</td>
-<td style="text-align: left;">arrow_filter_1t, 1.3x</td>
+<td style="text-align: left;">arrow_open_dataset_filter (fastest on 7 of 9)</td>
+<td style="text-align: left;">arrow_filter_1t, 1.4x</td>
 <td style="text-align: left;">np_full_then_filter, 13x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a_partial_filter_rg1000000_unsorted</td>
 <td style="text-align: left;">2,500,000</td>
 <td style="text-align: left;">arrow_open_dataset_filter (fastest on 9 of 9)</td>
-<td style="text-align: left;">duck_where_1t, 2.1x</td>
-<td style="text-align: left;">np_full_then_filter, 2.4x</td>
+<td style="text-align: left;">duck_where_1t, 2.2x</td>
+<td style="text-align: left;">np_full_then_filter, 2.5x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">a_partial_filter_rg1000000_sorted</td>
 <td style="text-align: left;">2,500,000</td>
 <td style="text-align: left;">arrow_open_dataset_filter (fastest on 8 of 9)</td>
-<td style="text-align: left;">arrow_filter_1t, 1.9x</td>
+<td style="text-align: left;">arrow_filter_1t, 1.8x</td>
 <td style="text-align: left;">np_full_then_filter, 4.7x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">b_partial_cols</td>
 <td style="text-align: left;">150,000</td>
 <td style="text-align: left;">np_col_select (fastest on 9 of 9)</td>
-<td style="text-align: left;">arrow_col_select_1t, 3.2x</td>
-<td style="text-align: left;">qs2_t1_full_then_subset, 230x</td>
+<td style="text-align: left;">arrow_col_select, 3.2x</td>
+<td style="text-align: left;">qs2_t1_full_then_subset, 245x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">b_partial_filter_rg10000_unsorted</td>
 <td style="text-align: left;">150,000</td>
 <td style="text-align: left;">arrow_open_dataset_filter (fastest on 9 of 9)</td>
-<td style="text-align: left;">duck_where_1t, 1.7x</td>
-<td style="text-align: left;">np_full_then_filter, 4.0x</td>
+<td style="text-align: left;">duck_where_1t, 2.0x</td>
+<td style="text-align: left;">np_full_then_filter, 5.1x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">b_partial_filter_rg10000_sorted</td>
 <td style="text-align: left;">150,000</td>
-<td style="text-align: left;">arrow_filter_1t (fastest on 6 of 9)</td>
-<td style="text-align: left;">arrow_open_dataset_filter, 1.0x</td>
+<td style="text-align: left;">arrow_open_dataset_filter (fastest on 6 of 9)</td>
+<td style="text-align: left;">arrow_filter_1t, 1.1x</td>
 <td style="text-align: left;">np_full_then_filter, 18x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">b_partial_filter_rg122880_unsorted</td>
 <td style="text-align: left;">150,000</td>
-<td style="text-align: left;">duck_where_1t (fastest on 6 of 9)</td>
-<td style="text-align: left;">duck_where, 1.0x</td>
-<td style="text-align: left;">qs2_full_then_filter, 3.0x</td>
+<td style="text-align: left;">duck_where (fastest on 5 of 9)</td>
+<td style="text-align: left;">duck_where_1t, 1.0x</td>
+<td style="text-align: left;">qs2_full_then_filter, 2.8x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">b_partial_filter_rg122880_sorted</td>
 <td style="text-align: left;">150,000</td>
-<td style="text-align: left;">duck_where_1t (fastest on 6 of 9)</td>
-<td style="text-align: left;">duck_where, 1.0x</td>
-<td style="text-align: left;">arrow_open_dataset_filter, 3.1x</td>
+<td style="text-align: left;">duck_where (fastest on 5 of 9)</td>
+<td style="text-align: left;">duck_where_1t, 1.0x</td>
+<td style="text-align: left;">np_full_then_filter, 3.3x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">b_partial_filter_rg1000000_unsorted</td>
 <td style="text-align: left;">150,000</td>
-<td style="text-align: left;">duck_where_1t (fastest on 8 of 9)</td>
-<td style="text-align: left;">duck_where, 1.1x</td>
-<td style="text-align: left;">arrow_open_dataset_filter, 4.1x</td>
+<td style="text-align: left;">duck_where (fastest on 6 of 9)</td>
+<td style="text-align: left;">duck_where_1t, 1.0x</td>
+<td style="text-align: left;">arrow_open_dataset_filter, 4.0x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">b_partial_filter_rg1000000_sorted</td>
 <td style="text-align: left;">150,000</td>
 <td style="text-align: left;">duck_where_1t (fastest on 5 of 9)</td>
 <td style="text-align: left;">duck_where, 1.0x</td>
-<td style="text-align: left;">arrow_open_dataset_filter, 4.5x</td>
+<td style="text-align: left;">arrow_filter_1t, 4.2x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">altrep_qd_b2e5</td>
 <td style="text-align: left;">200,000</td>
-<td style="text-align: left;">qd_alt_read_touch_1pct (fastest on 7 of 9)</td>
-<td style="text-align: left;">qd_alt_read, 1.2x</td>
-<td style="text-align: left;">qd_noalt_read_then_touch, 3.3x</td>
+<td style="text-align: left;">qd_alt_read_touch_1pct (fastest on 8 of 9)</td>
+<td style="text-align: left;">qd_alt_read, 1.3x</td>
+<td style="text-align: left;">qd_alt_read_then_touch, 3.4x</td>
 </tr>
 </tbody>
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/storage-results-storage-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from storage/results/storage.csv"></p>
-<figcaption>Writing and reading data in file formats, part 1 of 5. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Writing and reading data in file formats, part 1 of 5. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/storage-results-storage-2.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from storage/results/storage.csv"></p>
-<figcaption>Writing and reading data in file formats, part 2 of 5. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Writing and reading data in file formats, part 2 of 5. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/storage-results-storage-3.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from storage/results/storage.csv"></p>
-<figcaption>Writing and reading data in file formats, part 3 of 5. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Writing and reading data in file formats, part 3 of 5. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/storage-results-storage-4.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from storage/results/storage.csv"></p>
-<figcaption>Writing and reading data in file formats, part 4 of 5. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Writing and reading data in file formats, part 4 of 5. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/storage-results-storage-5.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from storage/results/storage.csv"></p>
-<figcaption>Writing and reading data in file formats, part 5 of 5. Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</figcaption>
+<figcaption>Writing and reading data in file formats, part 5 of 5. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
 </figure>
 </div>
 

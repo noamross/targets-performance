@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -267,7 +267,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The benchmarks run on 9 platforms: Linux, macOS and Windows, on Intel/AMD (x64) and ARM processors, with several linear algebra libraries. This page shows how often they agree.</p>
 <section id="how-often-the-ranking-changes" class="level2">
 <h2 class="anchored" data-anchor-id="how-often-the-ranking-changes">How often the ranking changes</h2>
-<p>161 tasks ran on more than one platform. The function that was fastest overall was also the fastest on every platform where it ran in 84 of them (52%), and within 1.5 times the fastest on every platform in 147 (91%).</p>
+<p>190 tasks ran on more than one platform. The function that was fastest overall was also the fastest on every platform where it ran in 104 of them (55%), and within 1.5 times the fastest on every platform in 167 (88%).</p>
 <p>A big advantage carries over; a small one does not. For every pair of functions that do the same task:</p>
 <div class="cell">
 <div class="cell-output-display">
@@ -287,34 +287,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">less than 1.2x</td>
-<td style="text-align: left;">601</td>
-<td style="text-align: left;">15%</td>
+<td style="text-align: left;">651</td>
+<td style="text-align: left;">14%</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">1.2x to 1.5x</td>
-<td style="text-align: left;">451</td>
-<td style="text-align: left;">54%</td>
+<td style="text-align: left;">486</td>
+<td style="text-align: left;">53%</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">1.5x to 2x</td>
-<td style="text-align: left;">461</td>
+<td style="text-align: left;">457</td>
 <td style="text-align: left;">75%</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">2x to 3x</td>
-<td style="text-align: left;">413</td>
-<td style="text-align: left;">90%</td>
+<td style="text-align: left;">480</td>
+<td style="text-align: left;">86%</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">3x or more</td>
-<td style="text-align: left;">1,335</td>
-<td style="text-align: left;">96%</td>
+<td style="text-align: left;">1,530</td>
+<td style="text-align: left;">97%</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b). Percentages are shares of the pairs in each row. Pipeline benchmarks are left out.</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389). Percentages are shares of the pairs in each row. Pipeline benchmarks are left out.</p>
 </section>
 <section id="where-they-disagree-most" class="level2">
 <h2 class="anchored" data-anchor-id="where-they-disagree-most">Where they disagree most</h2>
@@ -334,14 +334,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><a href="./storage.html">Writing and reading data in file formats</a></td>
-<td style="text-align: left;">a_numdf_write</td>
-<td style="text-align: left;">rws_fast</td>
-<td style="text-align: left;">windows-x64</td>
-<td style="text-align: left;">9.1x</td>
-<td style="text-align: left;">qs2_t4_l1</td>
+<td style="text-align: left;"><a href="./models.html">Linear regression by the shape of the data</a></td>
+<td style="text-align: left;">dense, 2,000 rows x 800 columns</td>
+<td style="text-align: left;">Rfast::lmfit()</td>
+<td style="text-align: left;">macos-arm64</td>
+<td style="text-align: left;">15x</td>
+<td style="text-align: left;">RcppEigen::fastLmPure(method = 2)</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;"><a href="./storage.html">Writing and reading data in file formats</a></td>
+<td style="text-align: left;">c_listcol_read</td>
+<td style="text-align: left;">rws_compact</td>
+<td style="text-align: left;">rocker-x64-openblas</td>
+<td style="text-align: left;">11x</td>
+<td style="text-align: left;">rws_none</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;"><a href="./storage.html">Writing and reading data in file formats</a></td>
 <td style="text-align: left;">c_listdf_read</td>
 <td style="text-align: left;">rws_none</td>
@@ -349,91 +357,83 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">8.5x</td>
 <td style="text-align: left;">rws_compact</td>
 </tr>
+<tr class="even">
+<td style="text-align: left;"><a href="./fastfns.html">Sorting, unique values, matching and counting</a></td>
+<td style="text-align: left;">su_count_chr</td>
+<td style="text-align: left;">kit_countOccur</td>
+<td style="text-align: left;">macos-x64</td>
+<td style="text-align: left;">4.4x</td>
+<td style="text-align: left;">collapse_fcount</td>
+</tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="./storage.html">Writing and reading data in file formats</a></td>
-<td style="text-align: left;">c_listcol_read</td>
-<td style="text-align: left;">rws_none</td>
-<td style="text-align: left;">windows-x64</td>
-<td style="text-align: left;">8.0x</td>
-<td style="text-align: left;">rws_compact</td>
+<td style="text-align: left;"><a href="./models.html">Linear regression by the shape of the data</a></td>
+<td style="text-align: left;">dense, 30,000 rows x 200 columns</td>
+<td style="text-align: left;">RcppEigen::fastLmPure(method = 2)</td>
+<td style="text-align: left;">rocker-x64-openblas</td>
+<td style="text-align: left;">3.4x</td>
+<td style="text-align: left;">chol() of crossprod(X)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><a href="./storage.html">Writing and reading data in file formats</a></td>
-<td style="text-align: left;">d_matrix_write</td>
+<td style="text-align: left;">a_numdf_write</td>
 <td style="text-align: left;">qs2_t4_l1</td>
+<td style="text-align: left;">macos-x64</td>
+<td style="text-align: left;">3.3x</td>
+<td style="text-align: left;">rws_none</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="./storage.html">Writing and reading data in file formats</a></td>
+<td style="text-align: left;">f_shared10_write</td>
+<td style="text-align: left;">rws</td>
 <td style="text-align: left;">macos-x64</td>
 <td style="text-align: left;">3.1x</td>
 <td style="text-align: left;">rws_none</td>
 </tr>
+<tr class="even">
+<td style="text-align: left;"><a href="./vectorize.html">Combining many tables by key</a></td>
+<td style="text-align: left;">combine 100 tables x 1000 keys</td>
+<td style="text-align: left;">vec_cbind</td>
+<td style="text-align: left;">windows-x64</td>
+<td style="text-align: left;">2.5x</td>
+<td style="text-align: left;">cbind_cols</td>
+</tr>
 <tr class="odd">
 <td style="text-align: left;"><a href="./storage.html">Writing and reading data in file formats</a></td>
-<td style="text-align: left;">b_chartbl_write</td>
-<td style="text-align: left;">rws_fast</td>
+<td style="text-align: left;">d_matrix_write</td>
+<td style="text-align: left;">qs2_t4_l1</td>
 <td style="text-align: left;">macos-x64</td>
-<td style="text-align: left;">2.8x</td>
+<td style="text-align: left;">2.4x</td>
 <td style="text-align: left;">rws_none</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><a href="./storage.html">Writing and reading data in file formats</a></td>
-<td style="text-align: left;">f_shared10_write</td>
-<td style="text-align: left;">rws_fast</td>
-<td style="text-align: left;">macos-x64</td>
-<td style="text-align: left;">2.3x</td>
+<td style="text-align: left;">a_numdf_read</td>
 <td style="text-align: left;">rws_none</td>
+<td style="text-align: left;">linux-x64-devel</td>
+<td style="text-align: left;">2.3x</td>
+<td style="text-align: left;">np_zstd †</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><a href="./storage.html">Writing and reading data in file formats</a></td>
 <td style="text-align: left;">b_chartbl_threads_write</td>
-<td style="text-align: left;">qd_t4</td>
-<td style="text-align: left;">windows-x64</td>
-<td style="text-align: left;">1.9x</td>
 <td style="text-align: left;">np_zstd †</td>
+<td style="text-align: left;">linux-x64</td>
+<td style="text-align: left;">2.2x</td>
+<td style="text-align: left;">qs2_t4</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="./remote.html">Filter, join and aggregate order in pipelines</a></td>
-<td style="text-align: left;">a1_mutate_filter</td>
-<td style="text-align: left;">dt_good</td>
-<td style="text-align: left;">macos-x64</td>
-<td style="text-align: left;">1.9x</td>
-<td style="text-align: left;">duckplyr_good</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="./fastfns.html">Sorting, unique values, matching and counting</a></td>
-<td style="text-align: left;">su_sort_dbl</td>
-<td style="text-align: left;">collapse_idx</td>
-<td style="text-align: left;">macos-x64</td>
-<td style="text-align: left;">1.8x</td>
-<td style="text-align: left;">Rfast_Sort</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><a href="./remote.html">Filter, join and aggregate order in pipelines</a></td>
-<td style="text-align: left;">a2b_join_filter_dim</td>
-<td style="text-align: left;">dt_good</td>
-<td style="text-align: left;">macos-arm64-accelerate</td>
-<td style="text-align: left;">1.6x</td>
-<td style="text-align: left;">duckplyr_good</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="./storage.html">Writing and reading data in file formats</a></td>
-<td style="text-align: left;">b_chartbl_read</td>
-<td style="text-align: left;">rws_none</td>
+<td style="text-align: left;"><a href="./vectorize.html">Stacking many data frames</a></td>
+<td style="text-align: left;">rbind 5 dfs x 1e+06 rows</td>
+<td style="text-align: left;">collapse_rbind</td>
 <td style="text-align: left;">linux-arm64</td>
-<td style="text-align: left;">1.6x</td>
-<td style="text-align: left;">qd_t4</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><a href="./remote.html">Filter, join and aggregate order in pipelines</a></td>
-<td style="text-align: left;">a2c_join_agg</td>
-<td style="text-align: left;">dt_good</td>
-<td style="text-align: left;">macos-arm64</td>
-<td style="text-align: left;">1.6x</td>
-<td style="text-align: left;">duckplyr_good</td>
+<td style="text-align: left;">2.2x</td>
+<td style="text-align: left;">collapse_rowbind</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
 </section>
 <section id="why-platforms-differ" class="level2">
 <h2 class="anchored" data-anchor-id="why-platforms-differ">Why platforms differ</h2>
@@ -449,46 +449,46 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
+<td style="text-align: left;">macos-arm64-accelerate</td>
+<td style="text-align: left;">0.7x</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">macos-arm64</td>
 <td style="text-align: left;">1.0x</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">macos-arm64-accelerate</td>
-<td style="text-align: left;">1.1x</td>
-</tr>
 <tr class="odd">
 <td style="text-align: left;">macos-x64</td>
-<td style="text-align: left;">2.2x</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">rocker-x64-openblas</td>
-<td style="text-align: left;">3.9x</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">rocker-x64-reference</td>
-<td style="text-align: left;">6.0x</td>
+<td style="text-align: left;">2.6x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">linux-x64-devel</td>
-<td style="text-align: left;">6.1x</td>
+<td style="text-align: left;">5.8x</td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;">rocker-x64-openblas</td>
+<td style="text-align: left;">6.0x</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">linux-x64</td>
-<td style="text-align: left;">6.1x</td>
+<td style="text-align: left;">6.2x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">rocker-x64-reference</td>
+<td style="text-align: left;">6.4x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">windows-x64</td>
-<td style="text-align: left;">7.1x</td>
+<td style="text-align: left;">6.4x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">linux-arm64</td>
-<td style="text-align: left;">43x</td>
+<td style="text-align: left;">35x</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/fastfns/results/b2_matrix.csv"><code>fastfns/results/b2_matrix.csv</code></a>: 9 platforms, run 2026-12-21.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/fastfns/results/b2_matrix.csv"><code>fastfns/results/b2_matrix.csv</code></a>: 9 platforms, run 2026-12-23.</p>
 <p><strong>Linear algebra.</strong> Matrix products, <code>lm()</code> and <code>svd()</code> use the BLAS library that R is linked to. The library can matter more than the choice of function; see <a href="./blas.html">Linear algebra</a>.</p>
 <p><strong>Cores and threads.</strong> Functions that use several threads gain little on a machine with few cores, or inside a parallel pipeline that already uses all of them. Some packages, such as <code>kit</code>, are built without thread support on macOS.</p>
 </section>

@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -346,58 +346,58 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">whole object, qs format</td>
-<td style="text-align: left;">7.0 s</td>
-<td style="text-align: left;">4.8 s</td>
-<td style="text-align: left;">2.7 s</td>
-<td style="text-align: left;">6.6 s</td>
+<td style="text-align: left;">11.7 s</td>
+<td style="text-align: left;">9.1 s</td>
+<td style="text-align: left;">4.7 s</td>
+<td style="text-align: left;">11.9 s</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">one parquet file, readers use nanoparquet</td>
+<td style="text-align: left;">7.3 s</td>
 <td style="text-align: left;">4.5 s</td>
-<td style="text-align: left;">2.6 s</td>
-<td style="text-align: left;">2.0 s</td>
-<td style="text-align: left;">4.4 s</td>
+<td style="text-align: left;">3.3 s</td>
+<td style="text-align: left;">7.6 s</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">one parquet file, readers use duckdb</td>
-<td style="text-align: left;">4.4 s</td>
-<td style="text-align: left;">2.5 s</td>
-<td style="text-align: left;">2.0 s</td>
-<td style="text-align: left;">4.3 s</td>
+<td style="text-align: left;">7.3 s</td>
+<td style="text-align: left;">4.2 s</td>
+<td style="text-align: left;">3.1 s</td>
+<td style="text-align: left;">7.5 s</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">shared memory (mori)</td>
+<td style="text-align: left;">7.7 s</td>
+<td style="text-align: left;">5.5 s</td>
 <td style="text-align: left;">4.4 s</td>
-<td style="text-align: left;">3.3 s</td>
-<td style="text-align: left;">2.7 s</td>
-<td style="text-align: left;">4.3 s</td>
+<td style="text-align: left;">7.6 s</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">tar_group branches</td>
-<td style="text-align: left;">6.5 s</td>
-<td style="text-align: left;">3.8 s</td>
-<td style="text-align: left;">2.9 s</td>
-<td style="text-align: left;">5.2 s</td>
+<td style="text-align: left;">11.2 s</td>
+<td style="text-align: left;">7.0 s</td>
+<td style="text-align: left;">4.9 s</td>
+<td style="text-align: left;">8.9 s</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">one parquet file per key</td>
-<td style="text-align: left;">5.0 s</td>
-<td style="text-align: left;">2.4 s</td>
-<td style="text-align: left;">1.8 s</td>
-<td style="text-align: left;">3.9 s</td>
+<td style="text-align: left;">7.9 s</td>
+<td style="text-align: left;">4.0 s</td>
+<td style="text-align: left;">3.0 s</td>
+<td style="text-align: left;">6.4 s</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">one target, inner pool (mizu)</td>
-<td style="text-align: left;">5.6 s</td>
-<td style="text-align: left;">4.0 s</td>
-<td style="text-align: left;">3.9 s</td>
-<td style="text-align: left;">5.4 s</td>
+<td style="text-align: left;">9.4 s</td>
+<td style="text-align: left;">6.8 s</td>
+<td style="text-align: left;">6.5 s</td>
+<td style="text-align: left;">9.2 s</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/targets_mech/results/c11_partial_readers.csv"><code>targets_mech/results/c11_partial_readers.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/targets_mech/results/c11_partial_readers.csv"><code>targets_mech/results/c11_partial_readers.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 <p>Seconds for one <code>tar_make()</code> with up to 3 workers, start-up included.</p>
 <p>Number of targets that ran:</p>
 <div class="cell">
@@ -474,9 +474,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <ul>
-<li>Against storing the whole object, one parquet file was 1.6x faster for the full build and 2.0x faster after editing the readers.</li>
+<li>Against storing the whole object, one parquet file was 1.7x faster for the full build and 2.1x faster after editing the readers.</li>
 <li>Shared memory saves reading the table again for each reader, but every new R session has to load and share it again, however little has to run.</li>
-<li>One file per key adds targets to the full build (5.0 s, against 4.4 s with one file) and reruns fewer of them when one key changes (3.9 s against 4.3 s). The longer the readers take, the more it saves.</li>
+<li>One file per key adds targets to the full build (7.9 s, against 7.3 s with one file) and reruns fewer of them when one key changes (6.4 s against 7.5 s). The longer the readers take, the more it saves.</li>
 <li>Branches from <code>tar_group</code> rerun the fewest targets, but the whole table is still stored as one object first, and that slows down every step.</li>
 <li>Parquet keeps numbers, text, dates and logicals, but not every R class. See <a href="./guide-files.html#which-formats-keep-what">which formats keep what</a>.</li>
 </ul>
@@ -520,19 +520,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">whole table, default retrieval</td>
-<td style="text-align: left;">15.9 s</td>
-<td style="text-align: left;">2.7 GB</td>
+<td style="text-align: left;">23.4 s</td>
+<td style="text-align: left;">1.5 GB</td>
 <td style="text-align: left;">12</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">whole table, retrieval = "worker"</td>
-<td style="text-align: left;">6.4 s</td>
-<td style="text-align: left;">1.3 GB</td>
+<td style="text-align: left;">10.3 s</td>
+<td style="text-align: left;">1.2 GB</td>
 <td style="text-align: left;">12</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">one parquet file, each branch reads its key</td>
-<td style="text-align: left;">2.8 s</td>
+<td style="text-align: left;">4.5 s</td>
 <td style="text-align: left;">0.9 GB</td>
 <td style="text-align: left;">0</td>
 </tr>
@@ -540,8 +540,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/targets_mech/results/c12_keys_filter.csv"><code>targets_mech/results/c12_keys_filter.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
-<p>Adding <code>retrieval = "worker"</code> to the branched target is the quick fix (2.5x faster here). This table has text columns, which are slow to read and to send. With numbers only, expect the gain in memory rather than in time. Reading each key from a parquet file is better (5.6x), because no worker has to hold the whole table, and the main process does not send it.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/targets_mech/results/c12_keys_filter.csv"><code>targets_mech/results/c12_keys_filter.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Adding <code>retrieval = "worker"</code> to the branched target is the quick fix (2.3x faster here). This table has text columns, which are slow to read and to send. With numbers only, expect the gain in memory rather than in time. Reading each key from a parquet file is better (5.9x), because no worker has to hold the whole table, and the main process does not send it.</p>
 </section>
 <section id="rasters" class="level2">
 <h2 class="anchored" data-anchor-id="rasters">Rasters</h2>
@@ -550,10 +550,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 38%">
-<col style="width: 19%">
-<col style="width: 19%">
-<col style="width: 22%">
+<col style="width: 42%">
+<col style="width: 14%">
+<col style="width: 16%">
+<col style="width: 25%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -566,33 +566,33 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">terra::wrap(), stored as qs</td>
-<td style="text-align: left;">6.6 s</td>
-<td style="text-align: left;">4.2 s</td>
-<td style="text-align: left;">2.8 GB</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">geotargets::tar_terra_rast()</td>
-<td style="text-align: left;">6.6 s</td>
-<td style="text-align: left;">4.8 s</td>
-<td style="text-align: left;">1.7 GB</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">geotargets::tar_terra_rast(), retrieval = "main"</td>
-<td style="text-align: left;">stopped, too much memory</td>
-<td style="text-align: left;">stopped, too much memory</td>
-<td style="text-align: left;">more than 4.3 GB</td>
+<td style="text-align: left;">14.0 s</td>
+<td style="text-align: left;">10.1 s</td>
+<td style="text-align: left;">2.3 GB</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">GeoTIFF as a file target</td>
-<td style="text-align: left;">5.8 s</td>
-<td style="text-align: left;">4.6 s</td>
-<td style="text-align: left;">1.7 GB</td>
+<td style="text-align: left;">12.1 s</td>
+<td style="text-align: left;">8.5 s</td>
+<td style="text-align: left;">1.3 GB</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">geotargets::tar_terra_rast()</td>
+<td style="text-align: left;">15.2 s</td>
+<td style="text-align: left;">11.5 s</td>
+<td style="text-align: left;">1.4 GB</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">geotargets::tar_terra_rast(), retrieval = "main"</td>
+<td style="text-align: left;">18.2 s</td>
+<td style="text-align: left;">18.3 s</td>
+<td style="text-align: left;">2.6 GB</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/targets_mech/results/c15_rasters.csv"><code>targets_mech/results/c15_rasters.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/targets_mech/results/c15_rasters.csv"><code>targets_mech/results/c15_rasters.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 <p>Eight readers each use an eighth of the rows of a raster with 16,000,000 values (128 MB in memory).</p>
 <p>What a file saves is mostly memory: <code>terra::wrap()</code> copies the whole raster into the store, and back into memory for every step. <code>retrieval = "main"</code> makes the main process read the whole raster and send it to each worker, so leave it at the default, or set <code>"worker"</code> for branches.</p>
 <p>An ordinary target cannot store a <code>SpatRaster</code> at all: the object only holds a pointer to memory outside R, which is lost when it is saved.</p>
@@ -628,41 +628,41 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">dbGetQuery(), then nanoparquet::write_parquet()</td>
-<td style="text-align: left;">510 ms</td>
-<td style="text-align: left;">62 ms</td>
+<td style="text-align: left;">767 ms</td>
+<td style="text-align: left;">138 ms</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">dbGetQuery(), then arrow::write_parquet()</td>
-<td style="text-align: left;">517 ms</td>
-<td style="text-align: left;">65 ms</td>
+<td style="text-align: left;">846 ms</td>
+<td style="text-align: left;">143 ms</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">dbGetQuery(), then qs2::qs_save()</td>
-<td style="text-align: left;">435 ms</td>
-<td style="text-align: left;">59 ms</td>
+<td style="text-align: left;">702 ms</td>
+<td style="text-align: left;">135 ms</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">COPY (...) TO, duckdb writes the file</td>
-<td style="text-align: left;">124 ms</td>
-<td style="text-align: left;">60 ms</td>
+<td style="text-align: left;">238 ms</td>
+<td style="text-align: left;">135 ms</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">COPY (...) TO, all on 1 thread</td>
-<td style="text-align: left;">385 ms</td>
-<td style="text-align: left;">153 ms</td>
+<td style="text-align: left;">554 ms</td>
+<td style="text-align: left;">323 ms</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">dbGetQuery(), then nanoparquet, all on 1 thread</td>
-<td style="text-align: left;">502 ms</td>
-<td style="text-align: left;">160 ms</td>
+<td style="text-align: left;">762 ms</td>
+<td style="text-align: left;">324 ms</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/remote/results/copy.csv"><code>remote/results/copy.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/remote/results/copy.csv"><code>remote/results/copy.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 <p>The query ran on up to 4 threads where the table does not say 1.</p>
-<p>Part of the gain comes from threads: duckdb writes the file with several, the R packages with one. With everything on one thread, <code>COPY</code> was 1.3x faster for the big result. It also needs less memory, because R never holds the rows. For the small result, <code>COPY</code> took 60 ms and the way through R 62 ms.</p>
+<p>Part of the gain comes from threads: duckdb writes the file with several, the R packages with one. With everything on one thread, <code>COPY</code> was 1.4x faster for the big result. It also needs less memory, because R never holds the rows. For the small result, <code>COPY</code> took 135 ms and the way through R 138 ms.</p>
 
 
 </section>

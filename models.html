@@ -46,7 +46,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -195,8 +195,18 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#logistic-regression-packages" id="toc-logistic-regression-packages" class="nav-link active" data-scroll-target="#logistic-regression-packages">Logistic regression packages</a></li>
+  <li><a href="#linear-regression-by-the-shape-of-the-data" id="toc-linear-regression-by-the-shape-of-the-data" class="nav-link" data-scroll-target="#linear-regression-by-the-shape-of-the-data">Linear regression by the shape of the data</a></li>
+  <li><a href="#lasso-paths-by-the-shape-of-the-data" id="toc-lasso-paths-by-the-shape-of-the-data" class="nav-link" data-scroll-target="#lasso-paths-by-the-shape-of-the-data">Lasso paths by the shape of the data</a></li>
+  <li><a href="#many-fits-that-share-work" id="toc-many-fits-that-share-work" class="nav-link" data-scroll-target="#many-fits-that-share-work">Many fits that share work</a></li>
+  <li><a href="#fitting-on-collapsed-rows-with-weights" id="toc-fitting-on-collapsed-rows-with-weights" class="nav-link" data-scroll-target="#fitting-on-collapsed-rows-with-weights">Fitting on collapsed rows with weights</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -221,11 +231,316 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>Linear, logistic and penalized (lasso) models by the size and shape of the data, fitting on collapsed rows with weights, and many fits that share work.</p>
-<p><strong>How to read the charts.</strong> Each panel is one task and each row is one platform, with the seconds it took. The runners are shared virtual machines of different speeds, so differences between platforms mix hardware and software.</p>
-<p>Source: bench-results branch, latest/ (runs 2026-12-21; commits 802650b).</p>
-<p>No results stored for this topic yet. The guides show measurements from one machine until then.</p>
+<p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method's time divided by the fastest method's time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
+<p>† This method's output was not identical to the reference method's on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark.</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
+<section id="logistic-regression-packages" class="level2">
+<h2 class="anchored" data-anchor-id="logistic-regression-packages">Logistic regression packages</h2>
+<p>Times logistic regression on 300,000 rows and 20 columns with glm() and packages that replace it.</p>
+<p>Same result means coefficients within 1e-6 of glm(). When rows repeat, fitting on collapsed rows (see the next benchmarks) saves more than any package here.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/models"><code>bench/models/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/models/results/glm.csv"><code>models/results/glm.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="./guide-models.html">Fitting models faster</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 5%">
+<col style="width: 32%">
+<col style="width: 29%">
+<col style="width: 8%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">logistic, 300,000 rows x 20 columns</td>
+<td style="text-align: left;">300,000</td>
+<td style="text-align: left;">fastglm::fastglm(method = 2) (fastest on 5 of 9)</td>
+<td style="text-align: left;">parglm::parglm.fit(), up to 4 threads, 1.2x</td>
+<td style="text-align: left;">glm(), 6.3x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/models-results-glm-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from models/results/glm.csv"></p>
+<figcaption>Logistic regression packages. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
+</figure>
+</div>
+</section>
+<section id="linear-regression-by-the-shape-of-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="linear-regression-by-the-shape-of-the-data">Linear regression by the shape of the data</h2>
+<p>Times functions that fit the same linear model: dense data with many rows, with more columns and nearly square; 2,000 small fits in a loop; factors with many levels (only the slopes of the two numeric predictors are compared); and model matrices in which 1% or 0.2% of the cells are filled. One thread unless the name says otherwise.</p>
+<p>A method counts as giving the same result when every coefficient is within 1e-6 of the first method's. lm() also builds its model frame; the other dense methods start from a finished model matrix. The ranking depends on the BLAS library. glmnet(lambda = 0) is right on this data but wrong when two columns are similar; the guide shows how much accuracy each function loses then.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/models"><code>bench/models/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/models/results/linear.csv"><code>models/results/linear.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="./guide-models.html">Fitting models faster</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 4%">
+<col style="width: 25%">
+<col style="width: 22%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">dense, 1,000,000 rows x 10 columns</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">RcppEigen::fastLmPure(method = 2) (fastest on 6 of 9)</td>
+<td style="text-align: left;">chol() of crossprod(X), 1.0x</td>
+<td style="text-align: left;">lm(), 16x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">dense, 30,000 rows x 200 columns</td>
+<td style="text-align: left;">30,000</td>
+<td style="text-align: left;">RcppEigen::fastLmPure(method = 2) (fastest on 5 of 9)</td>
+<td style="text-align: left;">collapse::flm(method = "chol"), 1.0x</td>
+<td style="text-align: left;">fixest::feols.fit(), 25x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">dense, 2,000 rows x 800 columns</td>
+<td style="text-align: left;">2,000</td>
+<td style="text-align: left;">Rfast::lmfit() (fastest on 5 of 9)</td>
+<td style="text-align: left;">RcppEigen::fastLmPure(method = 2), 1.1x</td>
+<td style="text-align: left;">fixest::feols.fit(), 27x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2,000 separate fits of 100 rows x 5 columns</td>
+<td style="text-align: left;">100</td>
+<td style="text-align: left;">.lm.fit() (fastest on 8 of 9)</td>
+<td style="text-align: left;">chol() of crossprod(X), 1.6x</td>
+<td style="text-align: left;">fixest::feols.fit(), 396x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">one factor with 200 levels, 100,000 rows</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">collapse::fwithin() + flm() (fastest on 9 of 9)</td>
+<td style="text-align: left;">fixest::feols(y ~ x1 + x2 | f), 2.7x</td>
+<td style="text-align: left;">lm(), 536x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">two factors with 5,000 and 100 levels, 1,000,000 rows</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">fixest::feols(), up to 4 threads (fastest on 8 of 9)</td>
+<td style="text-align: left;">fixest::feols(y ~ x1 + x2 | f1 + f2), 1.5x</td>
+<td style="text-align: left;">sparse.model.matrix() + Cholesky (Matrix), 6.2x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1% of cells filled, 20,000 rows x 400 columns</td>
+<td style="text-align: left;">20,000</td>
+<td style="text-align: left;">Cholesky of crossprod(X) (Matrix) (fastest on 9 of 9)</td>
+<td style="text-align: left;">glmnet::glmnet(lambda = 0), 6.9x</td>
+<td style="text-align: left;">qr() of the sparse matrix (Matrix), 146x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0.2% of cells filled, 300,000 rows x 2,000 columns</td>
+<td style="text-align: left;">300,000</td>
+<td style="text-align: left;">glmnet::glmnet(lambda = 0) (fastest on 9 of 9)</td>
+<td style="text-align: left;">Cholesky of crossprod(X) (Matrix), 26x</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/models-results-linear-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from models/results/linear.csv"></p>
+<figcaption>Linear regression by the shape of the data. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
+</figure>
+</div>
+</section>
+<section id="lasso-paths-by-the-shape-of-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="lasso-paths-by-the-shape-of-the-data">Lasso paths by the shape of the data</h2>
+<p>Times a lasso fit at 100 penalties, the same ones for every package, on data with many rows, a square shape, many columns, and a sparse matrix.</p>
+<p>Same result means fitted values within 1% of the standard deviation of the outcome at three penalties. oem appears only where rows far outnumber columns, which is what it is made for.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/models"><code>bench/models/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/models/results/penalized.csv"><code>models/results/penalized.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="./guide-models.html">Fitting models faster</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 3%">
+<col style="width: 27%">
+<col style="width: 20%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">lasso path, dense, 100,000 rows x 200 columns</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">oem::oem() (fastest on 8 of 9)</td>
+<td style="text-align: left;">glmnet::glmnet(), 1.5x</td>
+<td style="text-align: left;">ncvreg::ncvreg(penalty = "lasso"), 7.7x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lasso path, dense, 5,000 rows x 5,000 columns</td>
+<td style="text-align: left;">5,000</td>
+<td style="text-align: left;">glmnet::glmnet() (fastest on 7 of 9)</td>
+<td style="text-align: left;">picasso::picasso(), 1.0x</td>
+<td style="text-align: left;">biglasso::biglasso(), 3.0x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">lasso path, dense, 1,000 rows x 20,000 columns</td>
+<td style="text-align: left;">1,000</td>
+<td style="text-align: left;">glmnet::glmnet() (fastest on 9 of 9)</td>
+<td style="text-align: left;">picasso::picasso(), 1.2x</td>
+<td style="text-align: left;">biglasso::biglasso(), 2.6x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lasso path, 1% of cells filled, 50,000 rows x 5,000 columns</td>
+<td style="text-align: left;">50,000</td>
+<td style="text-align: left;">glmnet::glmnet() on the sparse matrix (fastest on 9 of 9)</td>
+<td style="text-align: left;">adelie::grpnet() on the sparse matrix, 12x</td>
+<td style="text-align: left;">oem::oem() on the sparse matrix, 35x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/models-results-penalized-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from models/results/penalized.csv"></p>
+<figcaption>Lasso paths by the shape of the data. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
+</figure>
+</div>
+</section>
+<section id="many-fits-that-share-work" class="level2">
+<h2 class="anchored" data-anchor-id="many-fits-that-share-work">Many fits that share work</h2>
+<p>Times 200 linear models with the same predictors and different outcomes, and 500 refits on resampled rows, one at a time or sharing the common part.</p>
+<p>Same result means coefficients within 1e-6.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/models"><code>bench/models/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/models/results/repeated.csv"><code>models/results/repeated.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="./guide-models.html">Fitting models faster</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 3%">
+<col style="width: 31%">
+<col style="width: 28%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">200 outcomes, same predictors, 20,000 rows</td>
+<td style="text-align: left;">20,000</td>
+<td style="text-align: left;">one .lm.fit() with a matrix of outcomes (fastest on 9 of 9)</td>
+<td style="text-align: left;">one lm() with a matrix of outcomes, 4.0x</td>
+<td style="text-align: left;">one lm() per outcome, 7.8x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">500 refits on resampled rows, 2,000 rows</td>
+<td style="text-align: left;">2,000</td>
+<td style="text-align: left;">row weights and crossprod(X, w * X) (fastest on 9 of 9)</td>
+<td style="text-align: left;">model.matrix() once, then .lm.fit(X[i, ], y[i]), 1.6x</td>
+<td style="text-align: left;">lm(formula, data[i, ]), 16x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/models-results-repeated-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from models/results/repeated.csv"></p>
+<figcaption>Many fits that share work. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
+</figure>
+</div>
+</section>
+<section id="fitting-on-collapsed-rows-with-weights" class="level2">
+<h2 class="anchored" data-anchor-id="fitting-on-collapsed-rows-with-weights">Fitting on collapsed rows with weights</h2>
+<p>Times models on all rows against the same models on distinct rows with a weight for each (logistic, lasso and linear), on predictors rounded to a grid, and smooth terms with mgcv. The time to collapse the rows is included.</p>
+<p>Same result means coefficients within 1e-6 where the collapse is exact, within 0.01 for predictors on a grid, and fitted probabilities within 0.005 for smooth terms.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/targets-performance/tree/main/bench/models"><code>bench/models/</code></a>. Results file <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-arm64/models/results/weights.csv"><code>models/results/weights.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="./guide-models.html">Fitting models faster</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 32%">
+<col style="width: 4%">
+<col style="width: 28%">
+<col style="width: 22%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">n</th>
+<th style="text-align: left;">Fastest</th>
+<th style="text-align: left;">Next</th>
+<th style="text-align: left;">Slowest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">logistic, 500,000 rows of which 400 are distinct</td>
+<td style="text-align: left;">500,000</td>
+<td style="text-align: left;">glm(weights = n) on distinct rows (fastest on 9 of 9)</td>
+<td style="text-align: left;">glm(weights = n) on distinct rows, aggregate(), 43x</td>
+<td style="text-align: left;">glm() on all rows, 209x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lasso logistic path, same data</td>
+<td style="text-align: left;">500,000</td>
+<td style="text-align: left;">glmnet::glmnet(weights = n) on distinct rows (fastest on 9 of 9)</td>
+<td style="text-align: left;">glmnet::glmnet() on all rows, 705x</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">linear, 1,000,000 rows, 1,000 distinct predictor rows</td>
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">lm(weights = n) on group means (fastest on 9 of 9)</td>
+<td style="text-align: left;">lm(weights = n) on group means, aggregate(), 28x</td>
+<td style="text-align: left;">lm() on all rows, 53x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">logistic, 2 continuous predictors, 500,000 rows</td>
+<td style="text-align: left;">500,000</td>
+<td style="text-align: left;">10 bins per predictor, glm(weights = n) † (fastest on 8 of 9)</td>
+<td style="text-align: left;">50 bins per predictor, glm(weights = n), 1.1x</td>
+<td style="text-align: left;">glm() on all rows, 13x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">logistic with 2 smooth terms, 100,000 rows (compares fitted probabilities)</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;">mgcv::gam(weights = n), 30 bins per predictor (fastest on 9 of 9)</td>
+<td style="text-align: left;">mgcv::bam(discrete = TRUE), 3.6x</td>
+<td style="text-align: left;">mgcv::gam() on all rows, 64x</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/models-results-weights-1.png" class="img-fluid figure-img" alt="Dot plots of method time relative to the fastest method, by platform, for 5 tasks from models/results/weights.csv"></p>
+<figcaption>Fitting on collapsed rows with weights. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</figcaption>
+</figure>
+</div>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

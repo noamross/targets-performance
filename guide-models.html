@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -284,66 +284,73 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>For a yes/no outcome, count the distinct rows, with the outcome as one of the columns:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>u <span class="ot">&lt;-</span> collapse<span class="sc">::</span><span class="fu">fcount</span>(d, f1, f2, f3, y, <span class="at">name =</span> <span class="st">"n"</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(y <span class="sc">~</span> f1 <span class="sc">+</span> f2 <span class="sc">+</span> f3, <span class="at">family =</span> binomial, <span class="at">data =</span> u, <span class="at">weights =</span> n)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Without the collapse package, <code>aggregate(n ~ f1 + f2 + f3 + y, data = transform(d, n = 1), FUN = sum)</code> makes the same table, more slowly. With 500,000 rows and 400 distinct ones the model was 246x faster, counting with <code>fcount()</code> included:</p>
+<p>Without the collapse package, <code>aggregate(n ~ f1 + f2 + f3 + y, data = transform(d, n = 1), FUN = sum)</code> makes the same table, more slowly. With 500,000 rows and 400 distinct ones the model was 209x faster, counting with <code>fcount()</code> included:</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 56%">
-<col style="width: 5%">
-<col style="width: 27%">
-<col style="width: 10%">
+<col style="width: 43%">
+<col style="width: 4%">
+<col style="width: 20%">
+<col style="width: 23%">
+<col style="width: 7%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Function</th>
 <th style="text-align: left;">Time</th>
 <th style="text-align: left;">Compared with glm() on all rows</th>
+<th style="text-align: left;">Range over platforms (times faster)</th>
 <th style="text-align: left;">Same result</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">glm() on all rows</td>
-<td style="text-align: left;">1.0 s</td>
+<td style="text-align: left;">1.5 s</td>
+<td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">fastglm::fastglm() on all rows</td>
-<td style="text-align: left;">217 ms</td>
-<td style="text-align: left;">4.7x faster</td>
+<td style="text-align: left;">457 ms</td>
+<td style="text-align: left;">3.4x faster</td>
+<td style="text-align: left;">2.3x to 4.4x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">glm(cbind(yes, no)) on counts, counted with aggregate()</td>
-<td style="text-align: left;">213 ms</td>
-<td style="text-align: left;">4.7x faster</td>
+<td style="text-align: left;">289 ms</td>
+<td style="text-align: left;">4.9x faster</td>
+<td style="text-align: left;">3.4x to 6.5x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">glm(weights = n) on distinct rows, counted with aggregate()</td>
-<td style="text-align: left;">213 ms</td>
-<td style="text-align: left;">4.7x faster</td>
+<td style="text-align: left;">288 ms</td>
+<td style="text-align: left;">5.0x faster</td>
+<td style="text-align: left;">3.4x to 6.6x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">glm(weights = n) on distinct rows, counted with collapse::fcount()</td>
-<td style="text-align: left;">4 ms</td>
-<td style="text-align: left;">246x faster</td>
+<td style="text-align: left;">7 ms</td>
+<td style="text-align: left;">209x faster</td>
+<td style="text-align: left;">146x to 261x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/weights.csv"><code>models/results/weights.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
-<p>A path of 50 lasso fits with <code>glmnet::glmnet(weights = u$n)</code> on the same data was 735x faster.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/models/results/weights.csv"><code>models/results/weights.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>A path of 50 lasso fits with <code>glmnet::glmnet(weights = u$n)</code> on the same data was 705x faster.</p>
 <p>For a numeric outcome the rows differ in the outcome, so keep the mean of the outcome for each combination of predictors, and the number of rows behind it:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> collapse<span class="sc">::</span><span class="fu">GRP</span>(d, <span class="fu">c</span>(<span class="st">"f1"</span>, <span class="st">"f2"</span>, <span class="st">"x"</span>))</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>u <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(g<span class="sc">$</span>groups, <span class="at">n =</span> g<span class="sc">$</span>group.sizes, <span class="at">y =</span> collapse<span class="sc">::</span><span class="fu">fmean</span>(d<span class="sc">$</span>y, g, <span class="at">use.g.names =</span> <span class="cn">FALSE</span>))</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> f1 <span class="sc">+</span> f2 <span class="sc">+</span> x, <span class="at">data =</span> u, <span class="at">weights =</span> n)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>This was 75x faster for 1,000,000 rows with 1,000 combinations of predictors. With base R's <code>aggregate()</code> in place of collapse it was 2.6x faster.</p>
+<p>This was 53x faster for 1,000,000 rows with 1,000 combinations of predictors. With base R's <code>aggregate()</code> in place of collapse it was 1.9x faster.</p>
 <p>What stays the same and what does not:</p>
 <div class="cell">
 <div class="cell-output-display">
@@ -371,7 +378,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">logistic</td>
 <td style="text-align: left;">glm(weights = n) on distinct rows</td>
 <td style="text-align: left;">400</td>
-<td style="text-align: left;">4e-12</td>
+<td style="text-align: left;">3e-12</td>
 <td style="text-align: left;">1.0000</td>
 <td style="text-align: left;">0</td>
 </tr>
@@ -379,7 +386,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">logistic</td>
 <td style="text-align: left;">glm(cbind(yes, no)) on counts</td>
 <td style="text-align: left;">200</td>
-<td style="text-align: left;">9e-13</td>
+<td style="text-align: left;">8e-13</td>
 <td style="text-align: left;">1.0000</td>
 <td style="text-align: left;">-580,578</td>
 </tr>
@@ -387,7 +394,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">linear</td>
 <td style="text-align: left;">lm(weights = n) on group means, as printed</td>
 <td style="text-align: left;">1,000</td>
-<td style="text-align: left;">1e-11</td>
+<td style="text-align: left;">3e-13</td>
 <td style="text-align: left;">0.9962</td>
 <td style="text-align: left;">-2,840,066</td>
 </tr>
@@ -395,7 +402,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">linear</td>
 <td style="text-align: left;">the same, with the residual variance corrected</td>
 <td style="text-align: left;">1,000</td>
-<td style="text-align: left;">1e-11</td>
+<td style="text-align: left;">3e-13</td>
 <td style="text-align: left;">1.0000</td>
 <td style="text-align: left;">-2,840,066</td>
 </tr>
@@ -403,7 +410,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/weights_check.csv"><code>models/results/weights_check.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/models/results/weights_check.csv"><code>models/results/weights_check.csv</code></a>: 9 platforms, run 2026-12-23.</p>
 <ul>
 <li><p>Coefficients agree to rounding error. So do the standard errors of the logistic model.</p></li>
 <li><p><code>summary()</code> of the linear model on group means estimates the residual variance from the differences between groups only. With many groups that is close. With few it is not: with 6 groups the standard errors were less than 0.45 or more than 1.53 times the right ones in a tenth of 200 simulated data sets. To get the standard errors of the full fit, add the spread inside the groups back in:</p>
@@ -521,7 +528,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/counts.csv"><code>models/results/counts.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/models/results/counts.csv"><code>models/results/counts.csv</code></a>: 9 platforms, run 2026-12-23.</p>
 <ul>
 <li><code>lm()</code>, <code>nls()</code> and every <code>glm()</code> family with an estimated dispersion (gaussian, Gamma, quasi) take the number of distinct rows for the number of observations. If the outcome is one of the columns that define a row, only that number is wrong, and <code>se * sqrt(df.residual(fit) / (sum(u$n) - length(coef(fit))))</code> puts it right.</li>
 <li><code>gam()</code> with a numeric outcome also uses that number to choose how smooth the curve is, so the curve itself changes. Fit group means, or all rows with <code>bam(discrete = TRUE)</code>.</li>
@@ -579,7 +586,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/criteria.csv"><code>models/results/criteria.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/models/results/criteria.csv"><code>models/results/criteria.csv</code></a>: 9 platforms, run 2026-12-23.</p>
 <ul>
 <li>For <code>glm()</code> with a yes/no outcome or counts, AIC is right. BIC is not, because its penalty depends on the number of rows. <code>AIC(fit, k = log(sum(u$n)))</code> gives the right one.</li>
 <li>For <code>lm()</code> on distinct rows neither can be used: they see far too little support for a predictor that matters. Fit group means. AIC and BIC then compare models that are fitted to the same group means, but not with models fitted to all rows.</li>
@@ -609,32 +616,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;">all rows</td>
 <td style="text-align: left;">500,000</td>
-<td style="text-align: left;">370 ms</td>
+<td style="text-align: left;">432 ms</td>
 <td style="text-align: left;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">200 bins per predictor</td>
 <td style="text-align: left;">43,837</td>
-<td style="text-align: left;">48 ms</td>
+<td style="text-align: left;">84 ms</td>
 <td style="text-align: left;">0.05</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">50 bins per predictor</td>
 <td style="text-align: left;">3,662</td>
-<td style="text-align: left;">20 ms</td>
+<td style="text-align: left;">39 ms</td>
 <td style="text-align: left;">0.58</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">10 bins per predictor</td>
 <td style="text-align: left;">185</td>
-<td style="text-align: left;">18 ms</td>
+<td style="text-align: left;">33 ms</td>
 <td style="text-align: left;">12.41</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/weights.csv"><code>models/results/weights.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/weights_check.csv"><code>models/results/weights_check.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/models/results/weights.csv"><code>models/results/weights.csv</code></a>, <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/models/results/weights_check.csv"><code>models/results/weights_check.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>to_grid <span class="ot">&lt;-</span> <span class="cf">function</span>(v, bins) {</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">range</span>(v); width <span class="ot">&lt;-</span> <span class="fu">diff</span>(r) <span class="sc">/</span> bins</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  r[<span class="dv">1</span>] <span class="sc">+</span> width <span class="sc">*</span> (<span class="fu">pmin</span>(<span class="fu">floor</span>((v <span class="sc">-</span> r[<span class="dv">1</span>]) <span class="sc">/</span> width), bins <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">+</span> <span class="fl">0.5</span>)  <span class="co"># centre of the bin</span></span>
@@ -645,49 +652,55 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 45%">
-<col style="width: 6%">
-<col style="width: 36%">
-<col style="width: 11%">
+<col style="width: 33%">
+<col style="width: 5%">
+<col style="width: 27%">
+<col style="width: 25%">
+<col style="width: 8%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Function</th>
 <th style="text-align: left;">Time</th>
 <th style="text-align: left;">Compared with mgcv::gam() on all rows</th>
+<th style="text-align: left;">Range over platforms (times faster)</th>
 <th style="text-align: left;">Same result</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">mgcv::gam() on all rows</td>
-<td style="text-align: left;">6.6 s</td>
+<td style="text-align: left;">2.8 s</td>
+<td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">mgcv::gam(weights = n), 100 bins per predictor</td>
-<td style="text-align: left;">441 ms</td>
-<td style="text-align: left;">15x faster</td>
+<td style="text-align: left;">278 ms</td>
+<td style="text-align: left;">9.9x faster</td>
+<td style="text-align: left;">8.3x to 12x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">mgcv::bam(discrete = TRUE)</td>
-<td style="text-align: left;">128 ms</td>
-<td style="text-align: left;">52x faster</td>
+<td style="text-align: left;">164 ms</td>
+<td style="text-align: left;">17x faster</td>
+<td style="text-align: left;">10x to 41x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">mgcv::gam(weights = n), 30 bins per predictor</td>
 <td style="text-align: left;">46 ms</td>
-<td style="text-align: left;">144x faster</td>
+<td style="text-align: left;">64x faster</td>
+<td style="text-align: left;">60x to 115x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/weights.csv"><code>models/results/weights.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/models/results/weights.csv"><code>models/results/weights.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 <p>Same result: fitted probabilities within 0.005 everywhere.</p>
 </section>
 </section>
@@ -715,25 +728,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">200 outcomes, the same predictors</td>
 <td style="text-align: left;">one <code>lm()</code> per outcome</td>
 <td style="text-align: left;">one <code>.lm.fit()</code> with a matrix of outcomes</td>
-<td style="text-align: left;">4.9x</td>
+<td style="text-align: left;">7.8x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">200 outcomes, the same predictors</td>
 <td style="text-align: left;">one <code>lm()</code> per outcome</td>
 <td style="text-align: left;">one <code>lm()</code> with a matrix of outcomes</td>
-<td style="text-align: left;">2.2x</td>
+<td style="text-align: left;">1.8x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">500 refits on resampled rows</td>
 <td style="text-align: left;"><code>lm(y ~ x1 + x2 + x3, d[i, ])</code></td>
 <td style="text-align: left;"><code>model.matrix()</code> once, then <code>.lm.fit(X[i, ], y[i])</code></td>
-<td style="text-align: left;">6.3x</td>
+<td style="text-align: left;">11x</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/repeated.csv"><code>models/results/repeated.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/models/results/repeated.csv"><code>models/results/repeated.csv</code></a>: 9 platforms, run 2026-12-23.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x3, <span class="at">data =</span> d)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">.lm.fit</span>(X, Y)  <span class="co"># Y is a matrix with one column per outcome</span></span>
@@ -758,11 +771,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 19%">
-<col style="width: 17%">
-<col style="width: 17%">
-<col style="width: 23%">
+<col style="width: 18%">
+<col style="width: 16%">
+<col style="width: 22%">
 <col style="width: 21%">
+<col style="width: 20%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -777,33 +790,56 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;">Many rows, few columns</td>
 <td style="text-align: left;">1,000,000 rows x 10 columns</td>
-<td style="text-align: left;">reference BLAS (1 platform)</td>
-<td style="text-align: left;">18x</td>
-<td style="text-align: left;">3.1x</td>
+<td style="text-align: left;">reference BLAS (4 platforms)</td>
+<td style="text-align: left;">15x</td>
+<td style="text-align: left;">6.0x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Many rows, few columns</td>
+<td style="text-align: left;">1,000,000 rows x 10 columns</td>
+<td style="text-align: left;">OpenBLAS or Accelerate (5 platforms)</td>
+<td style="text-align: left;">14x</td>
+<td style="text-align: left;">16x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">More columns</td>
+<td style="text-align: left;">30,000 rows x 200 columns</td>
+<td style="text-align: left;">reference BLAS (4 platforms)</td>
+<td style="text-align: left;">11x</td>
+<td style="text-align: left;">1.7x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">More columns</td>
 <td style="text-align: left;">30,000 rows x 200 columns</td>
-<td style="text-align: left;">reference BLAS (1 platform)</td>
-<td style="text-align: left;">31x</td>
-<td style="text-align: left;">1.4x</td>
+<td style="text-align: left;">OpenBLAS or Accelerate (5 platforms)</td>
+<td style="text-align: left;">7.8x</td>
+<td style="text-align: left;">16x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Nearly as many columns as rows</td>
 <td style="text-align: left;">2,000 rows x 800 columns</td>
-<td style="text-align: left;">reference BLAS (1 platform)</td>
-<td style="text-align: left;">16x</td>
-<td style="text-align: left;">0.9x</td>
+<td style="text-align: left;">reference BLAS (4 platforms)</td>
+<td style="text-align: left;">4.6x</td>
+<td style="text-align: left;">1.0x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Nearly as many columns as rows</td>
+<td style="text-align: left;">2,000 rows x 800 columns</td>
+<td style="text-align: left;">OpenBLAS or Accelerate (5 platforms)</td>
+<td style="text-align: left;">1.8x</td>
+<td style="text-align: left;">4.3x</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/linear.csv"><code>models/results/linear.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
-<p>With the reference BLAS, which R for Windows and R for macOS use unless you change it<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a><a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>, take RcppEigen. With OpenBLAS or Accelerate take collapse. <code>sessionInfo()</code> names the library on Linux and macOS. A faster library speeds up <code>lm()</code> as well, without a change to your code; see <a href="./blas.html">Linear algebra</a>.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/models/results/linear.csv"><code>models/results/linear.csv</code></a>: 9 platforms, run 2026-12-23.</p>
+<p>With the reference BLAS, which R for Windows and R for macOS use unless you change it<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a><a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>, take RcppEigen. With OpenBLAS or Accelerate take collapse. On Linux and macOS <code>sessionInfo()</code> shows the file of the library: <code>openblas</code> or <code>Accelerate</code> in its path means a fast one, and <code>libRblas.0.dylib</code> or <code>blas/libblas.so.3.12.1</code> at its end the reference BLAS. With many columns, a fast library speeds up <code>lm()</code> too, without a change to your code; see <a href="./blas.html">Linear algebra</a>.</p>
+<p>All functions were given a finished model matrix. If you start from a data frame, <code>model.matrix()</code> takes time as well, so the gain is smaller.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x3, <span class="at">data =</span> d)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> RcppEigen<span class="sc">::</span><span class="fu">fastLmPure</span>(X, d<span class="sc">$</span>y, <span class="at">method =</span> <span class="dv">2</span>)<span class="sc">$</span>coefficients  <span class="co"># reference BLAS</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> collapse<span class="sc">::</span><span class="fu">flm</span>(d<span class="sc">$</span>y, X, <span class="at">method =</span> <span class="st">"chol"</span>)                 <span class="co"># OpenBLAS or Accelerate</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">rcond</span>(<span class="fu">crossprod</span>(X)) <span class="sc">&gt;</span> <span class="fl">1e-10</span>)                       <span class="co"># if this stops, use lm()</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> RcppEigen<span class="sc">::</span><span class="fu">fastLmPure</span>(X, d<span class="sc">$</span>y, <span class="at">method =</span> <span class="dv">2</span>)<span class="sc">$</span>coefficients  <span class="co"># reference BLAS</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> collapse<span class="sc">::</span><span class="fu">flm</span>(d<span class="sc">$</span>y, X, <span class="at">method =</span> <span class="st">"chol"</span>)                  <span class="co"># OpenBLAS or Accelerate</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Other shapes.</strong></p>
 <div class="cell">
 <div class="cell-output-display">
@@ -828,36 +864,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;">Many small fits</td>
 <td style="text-align: left;">2,000 separate fits of 100 rows x 5 columns</td>
-<td style="text-align: left;"><code>lm()</code>, 336 ms</td>
-<td style="text-align: left;"><code>.lm.fit()</code>, 12 ms</td>
-<td style="text-align: left;">29x</td>
+<td style="text-align: left;"><code>lm()</code>, 671 ms</td>
+<td style="text-align: left;"><code>.lm.fit()</code>, 14 ms</td>
+<td style="text-align: left;">48x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">A factor with many levels</td>
 <td style="text-align: left;">one factor with 200 levels, 100,000 rows</td>
-<td style="text-align: left;"><code>lm()</code>, 2.8 s</td>
-<td style="text-align: left;"><code>collapse::fwithin() + flm()</code>, 2 ms</td>
-<td style="text-align: left;">1,244x</td>
+<td style="text-align: left;"><code>lm()</code>, 1.4 s</td>
+<td style="text-align: left;"><code>collapse::fwithin() + flm()</code>, 4 ms</td>
+<td style="text-align: left;">536x</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Two factors with very many levels</td>
 <td style="text-align: left;">two factors with 5,000 and 100 levels, 1,000,000 rows</td>
-<td style="text-align: left;"><code>sparse.model.matrix() + Cholesky (Matrix)</code>, 358 ms</td>
-<td style="text-align: left;"><code>fixest::feols(), up to 4 threads</code>, 57 ms</td>
-<td style="text-align: left;">6.2x</td>
+<td style="text-align: left;"><code>sparse.model.matrix() + Cholesky (Matrix)</code>, 819 ms</td>
+<td style="text-align: left;"><code>fixest::feols(), up to 4 threads</code>, 126 ms</td>
+<td style="text-align: left;">6.0x</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Mostly zeros</td>
 <td style="text-align: left;">1% of cells filled, 20,000 rows x 400 columns</td>
-<td style="text-align: left;"><code>lm.fit() on the dense matrix</code>, 2.0 s</td>
-<td style="text-align: left;"><code>Cholesky of crossprod(X) (Matrix)</code>, 14 ms</td>
-<td style="text-align: left;">150x</td>
+<td style="text-align: left;"><code>lm.fit() on the dense matrix</code>, 905 ms</td>
+<td style="text-align: left;"><code>Cholesky of crossprod(X) (Matrix)</code>, 23 ms</td>
+<td style="text-align: left;">61x</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/linear.csv"><code>models/results/linear.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/models/results/linear.csv"><code>models/results/linear.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 <p>Only functions whose coefficients agreed to within 1e-6 on this data are considered. With factors, only the slopes of the two numeric predictors were compared. <code>.lm.fit()</code> needs the check of <code>rank</code> shown above.</p>
 <section id="check-the-columns-before-using-a-fast-solver" class="level3">
 <h3 class="anchored" data-anchor-id="check-the-columns-before-using-a-fast-solver">Check the columns before using a fast solver</h3>
@@ -882,56 +918,56 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td style="text-align: left;"><code>lm.fit()</code></td>
+<td style="text-align: left;">4e-16</td>
 <td style="text-align: left;">4e-15</td>
-<td style="text-align: left;">4e-14</td>
 <td style="text-align: left;">2e-12</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>.lm.fit()</code></td>
+<td style="text-align: left;">4e-16</td>
 <td style="text-align: left;">4e-15</td>
-<td style="text-align: left;">4e-14</td>
 <td style="text-align: left;">2e-12</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>RcppEigen::fastLmPure(method = 0)</code></td>
-<td style="text-align: left;">1e-15</td>
-<td style="text-align: left;">5e-15</td>
-<td style="text-align: left;">2e-12</td>
+<td style="text-align: left;">2e-15</td>
+<td style="text-align: left;">4e-15</td>
+<td style="text-align: left;">3e-12</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>RcppArmadillo::fastLmPure()</code></td>
-<td style="text-align: left;">8e-15</td>
-<td style="text-align: left;">6e-14</td>
-<td style="text-align: left;">5e-12</td>
+<td style="text-align: left;">2e-16</td>
+<td style="text-align: left;">5e-15</td>
+<td style="text-align: left;">1e-11</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>RcppEigen::fastLmPure(method = 2)</code></td>
-<td style="text-align: left;">7e-16</td>
-<td style="text-align: left;">2e-10</td>
-<td style="text-align: left;"><strong>2e-04</strong></td>
+<td style="text-align: left;">9e-16</td>
+<td style="text-align: left;">3e-10</td>
+<td style="text-align: left;"><strong>1e-04</strong></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>Rfast::lmfit()</code></td>
-<td style="text-align: left;">1e-14</td>
-<td style="text-align: left;">3e-09</td>
-<td style="text-align: left;"><strong>8e-03</strong></td>
+<td style="text-align: left;">4e-16</td>
+<td style="text-align: left;">6e-10</td>
+<td style="text-align: left;"><strong>2e-04</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>chol() of crossprod(X)</code></td>
+<td style="text-align: left;">4e-16</td>
+<td style="text-align: left;">6e-10</td>
+<td style="text-align: left;"><strong>3e-04</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>collapse::flm(method = "chol")</code></td>
+<td style="text-align: left;">4e-16</td>
+<td style="text-align: left;">6e-10</td>
+<td style="text-align: left;"><strong>3e-04</strong></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>fixest::feols.fit()</code></td>
 <td style="text-align: left;">1e-14</td>
-<td style="text-align: left;">3e-09</td>
-<td style="text-align: left;"><strong>8e-03</strong></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>chol() of crossprod(X)</code></td>
-<td style="text-align: left;">1e-14</td>
-<td style="text-align: left;">3e-09</td>
-<td style="text-align: left;"><strong>8e-03</strong></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><code>collapse::flm(method = "chol")</code></td>
-<td style="text-align: left;">1e-14</td>
-<td style="text-align: left;">3e-09</td>
+<td style="text-align: left;">4e-09</td>
 <td style="text-align: left;"><strong>8e-03</strong></td>
 </tr>
 <tr class="even">
@@ -944,15 +980,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/accuracy.csv"><code>models/results/accuracy.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/models/results/accuracy.csv"><code>models/results/accuracy.csv</code></a>: 9 platforms, run 2026-12-23.</p>
 <p>Errors above 1e-6 are bold.</p>
 <p><code>rcond(crossprod(X))</code> is a quick check. It was 1e-01, 2e-07, 2e-13 for the three cases above. Below about 1e-10, use <code>lm()</code>, <code>.lm.fit()</code> or <code>RcppEigen::fastLmPure(X, y, method = 0)</code>. Putting columns on a similar scale helps too.</p>
+<p>The same check finds a column that is exactly a copy or a sum of others, such as an intercept next to a 0/1 column for every group. <code>lm()</code> returns <code>NA</code> for such a column. The fast functions either stop or return other coefficients, often without a warning.</p>
 <p><code>glmnet::glmnet(lambda = 0)</code> was fast on very sparse data, but it is not made for unpenalized fits: with two similar columns it stops early or returns wrong coefficients. It is left out of the table of fastest functions.</p>
 </section>
 <section id="factors-and-sparse-data" class="level3">
 <h3 class="anchored" data-anchor-id="factors-and-sparse-data">Factors and sparse data</h3>
 <ul>
-<li><p>When you do not need the coefficients of a factor with many levels, let <code>fixest::feols(y ~ x1 + x2 | f1 + f2, d)</code> remove its effect instead of building a column for every level. Fitting 1,000,000 rows with two factors took 131 ms; the dense model matrix that <code>lm()</code> would build has 5,101 columns and needs about 41 GB.</p></li>
+<li><p>When you do not need the coefficients of a factor with many levels, let <code>fixest::feols(y ~ x1 + x2 | f1 + f2, d)</code> remove its effect instead of building a column for every level. Fitting 1,000,000 rows with two factors took 263 ms; the dense model matrix that <code>lm()</code> would build has 5,101 columns and needs about 41 GB.</p></li>
 <li><p>When you do need them, or most cells are zero for another reason, keep the model matrix sparse:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Matrix)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">sparse.model.matrix</span>(<span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> f1, <span class="at">data =</span> d)</span>
@@ -983,47 +1020,47 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td style="text-align: left;"><code>glmnet::glmnet()</code></td>
-<td style="text-align: left;">171 ms</td>
-<td style="text-align: left;">1.0 s</td>
-<td style="text-align: left;">490 ms</td>
+<td style="text-align: left;">457 ms</td>
+<td style="text-align: left;">2.7 s</td>
+<td style="text-align: left;">999 ms</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>adelie::grpnet()</code></td>
-<td style="text-align: left;">842 ms</td>
-<td style="text-align: left;">1.3 s</td>
-<td style="text-align: left;">806 ms</td>
+<td style="text-align: left;">1.8 s</td>
+<td style="text-align: left;">3.3 s</td>
+<td style="text-align: left;">1.8 s</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>biglasso::biglasso()</code></td>
-<td style="text-align: left;">2.2 s</td>
-<td style="text-align: left;">5.0 s</td>
-<td style="text-align: left;">1.8 s</td>
+<td style="text-align: left;">2.7 s</td>
+<td style="text-align: left;">7.9 s</td>
+<td style="text-align: left;">2.6 s</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>oem::oem()</code></td>
-<td style="text-align: left;">115 ms</td>
+<td style="text-align: left;">347 ms</td>
 <td style="text-align: left;">not run*</td>
 <td style="text-align: left;">not run*</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>picasso::picasso()</code></td>
-<td style="text-align: left;">236 ms</td>
-<td style="text-align: left;">1.1 s</td>
-<td style="text-align: left;">547 ms</td>
+<td style="text-align: left;">596 ms</td>
+<td style="text-align: left;">2.9 s</td>
+<td style="text-align: left;">1.2 s</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>ncvreg::ncvreg(penalty = "lasso")</code></td>
-<td style="text-align: left;">1.9 s</td>
-<td style="text-align: left;">3.2 s</td>
-<td style="text-align: left;">1.7 s</td>
+<td style="text-align: left;">2.7 s</td>
+<td style="text-align: left;">5.3 s</td>
+<td style="text-align: left;">2.5 s</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/penalized.csv"><code>models/results/penalized.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/models/results/penalized.csv"><code>models/results/penalized.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 <p>*<code>oem</code> works on <code>crossprod(X)</code>, so it suits data with many more rows than columns. It was left out where that is not the case.</p>
-<p>On these three shapes <code>glmnet</code> took at most 1.5x the time of the fastest package, so it is a good first choice. It also reads sparse matrices directly. With 1% of cells filled, 574 ms was enough for 50,000 rows and 5,000 columns. The other packages are worth a test when they do something that <code>glmnet</code> does not, such as group penalties in <code>adelie</code><a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a> or data larger than memory in <code>biglasso</code><a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a>.</p>
+<p>On these three shapes <code>glmnet</code> took at most 1.5x the time of the fastest package, so it is a good first choice. It also reads sparse matrices directly. With 1% of cells filled, 859 ms was enough for 50,000 rows and 5,000 columns. The other packages are worth a test when they do something that <code>glmnet</code> does not, such as group penalties in <code>adelie</code><a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a> or data larger than memory in <code>biglasso</code><a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a>.</p>
 </section>
 <section id="logistic-regression" class="level2">
 <h2 class="anchored" data-anchor-id="logistic-regression">Logistic regression</h2>
@@ -1032,67 +1069,76 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 49%">
-<col style="width: 9%">
-<col style="width: 25%">
-<col style="width: 15%">
+<col style="width: 33%">
+<col style="width: 6%">
+<col style="width: 17%">
+<col style="width: 31%">
+<col style="width: 10%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Function</th>
 <th style="text-align: left;">Time</th>
 <th style="text-align: left;">Compared with glm()</th>
+<th style="text-align: left;">Range over platforms (times faster)</th>
 <th style="text-align: left;">Same result</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Rfast::glm_logistic()</td>
-<td style="text-align: left;">871 ms</td>
-<td style="text-align: left;">1.0x slower</td>
-<td style="text-align: left;">yes</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;">glm()</td>
-<td style="text-align: left;">854 ms</td>
+<td style="text-align: left;">1.1 s</td>
 <td style="text-align: left;"></td>
-<td style="text-align: left;">yes</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">glm.fit()</td>
-<td style="text-align: left;">846 ms</td>
-<td style="text-align: left;">1.0x faster</td>
+<td style="text-align: left;"></td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">fixest::feglm.fit()</td>
-<td style="text-align: left;">634 ms</td>
-<td style="text-align: left;">1.3x faster</td>
+<td style="text-align: left;">1.1 s</td>
+<td style="text-align: left;">1.2x faster</td>
+<td style="text-align: left;">0.9x to 1.9x</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">glm.fit()</td>
+<td style="text-align: left;">832 ms</td>
+<td style="text-align: left;">1.2x faster</td>
+<td style="text-align: left;">1.1x to 1.4x</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rfast::glm_logistic()</td>
+<td style="text-align: left;">736 ms</td>
+<td style="text-align: left;">1.5x faster</td>
+<td style="text-align: left;">1.2x to 1.8x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">speedglm::speedglm.wfit()</td>
-<td style="text-align: left;">544 ms</td>
-<td style="text-align: left;">1.6x faster</td>
+<td style="text-align: left;">408 ms</td>
+<td style="text-align: left;">2.5x faster</td>
+<td style="text-align: left;">1.6x to 3.2x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">parglm::parglm.fit(), up to 4 threads</td>
-<td style="text-align: left;">190 ms</td>
-<td style="text-align: left;">4.5x faster</td>
+<td style="text-align: left;">200 ms</td>
+<td style="text-align: left;">4.9x faster</td>
+<td style="text-align: left;">3.3x to 6.6x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">fastglm::fastglm(method = 2)</td>
-<td style="text-align: left;">125 ms</td>
-<td style="text-align: left;">6.8x faster</td>
+<td style="text-align: left;">213 ms</td>
+<td style="text-align: left;">5.5x faster</td>
+<td style="text-align: left;">2.7x to 10x</td>
 <td style="text-align: left;">yes</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/glm.csv"><code>models/results/glm.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/models/results/glm.csv"><code>models/results/glm.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
 </section>
 <section id="in-a-targets-pipeline" class="level2">
 <h2 class="anchored" data-anchor-id="in-a-targets-pipeline">In a {targets} pipeline</h2>
