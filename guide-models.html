@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-59f1d9df796f48e637cb56cf6cebfac2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -714,10 +714,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td style="text-align: left;">200 outcomes, the same predictors</td>
 <td style="text-align: left;">one <code>lm()</code> per outcome</td>
+<td style="text-align: left;">one <code>.lm.fit()</code> with a matrix of outcomes</td>
+<td style="text-align: left;">4.9x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">200 outcomes, the same predictors</td>
+<td style="text-align: left;">one <code>lm()</code> per outcome</td>
 <td style="text-align: left;">one <code>lm()</code> with a matrix of outcomes</td>
 <td style="text-align: left;">2.2x</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">500 refits on resampled rows</td>
 <td style="text-align: left;"><code>lm(y ~ x1 + x2 + x3, d[i, ])</code></td>
 <td style="text-align: left;"><code>model.matrix()</code> once, then <code>.lm.fit(X[i, ], y[i])</code></td>
@@ -728,22 +734,77 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/repeated.csv"><code>models/results/repeated.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(Y <span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x3, <span class="at">data =</span> d))  <span class="co"># Y is a matrix with one column per outcome</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x3, <span class="at">data =</span> d)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x3, <span class="at">data =</span> d)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>boot <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">500</span>, {</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  i <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(X), <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">.lm.fit</span>(X[i, ], d<span class="sc">$</span>y[i])</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (fit<span class="sc">$</span>rank <span class="sc">&lt;</span> <span class="fu">ncol</span>(X)) <span class="fu">rep</span>(<span class="cn">NA</span>, <span class="fu">ncol</span>(X)) <span class="cf">else</span> fit<span class="sc">$</span>coefficients</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">.lm.fit</span>(X, Y)  <span class="co"># Y is a matrix with one column per outcome</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(fit<span class="sc">$</span>rank <span class="sc">==</span> <span class="fu">ncol</span>(X))</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> fit<span class="sc">$</span>coefficients  <span class="co"># rows in the order of colnames(X); the same as coef(lm(Y ~ x1 + x2 + x3, data = d))</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>boot <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">500</span>, {</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  i <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(X), <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">.lm.fit</span>(X[i, ], d<span class="sc">$</span>y[i])</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (fit<span class="sc">$</span>rank <span class="sc">&lt;</span> <span class="fu">ncol</span>(X)) <span class="fu">rep</span>(<span class="cn">NA</span>, <span class="fu">ncol</span>(X)) <span class="cf">else</span> fit<span class="sc">$</span>coefficients</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li>With a matrix of outcomes, <code>lm()</code> leaves out every row in which any of the outcomes is missing. Fit outcomes with different gaps separately.</li>
+<li>With a matrix of outcomes, <code>lm()</code> leaves out every row in which any of the outcomes is missing, and <code>.lm.fit()</code> stops. Fit outcomes with different gaps separately.</li>
 <li><code>.lm.fit()</code> does no checks. When one column is a copy or a sum of others, which happens easily when a resample misses a level of a factor, it returns the coefficients in a different order, without a warning. That is what the test of <code>rank</code> is for.</li>
 </ul>
 </section>
 <section id="linear-models-choose-by-the-shape-of-the-data" class="level2">
 <h2 class="anchored" data-anchor-id="linear-models-choose-by-the-shape-of-the-data">Linear models: choose by the shape of the data</h2>
-<p>The fastest function depends on how many rows and columns there are, and on whether most cells of the model matrix are zero.</p>
+<p>The fastest function depends on how many rows and columns there are, on whether most cells of the model matrix are zero and, for dense data, on the linear algebra library (BLAS) that your R uses. RcppEigen brings its own fast routines, while <code>lm()</code>, collapse and most other packages use the library of R.</p>
+<p><strong>Dense data.</strong> How many times faster than <code>lm()</code>:</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 23%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Data</th>
+<th style="text-align: left;">Tested</th>
+<th style="text-align: left;">R uses</th>
+<th style="text-align: left;"><code>RcppEigen::fastLmPure(method = 2)</code></th>
+<th style="text-align: left;"><code>collapse::flm(method = "chol")</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Many rows, few columns</td>
+<td style="text-align: left;">1,000,000 rows x 10 columns</td>
+<td style="text-align: left;">reference BLAS (1 platform)</td>
+<td style="text-align: left;">18x</td>
+<td style="text-align: left;">3.1x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">More columns</td>
+<td style="text-align: left;">30,000 rows x 200 columns</td>
+<td style="text-align: left;">reference BLAS (1 platform)</td>
+<td style="text-align: left;">31x</td>
+<td style="text-align: left;">1.4x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Nearly as many columns as rows</td>
+<td style="text-align: left;">2,000 rows x 800 columns</td>
+<td style="text-align: left;">reference BLAS (1 platform)</td>
+<td style="text-align: left;">16x</td>
+<td style="text-align: left;">0.9x</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/linear.csv"><code>models/results/linear.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
+<p>With the reference BLAS, which R for Windows and R for macOS use unless you change it<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a><a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>, take RcppEigen. With OpenBLAS or Accelerate take collapse. <code>sessionInfo()</code> names the library on Linux and macOS. A faster library speeds up <code>lm()</code> as well, without a change to your code; see <a href="./blas.html">Linear algebra</a>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x3, <span class="at">data =</span> d)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> RcppEigen<span class="sc">::</span><span class="fu">fastLmPure</span>(X, d<span class="sc">$</span>y, <span class="at">method =</span> <span class="dv">2</span>)<span class="sc">$</span>coefficients  <span class="co"># reference BLAS</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> collapse<span class="sc">::</span><span class="fu">flm</span>(d<span class="sc">$</span>y, X, <span class="at">method =</span> <span class="st">"chol"</span>)                 <span class="co"># OpenBLAS or Accelerate</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Other shapes.</strong></p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -765,48 +826,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Many rows, few columns</td>
-<td style="text-align: left;">dense, 1,000,000 rows x 10 columns</td>
-<td style="text-align: left;"><code>lm()</code>, 245 ms</td>
-<td style="text-align: left;"><code>RcppEigen::fastLmPure(method = 2)</code>, 14 ms</td>
-<td style="text-align: left;">18x</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">More columns</td>
-<td style="text-align: left;">dense, 30,000 rows x 200 columns</td>
-<td style="text-align: left;"><code>lm()</code>, 874 ms</td>
-<td style="text-align: left;"><code>RcppEigen::fastLmPure(method = 2)</code>, 28 ms</td>
-<td style="text-align: left;">31x</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Nearly as many columns as rows</td>
-<td style="text-align: left;">dense, 2,000 rows x 800 columns</td>
-<td style="text-align: left;"><code>lm()</code>, 660 ms</td>
-<td style="text-align: left;"><code>RcppEigen::fastLmPure(method = 2)</code>, 42 ms</td>
-<td style="text-align: left;">16x</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;">Many small fits</td>
 <td style="text-align: left;">2,000 separate fits of 100 rows x 5 columns</td>
 <td style="text-align: left;"><code>lm()</code>, 336 ms</td>
 <td style="text-align: left;"><code>.lm.fit()</code>, 12 ms</td>
 <td style="text-align: left;">29x</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">A factor with many levels</td>
 <td style="text-align: left;">one factor with 200 levels, 100,000 rows</td>
 <td style="text-align: left;"><code>lm()</code>, 2.8 s</td>
 <td style="text-align: left;"><code>collapse::fwithin() + flm()</code>, 2 ms</td>
 <td style="text-align: left;">1,244x</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Two factors with very many levels</td>
 <td style="text-align: left;">two factors with 5,000 and 100 levels, 1,000,000 rows</td>
 <td style="text-align: left;"><code>sparse.model.matrix() + Cholesky (Matrix)</code>, 358 ms</td>
 <td style="text-align: left;"><code>fixest::feols(), up to 4 threads</code>, 57 ms</td>
 <td style="text-align: left;">6.2x</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Mostly zeros</td>
 <td style="text-align: left;">1% of cells filled, 20,000 rows x 400 columns</td>
 <td style="text-align: left;"><code>lm.fit() on the dense matrix</code>, 2.0 s</td>
@@ -819,7 +859,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/linear.csv"><code>models/results/linear.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
 <p>Only functions whose coefficients agreed to within 1e-6 on this data are considered. With factors, only the slopes of the two numeric predictors were compared. <code>.lm.fit()</code> needs the check of <code>rank</code> shown above.</p>
-<p>The timings depend on the linear algebra library (BLAS) that R uses. RcppEigen brings its own fast routines, while <code>lm()</code>, <code>crossprod()</code> and most packages use R's; see <a href="./blas.html">Linear algebra</a>.</p>
 <section id="check-the-columns-before-using-a-fast-solver" class="level3">
 <h3 class="anchored" data-anchor-id="check-the-columns-before-using-a-fast-solver">Check the columns before using a fast solver</h3>
 <p><code>lm()</code> and <code>.lm.fit()</code> use a QR decomposition. Most of the fast functions solve the normal equations with a Cholesky decomposition, which loses accuracy when columns are nearly copies of each other. The table shows the largest error in any coefficient when the right answer is known:</p>
@@ -915,9 +954,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li><p>When you do not need the coefficients of a factor with many levels, let <code>fixest::feols(y ~ x1 + x2 | f1 + f2, d)</code> remove its effect instead of building a column for every level. Fitting 1,000,000 rows with two factors took 131 ms; the dense model matrix that <code>lm()</code> would build has 5,101 columns and needs about 41 GB.</p></li>
 <li><p>When you do need them, or most cells are zero for another reason, keep the model matrix sparse:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Matrix)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">sparse.model.matrix</span>(<span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> f1, <span class="at">data =</span> d)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(X), <span class="fu">crossprod</span>(X, d<span class="sc">$</span>y))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Matrix)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">sparse.model.matrix</span>(<span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> f1, <span class="at">data =</span> d)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(X), <span class="fu">crossprod</span>(X, d<span class="sc">$</span>y))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 </ul>
 </section>
 </section>
@@ -984,7 +1023,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>Source: <a href="https://github.com/noamross/targets-performance/blob/main/bench/models/results/penalized.csv"><code>models/results/penalized.csv</code></a>: one machine (macOS arm64, 12 cores, R 4.6.1), run 2026-12-22; not yet run on the other platforms.</p>
 <p>*<code>oem</code> works on <code>crossprod(X)</code>, so it suits data with many more rows than columns. It was left out where that is not the case.</p>
-<p>On these three shapes <code>glmnet</code> took at most 1.5x the time of the fastest package, so it is a good first choice. It also reads sparse matrices directly. With 1% of cells filled, 574 ms was enough for 50,000 rows and 5,000 columns. The other packages are worth a test when they do something that <code>glmnet</code> does not, such as group penalties in <code>adelie</code><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a> or data larger than memory in <code>biglasso</code><a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>.</p>
+<p>On these three shapes <code>glmnet</code> took at most 1.5x the time of the fastest package, so it is a good first choice. It also reads sparse matrices directly. With 1% of cells filled, 574 ms was enough for 50,000 rows and 5,000 columns. The other packages are worth a test when they do something that <code>glmnet</code> does not, such as group penalties in <code>adelie</code><a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a> or data larger than memory in <code>biglasso</code><a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a>.</p>
 </section>
 <section id="logistic-regression" class="level2">
 <h2 class="anchored" data-anchor-id="logistic-regression">Logistic regression</h2>
@@ -1071,8 +1110,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <ol>
 <li id="fn1"><p><a href="https://stat.ethz.ch/R-manual/R-devel/library/mgcv/html/bam.html" class="uri">https://stat.ethz.ch/R-manual/R-devel/library/mgcv/html/bam.html</a>, retrieved 2026-12-22: "When discrete=TRUE the covariate data are first discretized."<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn2"><p><a href="https://arxiv.org/abs/2405.08631" class="uri">https://arxiv.org/abs/2405.08631</a>, retrieved 2026-12-22: "solve the group lasso and the group elastic net for generalized linear models along a regularization path"<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn3"><p><a href="https://journal.r-project.org/articles/RJ-2021-001/index.html" class="uri">https://journal.r-project.org/articles/RJ-2021-001/index.html</a>, retrieved 2026-12-22: "It utilizes memory-mapped files to store the massive data on the disk, only reading data into memory when necessary during model fitting."<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p><a href="https://cran.r-project.org/bin/windows/base/rw-FAQ.html#Can-I-use-a-fast-BLAS_003f" class="uri">https://cran.r-project.org/bin/windows/base/rw-FAQ.html#Can-I-use-a-fast-BLAS_003f</a>, retrieved 2026-12-22: "BLAS support is supplied by the single DLL R_HOME\bin\x64\Rblas.dll, and you can add a fast BLAS just by replacing that."<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p><a href="https://cran.r-project.org/bin/macosx/RMacOSX-FAQ.html#Which-BLAS-is-used-and-how-can-it-be-changed_003f" class="uri">https://cran.r-project.org/bin/macosx/RMacOSX-FAQ.html#Which-BLAS-is-used-and-how-can-it-be-changed_003f</a>, retrieved 2026-12-22: "Currently the default is to use the R BLAS: this is recommended for precision."<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p><a href="https://arxiv.org/abs/2405.08631" class="uri">https://arxiv.org/abs/2405.08631</a>, retrieved 2026-12-22: "solve the group lasso and the group elastic net for generalized linear models along a regularization path"<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p><a href="https://journal.r-project.org/articles/RJ-2021-001/index.html" class="uri">https://journal.r-project.org/articles/RJ-2021-001/index.html</a>, retrieved 2026-12-22: "It utilizes memory-mapped files to store the massive data on the disk, only reading data into memory when necessary during model fitting."<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
 </section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
