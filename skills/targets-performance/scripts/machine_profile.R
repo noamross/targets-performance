@@ -95,6 +95,9 @@ if (has("duckdb")) {
 }
 blas <- extSoftVersion()[["BLAS"]]
 if (!nzchar(blas)) blas <- sessionInfo()$BLAS
+# R on Windows does not name the file; it loads its own Rblas.dll
+own_dll <- .Platform$OS.type == "windows" && !isTRUE(nzchar(blas))
+if (own_dll) blas <- file.path(R.home("bin"), "Rblas.dll")
 # Linux: libblas.so.3 is an alternatives symlink; the mapped library shows the real one
 # (directory names openblas-pthread / openblas-openmp / openblas-serial give the variant).
 if (si[["sysname"]] == "Linux" && file.exists("/proc/self/maps")) {
@@ -104,9 +107,10 @@ if (si[["sysname"]] == "Linux" && file.exists("/proc/self/maps")) {
 kind <- if (grepl("vecLib|Accelerate", blas)) "Accelerate (vecLib)" else
   if (grepl("openblas", blas, ignore.case = TRUE)) "OpenBLAS" else
   if (grepl("mkl", blas, ignore.case = TRUE)) "MKL" else
-  if (grepl("libRblas", blas)) "R reference BLAS (single-threaded, slowest)" else "check path"
+  if (grepl("Rblas|/blas/libblas[.]so", blas)) # the second is the one of Debian and Ubuntu
+    paste0("reference BLAS (single-threaded, slowest)", if (own_dll) " unless this file was replaced") else "check path"
 line("  BLAS", sprintf("%s: %s", kind, blas))
-if (grepl("^R reference", kind)) {
+if (grepl("^reference", kind)) {
   cat("    Optimized BLAS can speed up matrix-heavy code: see references/environment.md.\n")
 }
 if (kind == "OpenBLAS") {

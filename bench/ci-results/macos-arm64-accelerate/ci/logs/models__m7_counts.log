@@ -1,0 +1,20 @@
+glm(family = binomial)                         rows   40  max diff 1.3e-13  shift 2.1e-12 se  se ratio 1.000 to 1.000
+glm(family = poisson)                          rows  136  max diff 2.2e-15  shift 6.8e-14 se  se ratio 1.000 to 1.000
+glm(family = quasipoisson)                     rows  136  max diff 2.2e-15  shift 6.9e-14 se  se ratio 6.130 to 6.130
+lm()                                           rows  132  max diff 4.3e-14  shift 1.2e-12 se  se ratio 6.224 to 6.224
+nls()                                          rows  132  max diff 5.1e-15  shift 1.1e-13 se  se ratio 6.224 to 6.224
+loess()                                        rows   41  max diff 1.9e-14  shift 6.3e-13 se  se ratio 11.531 to 11.531
+glmnet::glmnet(family = "binomial")            rows   40  max diff 2.7e-15  shift NA se  se ratio NA to NA
+mgcv::gam(family = binomial)                   rows   40  max diff 1.2e-04  shift 3.0e-03 se  se ratio 0.998 to 1.000
+mgcv::gam(family = gaussian)                   rows  248  max diff 2.8e-01  shift 5.7e+00 se  se ratio 1.910 to 3.197
+mgcv::gam(family = gaussian) on group means    rows   41  max diff 1.9e-03  shift 3.4e-02 se  se ratio 1.037 to 1.046
+survival::coxph()                              rows  790  max diff 3.3e-05  shift 2.7e-03 se  se ratio 1.000 to 1.000
+survival::coxph(ties = "breslow")              rows  790  max diff 1.2e-16  shift 9.9e-15 se  se ratio 1.000 to 1.000
+MASS::rlm()                                    rows  132  max diff 3.8e-03  shift 4.0e-01 se  se ratio 6.631 to 6.631
+MASS::rlm(wt.method = "case")                  rows  132  max diff 1.9e-05  shift 1.4e-03 se  se ratio 1.000 to 1.000
+rpart::rpart()                                 rows   40  max diff 1.4e-01  shift NA se  se ratio NA to NA
+rpart::rpart(minsplit = 2, minbucket = 1)      rows   40  max diff 0.0e+00  shift NA se  se ratio NA to NA
+sandwich::vcovHC() of a glm                    rows   40  max diff 1.3e-13  shift 2.1e-12 se  se ratio 10.092 to 10.582
+glm(family = binomial) aic_all 119.9  aic_distinct 119.9  bic_all 113.4  bic_distinct 118.2  bic_repaired 113.4
+glm(family = poisson) aic_all 362.4  aic_distinct 362.4  bic_all 355.9  bic_distinct 359.5  bic_repaired 355.9
+lm() aic_all 1306  aic_distinct 32.54  bic_all 1300  bic_distinct 29.65  bic_repaired 26.02

@@ -112,10 +112,11 @@ platform_table <- function(d) {
 }
 
 # "  (n = ...)" per row of d: the size each task ran at, or the range when
-# memory-limited platforms ran a smaller size than the others.
+# memory-limited platforms ran a smaller size than the others. Nothing when the task's name says it.
 n_label <- function(d) {
   lo <- stats::ave(d$n, d$task, FUN = min); hi <- stats::ave(d$n, d$task, FUN = max)
-  ifelse(hi == 0, "", ifelse(lo == hi, paste0("  (n = ", fmt_n(hi), ")"),
+  named <- lo == hi & mapply(grepl, sprintf("(^|[^0-9,])%s([^0-9,]|$)", fmt_n(hi)), d$task)
+  ifelse(hi == 0 | named, "", ifelse(lo == hi, paste0("  (n = ", fmt_n(hi), ")"),
                              paste0("  (n = ", fmt_n(lo), " to ", fmt_n(hi), ", by platform)")))
 }
 PANEL_WIDTH <- 38 # characters per line of a panel title; longer lines run into the next panel

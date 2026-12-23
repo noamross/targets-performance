@@ -16,7 +16,7 @@ solvers <- function(X, y) list(
   "Rfast::lmfit()" = \() Rfast::lmfit(X, y)$be,
   "collapse::flm(method = \"chol\")" = \() collapse::flm(y, X, method = "chol"),
   "fixest::feols.fit()" = \() fixest::feols.fit(y, X, nthreads = 1, notes = FALSE)$coefficients,
-  "glmnet::glmnet(lambda = 0)" = \() { f <- glmnet::glmnet(X[, -1], y, lambda = 0, thresh = 1e-14, standardize = FALSE); if (f$jerr != 0) stop("did not converge"); c(f$a0, as.vector(f$beta)) })
+  "glmnet::glmnet(lambda = 0)" = \() { f <- glmnet::glmnet(X[, -1], y, lambda = 0, control = list(thresh = 1e-14), standardize = FALSE); if (f$jerr != 0) stop("did not converge"); c(f$a0, as.vector(f$beta)) })
 for (gap in c(1, 1e-3, 1e-6)) {
   set.seed(1); X <- cbind(1, matrix(rnorm(n * 3), n)); X <- cbind(X, X[, 4] + gap * rnorm(n)); y <- drop(X %*% b)
   k <- kappa(X, exact = TRUE); message(sprintf("condition number %.0e", k)); fits <- solvers(X, y)

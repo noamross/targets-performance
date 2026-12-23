@@ -7,16 +7,16 @@ This file is hundreds of kilobytes long. Search it for a task, a method or a fil
 
 Source: benchmark results `blas/blas_diffs.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms).
 
-| task             | n   | method     | ref_method       | max_rel_diff | identical |
-|:-----------------|:----|:-----------|:-----------------|:-------------|:----------|
-| crossprod        | NA  | accelerate | libRblas.0.dylib | 3.802e-15    | FALSE     |
-| matmul           | NA  | accelerate | libRblas.0.dylib | 3.631e-15    | FALSE     |
-| solve            | NA  | accelerate | libRblas.0.dylib | 2.681e-13    | FALSE     |
-| chol             | NA  | accelerate | libRblas.0.dylib | 1.892e-14    | FALSE     |
-| svd_1000         | NA  | accelerate | libRblas.0.dylib | 1.035e-14    | FALSE     |
-| qr               | NA  | accelerate | libRblas.0.dylib | 2.716e-16    | FALSE     |
-| lm_fit_2e5x51    | NA  | accelerate | libRblas.0.dylib | 2.064e-14    | FALSE     |
-| glm_logit_2e5x51 | NA  | accelerate | libRblas.0.dylib | 1.963e-14    | FALSE     |
+| task             | method     | ref_method       | max_rel_diff | identical |
+|:-----------------|:-----------|:-----------------|:-------------|:----------|
+| crossprod        | accelerate | libRblas.0.dylib | 3.802e-15    | FALSE     |
+| matmul           | accelerate | libRblas.0.dylib | 3.631e-15    | FALSE     |
+| solve            | accelerate | libRblas.0.dylib | 2.681e-13    | FALSE     |
+| chol             | accelerate | libRblas.0.dylib | 1.892e-14    | FALSE     |
+| svd_1000         | accelerate | libRblas.0.dylib | 1.035e-14    | FALSE     |
+| qr               | accelerate | libRblas.0.dylib | 2.716e-16    | FALSE     |
+| lm_fit_2e5x51    | accelerate | libRblas.0.dylib | 2.064e-14    | FALSE     |
+| glm_logit_2e5x51 | accelerate | libRblas.0.dylib | 1.963e-14    | FALSE     |
 
 ## blas/blas_dt_linux.csv
 
@@ -61,136 +61,136 @@ Source: benchmark results `blas/blas_dt_linux.csv` (Linux aarch64, 12 cores, R 4
 
 Source: benchmark results `blas/blas_linux.csv` (Linux aarch64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms).
 
-| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
-|:---|---:|:---|---:|:---|:---|
-| crossprod | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 3.83000 | NA | NA |
-| matmul | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 2.18300 | NA | NA |
-| solve | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 2.50200 | NA | NA |
-| chol | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 1.21000 | NA | NA |
-| svd_1000 | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 1.85800 | NA | NA |
-| qr | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 3.05300 | NA | NA |
-| lm_fit_2e5x51 | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.37430 | NA | NA |
-| glm_logit_2e5x51 | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 3.84300 | NA | NA |
-| crossprod | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.14540 | NA | NA |
-| matmul | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.28210 | NA | NA |
-| solve | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.42120 | NA | NA |
-| chol | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.05508 | NA | NA |
-| svd_1000 | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.32860 | NA | NA |
-| qr | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.91340 | NA | NA |
-| lm_fit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.15310 | NA | NA |
-| glm_logit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 1.73300 | NA | NA |
-| crossprod | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.14690 | NA | NA |
-| matmul | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.28180 | NA | NA |
-| solve | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.42060 | NA | NA |
-| chol | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.05504 | NA | NA |
-| svd_1000 | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.32950 | NA | NA |
-| qr | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.91870 | NA | NA |
-| lm_fit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.15290 | NA | NA |
-| glm_logit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 1.73300 | NA | NA |
-| crossprod | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.14530 | NA | NA |
-| matmul | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.28380 | NA | NA |
-| solve | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.42260 | NA | NA |
-| chol | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.05496 | NA | NA |
-| svd_1000 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.32790 | NA | NA |
-| qr | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.92200 | NA | NA |
-| lm_fit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.15280 | NA | NA |
-| glm_logit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 1.73900 | NA | NA |
-| crossprod | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.14580 | NA | NA |
-| matmul | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.28170 | NA | NA |
-| solve | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.42220 | NA | NA |
-| chol | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.05504 | NA | NA |
-| svd_1000 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.32820 | NA | NA |
-| qr | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.91500 | NA | NA |
-| lm_fit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.15260 | NA | NA |
-| glm_logit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 1.73000 | NA | NA |
-| crossprod | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.14530 | NA | NA |
-| matmul | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.28240 | NA | NA |
-| solve | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.42070 | NA | NA |
-| chol | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.05508 | NA | NA |
-| svd_1000 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.32740 | NA | NA |
-| qr | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.91820 | NA | NA |
-| lm_fit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.15250 | NA | NA |
-| glm_logit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 1.73800 | NA | NA |
-| crossprod | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.14490 | NA | NA |
-| matmul | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.28080 | NA | NA |
-| solve | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.42400 | NA | NA |
-| chol | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.05519 | NA | NA |
-| svd_1000 | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.32670 | NA | NA |
-| qr | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.91790 | NA | NA |
-| lm_fit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.15430 | NA | NA |
-| glm_logit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 1.71000 | NA | NA |
-| crossprod | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.03041 | NA | NA |
-| matmul | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.05398 | NA | NA |
-| solve | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.09136 | NA | NA |
-| chol | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.01348 | NA | NA |
-| svd_1000 | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.18540 | NA | NA |
-| qr | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.92300 | NA | NA |
-| lm_fit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.08877 | NA | NA |
-| glm_logit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 1.13500 | NA | NA |
-| crossprod | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.14600 | NA | NA |
-| matmul | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.28190 | NA | NA |
-| solve | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.42160 | NA | NA |
-| chol | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.05503 | NA | NA |
-| svd_1000 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.32850 | NA | NA |
-| qr | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.93010 | NA | NA |
-| lm_fit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.15700 | NA | NA |
-| glm_logit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 1.69600 | NA | NA |
-| crossprod | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.03044 | NA | NA |
-| matmul | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.05478 | NA | NA |
-| solve | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.09126 | NA | NA |
-| chol | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.01349 | NA | NA |
-| svd_1000 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.18520 | NA | NA |
-| qr | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.92430 | NA | NA |
-| lm_fit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.08863 | NA | NA |
-| glm_logit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 1.13500 | NA | NA |
-| crossprod | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.09141 | NA | NA |
-| matmul | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.16680 | NA | NA |
-| solve | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 1.42000 | NA | NA |
-| chol | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.03875 | NA | NA |
-| svd_1000 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.55590 | NA | NA |
-| qr | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.92290 | NA | NA |
-| lm_fit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.20560 | NA | NA |
-| glm_logit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 1.96700 | NA | NA |
-| crossprod | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.08508 | NA | NA |
-| matmul | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.11310 | NA | NA |
-| solve | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.15420 | NA | NA |
-| chol | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.07627 | NA | NA |
-| svd_1000 | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.48660 | NA | NA |
-| qr | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.92430 | NA | NA |
-| lm_fit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.87390 | NA | NA |
-| glm_logit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 8.02600 | NA | NA |
-| crossprod | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.09105 | NA | NA |
-| matmul | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.11580 | NA | NA |
-| solve | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.18390 | NA | NA |
-| chol | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.09275 | NA | NA |
-| svd_1000 | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.49230 | NA | NA |
-| qr | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.92110 | NA | NA |
-| lm_fit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.82360 | NA | NA |
-| glm_logit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 7.99400 | NA | NA |
-| crossprod | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.14490 | NA | NA |
-| matmul | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.28120 | NA | NA |
-| solve | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.42110 | NA | NA |
-| chol | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.05535 | NA | NA |
-| svd_1000 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.32640 | NA | NA |
-| qr | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.92610 | NA | NA |
-| lm_fit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.15320 | NA | NA |
-| glm_logit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 1.69500 | NA | NA |
-| crossprod | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.03040 | NA | NA |
-| matmul | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.05399 | NA | NA |
-| solve | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.09307 | NA | NA |
-| chol | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.01371 | NA | NA |
-| svd_1000 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.21920 | NA | NA |
-| qr | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.92360 | NA | NA |
-| lm_fit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.08833 | NA | NA |
-| glm_logit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 1.16000 | NA | NA |
-| crossprod | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.07769 | NA | NA |
-| matmul | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.11820 | NA | NA |
-| solve | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.13210 | NA | NA |
-| chol | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.08461 | NA | NA |
-| svd_1000 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.46390 | NA | NA |
-| qr | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.91940 | NA | NA |
-| lm_fit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.87670 | NA | NA |
-| glm_logit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 8.06500 | NA | NA |
+| task | n | method | median_s |
+|:---|---:|:---|---:|
+| crossprod | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 3.83000 |
+| matmul | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 2.18300 |
+| solve | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 2.50200 |
+| chol | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 1.21000 |
+| svd_1000 | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 1.85800 |
+| qr | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 3.05300 |
+| lm_fit_2e5x51 | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.37430 |
+| glm_logit_2e5x51 | 2000 | reference\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 3.84300 |
+| crossprod | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.14540 |
+| matmul | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.28210 |
+| solve | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.42120 |
+| chol | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.05508 |
+| svd_1000 | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.32860 |
+| qr | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.91340 |
+| lm_fit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.15310 |
+| glm_logit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 1.73300 |
+| crossprod | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.14690 |
+| matmul | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.28180 |
+| solve | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.42060 |
+| chol | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.05504 |
+| svd_1000 | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.32950 |
+| qr | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.91870 |
+| lm_fit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.15290 |
+| glm_logit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 1.73300 |
+| crossprod | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.14530 |
+| matmul | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.28380 |
+| solve | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.42260 |
+| chol | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.05496 |
+| svd_1000 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.32790 |
+| qr | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.92200 |
+| lm_fit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.15280 |
+| glm_logit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 1.73900 |
+| crossprod | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.14580 |
+| matmul | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.28170 |
+| solve | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.42220 |
+| chol | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.05504 |
+| svd_1000 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.32820 |
+| qr | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.91500 |
+| lm_fit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.15260 |
+| glm_logit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 1.73000 |
+| crossprod | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.14530 |
+| matmul | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.28240 |
+| solve | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.42070 |
+| chol | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.05508 |
+| svd_1000 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.32740 |
+| qr | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.91820 |
+| lm_fit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.15250 |
+| glm_logit_2e5x51 | 2000 | serial\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 1.73800 |
+| crossprod | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.14490 |
+| matmul | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.28080 |
+| solve | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.42400 |
+| chol | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.05519 |
+| svd_1000 | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.32670 |
+| qr | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.91790 |
+| lm_fit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.15430 |
+| glm_logit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 1.71000 |
+| crossprod | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.03041 |
+| matmul | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.05398 |
+| solve | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.09136 |
+| chol | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.01348 |
+| svd_1000 | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.18540 |
+| qr | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.92300 |
+| lm_fit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.08877 |
+| glm_logit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 1.13500 |
+| crossprod | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.14600 |
+| matmul | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.28190 |
+| solve | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.42160 |
+| chol | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.05503 |
+| svd_1000 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.32850 |
+| qr | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.93010 |
+| lm_fit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.15700 |
+| glm_logit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 1.69600 |
+| crossprod | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.03044 |
+| matmul | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.05478 |
+| solve | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.09126 |
+| chol | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.01349 |
+| svd_1000 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.18520 |
+| qr | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.92430 |
+| lm_fit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.08863 |
+| glm_logit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 1.13500 |
+| crossprod | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.09141 |
+| matmul | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.16680 |
+| solve | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 1.42000 |
+| chol | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.03875 |
+| svd_1000 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.55590 |
+| qr | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.92290 |
+| lm_fit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.20560 |
+| glm_logit_2e5x51 | 2000 | pthread\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 1.96700 |
+| crossprod | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.08508 |
+| matmul | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.11310 |
+| solve | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.15420 |
+| chol | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.07627 |
+| svd_1000 | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.48660 |
+| qr | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.92430 |
+| lm_fit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 0.87390 |
+| glm_logit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=1,OMP_NUM_THREADS=- | 8.02600 |
+| crossprod | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.09105 |
+| matmul | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.11580 |
+| solve | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.18390 |
+| chol | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.09275 |
+| svd_1000 | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.49230 |
+| qr | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.92110 |
+| lm_fit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 0.82360 |
+| glm_logit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=6,OMP_NUM_THREADS=- | 7.99400 |
+| crossprod | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.14490 |
+| matmul | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.28120 |
+| solve | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.42110 |
+| chol | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.05535 |
+| svd_1000 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.32640 |
+| qr | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.92610 |
+| lm_fit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 0.15320 |
+| glm_logit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=1 | 1.69500 |
+| crossprod | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.03040 |
+| matmul | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.05399 |
+| solve | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.09307 |
+| chol | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.01371 |
+| svd_1000 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.21920 |
+| qr | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.92360 |
+| lm_fit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 0.08833 |
+| glm_logit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=6 | 1.16000 |
+| crossprod | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.07769 |
+| matmul | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.11820 |
+| solve | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.13210 |
+| chol | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.08461 |
+| svd_1000 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.46390 |
+| qr | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.91940 |
+| lm_fit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 0.87670 |
+| glm_logit_2e5x51 | 2000 | openmp\|OPENBLAS_NUM_THREADS=-,OMP_NUM_THREADS=- | 8.06500 |
 
 ## blas/blas_workers_linux.csv
 
@@ -220,24 +220,24 @@ Source: benchmark results `blas/blas_workers_linux.csv` (Linux aarch64, 12 cores
 
 Source: benchmark results `blas/blas.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
 
-| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
-|:---|---:|:---|---:|:---|:---|
-| crossprod | 2000 | libRblas.0.dylib | 4.11600 | NA | NA |
-| matmul | 2000 | libRblas.0.dylib | 2.18700 | NA | NA |
-| solve | 2000 | libRblas.0.dylib | 2.48800 | NA | NA |
-| chol | 2000 | libRblas.0.dylib | 1.25100 | NA | NA |
-| svd_1000 | 2000 | libRblas.0.dylib | 1.85800 | NA | NA |
-| qr | 2000 | libRblas.0.dylib | 3.14700 | NA | NA |
-| lm_fit_2e5x51 | 2000 | libRblas.0.dylib | 0.38080 | NA | NA |
-| glm_logit_2e5x51 | 2000 | libRblas.0.dylib | 3.73000 | NA | NA |
-| crossprod | 2000 | accelerate | 0.02338 | NA | NA |
-| matmul | 2000 | accelerate | 0.04512 | NA | NA |
-| solve | 2000 | accelerate | 0.14040 | NA | NA |
-| chol | 2000 | accelerate | 0.01351 | NA | NA |
-| svd_1000 | 2000 | accelerate | 0.13580 | NA | NA |
-| qr | 2000 | accelerate | 2.04900 | NA | NA |
-| lm_fit_2e5x51 | 2000 | accelerate | 0.15230 | NA | NA |
-| glm_logit_2e5x51 | 2000 | accelerate | 1.66000 | NA | NA |
+| task             |    n | method           | median_s |
+|:-----------------|-----:|:-----------------|---------:|
+| crossprod        | 2000 | libRblas.0.dylib |  4.11600 |
+| matmul           | 2000 | libRblas.0.dylib |  2.18700 |
+| solve            | 2000 | libRblas.0.dylib |  2.48800 |
+| chol             | 2000 | libRblas.0.dylib |  1.25100 |
+| svd_1000         | 2000 | libRblas.0.dylib |  1.85800 |
+| qr               | 2000 | libRblas.0.dylib |  3.14700 |
+| lm_fit_2e5x51    | 2000 | libRblas.0.dylib |  0.38080 |
+| glm_logit_2e5x51 | 2000 | libRblas.0.dylib |  3.73000 |
+| crossprod        | 2000 | accelerate       |  0.02338 |
+| matmul           | 2000 | accelerate       |  0.04512 |
+| solve            | 2000 | accelerate       |  0.14040 |
+| chol             | 2000 | accelerate       |  0.01351 |
+| svd_1000         | 2000 | accelerate       |  0.13580 |
+| qr               | 2000 | accelerate       |  2.04900 |
+| lm_fit_2e5x51    | 2000 | accelerate       |  0.15230 |
+| glm_logit_2e5x51 | 2000 | accelerate       |  1.66000 |
 
 ## docker/b7_duckdb_spill.csv
 
@@ -1251,7 +1251,7 @@ Source: benchmark results `fastfns/b6_threads.csv` (Darwin arm64, 12 cores, R 4.
 
 ## models/accuracy.csv
 
-Source: benchmark results `models/accuracy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `models/accuracy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | condition | rcond | max_error | outcome |
 |:---|:---|:---|:---|:---|:---|:---|
@@ -1288,7 +1288,7 @@ Source: benchmark results `models/accuracy.csv` (Darwin arm64, 12 cores, R 4.6.1
 
 ## models/counts.csv
 
-Source: benchmark results `models/counts.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `models/counts.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | rows_fitted | max_diff | shift_in_se | se_low | se_high |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -1312,7 +1312,7 @@ Source: benchmark results `models/counts.csv` (Darwin arm64, 12 cores, R 4.6.1; 
 
 ## models/criteria.csv
 
-Source: benchmark results `models/criteria.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `models/criteria.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | aic_all | aic_distinct | bic_all | bic_distinct | bic_repaired |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -1322,7 +1322,7 @@ Source: benchmark results `models/criteria.csv` (Darwin arm64, 12 cores, R 4.6.1
 
 ## models/glm.csv
 
-Source: benchmark results `models/glm.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `models/glm.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1336,7 +1336,7 @@ Source: benchmark results `models/glm.csv` (Darwin arm64, 12 cores, R 4.6.1; run
 
 ## models/linear.csv
 
-Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1392,7 +1392,7 @@ Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; 
 
 ## models/penalized.csv
 
-Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1418,7 +1418,7 @@ Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.
 
 ## models/repeated.csv
 
-Source: benchmark results `models/repeated.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `models/repeated.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1431,7 +1431,7 @@ Source: benchmark results `models/repeated.csv` (Darwin arm64, 12 cores, R 4.6.1
 
 ## models/weights_check.csv
 
-Source: benchmark results `models/weights_check.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `models/weights_check.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | rows_fitted | max_coef_diff | max_shift_in_se | se_ratio | aic_diff | df_residual |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|
@@ -1447,7 +1447,7 @@ Source: benchmark results `models/weights_check.csv` (Darwin arm64, 12 cores, R 
 
 ## models/weights.csv
 
-Source: benchmark results `models/weights.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `models/weights.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1474,89 +1474,89 @@ Source: benchmark results `models/weights.csv` (Darwin arm64, 12 cores, R 4.6.1;
 
 Source: benchmark results `remote/b12.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
 
-| task          | n   | method                         | seconds | mb_fetched |
-|:--------------|:----|:-------------------------------|--------:|-----------:|
-| b1_projection | NA  | 3 cols, filter DepDelay\>300   |   2.916 |     10.930 |
-| b1_projection | NA  | 20 cols, filter DepDelay\>300  |   2.524 |     43.930 |
-| b1_projection | NA  | all cols, filter DepDelay\>300 |  29.580 |    190.900 |
-| b1_projection | NA  | count(\*) only (footer)        |   1.316 |      1.265 |
-| b2_pruning    | NA  | 2 urls, Year = 2024 (hive)     |   2.981 |     12.390 |
-| b2_pruning    | NA  | 2 urls, no Year filter         |   5.410 |     97.010 |
-| b2_rowgroup   | NA  | filter FlightDate = one day    |   1.721 |      2.957 |
-| b2_rowgroup   | NA  | filter Origin = 'JFK'          |   2.160 |     10.930 |
-| b2_rowgroup   | NA  | no filter, 3 cols (count)      |   2.079 |      8.359 |
+| task          | method                         | seconds | mb_fetched |
+|:--------------|:-------------------------------|--------:|-----------:|
+| b1_projection | 3 cols, filter DepDelay\>300   |   2.916 |     10.930 |
+| b1_projection | 20 cols, filter DepDelay\>300  |   2.524 |     43.930 |
+| b1_projection | all cols, filter DepDelay\>300 |  29.580 |    190.900 |
+| b1_projection | count(\*) only (footer)        |   1.316 |      1.265 |
+| b2_pruning    | 2 urls, Year = 2024 (hive)     |   2.981 |     12.390 |
+| b2_pruning    | 2 urls, no Year filter         |   5.410 |     97.010 |
+| b2_rowgroup   | filter FlightDate = one day    |   1.721 |      2.957 |
+| b2_rowgroup   | filter Origin = 'JFK'          |   2.160 |     10.930 |
+| b2_rowgroup   | no filter, 3 cols (count)      |   2.079 |      8.359 |
 
 ## remote/b3.csv
 
 Source: benchmark results `remote/b3.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
 
-| task | n | method | seconds | mb_fetched |
-|:---|:---|:---|---:|---:|
-| b3a_ext_cache | NA | cache=TRUE run1 (cold) | 1.711 | 10.600 |
-| b3a_ext_cache | NA | cache=TRUE run2 same query | 0.368 | 0.000 |
-| b3a_ext_cache | NA | cache=TRUE run3 other cols | 0.673 | 7.465 |
-| b3a_ext_cache | NA | cache=FALSE run1 (cold) | 2.341 | 10.930 |
-| b3a_ext_cache | NA | cache=FALSE run2 same query | 1.913 | 10.930 |
-| b3a_ext_cache | NA | cache=FALSE run3 other cols | 1.888 | 18.200 |
-| b3b_meta_cache | NA | off run1 | 2.110 | 10.930 |
-| b3b_meta_cache | NA | off run2 other cols | 1.716 | 18.200 |
-| b3b_meta_cache | NA | http_meta on run1 | 2.052 | 10.930 |
-| b3b_meta_cache | NA | http_meta on run2 other cols | 1.446 | 18.200 |
-| b3b_meta_cache | NA | http_meta + parquet_meta on run1 | 2.154 | 10.300 |
-| b3b_meta_cache | NA | http_meta + parquet_meta on run2 other cols | 0.891 | 16.940 |
-| b3c_cache_httpfs | NA | session 1 (cold) | 2.659 | 82.750 |
-| b3c_cache_httpfs | NA | session 2 (warm, fresh R) | 0.660 | 0.000 |
-| b3c_cache_httpfs | NA | session 3 (warm, fresh R) | 0.623 | 0.000 |
+| task | method | seconds | mb_fetched |
+|:---|:---|---:|---:|
+| b3a_ext_cache | cache=TRUE run1 (cold) | 1.711 | 10.600 |
+| b3a_ext_cache | cache=TRUE run2 same query | 0.368 | 0.000 |
+| b3a_ext_cache | cache=TRUE run3 other cols | 0.673 | 7.465 |
+| b3a_ext_cache | cache=FALSE run1 (cold) | 2.341 | 10.930 |
+| b3a_ext_cache | cache=FALSE run2 same query | 1.913 | 10.930 |
+| b3a_ext_cache | cache=FALSE run3 other cols | 1.888 | 18.200 |
+| b3b_meta_cache | off run1 | 2.110 | 10.930 |
+| b3b_meta_cache | off run2 other cols | 1.716 | 18.200 |
+| b3b_meta_cache | http_meta on run1 | 2.052 | 10.930 |
+| b3b_meta_cache | http_meta on run2 other cols | 1.446 | 18.200 |
+| b3b_meta_cache | http_meta + parquet_meta on run1 | 2.154 | 10.300 |
+| b3b_meta_cache | http_meta + parquet_meta on run2 other cols | 0.891 | 16.940 |
+| b3c_cache_httpfs | session 1 (cold) | 2.659 | 82.750 |
+| b3c_cache_httpfs | session 2 (warm, fresh R) | 0.660 | 0.000 |
+| b3c_cache_httpfs | session 3 (warm, fresh R) | 0.623 | 0.000 |
 
 ## remote/b4.csv
 
 Source: benchmark results `remote/b4.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms).
 
-| task        | n   | method                            | seconds | mb_fetched |
-|:------------|:----|:----------------------------------|--------:|-----------:|
-| b4_download | NA  | curl::multi_download              |   3.327 |         NA |
-| b4_download | NA  | aria2c -x4 -s4                    |   1.233 |         NA |
-| b4_query    | NA  | remote range-read, 3 cols         |   2.490 |      10.93 |
-| b4_query    | NA  | local file, 3 cols                |   0.048 |         NA |
-| b4_query    | NA  | remote range-read, 20 cols        |   2.449 |      43.93 |
-| b4_query    | NA  | local file, 20 cols               |   0.154 |         NA |
-| b4_query    | NA  | remote range-read, all cols (110) |  22.390 |     190.90 |
-| b4_query    | NA  | local file, all cols (110)        |   0.811 |         NA |
+| task        | method                            | seconds | mb_fetched |
+|:------------|:----------------------------------|--------:|-----------:|
+| b4_download | curl::multi_download              |   3.327 |         NA |
+| b4_download | aria2c -x4 -s4                    |   1.233 |         NA |
+| b4_query    | remote range-read, 3 cols         |   2.490 |      10.93 |
+| b4_query    | local file, 3 cols                |   0.048 |         NA |
+| b4_query    | remote range-read, 20 cols        |   2.449 |      43.93 |
+| b4_query    | local file, 20 cols               |   0.154 |         NA |
+| b4_query    | remote range-read, all cols (110) |  22.390 |     190.90 |
+| b4_query    | local file, all cols (110)        |   0.811 |         NA |
 
 ## remote/b5.csv
 
 Source: benchmark results `remote/b5.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
 
-| task | n | method | seconds | mb_fetched |
-|:---|:---|:---|---:|:---|
-| b5_frontend | NA | duckplyr read_parquet_duckdb run1 cold | 1.702 | NA |
-| b5_frontend | NA | duckplyr read_parquet_duckdb run2 same session | 0.197 | NA |
-| b5_frontend | NA | dbplyr tbl(sql read_parquet) run1 cold | 2.354 | NA |
-| b5_frontend | NA | dbplyr tbl(sql read_parquet) run2 same session | 0.687 | NA |
-| b5_frontend | NA | dbplyr tbl(I(url)) run1 cold | NA | NA |
-| b5_frontend | NA | arrow open_dataset(https) run1 cold | NA | NA |
-| b5_frontend | NA | arrow read_parquet(https) run1 cold | 3.762 | NA |
-| b5_frontend | NA | arrow read_parquet(https) run2 same session | 4.096 | NA |
+| task        | method                                         | seconds |
+|:------------|:-----------------------------------------------|--------:|
+| b5_frontend | duckplyr read_parquet_duckdb run1 cold         |   1.702 |
+| b5_frontend | duckplyr read_parquet_duckdb run2 same session |   0.197 |
+| b5_frontend | dbplyr tbl(sql read_parquet) run1 cold         |   2.354 |
+| b5_frontend | dbplyr tbl(sql read_parquet) run2 same session |   0.687 |
+| b5_frontend | dbplyr tbl(I(url)) run1 cold                   |      NA |
+| b5_frontend | arrow open_dataset(https) run1 cold            |      NA |
+| b5_frontend | arrow read_parquet(https) run1 cold            |   3.762 |
+| b5_frontend | arrow read_parquet(https) run2 same session    |   4.096 |
 
 ## remote/b67.csv
 
 Source: benchmark results `remote/b67.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
 
-| task | n | method | seconds | mb_fetched |
-|:---|:---|:---|---:|---:|
-| b6_conn_reuse | NA | new connection + INSTALL/LOAD httpfs + secret, SELECT 1 | 0.355 | NA |
-| b6_conn_reuse | NA | memoized connection, SELECT 1 | 0.024 | NA |
-| b6_conn_reuse | NA | new connection each call, remote count(\*) | 19.150 | NA |
-| b6_conn_reuse | NA | memoized connection, remote count(\*) | 6.885 | NA |
-| b7_defaults | NA | default threads/memory_limit | NA | NA |
-| b7_threads_remote | NA | threads 1 | 4.042 | 47.34 |
-| b7_threads_remote | NA | threads 2 | 3.201 | 45.50 |
-| b7_threads_remote | NA | threads 4 | 2.824 | 40.12 |
-| b7_threads_remote | NA | threads 12 | 2.184 | 10.93 |
+| task | method | seconds | mb_fetched |
+|:---|:---|---:|---:|
+| b6_conn_reuse | new connection + INSTALL/LOAD httpfs + secret, SELECT 1 | 0.355 | NA |
+| b6_conn_reuse | memoized connection, SELECT 1 | 0.024 | NA |
+| b6_conn_reuse | new connection each call, remote count(\*) | 19.150 | NA |
+| b6_conn_reuse | memoized connection, remote count(\*) | 6.885 | NA |
+| b7_defaults | default threads/memory_limit | NA | NA |
+| b7_threads_remote | threads 1 | 4.042 | 47.34 |
+| b7_threads_remote | threads 2 | 3.201 | 45.50 |
+| b7_threads_remote | threads 4 | 2.824 | 40.12 |
+| b7_threads_remote | threads 12 | 2.184 | 10.93 |
 
 ## remote/copy.csv
 
-Source: benchmark results `remote/copy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `remote/copy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1643,7 +1643,7 @@ Source: benchmark results `remote/ordering.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 ## repeatable/platforms.csv
 
-Source: benchmark results `repeatable/platforms.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `repeatable/platforms.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | hash | value | locale | long_double_bytes |
 |:---|:---|:---|:---|:---|:---|:---|
@@ -1675,7 +1675,7 @@ Source: benchmark results `repeatable/platforms.csv` (Darwin arm64, 12 cores, R 
 
 ## repeatable/runs.csv
 
-Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | runs | distinct | max_diff |
 |:---|:---|:---|:---|:---|:---|
@@ -1859,7 +1859,7 @@ Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.1;
 
 ## storage/plots.csv
 
-Source: benchmark results `storage/plots.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `storage/plots.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -2321,7 +2321,7 @@ Source: benchmark results `storage/targets_store.csv` (Darwin arm64, 12 cores, R
 
 ## storage/types.csv
 
-Source: benchmark results `storage/types.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `storage/types.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | outcome | detail |
 |:---|:---|:---|:---|:---|
@@ -2480,7 +2480,7 @@ Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R
 
 ## targets_mech/c11_partial_readers.csv
 
-Source: benchmark results `targets_mech/c11_partial_readers.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `targets_mech/c11_partial_readers.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2515,7 +2515,7 @@ Source: benchmark results `targets_mech/c11_partial_readers.csv` (Darwin arm64, 
 
 ## targets_mech/c12_keys_filter.csv
 
-Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2525,7 +2525,7 @@ Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 c
 
 ## targets_mech/c13_edit_loop.csv
 
-Source: benchmark results `targets_mech/c13_edit_loop.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `targets_mech/c13_edit_loop.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | wall_s |
 |:---|---:|:---|---:|
@@ -2536,7 +2536,7 @@ Source: benchmark results `targets_mech/c13_edit_loop.csv` (Darwin arm64, 12 cor
 
 ## targets_mech/c14_versions.csv
 
-Source: benchmark results `targets_mech/c14_versions.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `targets_mech/c14_versions.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | wall_s |
 |:---|---:|:---|---:|
@@ -2559,7 +2559,7 @@ Source: benchmark results `targets_mech/c14_versions.csv` (Darwin arm64, 12 core
 
 ## targets_mech/c15_rasters.csv
 
-Source: benchmark results `targets_mech/c15_rasters.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `targets_mech/c15_rasters.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2649,23 +2649,45 @@ Source: benchmark results `targets_mech/c4_gc.csv` (Darwin arm64, 12 cores, R 4.
 | big300_gc | 300 | nproc=3 gc=1 rep3  |  6.203 |        3262 |     6 |
 | big300_gc | 300 | nproc=3 gc=10 rep3 |  5.891 |        3266 |     6 |
 
+## targets_mech/c5_mori_linux.csv
+
+Source: benchmark results `targets_mech/c5_mori_linux.csv` (Linux aarch64, 6 cores, R 4.6.2; run 2026-12-23; not run on the CI platforms).
+
+| task | n | method | wall_s | peak_rss_mb | pss_peak_mb | loads |
+|:---|---:|:---|---:|---:|---:|---:|
+| a_big100_nproc3 | 100 | no mori, worker retrieval | 5.619 | 1429.0 | 1355.0 | 0 |
+| a_big100_nproc3 | 100 | no mori, main retrieval (qs2) | 4.822 | 1903.0 | 1838.0 | 0 |
+| a_big100_nproc3 | 100 | mori format_qs_shared, main retrieval | 4.615 | 1429.0 | 1261.0 | 0 |
+| b_rerun_big100 | 100 | mori format_qs_shared: 2nd tar_make | 0.528 | 1429.0 | 1261.0 | 0 |
+| a_big300_nproc3 | 300 | no mori, worker retrieval | 7.265 | 2320.0 | 2238.0 | 0 |
+| a_big300_nproc3 | 300 | no mori, main retrieval (qs2) | 6.871 | 4489.0 | 4459.0 | 0 |
+| a_big300_nproc3 | 300 | mori format_qs_shared, main retrieval | 6.162 | 2414.0 | 2094.0 | 0 |
+| b_rerun_big300 | 300 | mori format_qs_shared: 2nd tar_make | 0.537 | 2414.0 | 2094.0 | 0 |
+| a_big300_nproc6 | 300 | no mori, worker retrieval | 7.599 | 4322.0 | 4177.0 | 0 |
+| a_big300_nproc6 | 300 | mori format_qs_shared, main retrieval | 6.400 | 3924.0 | 3383.0 | 0 |
+| c_guard | 20 | mutate(big,z=1) result read in fresh session | 1.859 | 883.4 | 778.1 | 0 |
+| d_antipattern | 20 | share() target cue always, memory=persistent | 3.129 | 790.1 | 706.7 | 0 |
+| e_parquet | 20 | format_parquet_shared / unshared | 1.950 | 732.5 | 651.3 | 0 |
+
 ## targets_mech/c5_mori.csv
 
-Source: benchmark results `targets_mech/c5_mori.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `targets_mech/c5_mori.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
-| a_big100_nproc3 | 100 | no mori, worker retrieval | 6.491 | 1443.0 | 0 |
-| a_big100_nproc3 | 100 | no mori, main retrieval (qs2) | 5.779 | 2567.0 | 0 |
-| a_big100_nproc3 | 100 | mori format_qs_shared, main retrieval | 5.297 | 1527.0 | 0 |
-| b_rerun_big100 | 100 | mori format_qs_shared: 2nd tar_make | 0.693 | 1527.0 | 0 |
-| a_big300_nproc3 | 300 | no mori, worker retrieval | 8.951 | 2444.0 | 0 |
-| a_big300_nproc3 | 300 | no mori, main retrieval (qs2) | 8.586 | 4380.0 | 0 |
-| a_big300_nproc3 | 300 | mori format_qs_shared, main retrieval | 6.711 | 3102.0 | 0 |
-| b_rerun_big300 | 300 | mori format_qs_shared: 2nd tar_make | 0.638 | 3102.0 | 0 |
-| c_guard | 20 | mutate(big,z=1) result read in fresh session | 2.183 | 925.6 | 0 |
-| d_antipattern | 20 | share() target cue always, memory=persistent | 3.496 | 793.9 | 0 |
-| e_parquet | 20 | format_parquet_shared / unshared | 2.084 | 759.9 | 0 |
+| a_big100_nproc3 | 100 | no mori, worker retrieval | 5.632 | 1854.0 | 0 |
+| a_big100_nproc3 | 100 | no mori, main retrieval (qs2) | 4.950 | 3106.0 | 0 |
+| a_big100_nproc3 | 100 | mori format_qs_shared, main retrieval | 4.770 | 1848.0 | 0 |
+| b_rerun_big100 | 100 | mori format_qs_shared: 2nd tar_make | 0.585 | 1848.0 | 0 |
+| a_big300_nproc3 | 300 | no mori, worker retrieval | 7.648 | 3333.0 | 0 |
+| a_big300_nproc3 | 300 | no mori, main retrieval (qs2) | 7.747 | 4458.0 | 0 |
+| a_big300_nproc3 | 300 | mori format_qs_shared, main retrieval | 6.306 | 3876.0 | 0 |
+| b_rerun_big300 | 300 | mori format_qs_shared: 2nd tar_make | 0.584 | 3876.0 | 0 |
+| a_big300_nproc6 | 300 | no mori, worker retrieval | 8.478 | 5778.0 | 0 |
+| a_big300_nproc6 | 300 | mori format_qs_shared, main retrieval | 6.749 | 5801.0 | 0 |
+| c_guard | 20 | mutate(big,z=1) result read in fresh session | 2.063 | 929.4 | 0 |
+| d_antipattern | 20 | share() target cue always, memory=persistent | 3.242 | 799.0 | 0 |
+| e_parquet | 20 | format_parquet_shared / unshared | 2.006 | 758.8 | 0 |
 
 ## targets_mech/c5b_mori_marshal.csv
 
@@ -2819,7 +2841,7 @@ Source: benchmark results `targets_mech/c9_partial.csv` (Darwin arm64, 12 cores,
 
 ## textfiles/text.csv
 
-Source: benchmark results `textfiles/text.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `textfiles/text.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3251,7 +3273,7 @@ Source: benchmark results `vectorize/b7_join_cbind.csv` (Darwin arm64, 12 cores,
 
 ## vectorize/b8_sequential.csv
 
-Source: benchmark results `vectorize/b8_sequential.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `vectorize/b8_sequential.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|

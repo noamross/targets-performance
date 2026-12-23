@@ -9,8 +9,8 @@ Since targets 1.9, `format = "qs"` uses qs2. It stores any R object and is much 
 
 | object | rds gzip write | qs2 1 thread | qs2 4 threads | rds / qs2 4t | same on CI (platforms) | read rds | read qs2 1t | MB rds / qs2 |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|
-| numeric data frame, 1e7 x 10 | 24 s | 1.2 s | 395 ms | 61x | 11x to 37x (7) | 1.3 s | 436 ms | 408 / 376 |
-| character-heavy tibble, 1e6 rows | 19 s | 3.2 s | 900 ms | 21x | 8.4x to 14x (7) | 3.2 s | 1.9 s | 292 / 251 |
+| numeric data frame, 1e7 x 10 | 24 s | 1.2 s | 395 ms | 61x | 12x to 42x (7) | 1.3 s | 436 ms | 408 / 376 |
+| character-heavy tibble, 1e6 rows | 19 s | 3.2 s | 900 ms | 21x | 11x to 15x (7) | 3.2 s | 1.9 s | 292 / 251 |
 
 Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-02, 2026-11-03, 2026-12-20). The CI platforms wrote smaller tables (2.5e6 and 1e5 rows).
 
@@ -39,7 +39,7 @@ Inside a pipeline the same holds: saving a 61 MB text table took 4.4 s as `rds`,
 
 Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20). "lossy" = round trip not identical (class, row names, attributes or types changed); `ERROR` = cannot store.
 
-- **qd** (`qs2::qd_save()`) replaces functions, environments, formulas and S4 objects with `NULL` (one warning per object type and session), so a fitted model loses its closure and its environment. Numbers are not faster than with `qs_save()` (1.2 s and 1.2 s for the numeric table). Text columns are read lazily since qs2 0.4.0[^1], which the README calls about 10x faster[^2]; 0.5.0 removed most of the extra time that 0.4.0 needed for many short vectors[^3]. On the CI platforms (qs2 0.5.0) a lazy read of a text table was 1.6x to 2.1x (9) faster than a full one, but reading and then using every text was not (0.87x to 1.1x (9)). It pays only if most of the text is never used; then a parquet file read with `col_select` is simpler.
+- **qd** (`qs2::qd_save()`) replaces functions, environments, formulas and S4 objects with `NULL` (one warning per object type and session), so a fitted model loses its closure and its environment. Numbers are not faster than with `qs_save()` (1.2 s and 1.2 s for the numeric table). Text columns are read lazily since qs2 0.4.0[^1], which the README calls about 10x faster[^2]; 0.5.0 removed most of the extra time that 0.4.0 needed for many short vectors[^3]. On 9 CI platforms (qs2 0.5.0) a lazy read of a text table was 1.0x to 2.3x faster than a full one, but reading and then using every text was not (0.85x to 1.0x). It pays only if most of the text is never used; then a parquet file read with `col_select` is simpler.
 - **zap** (GitHub only, needs R ≥ 4.5; its current release needed a patch to build on R 4.6) round-trips everything qs2 does with slightly smaller files; keep it experimental.
 - **fst** failed to load on the macOS test machine (OpenMP symbol missing); no numbers.
 - **Tables as parquet**: nanoparquet and duckdb drop row names, attributes and classes such as `grouped_df`; arrow keeps them for tibbles and turns a plain data frame into a tibble. No parquet writer here could store a list column of data frames.
@@ -61,7 +61,7 @@ Column types, one column of each written and read back. `rds` and `qs` keep all 
 | list of vectors | kept | **becomes arrow_list** | kept | **becomes character** | **becomes logical** |
 | column with a label attribute | **attribute lost: label** | kept | **attribute lost: label** | **attribute lost: label** | **attribute lost: label** |
 
-Source: benchmark results `storage/types.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms). Dates stored as integers print the same and compare equal, but fail `identical()`. If a factor, a time zone or a 64-bit id matters downstream, use arrow or `"qs"`, or convert after reading.
+Source: benchmark results `storage/types.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). Dates stored as integers print the same and compare equal, but fail `identical()`. If a factor, a time zone or a 64-bit id matters downstream, use arrow or `"qs"`, or convert after reading.
 
 ## Models and plots: store less of them
 
@@ -112,7 +112,7 @@ Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.1;
 - **Better: keep the plot out of the store and draw it at the last step.** Make the target the plot data (a summary, or only the plotted columns), and call the plotting function where the picture is consumed: in a chunk of the Quarto or R Markdown report (`plot_means(tar_read(group_means))`), or in a `format = "file"` target that writes the image. The store then holds 0.2 kB for the bar chart, and nothing downstream loads a plot object.
 - **An image file target moves the drawing cost into the pipeline**: `ggsave()` of the scatter took 1.1 s for a 0.2 MB file. That is right when the image is the deliverable, and it is then rebuilt only when its data or the plotting function changes.
 - Summarise or thin the data before plotting when the picture allows it; a ggplot target can never be smaller than the data it draws.
-- **Hundreds of thousands of points** take seconds to draw. 500,000 points to a PNG file: `geom_point()` 2.6 s; `geom_point(shape = ".")` 772 ms; `geom_bin2d(bins = 200)` 270 ms; `geom_point()` on a sample of 20,000 152 ms. Each of these is a different picture, so report it as a changed output, not as a speed-up. Source: benchmark results `storage/plots.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+- **Hundreds of thousands of points** take seconds to draw. 500,000 points to a PNG file: `geom_point()` 2.6 s; `geom_point(shape = ".")` 772 ms; `geom_bin2d(bins = 200)` 270 ms; `geom_point()` on a sample of 20,000 152 ms. Each of these is a different picture, so report it as a changed output, not as a speed-up. Source: benchmark results `storage/plots.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 ``` r
 # R/plot_means.R: a small function, called late
@@ -149,7 +149,7 @@ Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2
 - **Objects with nothing shared.** On the numeric data frame rws wrote in 87 ms against 107 ms for qs2 with 4 threads, with similar file sizes. The text table's small rws file probably reflects its repeated strings (20,000 distinct texts); text with few repeats was not tested.
 - **Compression modes.** `compress = "fast"` gave the same size and speed as the default on the numeric table (85 ms); `"compact"` cost 24x the write time on the text table for 5.6 MB against 6.5 MB. Keep the default.
 - **Round trips.** rws returned an `identical()` object for every feature in the table above that qs2 does.
-- **On the CI platforms**, against qs2 with 4 threads: the shared list 1.6x to 14x (7) faster to write and 3.0x to 21x (7) to read, the text table 2.0x to 3.3x (7) and 2.6x to 3.2x (7), the numeric table 0.29x to 2.0x (7) and 0.66x to 1.5x (7).
+- **On 7 CI platforms**, against qs2 with 4 threads: the shared list 1.9x to 17x faster to write and 1.8x to 12x to read, the text table 1.4x to 3.1x and 2.5x to 3.1x, the numeric table 0.23x to 2.5x and 0.62x to 1.3x.
 - **In a pipeline** it needs a custom format. A 53 MB (as `qs`) text table was stored in 7.9 MB, built in 460 ms (`qs`: 1.2 s) and read back with `tar_read()` in 74 ms (`qs`: 383 ms). Source: benchmark results `storage/targets_store.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
 
 ``` r
@@ -169,18 +169,18 @@ Before proposing it:
 
 Parquet pays when downstream targets need a few columns or rows of a big table. Reading a whole table is about as fast as with qs2 or faster (text table: arrow 525 ms, nanoparquet 1.6 s, qs2 1.9 s with 1 thread and 1.1 s with 4), but some types change (see above) and arrow needs more memory (below). The larger gains come from not reading:
 
-| read | parquet partial | reader | full read then subset |
+| read | parquet partial | reader | full qs2 read, then subset |
 |:---|:---|:---|:---|
 | 2 of 10 columns | 18 ms | arrow `col_select` | 40 ms |
 | 2 of 5 columns, text table | 764 µs | nanoparquet `col_select` | 168 ms |
-| 1% of rows, file sorted by filter column | 10 ms | arrow `open_dataset() \|> filter()` | 155 ms |
-| 1% of rows, unsorted file | 130 ms | duckdb `WHERE` | 190 ms |
+| 1% of rows, file sorted by filter column | 10 ms | arrow `open_dataset() \|> filter()` | 55 ms |
+| 1% of rows, unsorted file | 130 ms | duckdb `WHERE` | 55 ms |
 
 Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-02, 2026-11-03, 2026-12-20). Table of 2.5e6 rows x 10 columns; text table 1.5e5 rows.
 
 Memory matters more than time. Peak RSS above baseline when reading 2 columns: nanoparquet 38 MB, arrow 98 MB, duckdb 120 MB, vs 235 MB for a full qs2 read. A full arrow read peaked at 390 MB vs 235 MB for qs2: arrow builds a Table, then converts. Source: benchmark results `storage/storage_rss.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
 
-Row filters only skip data when the file is **sorted by the filter column** (row-group min/max statistics); on unsorted data every row group must be read. Sorted, duckdb was 7.6x faster than unsorted. Default row groups (122,880 rows) worked as well as 10,000; 1e6-row groups pruned less.
+Row filters only skip data when the file is **sorted by the filter column** (row-group min/max statistics); on unsorted data every row group must be read. Sorted, duckdb was 7.6x faster than unsorted; on the unsorted file it took 1.3x to 3.5x as long as a full qs2 read on 9 CI platforms. Default row groups (122,880 rows) worked as well as 10,000; 1e6-row groups pruned less.
 
 ## Partial loads in a pipeline
 
@@ -208,15 +208,15 @@ A table of 500,000 rows and 6 columns (24.9 MB as CSV):
 
 | Replace | With | n | Speedup | CI: lowest to highest (platforms) | Trap |
 |:---|:---|:---|:---|:---|:---|
-| `read.csv(f)` | `data.table::fread(f)`, up to 4 threads | 5e5 | 20x | not run | returns a data.table (`data.table = FALSE`: data frame); dates become `IDate` |
-| same | `data.table::fread(f)`, 1 thread | 5e5 | 13x | not run | for use inside parallel workers |
-| same | `readr::read_csv(f)`, up to 4 threads | 5e5 | 7.7x | not run | empty text becomes `NA`; whole numbers become doubles |
-| same, 2 of 6 columns | `data.table::fread(f, select = )`, up to 4 threads | 5e5 | 28x | not run |  |
-| same, 2 of 6 columns | `nanoparquet::read_parquet(copy, col_select = )` | 5e5 | 30x | not run | needs a parquet copy; 1 thread |
-| `write.csv(d, f)` | `data.table::fwrite(d, f)`, up to 4 threads | 5e5 | 21x | not run | last digits of decimals can differ; quotes only where needed |
-| `as.Date(x)` on text | `u <- unique(x); as.Date(u)[match(x, u)]` | 5e5 | 109x | not run | pays when values repeat (1,500 distinct here) |
+| `read.csv(f)` | `data.table::fread(f)`, up to 4 threads | 5e5 | 20x | 12x to 19x (9) | returns a data.table (`data.table = FALSE`: data frame); dates become `IDate` |
+| same | `data.table::fread(f)`, 1 thread | 5e5 | 13x | 8.5x to 12x (9) | for use inside parallel workers |
+| same | `readr::read_csv(f)`, up to 4 threads | 5e5 | 7.7x | 4.4x to 7.5x (9) | empty text becomes `NA`; whole numbers become doubles |
+| same, 2 of 6 columns | `data.table::fread(f, select = )`, up to 4 threads | 5e5 | 28x | 15x to 28x (9) |  |
+| same, 2 of 6 columns | `nanoparquet::read_parquet(copy, col_select = )` | 5e5 | 30x | 26x to 43x (9) | needs a parquet copy; 1 thread |
+| `write.csv(d, f)` | `data.table::fwrite(d, f)`, up to 4 threads | 5e5 | 21x | 6.1x to 73x (9) | last digits of decimals can differ; quotes only where needed |
+| `as.Date(x)` on text | `u <- unique(x); as.Date(u)[match(x, u)]` | 5e5 | 109x | 11x to 111x (9) | pays when values repeat (1,500 distinct here) |
 
-Source: benchmark results `textfiles/text.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `textfiles/text.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 - **More than one target reads the same raw file?** Convert it once, in a `format = "file"` target that writes a parquet copy, and let the others read their columns from the copy (`shared-inputs.md`). The copy also keeps the column types. A CSV file has none, so every reader guesses them again, and a guess can change when new rows arrive: name them (`colClasses =`, `col_types =`).
 - The unique-value trick works for every slow function of a long vector with few distinct values (`vectorization.md`).
@@ -232,7 +232,7 @@ Rasters (`terra`), tensors, `xgboost` matrices, `xml2` documents and database co
 | same, `retrieval = "main"` | stopped | stopped | \> 4.3 GB |
 | GeoTIFF as a `format = "file"` target | 5.8 s | 4.6 s | 1.7 GB |
 
-Source: benchmark results `targets_mech/c15_rasters.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms). "stopped": over the memory cap of the benchmark.
+Source: benchmark results `targets_mech/c15_rasters.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). "stopped": over the memory cap of the benchmark. After editing every reader, the GeoTIFF was 1.1x to 1.5x faster than `terra::wrap()` on 9 CI platforms, though not on the machine of the table. `geotargets::tar_terra_rast()` saves memory (`terra::wrap()` needed 1.5x to 1.9x as much), not time: it was slower than `terra::wrap()` on 6 of 8 platforms.
 
 - Use `geotargets::tar_terra_rast()`, which writes and reads a file instead of the object[^14], or a GeoTIFF as a `format = "file"` target that each reader opens with `terra::rast(path)`. Either way, read only the window you need (`terra::values(r, row = , nrows = )`).
 - `terra::wrap()` works, but copies the whole raster into the store and back into memory for every reader.

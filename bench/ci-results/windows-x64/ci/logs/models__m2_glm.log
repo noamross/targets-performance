@@ -1,0 +1,10 @@
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+logistic, 300,000 rows x 20 columns
+  glm()                                             1.685 s  same TRUE  gap 0e+00
+  glm.fit()                                         1.474 s  same TRUE  gap 0e+00
+  fastglm::fastglm(method = 2)                      0.633 s  same TRUE  gap 2e-14
+  speedglm::speedglm.wfit()                         1.069 s  same TRUE  gap 2e-14
+  fixest::feglm.fit()                               1.448 s  same TRUE  gap 3e-14
+  Rfast::glm_logistic()                             1.432 s  same TRUE  gap 4e-11
+  parglm::parglm.fit(), up to 4 threads             0.515 s  same TRUE  gap 2e-14

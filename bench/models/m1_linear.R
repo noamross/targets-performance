@@ -50,7 +50,7 @@ rm(d)
 # Sparse model matrix: most cells are zero
 sparse <- function(X, y) list(
   "Cholesky of crossprod(X) (Matrix)" = \() solve(crossprod(X), crossprod(X, y)),
-  "glmnet::glmnet(lambda = 0)" = \() { f <- glmnet::glmnet(X[, -1], y, lambda = 0, thresh = 1e-14, standardize = FALSE); c(f$a0, as.vector(f$beta)) })
+  "glmnet::glmnet(lambda = 0)" = \() { f <- glmnet::glmnet(X[, -1], y, lambda = 0, control = list(thresh = 1e-14), standardize = FALSE); c(f$a0, as.vector(f$beta)) })
 a <- sparse_set(2e4, 400, 0.01); D <- as.matrix(a$X)
 run("1% of cells filled, 20,000 rows x 400 columns", 2e4, c(list("lm.fit() on the dense matrix" = \() lm.fit(D, a$y)$coefficients,
   "qr() of the sparse matrix (Matrix)" = \() qr.coef(qr(fresh(a$X)), a$y)), sparse(a$X, a$y)))

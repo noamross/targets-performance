@@ -15,6 +15,8 @@ bm <- function(m, col = "wall_s") v1(c6c, method = m, col = col)
 s7 <- function(m, n) v1(c7, method = m, n = n, col = "wall_s")
 ov_list <- (b6("serial list B=1000") - b6("serial one target")) / 1000
 ov_group <- (b6("serial group B=1000") - b6("serial one target")) / 1000
+ov_ci <- vapply(ci_labels, \(l) { d <- csv(file.path("ci-results", l, c6)); w <- setNames(d$wall_s, d$method); (w[["serial list B=1000"]] - w[["serial one target"]]) / 1000 }, 0)
+stopifnot(names(which.max(ov_ci)) == "windows-x64")
 ```
 
 **When this matters.** You are adding, removing or resizing branches; `tar_profile.R` flags many tiny branches; or branches read a big table. Branching is first a **design tool**: static branching (`tar_map()`) gives one named target per region, country or scenario, and dynamic branching (`pattern = map()`) gives one branch per file or key. Both make the pipeline readable and **cache at the branch level**: when one input changes, only its branch reruns. Speed is a third concern. Never add or remove branching for speed alone without weighing what it does to organization and incremental rebuilds.
@@ -38,7 +40,7 @@ tbl(data.frame(
 - Per-target overhead was similar for static and dynamic branching (`tar_map` vs `map()`: `r secs(s7("static tar_map rep1", 300))` vs `r secs(s7("dynamic map rep1", 300))` for 300 targets of 50 ms). Choose between them on design, not speed. `r src_line(c7)`
 - Under crew each target also pays a worker round trip, and the main process dispatches one target at a time (`parallelism.md`).
 
-**Rule of thumb:** each branch should do at least 10-20 times the per-branch overhead (here about `r ms(ov_list)` serial with list chunks, `r ms(ov_group)` with `tar_group_count`), ideally half a second or more; use 2 to ~25 branches per worker. If the work is naturally tiny per item, batch it.
+**Rule of thumb:** each branch should do at least 10-20 times the per-branch overhead (serial: `r ms(ov_group)` to `r ms(ov_list)` here, `r ms(min(ov_ci))` to `r ms(max(ov_ci))` on `r length(ov_ci)` CI platforms, longest on Windows), ideally half a second or more; use 2 to ~25 branches per worker. If the work is naturally tiny per item, batch it.
 
 ## Batching
 
@@ -54,7 +56,7 @@ tbl(data.frame(
 
 `r src_line(c6b)` Ideal: 20 s of work serially, 5 s on 4 workers, plus 1-2 s of start-up. Serial with 4 batches not run.
 
-For data, chunk with `tarchetypes::tar_group_count()` / `tar_group_size()` (`iteration = "group"`), or a list target of chunks with `iteration = "list"`; `tar_group_count` had lower per-branch overhead than a list target. `tar_map_rep()` combines static parameters with batched replications. Batches = 2-10 × workers works when items cost about the same; use more when costs vary.
+For data, chunk with `tarchetypes::tar_group_count()` / `tar_group_size()` (`iteration = "group"`), or a list target of chunks with `iteration = "list"`. `tar_map_rep()` combines static parameters with batched replications. Batches = 2-10 × workers works when items cost about the same; use more when costs vary.
 
 ## Mapping over a big stored table
 

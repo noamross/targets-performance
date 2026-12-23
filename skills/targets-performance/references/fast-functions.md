@@ -18,15 +18,15 @@ Where base R is already optimal, swaps gain nothing: base `order()` on numbers i
 
 | platform               | row sums | row means |
 |:-----------------------|:---------|:----------|
+| macos-arm64-accelerate | 0.66x    | 0.95x     |
 | macos-arm64            | 1.0x     | 1.0x      |
-| macos-arm64-accelerate | 1.1x     | 0.93x     |
-| macos-x64              | 2.2x     | 2.3x      |
-| rocker-x64-openblas    | 3.9x     | 3.9x      |
-| rocker-x64-reference   | 6.0x     | 5.5x      |
-| linux-x64-devel        | 6.1x     | 5.5x      |
-| linux-x64              | 6.1x     | 5.7x      |
-| windows-x64            | 7.1x     | 6.6x      |
-| linux-arm64            | 43x      | 46x       |
+| macos-x64              | 2.6x     | 2.3x      |
+| linux-x64-devel        | 5.8x     | 6.1x      |
+| rocker-x64-openblas    | 6.0x     | 5.9x      |
+| linux-x64              | 6.2x     | 5.9x      |
+| rocker-x64-reference   | 6.4x     | 4.7x      |
+| windows-x64            | 6.4x     | 6.3x      |
+| linux-arm64            | 35x      | 34x       |
 
 On Apple Silicon keep `rowSums()`. Elsewhere the swap pays where row sums show in a profile; results agree to `all.equal()`, not to `identical()`.
 
@@ -34,28 +34,28 @@ On Apple Silicon keep `rowSums()`. Elsewhere the swap pays where row sums show i
 
 | Replace | With | n | Speedup | CI: lowest to highest (platforms) | Trap |
 |:---|:---|:---|:---|:---|:---|
-| grouped sum, 10 groups (`rowsum`) | `collapse::fsum(x, g)` | 1e7 | 5.5x | 2.4x to 4.6x (7) | na.rm = TRUE default |
-| same, grouping reused | `g <- GRP(key); fsum(x, g)` | 1e7 | 11x | 16x to 29x (7) | build GRP once, reuse across stats |
-| grouped sum, 1e6 groups (dplyr) | `fsum(x, GRP(key))` | 1e7 | 210x | 129x to 277x (7) | groups sorted, not appearance order |
-| grouped mean, 1e6 groups (`tapply`) | `collapse::fmean(x, g)` | 1e7 | 31x | 18x to 29x (7) | last-bit differences: use all.equal |
-| grouped median, 1e6 groups (dplyr) | `collapse::fmedian(x, g)` | 1e7 | 48x | 38x to 57x (7) |  |
-| same (dplyr) | data.table GForce (its built-in C grouped stats) `DT[, median(x), by = g]` | 1e7 | 23x | 20x to 33x (7) | GForce only for a bare call in j |
+| grouped sum, 10 groups (`rowsum`) | `collapse::fsum(x, g)` | 1e7 | 5.5x | 3.3x to 6.6x (7) | na.rm = TRUE default |
+| same, grouping reused | `g <- GRP(key); fsum(x, g)` | 1e7 | 11x | 10x to 27x (7) | build GRP once, reuse across stats |
+| grouped sum, 1e6 groups (dplyr) | `fsum(x, GRP(key))` | 1e7 | 210x | 41x to 193x (7) | groups sorted, not appearance order |
+| grouped mean, 1e6 groups (`tapply`) | `collapse::fmean(x, g)` | 1e7 | 31x | 18x to 34x (7) | last-bit differences: use all.equal |
+| grouped median, 1e6 groups (dplyr) | `collapse::fmedian(x, g)` | 1e7 | 48x | 46x to 59x (7) |  |
+| same (dplyr) | data.table GForce (its built-in C grouped stats) `DT[, median(x), by = g]` | 1e7 | 23x | 21x to 30x (7) | GForce only for a bare call in j |
 | grouped 90% quantile, chr key (`tapply`) | `fnth(x, 0.9, GRP(key))` | 1e7 | 7.2x | not run | not bit-identical |
-| `apply(m, 2, var)` | `Rfast::colVars(m)` | 1e7 | 5.5x | 4.2x to 98x (9) | matrix only; drops column names |
-| `apply(m, 1, median)` | `Rfast::rowMedians(m)` | 1e7 | 24x | 15x to 35x (9) | not identical; all.equal |
-| `colSums(m)` | `collapse::fsum(m)` | 1e7 | 4.7x | 1.4x to 44x (9) | na.rm = TRUE default |
-| `order(chr)` (locale) | `order(x, method = "radix")` | 2e6 | 198x | 112x to 336x (9) | **C-locale order differs** |
-| `unique(int)` | `collapse::funique` / `kit::funique` | 1e7 | 3.3x | 1.5x to 4.3x (9) | same first-appearance order |
-| `duplicated(chr)` | `collapse::fduplicated` | 2e6 | 6.0x | 3.0x to 5.5x (9) |  |
-| `match(dbl)` | `collapse::fmatch` | 1e7 | 3.2x | 2.3x to 3.6x (9) | `Rfast::Match` is not a drop-in |
-| `table(dbl)` | `collapse::fcount` | 1e7 | 107x | 29x to 135x (9) | returns a data frame, not a table |
-| `table(chr)` | `kit::countOccur` | 2e6 | 42x | 5.6x to 43x (9) | returns a data frame |
-| `left_join` m:1 (dplyr) | `collapse::join(x, y)` | 2e6 | 7.3x | 5.2x to 8.0x (9) | **first match only by default** |
-| same (dplyr) | data.table `y[x, on = ]` | 2e6 | 1.6x | 1.6x to 2.0x (9) | column order, class differ |
-| `ifelse()` | `kit::iif` / `data.table::fifelse` | 1e7 | 13x | 3.4x to 5.4x (7) | `iif` stops on integer with double; both keep attributes |
-| nested `ifelse`, 3 cases | `kit::nif` / `fcase` / `case_when` | 1e7 | 5.7x | 4.2x to 5.5x (7) | `case_when` evaluates every value; `fcase` and `nif` stop when each row has one |
-| grouped lag (`ave`) | `collapse::flag(x, g = g)` | 1e7 | 69x | 34x to 76x (7) | name `g =`; needs sorted data or `t =` |
-| grouped cumsum (`ave`) | `collapse::fcumsum(x, g)` | 1e7 | 42x | 24x to 60x (7) | skips NA instead of propagating |
+| `apply(m, 2, var)` | `Rfast::colVars(m)` | 1e7 | 5.5x | 4.3x to 91x (9) | matrix only; drops column names |
+| `apply(m, 1, median)` | `Rfast::rowMedians(m)` | 1e7 | 24x | 15x to 36x (9) | not identical; all.equal |
+| `colSums(m)` | `collapse::fsum(m)` | 1e7 | 4.7x | 1.2x to 33x (9) | na.rm = TRUE default |
+| `order(chr)` (locale) | `order(x, method = "radix")` | 2e6 | 198x | 116x to 353x (9) | **C-locale order differs** |
+| `unique(int)` | `collapse::funique` / `kit::funique` | 1e7 | 3.3x | 1.5x to 5.0x (9) | same first-appearance order |
+| `duplicated(chr)` | `collapse::fduplicated` | 2e6 | 6.0x | 2.6x to 8.3x (9) |  |
+| `match(dbl)` | `collapse::fmatch` | 1e7 | 3.2x | 2.2x to 3.5x (9) | `Rfast::Match` is not a drop-in |
+| `table(dbl)` | `collapse::fcount` | 1e7 | 107x | 27x to 166x (9) | returns a data frame, not a table |
+| `table(chr)` | `kit::countOccur` | 2e6 | 42x | 6.9x to 50x (9) | returns a data frame |
+| `left_join` m:1 (dplyr) | `collapse::join(x, y)` | 2e6 | 7.3x | 5.2x to 7.7x (9) | **first match only by default** |
+| same (dplyr) | data.table `y[x, on = ]` | 2e6 | 1.6x | 1.5x to 3.3x (9) | column order, class differ |
+| `ifelse()` | `kit::iif` / `data.table::fifelse` | 1e7 | 13x | 3.2x to 5.2x (7) | `iif` stops on integer with double; both keep attributes |
+| nested `ifelse`, 3 cases | `kit::nif` / `fcase` / `case_when` | 1e7 | 5.7x | 4.6x to 5.9x (7) | `case_when` evaluates every value; `fcase` and `nif` stop when each row has one |
+| grouped lag (`ave`) | `collapse::flag(x, g = g)` | 1e7 | 69x | 33x to 68x (7) | name `g =`; needs sorted data or `t =` |
+| grouped cumsum (`ave`) | `collapse::fcumsum(x, g)` | 1e7 | 42x | 21x to 51x (7) | skips NA instead of propagating |
 
 Source: benchmark results `fastfns/b1_grouped.csv`, `fastfns/b2_matrix.csv`, `fastfns/b3_sortuniq.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03); `fastfns/b4_join.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20); `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-03, 2026-12-20).
 
@@ -85,7 +85,7 @@ Several of these functions can run multithreaded. Speedup from 1 to k threads at
 Source: benchmark results `fastfns/b6_threads.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03); `fastfns/b6_threads_linux.csv` (Linux aarch64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms). Linux = ARM64 container limited to 6 CPUs.
 
 - data.table defaults to half the logical CPUs; collapse, kit and qs2 default to 1 thread; Rfast threads only with `parallel = TRUE` (`cores = 0` means all cores).
-- kit uses OpenMP only where it was built with it: the macOS CRAN build prints "OPENMP disabled", the Linux build "OPENMP enabled using 1 thread". `kit::iif(nThread =)` scales on Linux only; the one-step drop on macOS is not threading (OpenMP is off there, and the time stays flat from 2 to 8 threads). `machine_profile.R` reports which build you have.
+- kit uses OpenMP only where it was built with it: the macOS CRAN build prints "OPENMP disabled", the Linux build "OPENMP enabled using 1 thread". `kit::iif(nThread =)` scales on Linux and Windows (3.1x to 3.6x faster with 4 threads on 6 CI platforms), not on macOS: OpenMP is off there, and the one-step drop is not threading, since the time stays flat from 2 to 8 threads. `machine_profile.R` reports which build you have.
 - Not every function threads: `collapse::fsum(x, g)` on a grouped vector and `kit::psort` did not scale on either OS.
 - Threads compete with pipeline workers. See `parallelism.md` before turning them on inside parallel targets.
 

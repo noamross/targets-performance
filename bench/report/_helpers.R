@@ -49,11 +49,14 @@ ci_ratio <- function(path, slow, fast, ...) {
   }, 0)
   r[!is.na(r)]
 }
-# As text: "1.0x to 43x (9)", the lowest and highest ratio and the number of platforms
-ci_range <- function(...) {
+# As text: "1.0x to 43x", the lowest and highest ratio, for a sentence that names the number of platforms once
+ci_span <- function(...) {
   r <- ci_ratio(...)
-  if (!length(r)) "not run" else sprintf("%s to %s (%d)", x(min(r)), x(max(r)), length(r))
+  if (length(r)) paste(x(min(r)), "to", x(max(r))) else "not run"
 }
+ci_count <- function(...) length(ci_ratio(...))
+# With the number of platforms, for a table cell: "1.0x to 43x (9)"
+ci_range <- function(...) paste0(ci_span(...), if (ci_count(...)) sprintf(" (%d)", ci_count(...)))
 
 # Formatters ----
 x <- function(r) {
@@ -72,6 +75,9 @@ mb <- function(v) ifelse(v >= 1000, sprintf("%.1f GB", v / 1000), ifelse(v >= 10
 num <- function(v, d = 0) formatC(v, format = "f", digits = d, big.mark = ",")
 sci <- function(n) sub("e\\+0*", "e", format(n, scientific = TRUE))
 pct <- function(v, d = 0) paste0(formatC(100 * v, format = "f", digits = d), "%")
+
+# A backslash in a quoted source is not markup
+verbatim <- function(quote) gsub("\\", "\\\\", quote, fixed = TRUE)
 
 # Published values from research (data/sources/values_*.csv) ----
 values <- function() {
@@ -103,7 +109,7 @@ fn <- function(key) {
   hit <- v[v$key == key, , drop = FALSE]
   if (nrow(hit) != 1) stop("values key ", key, " matched ", nrow(hit), " rows")
   url <- src_label(hit$source_url)
-  sprintf("^[Source: %s (retrieved %s; %s).]", url, hit$retrieved, hit$quote_or_location)
+  sprintf("^[Source: %s (retrieved %s; %s).]", url, hit$retrieved, verbatim(hit$quote_or_location))
 }
 
 # Provenance line for a table or section ----
@@ -177,5 +183,5 @@ ffn <- function(key) {
   hit <- f[f$key == key, , drop = FALSE]
   if (nrow(hit) != 1) stop("facts key ", key, " matched ", nrow(hit), " rows")
   url <- src_label(hit$source_url)
-  sprintf("^[Source: %s (retrieved %s; %s).]", url, hit$retrieved, hit$quote_or_location)
+  sprintf("^[Source: %s (retrieved %s; %s).]", url, hit$retrieved, verbatim(hit$quote_or_location))
 }

@@ -28,7 +28,7 @@ tbl(data.frame(call = sub("` with a crew controller`", "` with a crew controller
 
 `r src_line(ed)` Median of 5 edits.
 
-- **`use_crew = FALSE`** ignores the controller for this one run. Starting workers costs more than a few quick targets take.
+- **`use_crew = FALSE`** ignores the controller for this one run. Starting workers costs more than a few quick targets take: with them the run took `r ci_span(ed, "tar_make() with a crew controller", "tar_make(use_crew = FALSE)", col = "wall_s")` as long on `r ci_count(ed, "tar_make() with a crew controller", "tar_make(use_crew = FALSE)", col = "wall_s")` CI platforms.
 - **Name the target you work on**: `tar_make(my_target, use_crew = FALSE)`. `shortcut = TRUE` also skips the check of everything upstream of it and takes for granted that it is up to date`r ffn("targets_shortcut_caution")`: an edit further up goes unnoticed.
 - **`callr_function = NULL`** skips the fresh R session. Objects of the current session can leak into the result, so use it only to look at something, never for results to keep`r ffn("targets_callr_null")`.
 - **A small-data project** builds the whole graph on a sample. Give it a store of its own and choose it with an environment variable:

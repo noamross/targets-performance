@@ -68,11 +68,12 @@ ggplot(hist, aes(date, minutes, colour = label, shape = scope)) +
 ff <- Sys.getenv("CI_FLAGS")
 if (nzchar(ff) && file.exists(ff)) {
   flags <- utils::read.csv(ff, stringsAsFactors = FALSE)
-  if (nrow(flags)) {
-    cat("From `bench/ci_results.R`: timings that moved by more than its threshold, changed fastest methods, and failed scripts.\n\n")
-    print(knitr::kable(flags, row.names = FALSE))
-  } else {
-    cat("No flagged changes.\n")
+  shared <- flags[flags$shared & flags$kind != "failed", ]
+  cat(sprintf("Two full runs are compared. Each time is judged against the rest of its topic on the same machine, because the machines differ from run to run. %s changes appeared on more than half of the platforms. Another %s appeared on fewer, which is mostly chance, and are not listed. Downloads are not compared, because their time depends on the network.\n\n", format(nrow(shared), big.mark = ","), format(sum(!flags$shared), big.mark = ",")))
+  if (nrow(shared)) {
+    cat("`a: x0.50` means that method a took half the time it took before; `a -> b (x1.50)` that b is now the fastest method and a takes 1.5 times as long; `all methods: x2.00` that the whole topic took twice the time. \"No time any more\" means that a method in the named results file ran before and did not run, or did not finish, this time.\n\n")
+    shared$platforms <- paste(shared$platforms, "of", shared$of)
+    print(knitr::kable(shared[c("topic", "task", "detail", "platforms")], col.names = c("Topic", "Task", "Change", "Platforms"), row.names = FALSE))
   }
 } else {
   cat("Flags not available for this build.\n")

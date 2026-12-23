@@ -8,10 +8,12 @@ rd <- "targets_mech/results/c11_partial_readers.csv"
 key <- "targets_mech/results/c12_keys_filter.csv"
 c5 <- "targets_mech/results/c5_mori.csv"
 c5b <- "targets_mech/results/c5b_mori_marshal.csv"
+c5l <- "targets_mech/results/c5_mori_linux.csv"
 m5 <- function(t, m, col = "wall_s") v1(c5, task = t, method = m, col = col)
 m5b <- function(t, m, col = "peak_rss_mb") v1(c5b, task = t, method = m, col = col)
 k12 <- function(m, col = "wall_s") v1(key, method = m, col = col)
 steps <- c("build everything" = "build everything", "edit all 8 readers" = "after editing every reader", "edit one reader" = "after editing one reader", "new data for one key" = "after new data for one key")
+c11 <- function(slow, fast, s, show = ci_span) show(rd, slow, fast, task = steps[[s]], col = "wall_s")
 r11 <- function(m, s, col = "wall_s") v1(rd, method = m, task = steps[[s]], col = col)
 whole <- "whole object, qs format"; pq <- "one parquet file, readers use duckdb"; parts <- "one parquet file per key"; grp <- "tar_group branches"; shm <- "shared memory (mori)"
 stopifnot(  # what the text under "Measured" says
@@ -55,10 +57,10 @@ tbl(out)
 
 `r src_line(rd)`
 
-- **One parquet file** beat the whole object in every step: `r x(r11(whole, "build everything") / r11(pq, "build everything"))` for the first build, `r x(r11(whole, "edit all 8 readers") / r11(pq, "edit all 8 readers"))` after editing the readers. nanoparquet (columns only) and duckdb (columns and rows) were about equal here.
+- **One parquet file** beat the whole object in every step: `r x(r11(whole, "build everything") / r11(pq, "build everything"))` for the first build, `r x(r11(whole, "edit all 8 readers") / r11(pq, "edit all 8 readers"))` after editing the readers (`r c11(whole, pq, "build everything")` and `r c11(whole, pq, "edit all 8 readers")` on `r c11(whole, pq, "build everything", ci_count)` CI platforms). nanoparquet (columns only) and duckdb (columns and rows) were about equal here.
 - **One file per key** pays when data changes for a few keys and the readers are slow: `r r11(parts, "new data for one key", "completed")` targets ran after new data for one key, against `r r11(pq, "new data for one key", "completed")`. With readers of 0.2 s that saved `r secs(r11(pq, "new data for one key") - r11(parts, "new data for one key"))`.
 - **`tar_group()` branches** rerun the fewest targets, but the whole table is still stored and loaded as one object first, and that slowed every step.
-- **Shared memory** made the first build as fast as parquet, but a rebuild of one reader has to load and share the whole object first (`r secs(r11(shm, "edit one reader"))` against `r secs(r11(pq, "edit one reader"))`).
+- **Shared memory** made the first build nearly as fast as parquet (`r c11(shm, pq, "build everything")` as long on `r c11(shm, pq, "build everything", ci_count)` CI platforms), but a rebuild of one reader has to load and share the whole object first (`r secs(r11(shm, "edit one reader"))` against `r secs(r11(pq, "edit one reader"))`).
 
 ## One parquet file
 
@@ -97,7 +99,7 @@ tbl(data.frame(setup = ks, wall = secs(vapply(ks, k12, 0)), `peak memory` = mb(v
                `reads of the whole table` = vapply(ks, k12, 0L, col = "loads"), check.names = FALSE))
 ```
 
-`r src_line(key)` Tables with much text are slow to load and to send; for a purely numeric table expect less gain in time than in memory (`branching.md`, layout C).
+`r src_line(key)` Tables with much text are slow to load and to send; for a purely numeric table expect less gain in time than in memory (`branching.md`, layout C). On `r ci_count(key, ks[1], ks[2], col = "wall_s")` CI platforms, `retrieval = "worker"` was `r ci_span(key, ks[1], ks[2], col = "wall_s")` and one parquet file `r ci_span(key, ks[1], ks[3], col = "wall_s")` faster than the default.
 
 The one-line fix is `retrieval = "worker"` on that pattern. Reading each key from one parquet file is better, because no process ever holds the whole table. `tar_partial.R` and `tar_dag.R` name such patterns.
 
@@ -106,26 +108,28 @@ The one-line fix is `retrieval = "worker"` on that pattern. Reading each key fro
 [mori](https://cran.r-project.org/package=mori) puts one copy of an object in shared memory, and all workers on the machine map it. It suits objects that the readers use whole. Three workers, six readers of one matrix:
 
 ```{r}
+# Memory with shared pages counted once: measured on Linux only. CI runners have too few cores for 6 workers.
+mem5 <- function(m, workers) v1(c5l, task = sprintf("a_big300_nproc%d", workers), method = m, col = "pss_peak_mb")
 w5 <- "no mori, worker retrieval"; n5 <- "no mori, main retrieval (qs2)"; s5 <- "mori format_qs_shared, main retrieval"
+stopifnot(abs(mem5(s5, 3) / mem5(w5, 3) - 1) < 0.15, mem5(s5, 6) < 0.9 * mem5(w5, 6))
 lay <- c("worker retrieval (what `\"auto\"` does for ordinary targets)" = w5, "main retrieval" = n5, "mori (`format_qs_shared`)" = s5)
 tbl(data.frame(
   layout = names(lay),
   `100 MB, wall` = secs(vapply(lay, \(m) m5("a_big100_nproc3", m), 0)), `100 MB, peak memory` = mb(vapply(lay, \(m) m5("a_big100_nproc3", m, "peak_rss_mb"), 0)),
   `300 MB, wall` = secs(vapply(lay, \(m) m5("a_big300_nproc3", m), 0)), `300 MB, peak memory` = mb(vapply(lay, \(m) m5("a_big300_nproc3", m, "peak_rss_mb"), 0)),
   check.names = FALSE))
-best <- function(t) min(m5(t, w5), m5(t, n5)) / m5(t, s5)
 ```
 
 `r src_line(c5)` Peak memory adds up all R processes and counts shared pages once per process, so it overstates mori.
 
-- Here mori was `r x(best("a_big100_nproc3"))` (100 MB) and `r x(best("a_big300_nproc3"))` (300 MB) faster than the better of the other two. On the CI platforms, against main retrieval: `r ci_range(c5, n5, s5, task = "a_big100_nproc3", col = "wall_s")` and `r ci_range(c5, n5, s5, task = "a_big300_nproc3", col = "wall_s")`. Worker retrieval was not measured there.
-- Memory: compare the drop in free system memory, which does not count shared pages twice. Against worker retrieval, the default for such readers, mori saved little or nothing with 3 workers: `r mb(m5("a_big100_nproc3", s5, "sys_peak_mb"))` and `r mb(m5("a_big100_nproc3", w5, "sys_peak_mb"))` at 100 MB, `r mb(m5("a_big300_nproc3", s5, "sys_peak_mb"))` and `r mb(m5("a_big300_nproc3", w5, "sys_peak_mb"))` at 300 MB. Its copy does not grow with the number of workers, so it pays with many. Main retrieval used `r ci_range(c5, n5, s5, task = "a_big100_nproc3", col = "sys_peak_mb")` as much as mori at 100 MB and `r ci_range(c5, n5, s5, task = "a_big300_nproc3", col = "sys_peak_mb")` at 300 MB on the CI platforms.
+- Time: on `r ci_count(c5, w5, s5, task = "a_big100_nproc3", col = "wall_s")` CI platforms mori was `r ci_span(c5, w5, s5, task = "a_big100_nproc3", col = "wall_s")` (100 MB) and `r ci_span(c5, w5, s5, task = "a_big300_nproc3", col = "wall_s")` (300 MB) faster than worker retrieval, the default for such readers, and `r ci_span(c5, n5, s5, task = "a_big100_nproc3", col = "wall_s")` and `r ci_span(c5, n5, s5, task = "a_big300_nproc3", col = "wall_s")` faster than main retrieval.
+- Memory: mori keeps one copy for all workers, but with few workers that saves little. With shared pages counted once, the 300 MB object took `r mb(mem5(w5, 3))` with worker retrieval and `r mb(mem5(s5, 3))` with mori on 3 workers, `r mb(mem5(w5, 6))` and `r mb(mem5(s5, 6))` on 6. Every worker also needs memory for its own work, and the main process holds several copies while it makes, shares and writes the object. `r src_line(c5l)`
 - A second `tar_make()` with everything up to date ran `r m5("b_rerun_big100", "mori format_qs_shared: 2nd tar_make", "completed")` targets: the shared format does not invalidate anything downstream.
 
-`scripts/formats.R` defines the formats. Copy them into the project, or source the file in `_targets.R`. A new default format reruns the whole pipeline once, slow or paid fetches included: write their current `format` into those targets first.
+`scripts/formats.R` defines the formats. Copy the file into the project. Do not source it from the folder of the skill: {targets} compares the text of a format, so an update of the skill that changes it would rerun the targets that use it. A new default format reruns the whole pipeline once, slow or paid fetches included: write their current `format` into those targets first.
 
 ```r
-source("path/to/targets-performance/scripts/formats.R")
+source("R/formats.R")                        # your copy of scripts/formats.R
 tar_option_set(format = format_qs_unshared)   # every other target: safe to save shared columns
 list(
   tar_target(big, mori::share(make_big()), format = format_qs_shared,

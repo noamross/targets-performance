@@ -94,7 +94,7 @@ simulate_all <- function(ids, lookup, n_workers = as.integer(Sys.getenv("NPROC_I
 }
 ```
 
-- **Random numbers: hand the seed on and fix the number of chunks.** {targets} gives each target its own seed, but processes that you start inside a target do not know it. mirai starts one stream of random numbers per task[^7], so the result depends on how the work is cut up. Four runs with 2 and 4 workers gave 4 different results without a seed, 2 with a seed and one chunk per worker, and 1 with a seed and always 4 chunks. Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+- **Random numbers: hand the seed on and fix the number of chunks.** {targets} gives each target its own seed, but processes that you start inside a target do not know it. mirai starts one stream of random numbers per task[^7], so the result depends on how the work is cut up. Four runs with 2 and 4 workers gave 4 different results without a seed, 2 with a seed and one chunk per worker, and 1 with a seed and always 4 chunks. Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 - `.compute = "inner"` keeps the pool apart from the crew workers. The function above gave identical results with 1, 2 and 4 inner workers, also on a crew worker.
 - Pass every function and object that a chunk needs through `.args`. Large inputs travel with each chunk: wrap them in `mori::share()` first (`shared-inputs.md`).
 
@@ -121,9 +121,9 @@ Rules that differ from crew and mirai:
 
 ## Oversubscription
 
-When workers × threads per worker exceeds the cores, threads fight for CPU and every target slows down:
+When workers × threads per worker exceeds the cores, threads compete for the CPU and targets can slow down:
 
-- 6 mirai workers each running data.table: 1.5 s with 1 thread each, 2.1 s with data.table's default (half the CPUs each), 9.5 s with all CPUs each. Source: benchmark results `startup/oversubscribe.csv` (run 2026-11-03).
+- 6 mirai workers each running data.table: 1.5 s with 1 thread each, 2.1 s with data.table's default (half the CPUs each), 9.5 s with all CPUs each. Source: benchmark results `startup/oversubscribe.csv` (run 2026-11-03). On 7 CI platforms, all CPUs each took 0.80x to 3.6x as long as 1 thread each: much longer on Linux x64, no longer on Linux arm64, macOS x64 and Windows.
 - 3 workers doing BLAS work in a 6-CPU Linux container (OpenBLAS pthreads): 2.0 s with 2 threads each, 2.9 s with 1, 8.1 s with 6, and 40 s with the default (all host CPUs, ignoring the container limit). Source: benchmark results `blas/blas_workers_linux.csv` (Linux aarch64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms).
 
 Defaults that oversubscribe under parallel workers: data.table (half the logical CPUs), OpenBLAS and OpenMP (all CPUs), arrow (all CPUs), duckdb (all CPUs, and 80% of RAM as `memory_limit` per process). collapse, kit, qs2 and Rfast default to 1 thread. Inside containers, data.table, BLAS and arrow count host CPUs, not the container's quota; duckdb follows the quota.
@@ -168,7 +168,7 @@ So:
 - **The main process loads the inputs of branches.** With the default `retrieval = "auto"`, a pattern that maps over an ordinary target gets all its inputs from the main process. A big table that the branches use but do not map over is read once per branch, one after the other, and sent to a worker, so more workers change little. Set `retrieval = "worker"` on the pattern, or let each branch read its part from a file (`shared-inputs.md`). `tar_dag.R` names such patterns. A pattern that maps over the big table itself is the opposite case: keep the default there (`branching.md`).
 - **Nested parallel frameworks.** `mirai::daemons(n)` cannot be called from inside a mirai daemon[^12]. On a crew worker it does start, and so do a mizu pool, `purrr::in_parallel()` and `furrr`: each worker then has a pool of its own, and processes multiply (see "A parallel map inside one target"). Pick one level, or budget crew workers × inner workers.
 - **Forking after OpenMP.** With the OpenMP build of OpenBLAS, `parallel::mclapply()` children hung when they called BLAS after the parent had used BLAS or data.table threads. crew, mirai and callr start fresh processes and are not affected.
-- **Detached workers escape monitoring.** mirai daemons are not children of the process that started them; crew's local workers are children of the {targets} process. Measure the memory of a pipeline by the available memory of the system or by summing all R processes, not by the session's own RSS.
+- **Detached workers escape monitoring.** mirai daemons are not children of the process that started them; crew's local workers are children of the {targets} process. Measure the memory of a pipeline by the available memory of the system or by summing all R processes (`memory.md`), not by the session's own RSS.
 - **`detectCores()` lies in containers** (reports host CPUs). Read the cgroup quota; `machine_profile.R` prints it, and `parallelly::availableCores()` respects it.
 - More workers than the width of the graph only add memory and start-up.
 - A worker that runs out of memory: a backup controller with fewer workers, and a memory log for each worker (`memory.md`).

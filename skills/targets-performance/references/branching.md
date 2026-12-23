@@ -22,7 +22,7 @@ Source: benchmark results `targets_mech/c6_branching.csv` (Darwin arm64, 12 core
 - Per-target overhead was similar for static and dynamic branching (`tar_map` vs `map()`: 17 s vs 17 s for 300 targets of 50 ms). Choose between them on design, not speed. Source: benchmark results `targets_mech/c7_static.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
 - Under crew each target also pays a worker round trip, and the main process dispatches one target at a time (`parallelism.md`).
 
-**Rule of thumb:** each branch should do at least 10-20 times the per-branch overhead (here about 4.5 ms serial with list chunks, 2.6 ms with `tar_group_count`), ideally half a second or more; use 2 to ~25 branches per worker. If the work is naturally tiny per item, batch it.
+**Rule of thumb:** each branch should do at least 10-20 times the per-branch overhead (serial: 2.6 ms to 4.5 ms here, 2.3 ms to 13.5 ms on 9 CI platforms, longest on Windows), ideally half a second or more; use 2 to ~25 branches per worker. If the work is naturally tiny per item, batch it.
 
 ## Batching
 
@@ -38,7 +38,7 @@ Group tiny items into fewer branches. For replications, `tarchetypes::tar_rep(na
 
 Source: benchmark results `targets_mech/c6b_tar_rep.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`). Ideal: 20 s of work serially, 5 s on 4 workers, plus 1-2 s of start-up. Serial with 4 batches not run.
 
-For data, chunk with `tarchetypes::tar_group_count()` / `tar_group_size()` (`iteration = "group"`), or a list target of chunks with `iteration = "list"`; `tar_group_count` had lower per-branch overhead than a list target. `tar_map_rep()` combines static parameters with batched replications. Batches = 2-10 × workers works when items cost about the same; use more when costs vary.
+For data, chunk with `tarchetypes::tar_group_count()` / `tar_group_size()` (`iteration = "group"`), or a list target of chunks with `iteration = "list"`. `tar_map_rep()` combines static parameters with batched replications. Batches = 2-10 × workers works when items cost about the same; use more when costs vary.
 
 ## Mapping over a big stored table
 

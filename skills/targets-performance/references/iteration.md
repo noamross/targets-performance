@@ -14,9 +14,9 @@ One quick target is out of date, 942 are not:
 | `tar_make(my_target, use_crew = FALSE, shortcut = TRUE)` | 905 ms |
 | `tar_make(use_crew = FALSE, callr_function = NULL)`      | 312 ms |
 
-Source: benchmark results `targets_mech/c13_edit_loop.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms). Median of 5 edits.
+Source: benchmark results `targets_mech/c13_edit_loop.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). Median of 5 edits.
 
-- **`use_crew = FALSE`** ignores the controller for this one run. Starting workers costs more than a few quick targets take.
+- **`use_crew = FALSE`** ignores the controller for this one run. Starting workers costs more than a few quick targets take: with them the run took 1.2x to 1.9x as long on 9 CI platforms.
 
 - **Name the target you work on**: `tar_make(my_target, use_crew = FALSE)`. `shortcut = TRUE` also skips the check of everything upstream of it and takes for granted that it is up to date[^1]: an edit further up goes unnoticed.
 
@@ -60,7 +60,7 @@ Fixed costs of every run (`.Rprofile`, packages, the check of the store) are in 
 | 3 steps take the whole table        | 4 of 4           | 425 ms |
 | a small step picks the column first | 2 of 5           | 426 ms |
 
-Source: benchmark results `targets_mech/c14_versions.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms). When the readers are quick, let them read their columns from one parquet file instead: all of them rerun, but the pipeline is simpler (`shared-inputs.md`).
+Source: benchmark results `targets_mech/c14_versions.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). When the readers are quick, let them read their columns from one parquet file instead: all of them rerun, but the pipeline is simpler (`shared-inputs.md`).
 
 ## Several versions of the code
 
@@ -101,7 +101,7 @@ A second checkout, such as a worktree:
 | copied store                 | 0 of 4           | 488 ms |
 | shared CAS + metadata in git | 0 of 4           | 458 ms |
 
-Source: benchmark results `targets_mech/c14_versions.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; not run on the CI platforms).
+Source: benchmark results `targets_mech/c14_versions.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 
 - **Without CAS**, one store per worktree works too: copy `_targets/` into the new worktree (`cp -Rc` on macOS and `cp -r --reflink=auto` on Linux share the disk blocks where the file system can).
 - After a merge conflict in the metadata file either side is safe to keep: {targets} checks each target again and reruns what does not match.

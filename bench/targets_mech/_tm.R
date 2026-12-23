@@ -41,6 +41,10 @@ tm_fits <- function(est_mb, what) {
   ok
 }
 
+# Memory that processes take from the system, with shared pages counted once: the sum of their proportional set sizes.
+# Only Linux reports it. (The drop in free memory is no substitute: workers of the case before may still be exiting.)
+pss_mb <- function(hs) if (Sys.info()[["sysname"]] != "Linux") NA_real_ else sum(vapply(hs, function(h) tryCatch(ps::ps_memory_full_info(h)[["pss"]], error = function(e) 0), 0)) / 2^20
+
 tm_libs <- function() {
   p <- .libPaths(); p <- p[dir.exists(p)]
   paste(normalizePath(p), collapse = .Platform$path.sep)
@@ -79,8 +83,7 @@ tm_run <- function(case, src, makes = 1L, after = "", between = "", keep = FALSE
   p <- processx::process$new(rscript_bin(), "run.R", wd = dir,
                              env = c("current", R_LIBS = tm_libs(), TM_LOG = log, TM_AFTER = after, TM_BETWEEN = between, TM_NAMES1 = names1, TM_MAKE_ARGS = if (nzchar(make_args)) paste0(", ", make_args) else "", env),
                              stdout = file.path(dir, "out.txt"), stderr = "2>&1")
-  base_avail <- ps::ps_system_memory()$avail / 2^20
-  peak <- 0; peak_by <- numeric(20); min_avail <- base_avail; t0 <- Sys.time()
+  peak <- 0; peak_by <- numeric(20); pss_peak <- 0; t0 <- Sys.time()
   # Below the outer cap (run_suite.R counts this harness too), so the case is recorded as capped and the script continues
   inner_cap <- (mem_budget_mb() - ps::ps_memory_info()[["rss"]] / 2^20) * 0.9
   while (p$is_alive()) {
@@ -91,13 +94,13 @@ tm_run <- function(case, src, makes = 1L, after = "", between = "", keep = FALSE
     rss <- sum(vapply(hs, function(h)
       tryCatch(ps::ps_memory_info(h)[["rss"]], error = function(e) 0), 0)) / 2^20
     peak <- max(peak, rss); ph <- min(20, length(list.files(dir, "^make[0-9]+.done$")) + 1L); peak_by[ph] <- max(peak_by[ph], rss)
-    min_avail <- min(min_avail, ps::ps_system_memory()$avail / 2^20)
+    pss_peak <- max(pss_peak, pss_mb(hs))
     if (rss > inner_cap) {
       p$kill_tree(); for (h in later) try(ps::ps_kill(h), silent = TRUE)
       message(sprintf("  RSS %.0f MB over cap %.0f MB; killed (recorded as capped)", rss, inner_cap))
       return(list(wall = NA_real_, completed = NA_integer_, skipped = NA_integer_, sum_meta_s = NA_real_, errors = NA_integer_,
                   n_targets = NA_integer_, loads = NA_integer_, load_s = NA_real_, writes = NA_integer_, write_s = NA_real_,
-                  peak_rss_mb = peak, sys_peak_mb = base_avail - min_avail, total_s = NA_real_, capped = TRUE))
+                  peak_rss_mb = peak, pss_peak_mb = pss_peak, total_s = NA_real_, capped = TRUE))
     }
     if (as.numeric(difftime(Sys.time(), t0, units = "secs")) > timeout) { p$kill_tree(); stop("timeout") }
     Sys.sleep(0.1)
@@ -115,7 +118,7 @@ tm_run <- function(case, src, makes = 1L, after = "", between = "", keep = FALSE
   res$ops <- paste(vapply(sort(list.files(dir, "^tm[0-9]*\\.log$", full.names = TRUE)), function(f) {
     l <- utils::read.csv(f, header = FALSE, col.names = c("op", "pid", "s")); paste(paste0(names(table(l$op)), "=", table(l$op)), collapse = " ") }, ""), collapse = " | make: ")
   res$peak_by_make <- peak_by[seq_len(makes)]
-  res$peak_rss_mb <- peak; res$sys_peak_mb <- base_avail - min_avail; res$total_s <- total
+  res$peak_rss_mb <- peak; res$pss_peak_mb <- pss_peak; res$total_s <- total
   res$dir <- dir
   res
 }
@@ -126,8 +129,8 @@ tm_row <- function(task, n, method, r, k = 1L, notes = "") {
              wall_s = r$wall[k], sum_meta_s = r$sum_meta_s, n_targets = r$n_targets,
              completed = r$completed[k], skipped = r$skipped[k],
              loads = r$loads, load_s = r$load_s, writes = r$writes, write_s = r$write_s,
-             peak_rss_mb = r$peak_rss_mb, sys_peak_mb = r$sys_peak_mb, errors = r$errors,
+             peak_rss_mb = r$peak_rss_mb, pss_peak_mb = r$pss_peak_mb, errors = r$errors,
              notes = paste0(notes, if (isTRUE(r$capped)) " KILLED at memory cap (peak is a lower bound)" else ""), packages = pkg_versions(c("targets", "crew", "tarchetypes", "mori", "qs2")),
              stringsAsFactors = FALSE)
 }
-tm_save <- function(rows, file) { rows <- cbind(rows, bench_env()); write_result(rows, file); print(rows[, c("task", "n", "method", "wall_s", "sum_meta_s", "loads", "load_s", "peak_rss_mb", "sys_peak_mb")]); invisible(rows) }
+tm_save <- function(rows, file) { rows <- cbind(rows, bench_env()); write_result(rows, file); print(rows[, c("task", "n", "method", "wall_s", "sum_meta_s", "loads", "load_s", "peak_rss_mb", "pss_peak_mb")]); invisible(rows) }

@@ -1,0 +1,58 @@
+! Project is not synced. Run: rig proj sync
+duckdb: row order of GROUP BY, 100,000 groups | no ORDER BY: 8 distinct in 8 runs
+duckdb: row order of GROUP BY, 100,000 groups | ORDER BY k: 1 distinct in 8 runs
+duckdb: aggregates of decimal numbers, with ORDER BY | sum(x): 8 distinct in 8 runs
+duckdb: aggregates of decimal numbers, with ORDER BY | avg(x): 8 distinct in 8 runs
+duckdb: aggregates of decimal numbers, with ORDER BY | round(sum(x), 6): 6 distinct in 8 runs
+duckdb: aggregates of decimal numbers, with ORDER BY | fsum(x): 1 distinct in 8 runs
+duckdb: aggregates of decimal numbers, with ORDER BY | favg(x): 1 distinct in 8 runs
+duckdb: aggregates of decimal numbers, with ORDER BY | sum(x::DECIMAL(18,6)): 1 distinct in 8 runs
+duckdb: aggregates of decimal numbers, with ORDER BY | stddev(x): 8 distinct in 8 runs
+duckdb: aggregates of decimal numbers, with ORDER BY | count(*): 1 distinct in 8 runs
+duckdb: aggregates of decimal numbers, with ORDER BY | sum(x), 1 thread: 1 distinct in 8 runs
+duckdb: aggregates of decimal numbers, with ORDER BY | stddev(x), 1 thread: 1 distinct in 8 runs
+grouped sum while the thread count changes | data.table: D[, sum(x), keyby = g]: 1 distinct in 6 runs
+grouped sum while the thread count changes | collapse::fsum(x, g): 1 distinct in 6 runs
+sum of one column while the thread count changes | collapse::fsum(x, nthreads = ): 3 distinct in 6 runs
+sum of one column while the thread count changes | arrow: sum(table$x): 1 distinct in 6 runs
+sum of one column while the thread count changes | base::sum(x): 1 distinct in 6 runs
+grouped sum while the thread count changes | base::rowsum(): 1 distinct in 6 runs
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+random numbers in a parallel map, 2 and 4 workers | no seed: 4 distinct in 4 runs
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+random numbers in a parallel map, 2 and 4 workers | seed, one chunk per worker: 2 distinct in 4 runs
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+random numbers in a parallel map, 2 and 4 workers | seed, always 4 chunks: 1 distinct in 4 runs

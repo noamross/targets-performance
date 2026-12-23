@@ -146,8 +146,9 @@ versus(wt, t_smooth, "mgcv::gam() on all rows")
 
 ```{r}
 md_table(rbind(
-  data.frame(Job = "200 outcomes, the same predictors", `Instead of` = "one `lm()` per outcome", Use = "one `lm()` with a matrix of outcomes",
-    Faster = times(rep_f, "200 outcomes, same predictors, 20,000 rows", "one lm() per outcome", "one lm() with a matrix of outcomes"), check.names = FALSE),
+  data.frame(Job = "200 outcomes, the same predictors", `Instead of` = "one `lm()` per outcome", Use = c("one `.lm.fit()` with a matrix of outcomes", "one `lm()` with a matrix of outcomes"),
+    Faster = c(times(rep_f, "200 outcomes, same predictors, 20,000 rows", "one lm() per outcome", "one .lm.fit() with a matrix of outcomes"),
+      times(rep_f, "200 outcomes, same predictors, 20,000 rows", "one lm() per outcome", "one lm() with a matrix of outcomes")), check.names = FALSE),
   data.frame(Job = "500 refits on resampled rows", `Instead of` = "`lm(y ~ x1 + x2 + x3, d[i, ])`", Use = "`model.matrix()` once, then `.lm.fit(X[i, ], y[i])`",
     Faster = times(rep_f, "500 refits on resampled rows, 2,000 rows", "lm(formula, data[i, ])", "model.matrix() once, then .lm.fit(X[i, ], y[i])"), check.names = FALSE)))
 ```
@@ -155,9 +156,12 @@ md_table(rbind(
 `r source_note(rep_f, seconds = FALSE)`
 
 ```r
-coef(lm(Y ~ x1 + x2 + x3, data = d))  # Y is a matrix with one column per outcome
-
 X <- model.matrix(~ x1 + x2 + x3, data = d)
+
+fit <- .lm.fit(X, Y)  # Y is a matrix with one column per outcome
+stopifnot(fit$rank == ncol(X))
+b <- fit$coefficients  # rows in the order of colnames(X); the same as coef(lm(Y ~ x1 + x2 + x3, data = d))
+
 boot <- replicate(500, {
   i <- sample(nrow(X), replace = TRUE)
   fit <- .lm.fit(X[i, ], d$y[i])
@@ -165,18 +169,47 @@ boot <- replicate(500, {
 })
 ```
 
-- With a matrix of outcomes, `lm()` leaves out every row in which any of the outcomes is missing. Fit outcomes with different gaps separately.
+- With a matrix of outcomes, `lm()` leaves out every row in which any of the outcomes is missing, and `.lm.fit()` stops. Fit outcomes with different gaps separately.
 - `.lm.fit()` does no checks. When one column is a copy or a sum of others, which happens easily when a resample misses a level of a factor, it returns the coefficients in a different order, without a warning. That is what the test of `rank` is for.
 
 ## Linear models: choose by the shape of the data
 
-The fastest function depends on how many rows and columns there are, and on whether most cells of the model matrix are zero.
+The fastest function depends on how many rows and columns there are, on whether most cells of the model matrix are zero and, for dense data, on the linear algebra library (BLAS) that your R uses. RcppEigen brings its own fast routines, while `lm()`, collapse and most other packages use the library of R.
+
+**Dense data.** How many times faster than `lm()`:
+
+```{r}
+dense <- c("Many rows, few columns" = "dense, 1,000,000 rows x 10 columns", "More columns" = "dense, 30,000 rows x 200 columns", "Nearly as many columns as rows" = "dense, 2,000 rows x 800 columns")
+eigen <- "RcppEigen::fastLmPure(method = 2)"; flm <- "collapse::flm(method = \"chol\")"
+# The notes of the benchmark name the library: R's own (libRblas, "built in" on Windows), Debian's reference library (libblas.so.3.x), or else OpenBLAS or Accelerate
+own <- unique(rows_of(lin)$platform[grepl("Rblas|built in|libblas[.]so[.]3[.]", rows_of(lin)$notes)])
+libraries <- list("reference BLAS" = own, "OpenBLAS or Accelerate" = setdiff(rows_of(lin)$platform, own)); libraries <- libraries[lengths(libraries) > 0]
+over_lm <- function(task, method, where) { g <- gain(lin, task, "lm()", method); g[names(g) %in% where] }
+dense_table <- do.call(rbind, lapply(names(dense), \(n) do.call(rbind, lapply(names(libraries), \(b) {
+  a <- over_lm(dense[[n]], eigen, libraries[[b]]); c <- over_lm(dense[[n]], flm, libraries[[b]]); both <- intersect(names(a), names(c)); a <- a[both]; c <- c[both]
+  stopifnot(if (b == "reference BLAS") stats::median(a / c) > 0.8 else stats::median(a / c) < 1.25) # the advice below the table; medians, because single times vary from run to run
+  data.frame(Data = n, Tested = sub("^dense, ", "", dense[[n]]), `R uses` = sprintf("%s (%d platform%s)", b, length(a), if (length(a) == 1) "" else "s"), eigen = fmt_x(stats::median(a)), flm = fmt_x(stats::median(c)), check.names = FALSE)
+}))))
+names(dense_table)[4:5] <- code(c(eigen, flm)); md_table(dense_table)
+```
+
+`r source_note(lin, seconds = FALSE)`
+
+With the reference BLAS, which R for Windows and R for macOS use unless you change it`r cite("blas_windows_dll")``r cite("blas_macos_default")`, take RcppEigen. With OpenBLAS or Accelerate take collapse. On Linux and macOS `sessionInfo()` shows the file of the library: `openblas` or `Accelerate` in its path means a fast one, and `libRblas.0.dylib` or `blas/libblas.so.3.12.1` at its end the reference BLAS. With many columns, a fast library speeds up `lm()` too, without a change to your code; see [Linear algebra](blas.qmd).
+
+All functions were given a finished model matrix. If you start from a data frame, `model.matrix()` takes time as well, so the gain is smaller.
+
+```r
+X <- model.matrix(~ x1 + x2 + x3, data = d)
+stopifnot(rcond(crossprod(X)) > 1e-10)                       # if this stops, use lm()
+b <- RcppEigen::fastLmPure(X, d$y, method = 2)$coefficients  # reference BLAS
+b <- collapse::flm(d$y, X, method = "chol")                  # OpenBLAS or Accelerate
+```
+
+**Other shapes.**
 
 ```{r}
 shapes <- list(
-  list("Many rows, few columns", "dense, 1,000,000 rows x 10 columns", "lm()"),
-  list("More columns", "dense, 30,000 rows x 200 columns", "lm()"),
-  list("Nearly as many columns as rows", "dense, 2,000 rows x 800 columns", "lm()"),
   list("Many small fits", "2,000 separate fits of 100 rows x 5 columns", "lm()"),
   list("A factor with many levels", "one factor with 200 levels, 100,000 rows", "lm()"),
   list("Two factors with very many levels", "two factors with 5,000 and 100 levels, 1,000,000 rows", "sparse.model.matrix() + Cholesky (Matrix)"),
@@ -190,8 +223,6 @@ md_table(do.call(rbind, lapply(shapes, function(s) {
 ```
 
 `r source_note(lin)` Only functions whose coefficients agreed to within 1e-6 on this data are considered. With factors, only the slopes of the two numeric predictors were compared. `.lm.fit()` needs the check of `rank` shown above.
-
-The timings depend on the linear algebra library (BLAS) that R uses. RcppEigen brings its own fast routines, while `lm()`, `crossprod()` and most packages use R's; see [Linear algebra](blas.qmd).
 
 ### Check the columns before using a fast solver
 
@@ -208,6 +239,8 @@ md_table(out)
 `r source_note(acc, seconds = FALSE)` Errors above 1e-6 are bold.
 
 `rcond(crossprod(X))` is a quick check. It was `r paste(sprintf("%.0e", sort(unique(d$rcond), decreasing = TRUE)), collapse = ", ")` for the three cases above. Below about 1e-10, use `lm()`, `.lm.fit()` or `RcppEigen::fastLmPure(X, y, method = 0)`. Putting columns on a similar scale helps too.
+
+The same check finds a column that is exactly a copy or a sum of others, such as an intercept next to a 0/1 column for every group. `lm()` returns `NA` for such a column. The fast functions either stop or return other coefficients, often without a warning.
 
 `glmnet::glmnet(lambda = 0)` was fast on very sparse data, but it is not made for unpenalized fits: with two similar columns it stops early or returns wrong coefficients. It is left out of the table of fastest functions.
 

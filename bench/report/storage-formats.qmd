@@ -76,7 +76,7 @@ tbl(wide[c("feature", "rds", "qs2", "rws", "zap", "qd", "nanoparquet", "arrow", 
 
 `r src_line(fid)` "lossy" = round trip not identical (class, row names, attributes or types changed); `ERROR` = cannot store.
 
-- **qd** (`qs2::qd_save()`) replaces functions, environments, formulas and S4 objects with `NULL` (one warning per object type and session), so a fitted model loses its closure and its environment. Numbers are not faster than with `qs_save()` (`r secs(w("qd_t1"))` and `r secs(w("qs2_t1"))` for the numeric table). Text columns are read lazily since qs2 0.4.0`r ffn("qs2_040_qd_altrep")`, which the README calls about 10x faster`r ffn("qs2_040_qd_strings_10x")`; 0.5.0 removed most of the extra time that 0.4.0 needed for many short vectors`r ffn("qs2_050_short_strings")`. On the CI platforms (qs2 0.5.0) a lazy read of a text table was `r ci_range(st, "qd_noalt_read", "qd_alt_read", task = "altrep_qd_b2e5")` faster than a full one, but reading and then using every text was not (`r ci_range(st, "qd_noalt_read_then_touch", "qd_alt_read_then_touch", task = "altrep_qd_b2e5")`). It pays only if most of the text is never used; then a parquet file read with `col_select` is simpler.
+- **qd** (`qs2::qd_save()`) replaces functions, environments, formulas and S4 objects with `NULL` (one warning per object type and session), so a fitted model loses its closure and its environment. Numbers are not faster than with `qs_save()` (`r secs(w("qd_t1"))` and `r secs(w("qs2_t1"))` for the numeric table). Text columns are read lazily since qs2 0.4.0`r ffn("qs2_040_qd_altrep")`, which the README calls about 10x faster`r ffn("qs2_040_qd_strings_10x")`; 0.5.0 removed most of the extra time that 0.4.0 needed for many short vectors`r ffn("qs2_050_short_strings")`. On `r ci_count(st, "qd_noalt_read", "qd_alt_read", task = "altrep_qd_b2e5")` CI platforms (qs2 0.5.0) a lazy read of a text table was `r ci_span(st, "qd_noalt_read", "qd_alt_read", task = "altrep_qd_b2e5")` faster than a full one, but reading and then using every text was not (`r ci_span(st, "qd_noalt_read_then_touch", "qd_alt_read_then_touch", task = "altrep_qd_b2e5")`). It pays only if most of the text is never used; then a parquet file read with `col_select` is simpler.
 - **zap** (GitHub only, needs R ≥ 4.5; its current release needed a patch to build on R 4.6) round-trips everything qs2 does with slightly smaller files; keep it experimental.
 - **fst** failed to load on the macOS test machine (OpenMP symbol missing); no numbers.
 - **Tables as parquet**: nanoparquet and duckdb drop row names, attributes and classes such as `grouped_df`; arrow keeps them for tibbles and turns a plain data frame into a tibble. No parquet writer here could store a list column of data frames.
@@ -199,7 +199,7 @@ tbl(do.call(rbind, rows))
 - **Objects with nothing shared.** On the numeric data frame rws wrote in `r secs(w("rws", "a_numdf", rws_n))` against `r secs(w("qs2_t4", "a_numdf", rws_n))` for qs2 with 4 threads, with similar file sizes. The text table's small rws file probably reflects its repeated strings (20,000 distinct texts); text with few repeats was not tested.
 - **Compression modes.** `compress = "fast"` gave the same size and speed as the default on the numeric table (`r secs(w("rws_fast", "a_numdf", rws_n))`); `"compact"` cost `r x(w("rws_compact", "b_chartbl", rws_n) / w("rws", "b_chartbl", rws_n))` the write time on the text table for `r mb(f_mb("rws_compact", "b_chartbl", rws_n))` against `r mb(f_mb("rws", "b_chartbl", rws_n))`. Keep the default.
 - **Round trips.** rws returned an `identical()` object for every feature in the table above that qs2 does.
-- **On the CI platforms**, against qs2 with 4 threads: the shared list `r ci_range(st, "qs2_t4", "rws", task = "f_shared10_write")` faster to write and `r ci_range(st, "qs2_t4", "rws", task = "f_shared10_read")` to read, the text table `r ci_range(st, "qs2_t4", "rws", task = "b_chartbl_write", n = ci_n[["b_chartbl"]])` and `r ci_range(st, "qs2_t4", "rws", task = "b_chartbl_read", n = ci_n[["b_chartbl"]])`, the numeric table `r ci_range(st, "qs2_t4", "rws", task = "a_numdf_write", n = ci_n[["a_numdf"]])` and `r ci_range(st, "qs2_t4", "rws", task = "a_numdf_read", n = ci_n[["a_numdf"]])`.
+- **On `r ci_count(st, "qs2_t4", "rws", task = "f_shared10_write")` CI platforms**, against qs2 with 4 threads: the shared list `r ci_span(st, "qs2_t4", "rws", task = "f_shared10_write")` faster to write and `r ci_span(st, "qs2_t4", "rws", task = "f_shared10_read")` to read, the text table `r ci_span(st, "qs2_t4", "rws", task = "b_chartbl_write", n = ci_n[["b_chartbl"]])` and `r ci_span(st, "qs2_t4", "rws", task = "b_chartbl_read", n = ci_n[["b_chartbl"]])`, the numeric table `r ci_span(st, "qs2_t4", "rws", task = "a_numdf_write", n = ci_n[["a_numdf"]])` and `r ci_span(st, "qs2_t4", "rws", task = "a_numdf_read", n = ci_n[["a_numdf"]])`.
 - **In a pipeline** it needs a custom format. A `r mb(tsr("sav_qs", "bytes_meta") / 1e6)` (as `qs`) text table was stored in `r mb(tsr("sav_fmt_rws", "bytes_meta") / 1e6)`, built in `r secs(tsr("sav_fmt_rws"))` (`qs`: `r secs(tsr("sav_qs"))`) and read back with `tar_read()` in `r secs(tsr("sav_fmt_rws", "tar_read_s"))` (`qs`: `r secs(tsr("sav_qs", "tar_read_s"))`). `r src_line(ts)`
 
 ```r
@@ -226,8 +226,8 @@ tbl(data.frame(
   `parquet partial` = c(secs(pc("a_partial_cols", "arrow_col_select")), secs(pc("b_partial_cols", "np_col_select")),
                         secs(pc("a_partial_filter_rg122880_sorted", "arrow_open_dataset_filter")), secs(pc("a_partial_filter_rg122880_unsorted", "duck_where"))),
   `reader` = c("arrow `col_select`", "nanoparquet `col_select`", "arrow `open_dataset() |> filter()`", "duckdb `WHERE`"),
-  `full read then subset` = c(secs(pc("a_partial_cols", "qs2_full_then_subset")), secs(pc("b_partial_cols", "qs2_full_then_subset")),
-                              secs(pc("a_partial_filter_rg122880_sorted", "np_full_then_filter")), secs(pc("a_partial_filter_rg122880_unsorted", "np_full_then_filter"))),
+  `full qs2 read, then subset` = c(secs(pc("a_partial_cols", "qs2_full_then_subset")), secs(pc("b_partial_cols", "qs2_full_then_subset")),
+                              rep(secs(pc("a_partial_filter_rg122880_unsorted", "qs2_full_then_filter")), 2)),
   check.names = FALSE
 ))
 ```
@@ -236,7 +236,7 @@ tbl(data.frame(
 
 Memory matters more than time. Peak RSS above baseline when reading 2 columns: nanoparquet `r mb(net("a_peak_rss_read", "np_cols@rg122880_unsorted.parquet"))`, arrow `r mb(net("a_peak_rss_read", "arrow_cols@rg122880_unsorted.parquet"))`, duckdb `r mb(net("a_peak_rss_read", "duck_cols@rg122880_unsorted.parquet"))`, vs `r mb(net("a_peak_rss_read", "qs2_full_cols@full.qs2"))` for a full qs2 read. A full arrow read peaked at `r mb(net("a_peak_rss_read", "arrow_full@rg122880_unsorted.parquet"))` vs `r mb(net("a_peak_rss_read", "qs2_full@full.qs2"))` for qs2: arrow builds a Table, then converts. `r src_line(rss)`
 
-Row filters only skip data when the file is **sorted by the filter column** (row-group min/max statistics); on unsorted data every row group must be read. Sorted, duckdb was `r x(pc("a_partial_filter_rg122880_unsorted", "duck_where") / pc("a_partial_filter_rg122880_sorted", "duck_where"))` faster than unsorted. Default row groups (122,880 rows) worked as well as 10,000; 1e6-row groups pruned less.
+Row filters only skip data when the file is **sorted by the filter column** (row-group min/max statistics); on unsorted data every row group must be read. Sorted, duckdb was `r x(pc("a_partial_filter_rg122880_unsorted", "duck_where") / pc("a_partial_filter_rg122880_sorted", "duck_where"))` faster than unsorted; on the unsorted file it took `r ci_span(st, "duck_where", "qs2_full_then_filter", task = "a_partial_filter_rg122880_unsorted")` as long as a full qs2 read on `r ci_count(st, "duck_where", "qs2_full_then_filter", task = "a_partial_filter_rg122880_unsorted")` CI platforms. Default row groups (122,880 rows) worked as well as 10,000; 1e6-row groups pruned less.
 
 ## Partial loads in a pipeline
 
@@ -294,7 +294,14 @@ tbl(data.frame(layout = lab[ms], `build everything` = g("build everything", "wal
   `peak memory` = paste0(ifelse(capped, "> ", ""), g("build everything", "peak_rss_mb", mb)), check.names = FALSE))
 ```
 
-`r src_line(ras)` "stopped": over the memory cap of the benchmark.
+```{r}
+wrap <- "terra::wrap(), stored as qs"; tif <- "GeoTIFF as a file target"; geo <- "geotargets::tar_terra_rast()"
+over_wrap <- function(m, col, show = ci_span) show(ras, wrap, m, task = "after editing every reader", col = col)
+stopifnot(median(over_wrap(geo, "peak_rss_mb", ci_ratio)) > 1.3, median(over_wrap(tif, "wall_s", ci_ratio)) > 1, mean(over_wrap(geo, "wall_s", ci_ratio) < 1) > 0.5,
+  over_wrap(tif, "wall_s", \(path, ...) ratio(csv(path), ...)) < 1)
+```
+
+`r src_line(ras)` "stopped": over the memory cap of the benchmark. After editing every reader, the GeoTIFF was `r over_wrap(tif, "wall_s")` faster than `terra::wrap()` on `r over_wrap(tif, "wall_s", ci_count)` CI platforms, though not on the machine of the table. `geotargets::tar_terra_rast()` saves memory (`terra::wrap()` needed `r over_wrap(geo, "peak_rss_mb")` as much), not time: it was slower than `terra::wrap()` on `r sum(over_wrap(geo, "wall_s", ci_ratio) < 1)` of `r over_wrap(geo, "wall_s", ci_count)` platforms.
 
 - Use `geotargets::tar_terra_rast()`, which writes and reads a file instead of the object`r ffn("geotargets_writes_files")`, or a GeoTIFF as a `format = "file"` target that each reader opens with `terra::rast(path)`. Either way, read only the window you need (`terra::values(r, row = , nrows = )`).
 - `terra::wrap()` works, but copies the whole raster into the store and back into memory for every reader.

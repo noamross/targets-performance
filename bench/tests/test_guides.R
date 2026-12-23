@@ -16,7 +16,7 @@ pipeline <- function(prelude) function(code) {
   utils::capture.output(targets::tar_make(reporter = "silent"), type = "message"); stopifnot(all(targets::tar_progress()$progress == "completed"))
 }
 before <- list(models.1 = quote(d <- data.frame(y = c(1, NA, 3), x = 1:3)), models.2 = yesno, models.3 = numeric_y, models.6 = quote({ d <- data.frame(x1 = rnorm(500), x2 = rnorm(500), x3 = rnorm(500)); d$y <- rnorm(500); Y <- matrix(rnorm(1500), 500) }),
-  models.7 = quote({ d <- data.frame(x1 = rnorm(500), x2 = rnorm(500), f1 = factor(sample(20, 500, TRUE)), y = rnorm(500)) }),
+  models.8 = quote({ d <- data.frame(x1 = rnorm(500), x2 = rnorm(500), f1 = factor(sample(20, 500, TRUE)), y = rnorm(500)) }),
   "shared-data.4" = quote(nanoparquet::write_parquet(data.frame(id = 1:3, x = 1:3, y = 0.5), "big.parquet")),
   iteration.3 = quote(make_table <- function() data.frame(x = 1:3)), files.1 = quote(data.table::fwrite(data.frame(g = c("a", "b"), x = 1:2, z = 3:4), "in.csv")),
   files.2 = quote(x <- rep(c("2024-01-01", "2024-02-29"), 5)), swaps.1 = quote({ x <- runif(1000); g <- sample(letters, 1000, TRUE) }), platforms.1 = quote(m <- matrix(runif(1000), 100)))
@@ -27,7 +27,9 @@ run_with <- list("shared-data.1" = pipeline("make_big_table <- function() data.f
 after <- list(models.1 = quote(stopifnot(nrow(d) == 2)), models.2 = quote(stopifnot(all.equal(coef(fit), coef(glm(y ~ f1 + f2 + f3, binomial, d)), tolerance = 1e-6))),
   models.3 = quote(stopifnot(all.equal(coef(fit), coef(lm(y ~ f1 + f2 + x, d))))), models.4 = quote(stopifnot(all.equal(se, sqrt(diag(vcov(lm(y ~ f1 + f2 + x, d))))))),
   models.5 = quote(stopifnot(length(unique(to_grid(d$y, 20))) <= 20, max(abs(to_grid(d$y, 20) - d$y)) <= diff(range(d$y)) / 40 + 1e-12)),
-  models.6 = quote(stopifnot(dim(boot) == c(4, 500), !anyNA(boot))), models.7 = quote(stopifnot(all.equal(as.vector(b)[2:3], unname(coef(lm(y ~ x1 + x2 + f1, d))[2:3])))),
+  models.6 = quote(stopifnot(dim(boot) == c(4, 500), !anyNA(boot))), models.7 = quote(stopifnot(all.equal(as.vector(b), unname(coef(lm(y ~ x1 + x2 + x3, d)))), all.equal(as.vector(b), as.vector(RcppEigen::fastLmPure(X, d$y, method = 2)$coefficients)),
+    vapply(list(sum = X[, 2] + X[, 3], copy = X[, 2], groups = diag(3)[sample(3, nrow(X), TRUE), ]), \(more) rcond(crossprod(cbind(X, more))) < 1e-10, NA))),
+  models.8 = quote(stopifnot(all.equal(as.vector(b)[2:3], unname(coef(lm(y ~ x1 + x2 + f1, d))[2:3])))),
   "shared-data.1" = quote(stopifnot(identical(unname(targets::tar_read(total_a)[["x1"]]), 25))), "shared-data.2" = quote(stopifnot(identical(targets::tar_read(means), c(x1 = 5.5, x2 = 2)))),
   "shared-data.4" = quote(stopifnot(nrow(nanoparquet::read_parquet(write_query("big.parquet", "out.parquet"))) == 3)),
   iteration.2 = quote(stopifnot(length(list.files("cas")) == 2)), iteration.3 = quote(stopifnot(file.exists(p <- write_big(data.frame(x = 1:3))), p == write_big(data.frame(x = 1:3)), length(list.files("data")) == 1)),

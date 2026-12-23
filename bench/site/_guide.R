@@ -113,5 +113,5 @@ grid_of <- function(file, methods, tasks, value = NULL, format = fmt_s, first = 
 .facts <- do.call(rbind, lapply(Sys.glob("../../data/sources/facts_*.csv"), \(f) utils::read.csv(f, stringsAsFactors = FALSE)[c("key", "source_url", "retrieved", "quote_or_location")]))
 cite <- function(key) {
   f <- .facts[.facts$key == key, ]; if (nrow(f) != 1) stop("facts key ", key, " matched ", nrow(f), " rows", call. = FALSE)
-  sprintf("^[<%s>, retrieved %s: \"%s\"]", f$source_url, f$retrieved, f$quote_or_location)
+  sprintf("^[<%s>, retrieved %s: \"%s\"]", f$source_url, f$retrieved, gsub("\\", "\\\\", f$quote_or_location, fixed = TRUE)) # a backslash in a quote is not markup
 }

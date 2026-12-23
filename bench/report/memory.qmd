@@ -6,7 +6,6 @@ title: "Memory: settings, budgets and limits"
 source("_helpers.R")
 c3 <- "targets_mech/results/c3_memory.csv"
 c4 <- "targets_mech/results/c4_gc.csv"
-c5 <- "targets_mech/results/c5_mori.csv"
 b7d <- "docker/results/b7_duckdb_spill.csv"
 d7 <- function(m, col) v1(b7d, method = m, col = col)
 w3 <- function(m, n = 300, col = "wall_s") v1(c3, task = paste0("big", n, "_6consumers"), method = m, col = col)
@@ -50,7 +49,16 @@ Read it as:
 - With 3 workers, main retrieval of a 300 MB object was killed at the benchmark's memory cap (at `r mb(killed_peak)` or more): main holds the object plus a serialized copy for each task in flight. At 100 MB it fit, at `r mb(v1(c3, task = "big100_6consumers", method = "nproc=3 memory=persistent storage/retrieval=main", col = "peak_rss_mb"))` vs `r mb(v1(c3, task = "big100_6consumers", method = "nproc=3 memory=transient storage/retrieval=worker", col = "peak_rss_mb"))` with worker retrieval.
 - Under crew, keep worker storage and retrieval for big objects read by ordinary (static) consumers; for patterns that map over a big target, the default `"auto"` is better (`branching.md`). To stop repeated reads, choose a layout by what each reader uses: `shared-inputs.md`.
 
-`garbage_collection = 0`, 1 or 10 made no measurable difference to wall time (`r secs(v1(c4, method = "serial gc=0 rep1", col = "wall_s"))`, `r secs(v1(c4, method = "serial gc=1 rep1", col = "wall_s"))`, `r secs(v1(c4, method = "serial gc=10 rep1", col = "wall_s"))`) or peak memory: R already collects when it allocates large vectors. Leave it at 0 unless a target keeps big intermediates alive; then set target-level `garbage_collection = TRUE` on that target. `r src_line(c4)`
+```{r}
+# Medians of three serial builds: time with 1 and with 10, and peak memory with 1, against 0
+gc_ci <- vapply(ci_labels, function(l) {
+  d <- csv(file.path("ci-results", l, c4)); m <- \(g, k) median(d[[k]][startsWith(d$method, sprintf("serial gc=%d ", g))])
+  c(m(1, "wall_s") / m(0, "wall_s"), m(10, "wall_s") / m(0, "wall_s"), m(1, "peak_rss_mb") / m(0, "peak_rss_mb"))
+}, numeric(3))
+stopifnot(min(gc_ci[1, ]) > 1.03, abs(median(gc_ci[2, ]) - 1) < 0.05, abs(gc_ci[3, ] - 1) < 0.06)
+```
+
+`garbage_collection = 1`, which collects before every target, made serial builds `r pct(min(gc_ci[1, ]) - 1)` to `r pct(max(gc_ci[1, ]) - 1)` slower on `r ncol(gc_ci)` CI platforms and did not lower peak memory; 10 made no clear difference. R already collects when it allocates large vectors. Leave it at 0 unless a target keeps big intermediates alive; then set target-level `garbage_collection = TRUE` on that target. `r src_line(c4)`
 
 ## The budget
 
@@ -89,7 +97,7 @@ tar_option_set(
 
 ## Monitoring a run
 
-- The memory of your session says nothing about the build: `tar_make()` runs in a child process, crew's local workers are children of that one, and mirai daemons are detached from all of them. Watch the available memory of the system, or sum RSS over all R processes (`ps::ps()` filtered on name).
+- The memory of your session says nothing about the build: `tar_make()` runs in a child process, crew's local workers are children of that one, and mirai daemons are detached from all of them. Watch the available memory of the system, or sum RSS over all R processes (`ps::ps()` filtered on name). With shared memory (mori, mizu) that sum counts shared pages once per process; on Linux add up the proportional set sizes instead, `ps::ps_memory_full_info(handle)[["pss"]]`.
 - `tar_meta()` has no memory field. In a parallel build, `crew_options_metrics()` (code above) makes each worker log its memory, with the name of the running target in the column `phase`. The peak per target:
 
   ```r

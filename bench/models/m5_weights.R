@@ -35,8 +35,8 @@ check("logistic", "glm(cbind(yes, no)) on counts", glm(cbind(yes, no) ~ f1 + f2 
 if (requireNamespace("glmnet", quietly = TRUE)) {
   lam <- exp(seq(log(0.1), log(0.001), length.out = 50)); X <- model.matrix(form, d)[, -1]
   run("lasso logistic path, same data", n, list(
-    "glmnet::glmnet() on all rows" = \() as.matrix(glmnet::glmnet(X, d$y, "binomial", lambda = lam, thresh = 1e-12)$beta),
-    "glmnet::glmnet(weights = n) on distinct rows" = \() { u <- distinct(d); as.matrix(glmnet::glmnet(model.matrix(form, u)[, -1], u$y, "binomial", weights = u$n, lambda = lam, thresh = 1e-12)$beta) }))
+    "glmnet::glmnet() on all rows" = \() as.matrix(glmnet::glmnet(X, d$y, "binomial", lambda = lam, control = list(thresh = 1e-12))$beta),
+    "glmnet::glmnet(weights = n) on distinct rows" = \() { u <- distinct(d); as.matrix(glmnet::glmnet(model.matrix(form, u)[, -1], u$y, "binomial", weights = u$n, lambda = lam, control = list(thresh = 1e-12))$beta) }))
 }
 rm(X)
 

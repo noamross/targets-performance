@@ -78,8 +78,8 @@ This layout pays when the steps use most of the table, so that a parquet file wo
 
 ```r
 shared <- tar_format(
-  read = function(path) mori::share(qs2::qs_read(path)),
-  write = function(object, path) qs2::qs_save(rlang::duplicate(object), path)  # store the data, not its address
+  read = function(path) { x <- mori::share(qs2::qs_read(path)); gc(); x },
+  write = function(object, path) { qs2::qs_save(rlang::duplicate(object), path); gc() }  # store the data, not its address
 )
 list(
   tar_target(big, mori::share(make_big_table()), format = shared, memory = "persistent",
@@ -88,7 +88,18 @@ list(
 )
 ```
 
-It does not work across machines. A script that reads such a target with `tar_read()` has to set `Sys.setenv(TAR_ASK = "false")` first, because {targets} asks before it runs the code of a custom format.
+```{r}
+mem <- "targets_mech/results/c5_mori_linux.csv" # memory with shared pages counted once: Linux only
+saved <- function(workers) {
+  m <- function(method) pick_rows(mem, sprintf("a_big300_nproc%d", workers), method)$pss_peak_mb
+  1 - m("mori format_qs_shared, main retrieval") / m("no mori, worker retrieval")
+}
+stopifnot(saved(3) > 0, saved(6) > 1.5 * saved(3))
+```
+
+`gc()` frees the private copies that are left in the main process. One shared copy saves more memory the more workers there are. Against a copy in each worker, the peak for a 300 MB table was `r sprintf("%.0f%%", 100 * saved(3))` lower with 3 workers and `r sprintf("%.0f%%", 100 * saved(6))` lower with 6. `r source_note(mem, seconds = FALSE)`
+
+Shared memory does not work across machines. A script that reads such a target with `tar_read()` has to set `Sys.setenv(TAR_ASK = "false")` first, because {targets} asks before it runs the code of a custom format.
 
 ## Branches that each filter the same table
 

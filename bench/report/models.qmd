@@ -36,7 +36,7 @@ se <- sqrt(diag(summary(fit)$cov.unscaled) * rss / (nrow(d) - length(coef(fit)))
 ```
 
 ```{r}
-row <- function(what, t, slow, fast) data.frame(fit = what, `all rows` = tm(wt, task = t, method = slow), collapsed = tm(wt, task = t, method = fast), speedup = sp(wt, slow, fast, task = t), check.names = FALSE)
+row <- function(what, t, slow, fast) data.frame(fit = what, `all rows` = tm(wt, task = t, method = slow), collapsed = tm(wt, task = t, method = fast), speedup = sp(wt, slow, fast, task = t), `CI: lowest to highest (platforms)` = ci_range(wt, slow, fast, task = t), check.names = FALSE)
 bins <- c(200, 50, 10); shift <- vapply(bins, \(b) chk$max_shift_in_se[chk$method == sprintf("%d bins per predictor, weights", b)], 0)
 tbl(rbind(
   row("logistic, 500,000 rows, 400 distinct", t_cat, "glm() on all rows", "glm(weights = n) on distinct rows"),
@@ -70,16 +70,17 @@ tbl(data.frame(`function` = code(cnt$method), `coefficients or predictions` = es
 ## Share work between fits
 
 ```{r}
+stopifnot(min(ci_ratio(rep_f, "one lm() per outcome", "one lm() with a matrix of outcomes", task = t_out)) < 1.25)
 tbl(rbind(
-  data.frame(job = "200 outcomes, the same predictors", `instead of` = "one `lm()` per outcome", use = "`lm(Y ~ x1 + x2, d)` with a matrix of outcomes", speedup = sp(rep_f, "one lm() per outcome", "one lm() with a matrix of outcomes", task = t_out), check.names = FALSE),
-  data.frame(job = "same", `instead of` = "same", use = "`.lm.fit(X, Y)`", speedup = sp(rep_f, "one lm() per outcome", "one .lm.fit() with a matrix of outcomes", task = t_out), check.names = FALSE),
-  data.frame(job = "500 refits on resampled rows", `instead of` = "`lm(formula, d[i, ])`", use = "`model.matrix()` once, then `.lm.fit(X[i, ], y[i])`", speedup = sp(rep_f, "lm(formula, data[i, ])", "model.matrix() once, then .lm.fit(X[i, ], y[i])", task = t_res), check.names = FALSE),
-  data.frame(job = "same", `instead of` = "same", use = "`w <- tabulate(i, nrow(X)); solve(crossprod(X, w * X), crossprod(X, w * y))`", speedup = sp(rep_f, "lm(formula, data[i, ])", "row weights and crossprod(X, w * X)", task = t_res), check.names = FALSE)))
+  data.frame(job = "200 outcomes, the same predictors", `instead of` = "one `lm()` per outcome", use = "`.lm.fit(X, Y)` with a matrix of outcomes", speedup = sp(rep_f, "one lm() per outcome", "one .lm.fit() with a matrix of outcomes", task = t_out), `CI: lowest to highest (platforms)` = ci_range(rep_f, "one lm() per outcome", "one .lm.fit() with a matrix of outcomes", task = t_out), check.names = FALSE),
+  data.frame(job = "same", `instead of` = "same", use = "`lm(Y ~ x1 + x2, d)`: simpler, but hardly faster on some platforms", speedup = sp(rep_f, "one lm() per outcome", "one lm() with a matrix of outcomes", task = t_out), `CI: lowest to highest (platforms)` = ci_range(rep_f, "one lm() per outcome", "one lm() with a matrix of outcomes", task = t_out), check.names = FALSE),
+  data.frame(job = "500 refits on resampled rows", `instead of` = "`lm(formula, d[i, ])`", use = "`model.matrix()` once, then `.lm.fit(X[i, ], y[i])`", speedup = sp(rep_f, "lm(formula, data[i, ])", "model.matrix() once, then .lm.fit(X[i, ], y[i])", task = t_res), `CI: lowest to highest (platforms)` = ci_range(rep_f, "lm(formula, data[i, ])", "model.matrix() once, then .lm.fit(X[i, ], y[i])", task = t_res), check.names = FALSE),
+  data.frame(job = "same", `instead of` = "same", use = "`w <- tabulate(i, nrow(X)); solve(crossprod(X, w * X), crossprod(X, w * y))`", speedup = sp(rep_f, "lm(formula, data[i, ])", "row weights and crossprod(X, w * X)", task = t_res), `CI: lowest to highest (platforms)` = ci_range(rep_f, "lm(formula, data[i, ])", "row weights and crossprod(X, w * X)", task = t_res), check.names = FALSE)))
 ```
 
 `r src_line(rep_f)`
 
-- With a matrix of outcomes, `lm()` drops every row in which any outcome is missing.
+- With a matrix of outcomes, `lm()` drops every row in which any outcome is missing, and `.lm.fit()` stops.
 - `.lm.fit()` checks nothing. When a resample misses a level of a factor, it returns the coefficients in another order, without a warning: use the result only if `fit$rank == ncol(X)`.
 
 ## Linear models: solver by shape
@@ -92,20 +93,34 @@ shapes <- list(c("many rows, few columns", "dense, 1,000,000 rows x 10 columns",
   c("mostly zeros", "1% of cells filled, 20,000 rows x 400 columns", "lm.fit() on the dense matrix"))
 tbl(do.call(rbind, lapply(shapes, function(s) {
   best <- fastest(lin, s[2], drop = c("glmnet::glmnet(lambda = 0)", "fixest::feols(), up to 4 threads"))
-  data.frame(data = s[1], tested = s[2], usual = sprintf("`%s` %s", s[3], tm(lin, task = s[2], method = s[3])), fastest = sprintf("`%s` %s", best, tm(lin, task = s[2], method = best)), speedup = sp(lin, s[3], best, task = s[2]), check.names = FALSE)
+  data.frame(data = s[1], tested = s[2], usual = sprintf("`%s` %s", s[3], tm(lin, task = s[2], method = s[3])), fastest = sprintf("`%s` %s", best, tm(lin, task = s[2], method = best)), speedup = sp(lin, s[3], best, task = s[2]), `CI: lowest to highest (platforms)` = ci_range(lin, s[3], best, task = s[2]), check.names = FALSE)
 })))
 ```
 
 `r src_line(lin)` One BLAS thread, R's reference BLAS. Coefficients agreed to within 1e-6; with factors, only the slopes were compared.
 
-- RcppEigen brings its own fast routines. `lm()`, `crossprod()` and most other packages use R's BLAS, so with OpenBLAS or Accelerate the order can change (`environment.md`). If a faster BLAS is an option, measure that first: no code changes.
+```{r}
+# Dense data on the CI platforms: time relative to the fastest method. The notes of the benchmark name the BLAS of R:
+# its own (libRblas, "built in" on Windows), Debian's reference library (libblas.so.3.x), or else OpenBLAS or Accelerate
+on_ci <- do.call(rbind, lapply(ci_labels, function(l) {
+  d <- csv(file.path("ci-results", l, lin)); d <- d[grepl("^dense", d$task) & d$identical_to_ref, ]
+  data.frame(label = l, ref_blas = grepl("Rblas|built in|libblas[.]so[.]3[.]", d$notes), method = d$method, rel = d$median_s / ave(d$median_s, d$task, FUN = min))
+}))
+eigen <- "RcppEigen::fastLmPure(method = 2)"; flm <- "collapse::flm(method = \"chol\")"
+rel <- function(m, ref) on_ci$rel[on_ci$method == m & on_ci$ref_blas == ref]
+platforms <- function(ref) length(unique(on_ci$label[on_ci$ref_blas == ref]))
+stopifnot(median(rel(eigen, TRUE)) < 1.2, median(rel(flm, FALSE)) < 1.2, max(rel(flm, TRUE)) > 2, max(rel(eigen, FALSE)) > 2) # medians: single times vary
+```
+
+- **Dense data: the winner depends on R's BLAS**, which `machine_profile.R` names. RcppEigen brings its own routines; `lm()`, `crossprod()`, collapse and most other packages use R's BLAS. With the reference BLAS (`r platforms(TRUE)` CI platforms, among them Windows and macOS as installed), `fastLmPure(method = 2)` took at most `r x(max(rel(eigen, TRUE)))` the time of the fastest method on the three dense shapes, `collapse::flm(method = "chol")` up to `r x(max(rel(flm, TRUE)))`. With OpenBLAS or Accelerate (`r platforms(FALSE)` platforms) it was at most `r x(max(rel(flm, FALSE)))` for `collapse::flm(method = "chol")` and up to `r x(max(rel(eigen, FALSE)))` for `fastLmPure(method = 2)`. With many columns a faster BLAS also speeds up `lm()` itself (`environment.md`), without a change of code.
+- The solvers got a finished model matrix. From a data frame, `model.matrix()` takes time as well, so the gain is smaller.
 - To remove the effect of factors whose coefficients nobody needs: `fixest::feols(y ~ x1 + x2 | f1 + f2, d)`. If they are needed, keep the model matrix sparse: `X <- Matrix::sparse.model.matrix(~ x1 + f1, d); Matrix::solve(Matrix::crossprod(X), Matrix::crossprod(X, d$y))`.
 - The fast functions return coefficients, not an `lm` object. Check what downstream targets call on the fit.
 
-**Accuracy.** `lm()`, `.lm.fit()` and `fastLmPure(method = 0)` use a QR decomposition; most fast functions solve the normal equations with a Cholesky decomposition and lose digits when columns are nearly copies of each other. Largest error of a coefficient whose true value is known:
+**Accuracy.** `lm()`, `.lm.fit()` and `fastLmPure(method = 0)` use a QR decomposition; most fast functions solve the normal equations with a Cholesky decomposition and lose digits when columns are nearly copies of each other. When a column is an exact copy or sum of others (an intercept next to a 0/1 column for every level), `lm()` returns `NA` for it, while they stop or return other coefficients, often without a warning. Largest error of a coefficient whose true value is known:
 
 ```{r}
-ms <- c(".lm.fit()", "RcppEigen::fastLmPure(method = 0)", "RcppEigen::fastLmPure(method = 2)", "chol() of crossprod(X)", "fixest::feols.fit()", "glmnet::glmnet(lambda = 0)")
+ms <- c(".lm.fit()", "RcppEigen::fastLmPure(method = 0)", "RcppEigen::fastLmPure(method = 2)", "collapse::flm(method = \"chol\")", "chol() of crossprod(X)", "fixest::feols.fit()", "glmnet::glmnet(lambda = 0)")
 ks <- sort(unique(acc$condition))
 cell <- function(m, k) { r <- acc[acc$method == m & acc$condition == k, ]; if (is.na(r$max_error)) r$outcome else sprintf("%.0e", r$max_error) }
 out <- data.frame(`function` = code(ms), check.names = FALSE)
@@ -113,7 +128,7 @@ for (k in ks) out[[sprintf("`rcond(crossprod(X))` %.0e", acc$rcond[acc$condition
 tbl(out)
 ```
 
-`r src_line("models/results/accuracy.csv")` Check `rcond(crossprod(X))` before you use a Cholesky solver; below about 1e-10 stay with QR. `glmnet(lambda = 0)` is not made for unpenalized fits.
+`r src_line("models/results/accuracy.csv")` Check `rcond(crossprod(X))` before you use a Cholesky solver; below about 1e-10 stay with `lm()`. `glmnet(lambda = 0)` is not made for unpenalized fits.
 
 ## Penalized and logistic models
 
@@ -127,12 +142,13 @@ for (k in names(dense)) out[[k]] <- vapply(ms, \(m) { v <- d$median_s[d$task == 
 tbl(out)
 behind <- max(vapply(dense, \(t) pick(d, task = t, method = "glmnet::glmnet()") / min(d$median_s[d$task == t]), 0))
 sp_t <- "lasso path, 1% of cells filled, 50,000 rows x 5,000 columns"
+ci_behind <- unlist(lapply(file.path("ci-results", ci_labels, pen), \(p) if (file.exists(file.path(repo, "bench", p))) { d <- csv(p); vapply(dense, \(t) pick(d, task = t, method = "glmnet::glmnet()") / min(d$median_s[d$task == t], na.rm = TRUE), 0) }))
 ```
 
 `r src_line(pen)` `oem` suits only data with many more rows than columns.
 
-- `glmnet` took at most `r x(behind)` the time of the fastest package on every shape: keep it. Give it a sparse matrix when most cells are zero (`r tm(pen, task = sp_t, method = "glmnet::glmnet() on the sparse matrix")` for 50,000 x 5,000 with 1% filled). Other packages are for other needs, such as group penalties in `adelie``r ffn("adelie_group_penalties")` or data larger than memory in `biglasso``r ffn("biglasso_out_of_core")`.
-- Logistic regression, 300,000 rows x 20 columns: `glm()` `r tm(logit, task = t_log, method = "glm()")`, `fastglm::fastglm(method = 2)` `r tm(logit, task = t_log, method = "fastglm::fastglm(method = 2)")`. If rows repeat, collapsing them saves more.
+- `glmnet` took at most `r x(behind)` the time of the fastest package on every shape`r if (length(ci_behind)) sprintf(" (on the CI platforms at most %s)", x(max(ci_behind)))`: keep it. Give it a sparse matrix when most cells are zero (`r tm(pen, task = sp_t, method = "glmnet::glmnet() on the sparse matrix")` for 50,000 x 5,000 with 1% filled). Other packages are for other needs, such as group penalties in `adelie``r ffn("adelie_group_penalties")` or data larger than memory in `biglasso``r ffn("biglasso_out_of_core")`.
+- Logistic regression, 300,000 rows x 20 columns: `glm()` `r tm(logit, task = t_log, method = "glm()")`, `fastglm::fastglm(method = 2)` `r tm(logit, task = t_log, method = "fastglm::fastglm(method = 2)")` (`r ci_span(logit, "glm()", "fastglm::fastglm(method = 2)", task = t_log)` faster on `r ci_count(logit, "glm()", "fastglm::fastglm(method = 2)", task = t_log)` CI platforms). If rows repeat, collapsing them saves more.
 
 ## In a pipeline
 
@@ -142,7 +158,7 @@ sp_t <- "lasso path, 1% of cells filled, 50,000 rows x 5,000 columns"
 
 ## Traps
 
-- The ranking of solvers depends on the processor and the BLAS library (`environment.md`). Repeat a comparison on the user's machine before you rely on a small difference; the source lines say which benchmarks other platforms have not run yet.
+- The ranking of solvers depends on the processor and the BLAS library (`environment.md`). Repeat a comparison on the user's machine before you rely on a small difference.
 - Weights that are not counts (survey weights, inverse variances) must not be mixed with counts.
 - R², residual degrees of freedom and residual plots of a collapsed fit describe the collapsed rows.
 - A faster solver changes the last digits: use `all.equal()` with a stated tolerance, and expect `tar_snapshot.R compare` to flag the target.

@@ -97,7 +97,7 @@ tbl(data.frame(`how the result is stored` = ms, `2,500,000 rows of result` = sec
 
 `r src_line(cp)` Up to 4 threads where the table does not say 1.
 
-Much of the gain is threads: with one thread everywhere it was `r sp(cp, "dbGetQuery(), then nanoparquet, all on 1 thread", "COPY (...) TO, all on 1 thread", task = t_big)`. A small result gains nothing. R never holds the rows, so memory falls too. Pass the input path as an argument: a path that stands only inside the SQL text is no dependency for {targets}. Later targets then read the parts they need (`shared-inputs.md`).
+Much of the gain is threads: with one thread everywhere it was `r sp(cp, "dbGetQuery(), then nanoparquet, all on 1 thread", "COPY (...) TO, all on 1 thread", task = t_big)` (`r ci_span(cp, "dbGetQuery(), then nanoparquet, all on 1 thread", "COPY (...) TO, all on 1 thread", task = t_big)` on `r ci_count(cp, "dbGetQuery(), then nanoparquet, all on 1 thread", "COPY (...) TO, all on 1 thread", task = t_big)` CI platforms). A small result gains nothing. R never holds the rows, so memory falls too. Pass the input path as an argument: a path that stands only inside the SQL text is no dependency for {targets}. Later targets then read the parts they need (`shared-inputs.md`).
 
 ## Hand-ordering vs letting duckdb order
 

@@ -36,7 +36,7 @@ cases <- list(
     stopifnot(tar_read(total_a)[["x1"]] == 25, identical(names(tar_read(cols)), c("x1", "x2")))
   },
   "mori, qs2: shared-inputs, shared memory" = function() {
-    build("make_big <- function() data.frame(x = 1:1e5 / 7); summarise_a <- function(d) sum(d$x); summarise_b <- function(d) transform(d, z = 1)", sub("path/to/targets-performance", skill, block("shared-inputs", "format_qs_shared,"), fixed = TRUE))
+    build("make_big <- function() data.frame(x = 1:1e5 / 7); summarise_a <- function(d) sum(d$x); summarise_b <- function(d) transform(d, z = 1)", sub("R/formats.R", file.path(skill, "scripts/formats.R"), block("shared-inputs", "format_qs_shared,"), fixed = TRUE))
     read <- callr::r(\(d) { setwd(d); list(targets::tar_read(a), targets::tar_read(b)$x) }, list(getwd()), env = c(callr::rcmd_safe_env(), TAR_ASK = "false")) # a new session: real data, not the name of a region
     stopifnot(identical(read[[2]], 1:1e5 / 7), identical(read[[1]], sum(1:1e5 / 7)))
   },
