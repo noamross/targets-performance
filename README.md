@@ -16,7 +16,7 @@ It profiles a pipeline's store, build graph and machine with shipped read-only s
 As a Claude Code plugin from a clone of this repository:
 
 ```sh
-claude plugin marketplace add <path or git URL of this repository>
+claude plugin marketplace add https://github.com/noamross/targets-performance
 claude plugin install targets-performance@targets-performance
 # other agents: copy or symlink skills/targets-performance into the agent's skills directory
 ```
