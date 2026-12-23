@@ -651,7 +651,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>Source: <a href="https://github.com/noamross/targets-performance/blob/bench-results/latest/linux-x64/repeatable/results/platforms.csv"><code>repeatable/results/platforms.csv</code></a>: 9 platforms, run 2026-12-23.</p>
-<p>Typical causes are the type R uses to add up numbers in <code>sum()</code>, <code>mean()</code> and similar functions (it holds more digits on some processors<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a>), the linear algebra library, and the sort order of text, which depends on the language settings of the machine.</p>
+<p>Typical causes are the type R uses to add up numbers in <code>sum()</code>, <code>rowSums()</code> and similar functions (it holds more digits on some processors<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a>), the system's own code for <code>exp()</code> and <code>log()</code>, and the linear algebra library. The sort order of text can differ as well, because it depends on the language settings of the machine.</p>
 <ul>
 <li>Compare numbers from two machines with a tolerance, <code>all.equal(a, b)</code>, not with <code>identical(a, b)</code>.</li>
 <li>Sort text with <code>sort(x, method = "radix")</code> or <code>dplyr::arrange()</code> when the order has to be the same everywhere.</li>
