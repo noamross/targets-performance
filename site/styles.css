@@ -1,0 +1,42 @@
+:root {
+  --rule: #d9dce0;
+  --muted: #5f6368;
+  --no: #b3261e;
+}
+
+main {
+  table {
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+
+    > :not(caption) > * > * { padding: 0.35rem 0.6rem; }
+    td, th { vertical-align: top; }
+    caption { color: var(--muted); font-size: 0.85rem; text-align: left; }
+  }
+
+  figcaption { color: var(--muted); font-size: 0.85rem; text-align: left; }
+
+  /* Failures stand out; what works is the normal case */
+  .no { color: var(--no); font-weight: 600; }
+}
+
+/* Tables of environments are wider than the text */
+@media (max-width: 991px) {
+  main table {
+    display: block;
+    overflow-x: auto;
+
+    :is(td, th) { min-width: 6.5rem; }
+    caption { display: block; max-width: calc(100vw - 3.5rem); }
+    :is(td, th, a) { overflow-wrap: normal; word-break: normal; }
+  }
+}
+
+/* The same column widths in each table of tests, so that the eye can follow a column */
+.capabilities table:has(th:nth-child(8)) {
+  table-layout: fixed;
+
+  th, td { width: 10.5%; }
+  th:first-child, td:first-child { width: 26.5%; }
+  th { font-size: 0.8rem; }
+}

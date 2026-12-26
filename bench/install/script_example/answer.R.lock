@@ -1,0 +1,72 @@
+version = 8
+
+[tool.rig]
+exclude-newer = "2026-12-24"
+
+[[tool.rig.repository]]
+name = "bioc"
+metadata = "https://ppm-bioc.r-pkg.org/v1/%v"
+
+[[tool.rig.repository]]
+name = "cran"
+metadata = "https://ppm.r-pkg.org/v1"
+
+[[targets]]
+r_version = "4.6.2"
+platform = "aarch64-apple-darwin"
+bioc-version = "3.23"
+
+[[targets.direct_dependencies]]
+name = "jsonlite"
+constraint = ">= 2.0"
+
+[[targets.packages]]
+package = "jsonlite"
+version = "2.1.0"
+binary = true
+platform = "aarch64-apple-darwin"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-23/bin/macosx/sonoma-arm64/contrib/4.6/jsonlite_2.1.0.tgz"]
+target = "bin/macosx/sonoma-arm64/4.6/jsonlite_2.1.0-f2bf6d2e.tgz"
+groups = ["main"]
+metadata = { RemoteHash = "342412ae7b52c6695d5f94333113439475b334cf9b51b2572bc7547a16f44e29" }
+
+[[targets]]
+r_version = "4.6.2"
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+bioc-version = "3.23"
+
+[[targets.direct_dependencies]]
+name = "jsonlite"
+constraint = ">= 2.0"
+
+[[targets.packages]]
+package = "jsonlite"
+version = "2.1.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-23/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/jsonlite_2.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/jsonlite_2.1.0-f2bf6d2e.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "342412ae7b52c6695d5f94333113439475b334cf9b51b2572bc7547a16f44e29" }
+
+[[targets]]
+r_version = "4.6.2"
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+bioc-version = "3.23"
+
+[[targets.direct_dependencies]]
+name = "jsonlite"
+constraint = ">= 2.0"
+
+[[targets.packages]]
+package = "jsonlite"
+version = "2.1.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-23/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/jsonlite_2.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/jsonlite_2.1.0-f2bf6d2e.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "342412ae7b52c6695d5f94333113439475b334cf9b51b2572bc7547a16f44e29" }

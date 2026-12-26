@@ -1,0 +1,41 @@
+project:
+  type: website
+  output-dir: _site
+website:
+  title: "R in short-lived cloud machines"
+  description: "How to get R and many packages into GitHub runners, agent sandboxes, containers and JavaScript runtimes quickly, and what works there."
+  navbar:
+    left:
+      - href: index.qmd
+        text: Findings
+      - href: setup.qmd
+        text: Set up a repository
+      - href: choose.qmd
+        text: Choose where to run
+      - text: Reference
+        menu:
+          - href: install.qmd
+            text: Installing and prebuilding
+          - href: environments.qmd
+            text: Environments
+          - href: capabilities.qmd
+            text: What works where
+          - href: packages.qmd
+            text: Packages
+          - href: wasm.qmd
+            text: R in JavaScript runtimes
+      - href: methods.qmd
+        text: Methods
+    right:
+      - href: https://github.com/noamross/r-cloud-pipelines
+        text: GitHub
+format:
+  html:
+    from: markdown-smart # straight quotes, so that code copied from a table works
+    toc: true
+    css: styles.css
+    code-overflow: wrap
+execute:
+  echo: false
+  warning: false
+  message: false

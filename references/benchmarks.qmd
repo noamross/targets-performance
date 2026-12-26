@@ -1,0 +1,105 @@
+---
+title: "Benchmarks: machines, versions, and how far results carry over"
+---
+
+```{r}
+source("_helpers.R"); source(file.path(repo, "bench", "platform_results.R"))
+files <- pipeline_files()
+tv <- utils::read.csv(file.path(repo, "skills", "targets-performance", "tested-versions.csv"))
+```
+
+**When this matters.** To check where a number in another reference came from, or whether it holds on the user's machine. The other references cite the CSV of each number as `<topic>/<file>.csv`. `benchmarks-full.md` has every row of these files: search it for the task or the file name, never read it whole.
+
+The CSVs, benchmark scripts and run logs are not shipped with the skill. They are in its source repository under `bench/<topic>/results/`. The same results, with plots, are at <https://noamross.github.io/r-cloud-pipelines/>.
+
+## Machines
+
+```{r}
+info <- do.call(rbind, lapply(files, function(p) {
+  d <- csv(p)
+  data.frame(machine = if ("machine" %in% names(d)) unique(d$machine)[1] else "(not recorded)",
+             cores = if ("cores" %in% names(d)) unique(d$cores)[1] else NA,
+             R = if ("r_version" %in% names(d)) unique(d$r_version)[1] else NA)
+}))
+info <- info[info$machine != "(not recorded)", ]
+one <- \(v) paste(sort(unique(v[!is.na(v)])), collapse = ", ")
+tbl(stats::aggregate(info[c("cores", "R")], info["machine"], one))
+```
+
+Two local machines contributed most of the times that the other references quote. Evidence from other platforms is in "Cross-platform runs".
+
+- **macOS (local):** Apple Silicon (arm64), with R's reference BLAS except where the BLAS benchmark switched to Accelerate. Other work ran on the machine at the same time; numbers are medians and should be read as ratios.
+- **Linux (local container):** an ARM64 container (`rocker/r-ver` image, Ubuntu, in a Linux VM on the same Mac), run with explicit `--memory`, `--cpus` and `--shm-size` limits. The `cores` column is what the VM reports; the container's CPU quota was lower for the thread and BLAS runs. Not x86.
+- Remote benchmarks used a home internet connection; seconds there are single runs, bytes exact.
+
+## Package versions
+
+Versions of the benchmark library (source repository `bench/rproj.toml`, lock file `bench/rproj.lock`), as recorded in `tested-versions.csv` (tested `r unique(tv$tested)` on R `r unique(tv$r_version)`, `r unique(tv$platform)`):
+
+```{r}
+half <- ceiling(nrow(tv) / 2)
+pad <- rep("", 2 * half - nrow(tv))
+tbl(data.frame(package = tv$package[1:half], version = tv$version[1:half],
+               `package ` = c(tv$package[-(1:half)], pad), `version ` = c(tv$version[-(1:half)], pad), check.names = FALSE))
+```
+
+The Linux container used P3M binaries of the same CRAN versions, except where its rows' `packages` column says otherwise (e.g. qs2 and mirai patch releases).
+
+## Cross-platform runs (CI)
+
+```{r}
+ci_dir <- file.path(repo, "bench", "ci-results")
+read_opt <- function(f) if (file.exists(f)) utils::read.csv(f, stringsAsFactors = FALSE) else NULL
+grab <- function(f, pattern) {
+  if (!file.exists(f)) return(NA)
+  hit <- grep(pattern, readLines(f, warn = FALSE), value = TRUE)
+  if (length(hit)) trimws(sub(pattern, "", hit[[1]])) else NA
+}
+```
+
+```{r}
+if (!length(ci_labels)) {
+  cat("No CI results imported yet. The source repository's `benchmarks` GitHub Actions workflow reruns the CI-safe scripts (`bench/suite.csv`) on several OSs, CPU architectures, BLAS libraries and R versions; `bench/ci_results.R` imports them into `bench/ci-results/`.\n")
+} else {
+  runs <- do.call(rbind, lapply(ci_labels, function(l) {
+    d <- file.path(ci_dir, l, "ci")
+    v <- read_opt(file.path(d, "versions.csv"))
+    log <- read_opt(file.path(d, "run_log.csv"))
+    data.frame(label = l,
+               R = if (is.null(v)) NA else v$r_version[1],
+               platform = if (is.null(v)) NA else v$platform[1],
+               BLAS = sub(".*/([^/]+/[^/]+)$", "\\1", grab(file.path(d, "session_info.txt"), "^BLAS:")),
+               cores = sub(" .*", "", grab(file.path(d, "machine_profile.txt"), "^cores logical / physical")),
+               `scripts that failed` = if (is.null(log)) NA else sum(!log$status %in% c(0, -1)),
+               run = if (is.null(log)) NA else max(log$run_date), check.names = FALSE)
+  }))
+  cat("GitHub Actions runners (shared virtual machines; read ratios, not seconds). Imported from the `bench-results` branch by `bench/ci_results.R`.\n\n")
+  cat(tbl(runs), sep = "\n")
+}
+```
+
+```{r}
+d <- platform_results(ci_dir, ci_labels); info <- utils::read.csv(file.path(repo, "bench", "site", "files.csv"), stringsAsFactors = FALSE)
+agree <- platform_agreement(d, skip = info$file[as.logical(info$by_platform) %in% TRUE]); worst <- agree$worst; ex <- platform_exceptions(agree); pr <- platform_pairs(agree)
+kept <- \(lo, hi) pct(mean(pr$same[pr$med >= lo & pr$med < hi]))
+```
+
+**How far a result carries over.** `r length(worst)` tasks ran on two or more of these platforms (pipeline benchmarks not counted). The method that was fastest overall was the fastest on every platform where it ran in `r pct(mean(worst == 1))` of the tasks, and within 1.5x of the fastest on every platform where it ran in `r pct(mean(worst < 1.5))`. The exceptions, each on its worst platform (without those that differ only in the number of threads):
+
+```{r}
+tbl(data.frame(file = paste0("`", sub("/results/", "/", ex$file, fixed = TRUE), "`"), task = ex$task, `fastest overall` = ex$overall, platform = ex$label, `slower than the best there` = x(ex$ratio), `best there` = ex$best_there, check.names = FALSE))
+```
+
+Codes in the storage rows: `a_numdf` numeric table, `b_chartbl` text table, `c_list*` 100,000 small tables, `d_matrix` matrix, `f_shared10` ten elements holding one table; `qs2_t4_l1` qs2 with 4 threads at level 1, `rws_*` the compression modes of rws, `qd` the qdata format, `np` nanoparquet (`np_zstd` at its default level, which does not compress). `dt_good` and `duckplyr_good`: data.table and duckplyr with the steps in the fast order.
+
+A big advantage carries over, a small one often does not. Of the pairs of methods with a median advantage of 3x or more, `r kept(3, Inf)` had the same order on every platform; from 2x to 3x `r kept(2, 3)`, from 1.5x to 2x `r kept(1.5, 2)`, below 1.2x `r kept(1, 1.2)`. For an advantage below 2x, or a task in this table, time it on the user's machine. A † marks a method whose output was not identical to that of the reference method on some platform.
+
+## How to rerun
+
+In the source repository, from `bench/`, on any OS, one script at a time under a memory cap (the runner skips scripts the machine can't meet):
+
+```sh
+Rscript run_suite.R topics=storage   # or: Rscript run_capped.R <topic>/<script>.R [cap_gb]
+```
+
+Optional Linux container runs with CPU and memory limits: `bench/docker/`. Afterwards run `Rscript bench/refresh_outputs.R` from the repository root (tested versions, format throughput, these references). `.agents/skills/targets-performance-update/SKILL.md` there lists the full procedure.

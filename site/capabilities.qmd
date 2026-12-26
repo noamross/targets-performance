@@ -1,0 +1,163 @@
+---
+title: "What works where"
+body-classes: capabilities
+---
+
+```{r}
+source("_data.R")
+probes <- read_csv("probes.csv", show_col_types = FALSE)
+failures <- read_csv("failures.csv", show_col_types = FALSE)
+capabilities <- result("capabilities") |>
+  filter(!str_starts(label, "workflows")) |>
+  newest(c("source", "label", "probe"))
+# Environments with the same results share a column.
+columns <- tribble(
+  ~source, ~label, ~column,
+  "rig", "GitHub ubuntu-latest", "GitHub's runners",
+  "rig", "GitHub ubuntu-24.04-arm", "GitHub's runners",
+  "rig", "GitHub ubuntu-slim (1 CPU)", "GitHub's runners",
+  "rig", "Claude cloud, R hosts allowed", "Claude, R hosts allowed",
+  "rig", "Copilot agent on Actions", "Copilot on GitHub Actions",
+  "rig", "Cloudflare Container standard-2", "Slim containers",
+  "rig", "AWS Lambda container (2 GB)", "Slim containers",
+  "conda-forge", "GitHub ubuntu-latest", "GitHub, conda-forge",
+  "conda-forge", "Claude cloud, default network", "Claude and Copilot, conda-forge",
+  "conda-forge", "Copilot cloud sandbox, small", "Claude and Copilot, conda-forge",
+  "webr", "webR in Node", "webR in Node"
+)
+tested <- capabilities |>
+  filter(result != "info") |>
+  inner_join(columns, join_by(source, label), unmatched = "error", relationship = "many-to-one")
+cells <- tested |>
+  summarise(
+    result = case_when(all(result == "ok") ~ "ok", all(result != "ok") ~ "fail", .default = "some"),
+    .by = c(column, probe)
+  )
+# Environments in one column may differ only over a test that the failing one passed in another run.
+passed_once <- result("capabilities") |> filter(result == "ok") |> distinct(source, label, probe)
+unexplained <- filter(tested, result != "ok") |>
+  semi_join(filter(cells, result == "some"), join_by(column, probe)) |>
+  anti_join(passed_once, join_by(source, label, probe))
+stopifnot(nrow(unexplained) == 0, setequal(cells$probe, setdiff(probes$probe, "gdal_drivers")))
+grid <- probes |>
+  inner_join(cells, join_by(probe)) |>
+  mutate(result = c(ok = "yes", fail = "[no](#why){.no}", some = "[some runs](#why){.no}")[result], column = factor(column, unique(columns$column))) |>
+  arrange(column) |>
+  pivot_wider(names_from = column, values_from = result)
+show_group <- function(group) {
+  filter(grid, .data$group == .env$group) |>
+    arrange(match(probe, probes$probe)) |>
+    select(Test = label, all_of(unique(columns$column))) |>
+    knitr::kable(format = "pipe")
+}
+count_ok <- \(column) sum(cells$result[cells$column == column] == "ok")
+```
+
+`r nrow(grid)` small tests, each in its own process, in `r n_distinct(tested$source, tested$label)` environments. The machines of Claude and Copilot and the slim containers, which stand for Cloudflare Containers and AWS Lambda, are [imitations](methods.qmd#real-and-imitated). Environments with the same results share a column. "no" links to the reason and a way around it.
+
+On GitHub's runners everything works. Elsewhere, most failures come from a blocked host, from packages that conda-forge does not have, or from an image without a compiler. webR in Node passes `r count_ok("webR in Node")` of the `r nrow(grid)`.
+
+`r run_source(tested, "capabilities.csv")` The [code of the tests](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/smoke/capabilities.R) is short enough to read.
+
+## Documents
+
+```{r}
+show_group("Documents")
+```
+
+## targets
+
+```{r}
+show_group("targets")
+```
+
+## Parallel work
+
+```{r}
+show_group("Parallel work")
+```
+
+## Web apps
+
+```{r}
+show_group("Web apps")
+```
+
+## Data
+
+```{r}
+show_group("Data")
+```
+
+## Geospatial
+
+```{r}
+show_group("Geospatial")
+```
+
+```{r}
+gdal <- filter(capabilities, probe == "gdal_drivers") |>
+  inner_join(columns, join_by(source, label)) |>
+  mutate(version = str_extract(detail, "^GDAL [^,]+, PROJ [^,]+, GEOS [^,]+"), missing = str_extract(detail, "(?<=Missing: ).*")) |>
+  distinct(source, version, missing)
+stopifnot(nrow(gdal) == 3)
+says <- \(source) with(filter(gdal, .data$source == .env$source), str_c(version, if_else(coalesce(missing, "") == "", "", str_c(", without ", str_replace_all(missing, " ", ", ")))))
+```
+
+The portable packages contain `r says("rig")`. conda-forge has `r says("conda-forge")`. webR has `r says("webr")`. The test looked for ten common drivers: GeoPackage, GeoJSON, FlatGeobuf, Parquet, OpenFileGDB, netCDF, HDF5, COG, Zarr and PMTiles.
+
+## Developing packages
+
+```{r}
+show_group("Developing packages")
+```
+
+## Network
+
+```{r}
+show_group("Network")
+```
+
+## Why
+
+```{r}
+# Which rule of failures.csv explains each failure? Every failure needs exactly one.
+matches <- function(text, pattern) str_detect(text, sprintf("^(%s)$", pattern))
+explained <- tested |>
+  filter(result == "fail") |>
+  mutate(rule = pmap(list(probe, source, label), \(p, s, l) {
+    which(matches(p, failures$probe) & matches(s, failures$source) & str_detect(l, failures$label))
+  }))
+stopifnot(lengths(explained$rule) == 1)
+where <- explained |>
+  mutate(rule = unlist(rule), column = factor(column, unique(columns$column))) |>
+  arrange(column) |>
+  summarise(Where = str_flatten(unique(column), "; "), .by = rule)
+failures |>
+  mutate(rule = row_number()) |>
+  inner_join(where, join_by(rule)) |>
+  mutate(Test = map_chr(probe, \(p) str_flatten(probes$label[match(str_split_1(p, fixed("|")), probes$probe)], "; "))) |>
+  transmute(Test, Where, Why = why, `What to do` = coalesce(fix, "")) |>
+  table_md("Every failure above, with its reason.")
+```
+
+## Whole pipelines
+
+```{r}
+workflows <- result("workflows")
+names_of <- c(quarto = "Quarto 1", q2 = "Quarto 2 preview")
+```
+
+One pipeline puts most of this together: it downloads a file, writes Parquet with arrow and nanoparquet, queries it with DuckDB, runs branches on crew workers, uses mirai, mori and mizu inside targets, and renders four reports.
+
+```{r}
+workflows |>
+  mutate(run = sprintf("%s, %s", names_of[renderer], if_else(workers == 1, "1 process", sprintf("%d workers", workers)))) |>
+  select(Runner = where, run, seconds) |>
+  mutate(seconds = seconds(seconds)) |>
+  pivot_wider(names_from = run, values_from = seconds) |>
+  mutate(Runner = c("ubuntu-latest" = "ubuntu-latest (2 CPUs)", "ubuntu-24.04-arm" = "ubuntu-24.04-arm (2 CPUs)", "ubuntu-slim" = "ubuntu-slim (1 CPU)")[Runner]) |>
+  table_md(paste("Time for the first run. Every second run skipped all targets.", run_source(workflows, "workflows.csv")), align = "lrrrr")
+```
+
+Quarto 2 is a preview. It has no `quarto inspect`, which `tar_quarto()` needs, and it ignores `-P` for parameters. The [test pipeline](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/workflow/_targets.R) shows a way to call it from targets. It also needs `QUARTO_R` set to `Rscript` when R is not on the `PATH`, as in a rig project.

@@ -1,0 +1,110 @@
+---
+title: "Methods"
+---
+
+```{r}
+source("_data.R")
+```
+
+## Real and imitated
+
+Only GitHub's runners were used as they are. The rest ran in containers on a GitHub runner, with the platform's documented limits.
+
+| Environment | In these tests |
+|---|---|
+| GitHub Actions | Real runners |
+| Claude in the cloud | Ubuntu 24.04 with 4 CPUs and 16 GB, and those of the documented tools that matter to R: compilers, git, Node and Python, but not Java, Rust, Docker or `gh`. A proxy lets through only the hosts on Claude's published default list and signs traffic with its own certificate. The repository's SessionStart hook runs as in a session. No Claude was involved |
+| Copilot | The same with Copilot's published list. On GitHub Actions, the setup steps run before the network is restricted |
+| Cloudflare Containers | Containers with the CPU and memory of each instance size, and `wrangler dev` for the Worker in front, the container and R2 |
+| Cloudflare Workers | `wrangler dev`, which runs Cloudflare's own runtime but does not enforce its memory limit. The tests measure memory and compare it with the limit |
+| Supabase Edge Functions | Supabase's open-source runtime with its default limits |
+| AWS Lambda | A container with 2 GB of memory, a read-only disk and an ordinary user. For Node, AWS's own image |
+| Google Cloud Run | A container with 1 CPU and 512 MiB |
+| NearlyFreeSpeech.NET | A FreeBSD virtual machine and an ordinary user |
+
+: What each environment was
+
+## What the numbers mean
+
+- **Installation times** start before the first download and end when the tool returns. Each job ran on a new machine without a cache. Then R loaded the packages and used the main ones: a tool counts only if that worked. One of the checks downloads a file, and a failed download alone was not held against the tool. The test also checks that the caches were empty, counts files that are links, and times how long the machine takes to write everything to its disk.
+- **Setup and run times** in the environment tables come from the same new machines. In the real Claude or Copilot the network may be slower or faster than GitHub's.
+- **Start times of apps** run from `docker run` to the first correct answer. The platform's own time to find and copy an image comes on top.
+- **Async tests** send four requests that each take one second to mirai workers, and measure other requests meanwhile. Loading packages into the workers is not included.
+- **Package tests** run up to eight examples per package from its help pages, chosen evenly over the alphabet, each limited to 20 seconds, or 60 in webR. Examples that failed everywhere do not count, and neither do those that lacked only a suggested package.
+
+- **One number for several runs:** installation times and the start times of apps are medians. Everything else shows the newest run.
+
+## Terms {#terms}
+
+Runner
+: A virtual machine that GitHub starts for one job and then deletes.
+
+Image, container
+: An image is a packed file system with everything a program needs. A container is a running copy of it. A registry stores images, and a machine pulls them from there.
+
+glibc, musl
+: The basic C library of a Linux system. Compiled packages work only with the one they were built for. Ubuntu and Debian have glibc, Alpine has musl.
+
+Hook
+: A command that an agent's machine runs by itself, for example when a session starts.
+
+Edge worker
+: A function that a platform runs in many places close to its visitors, inside a JavaScript runtime and without a machine of its own.
+
+webR
+: R compiled to WebAssembly, a format that browsers and JavaScript runtimes can run.
+
+rig, pixi, renv, rv, pak
+: Tools that install R packages. rig and pixi install R too.
+
+mirai, crew, mori, mizu
+: Packages for parallel work: mirai runs code in other R processes, crew lets targets use such workers, mori shares objects between them without copies, and mizu passes tasks and data through shared memory.
+
+air, jarl, panache
+: Command-line programs that format R code, check R code, and format Quarto documents.
+
+## Versions
+
+```{r}
+setup <- read_file(file.path(root, "templates/pipeline/setup.sh"))
+wasm <- jsonlite::read_json(file.path(root, "check/wasm/package.json"))
+npm <- c(wasm$dependencies, wasm$devDependencies)
+version_in <- \(pattern) str_match(setup, pattern)[, 2]
+tribble(
+  ~Software, ~Version,
+  "R, with rig", value(filter(installs, recipe == "rig") |> distinct(r_version), "r_version"),
+  "R, from conda-forge", str_flatten_comma(unique(filter(installs, recipe == "pixi")$r_version)) |> paste("(4.6 for the template)"),
+  "Packages from CRAN", paste("as of", str_match(read_file(file.path(root, "templates/pipeline/rproj.toml")), 'exclude-newer = "([^"]+)"')[, 2]),
+  "rig", version_in("releases/download/v([0-9.]+)/rig-linux"),
+  "Quarto", version_in("quarto-cli/releases/download/v([0-9.]+)/"),
+  "air, jarl", paste(version_in("air/releases/download/([0-9.]+)/"), version_in("jarl/releases/download/([0-9.]+)/"), sep = ", "),
+  "webR", paste(str_remove(npm$webr, "^\\^"), "(R 4.6.0)"),
+  "wrangler", str_remove(npm$wrangler, "^\\^")
+) |>
+  table_md("Main versions in the tests.")
+```
+
+## Not tested
+
+- Real sessions of Claude and Copilot, and real accounts at Cloudflare, AWS, Google and Supabase.
+- Packages from GitHub, Bioconductor or R-universe, apart from polars.
+- Windows and macOS runners.
+- Work spread over several machines.
+- Large data. The jobs here are small, so that the time to get R dominates.
+
+## Run it again
+
+All tests are in one workflow that starts only by hand. Then two scripts turn its logs into the tables that this site reads.
+
+```bash
+gh workflow run bench-cloud.yml -f group=bare # or check, capabilities, matrix, edge, ...; all runs everything
+bash bench/logs/save_runs.sh <run id>          # keeps the result lines of the logs in bench/logs/raw/
+Rscript bench/logs/collect.R                   # writes bench/*/results/*.csv
+quarto render site
+```
+
+`bench/packages/collect.R` does the same for the package table.
+
+## Sources
+
+`r sum(!is.na(published_values$value))` limits and prices and `r nrow(published_facts)` other facts were read from the platforms' and tools' own pages on `r retrieved`. Each has its page, a quotation or the place on the page, and the date in [`data/sources/`](https://github.com/noamross/r-cloud-pipelines/tree/main/data/sources). Links in the text go to those pages. The numbers on this site are computed from the files when it is built.

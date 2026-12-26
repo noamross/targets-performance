@@ -1,0 +1,117 @@
+# Which way to keep a targets store between runs is fastest? Four chained jobs per setup:
+# first run, nothing changed, a late step changed, an early step changed. Manual only.
+name: "Benchmarks: keeping results"
+on:
+  workflow_dispatch:
+    inputs:
+      runner: {type: string, default: ubuntu-latest}
+      setups:
+        description: Way to keep results, and number of 10 kB and 25 MB results
+        type: string
+        default: >-
+          [{"keep": "folder", "shape": "small", "small": 500, "large": 1},
+          {"keep": "artifact", "shape": "small", "small": 500, "large": 1},
+          {"keep": "folder", "shape": "large", "small": 1, "large": 20},
+          {"keep": "cas", "shape": "large", "small": 1, "large": 20},
+          {"keep": "artifact", "shape": "large", "small": 1, "large": 20},
+          {"keep": "folder", "shape": "mixed", "small": 300, "large": 10},
+          {"keep": "mix", "shape": "mixed", "small": 300, "large": 10}]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: bench/stores/keep
+
+jobs:
+  first:
+    name: first-${{ matrix.keep }}-${{ matrix.shape }}
+    strategy: &setups
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.setups) }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 15
+    env: &settings
+      KEEP: ${{ matrix.keep == 'artifact' && 'folder' || matrix.keep }}
+      SMALL: ${{ matrix.small }}
+      LARGE: ${{ matrix.large }}
+      LARGE_MB: 25
+      CAS_PREFIX: keep-${{ github.run_id }}-${{ matrix.shape }}-
+      STORE_KEY: store-${{ github.run_id }}-${{ matrix.keep }}-${{ matrix.shape }}-
+    steps: &steps
+      - uses: actions/checkout@v6
+      - run: |
+          case $GITHUB_JOB in
+          again) echo BEFORE=first ;;
+          late) echo BEFORE=again; echo LATE=1 ;;
+          early) echo BEFORE=late; echo LATE=1; echo EARLY=1 ;;
+          esac >>"$GITHUB_ENV"
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            core.setSecret(process.env.ACTIONS_RUNTIME_TOKEN)
+            for (const name of ['ACTIONS_RUNTIME_TOKEN', 'ACTIONS_RESULTS_URL']) core.exportVariable(name, process.env[name])
+      - run: ../../runners/setup.sh
+      - run: echo "RESTORE=$(date +%s.%N)" >>"$GITHUB_ENV"
+      - if: matrix.keep != 'artifact'
+        uses: actions/cache/restore@v5
+        with:
+          path: bench/stores/keep/_targets
+          key: ${{ env.STORE_KEY }}
+          restore-keys: ${{ env.STORE_KEY }}
+      - if: matrix.keep == 'artifact' && env.BEFORE
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.STORE_KEY }}${{ env.BEFORE }}
+          path: bench/stores/keep/_targets
+      - id: make
+        run: |
+          echo "MAKE=$(date +%s.%N)" >>"$GITHUB_ENV"
+          Rscript -e 'targets::tar_make(reporter = "terse")'
+          Rscript changed.R >>"$GITHUB_OUTPUT"
+          echo "SAVE=$(date +%s.%N)" >>"$GITHUB_ENV"
+      - if: matrix.keep != 'artifact' && steps.make.outputs.changed == 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: bench/stores/keep/_targets
+          key: ${{ env.STORE_KEY }}${{ github.job }}
+      - if: matrix.keep == 'artifact'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.STORE_KEY }}${{ github.job }}
+          path: bench/stores/keep/_targets
+          compression-level: 0
+          retention-days: 1
+      - run: |
+          awk -v r="$RESTORE" -v m="$MAKE" -v s="$SAVE" -v e="$(date +%s.%N)" -v k="${{ matrix.keep }}|${{ matrix.shape }}|$GITHUB_JOB" \
+            -v mb="$(du -sm _targets | cut -f1)" 'BEGIN {printf "KEEP|%s|%.1f|%.1f|%.1f|%d\n", k, m - r, s - m, e - s, mb}'
+
+  again:
+    needs: first
+    name: again-${{ matrix.keep }}-${{ matrix.shape }}
+    strategy: *setups
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 15
+    env: *settings
+    steps: *steps
+
+  late:
+    needs: again
+    name: late-${{ matrix.keep }}-${{ matrix.shape }}
+    strategy: *setups
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 15
+    env: *settings
+    steps: *steps
+
+  early:
+    needs: late
+    name: early-${{ matrix.keep }}-${{ matrix.shape }}
+    strategy: *setups
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 15
+    env: *settings
+    steps: *steps

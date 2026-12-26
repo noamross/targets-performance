@@ -4,7 +4,7 @@ source("_common.R")
 suppressPackageStartupMessages(library(targets)); set.seed(1)
 Sys.setenv(TAR_ASK = "false", R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep)) # workers find the optional packages too
 skill <- normalizePath("../skills/targets-performance", "/")
-pages <- lapply(stats::setNames(nm = sub("\\.qmd$", "", list.files("report", "\\.qmd$"))), \(p) readLines(file.path("report", paste0(p, ".qmd"))))
+pages <- lapply(stats::setNames(nm = sub("\\.qmd$", "", list.files("../references", "\\.qmd$"))), \(p) readLines(file.path("../references", paste0(p, ".qmd"))))
 # The ```r block of a page that contains `mark`
 block <- function(page, mark) {
   l <- pages[[page]]; open <- grep("^\\s*```r\\s*$", l)

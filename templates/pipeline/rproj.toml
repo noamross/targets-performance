@@ -1,0 +1,25 @@
+[project]
+name = "r-anywhere"
+version = "0.1.0"
+type = "project"
+
+[dependencies]
+R = ">= 4.6"
+targets = ">= 1.12"
+tarchetypes = ">= 0.14"
+crew = ">= 1.3"
+dplyr = ">= 1.2"
+nanoparquet = ">= 0.5"
+knitr = ">= 1.53"
+rmarkdown = ">= 2.33"
+quarto = ">= 1.5"
+
+[tool.rig]
+r-versions = ["4.6.2"]
+exclude-newer = "2026-12-24"
+platforms = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "aarch64-apple-darwin"]
+
+[[bin]]
+name = "make"
+path = "make.R"
+description = "Build everything that is out of date"

@@ -1,0 +1,218 @@
+---
+title: "Set up a repository"
+---
+
+```{r}
+source("_data.R")
+took <- function(variant, environment) {
+  row <- filter(checks, .data$variant == .env$variant, .data$environment == .env$environment)
+  stopifnot(nrow(row) == 1, row$status == "pass")
+  row
+}
+total <- \(...) seconds(sum(select(took(...), setup_s, run_s)))
+on_conda <- \(source, column = "n_binary") value(result("coverage"), column, set == "matrix", .data$source == .env$source)
+```
+
+This is the smallest setup that ran the same workflow on a Mac, on GitHub Actions, in imitations of Claude's and Copilot's cloud machines, and in containers. Copy it from [`templates/pipeline/`](https://github.com/noamross/r-cloud-pipelines/tree/main/templates/pipeline). Its example is a small targets pipeline that ends in a Quarto report.
+
+| File | What it does |
+|---|---|
+| `rproj.toml`, `rproj.lock` | The packages you use, and the exact versions of everything for each operating system |
+| `make.R` | The workflow: the script that builds everything |
+| `.Renviron`, `.rvenvlib/` | Written by rig, so that R, RStudio and Positron use the project's packages |
+| `setup.sh` | Installs rig, Quarto, R and the packages, if they are missing |
+| `.github/workflows/run.yml` | Runs `setup.sh` and the workflow on GitHub Actions |
+| `.claude/settings.json` | Runs `setup.sh` when a Claude cloud session starts |
+| `.github/workflows/copilot-setup-steps.yml` | The same for Copilot on GitHub Actions, with the developer tools |
+| `.github/hooks/setup.json` | The same for Copilot's cloud sandbox |
+| `AGENTS.md`, `CLAUDE.md` | What an agent cannot find out by itself. `CLAUDE.md` only points to `AGENTS.md` |
+| `Dockerfile` | Only for platforms that run images |
+
+: The files that make a repository run anywhere {tbl-colwidths="[38,62]"}
+
+## Steps
+
+**1. List your packages.** [Install rig](https://github.com/r-lib/rig#installation) and [Quarto](https://quarto.org/docs/get-started/) on your computer. Then, in the repository:
+
+```bash
+rig proj init                  # or: rig proj init --scan, to list the packages that your code uses
+rig proj add targets quarto
+```
+
+If the repository has an `renv.lock`, start from that instead:
+
+```bash
+rig proj renv import
+```
+
+**2. Give the workflow a name.** The last lines of `rproj.toml` make `rig run make` run `make.R`. People, GitHub Actions and agents then all use the same command. In the template, `make.R` has one line, `targets::tar_make()`.
+
+```{r}
+#| output: asis
+show_file("templates/pipeline/rproj.toml", "toml")
+```
+
+- `exclude-newer` fixes the date. Newer versions of packages stay invisible until you move it.
+- `platforms` lists the systems in the lock file. On Windows, add `"x86_64-w64-mingw32"`, on an Intel Mac `"x86_64-apple-darwin"`. Then run `rig proj lock`.
+
+**3. Copy `setup.sh` and the agent files.** The script needs only bash and curl, and skips what is already there. Without Quarto documents, delete its lines for Quarto.
+
+```{r}
+#| output: asis
+show_file("templates/pipeline/setup.sh", "bash")
+```
+
+These files run it: on GitHub Actions, for Claude, for Copilot on GitHub Actions, and in Copilot's sandbox. The first one also keeps the results of targets from run to run.
+
+```{r}
+#| output: asis
+show_file("templates/pipeline/.github/workflows/run.yml", "yaml")
+show_file("templates/pipeline/.claude/settings.json", "json")
+show_file("templates/pipeline/.github/workflows/copilot-setup-steps.yml", "yaml")
+show_file("templates/pipeline/.github/hooks/setup.json", "json")
+```
+
+The conditions in the two hooks keep them from running on your own computer, where Claude Code and Copilot's command line read the same files. `COPILOT_AGENT_PROMPT` [exists in Copilot's cloud](`r source_url("copilot_hook_env")`).
+
+Nearly every package then works without system libraries. [A few](packages.qmd#portable-binaries-and-conda-forge) want a setting or a system program, which belongs in the repository too. `openxlsx2`, for example, looks for a `zip` program that Claude's machine may not have. Add the package `zip` to `rproj.toml`, and tell `openxlsx2` to use it:
+
+```{.r filename=".Rprofile"}
+options(openxlsx2.no_utils_zip = TRUE)
+```
+
+**4. Allow the hosts** that R and its packages come from, as the next section says.
+
+**5. Commit all of these files,** `.Renviron` and `.rvenvlib/` too, and merge them into the default branch: Copilot reads its setup steps only there. GitHub's standard `.gitignore` for R leaves `.Renviron` out, so remove that line.
+
+**6. Check it** in [every environment](#check-your-repository) you care about.
+
+## Allow the hosts
+
+GitHub's runners reach any host. Claude's and Copilot's machines do not. Add these:
+
+| Host | What comes from it |
+|---|---|
+| `p3m.dev`, `rspm-sync.rstudio.com` | Packages |
+| `cdn.posit.co` | R |
+| `api.r-hub.io` | The list of R versions |
+| `ppm.r-pkg.org`, `ppm-bioc.r-pkg.org` | Only for `rig proj add`, `rig proj lock` and `setup.sh dev` |
+
+- **Claude:** edit the cloud environment, keep [network access](`r source_url("claude_network_levels")`) on Limited, and add the hosts under [Allowed domains](`r source_url("claude_custom_allowlist")`). Leave "Allow package managers" checked.
+- **Copilot:** in the repository's settings, open Copilot, then Internet access, and add them to the [custom allowlist](`r source_url("copilot_firewall_custom")`). On GitHub Actions the setup steps run before the firewall starts, so there you need this only for later changes to the packages.
+
+Code that downloads data needs its own hosts too.
+
+### If you cannot allow them
+
+conda-forge is on both default lists. [pixi](https://pixi.sh) installs R, the packages and Quarto from it. Copy these two files instead of rig's, list your packages, and run `pixi lock`. The command for the workflow is then `pixi run make`.
+
+```{r}
+#| output: asis
+show_file("bench/install/pixi_template/pixi.toml", "toml")
+show_file("bench/install/pixi_template/setup.sh", "bash")
+```
+
+The same workflow took `r total("check-pixi", "claude")` in the imitation of Claude's machine with its default rules. The price is choice. Of the `r on_conda("conda_forge", "n")` packages in [this site's table](packages.qmd), conda-forge has `r on_conda("conda_forge")` for R 4.5, some in older versions, and only `r on_conda("conda_forge_r46")` for R 4.6 so far. If yours are missing, set `r-base` to `4.5.*`.
+
+## How long it takes
+
+```{r}
+checks |>
+  filter(variant == "check", !environment %in% c("webr-node", "webr-deno", "cloudflare-worker", "supabase-edge")) |>
+  arrange(status != "pass", setup_s + run_s) |>
+  transmute(
+    Environment = label,
+    Result = if_else(status == "pass", "works", "[fails]{.no}"),
+    Setup = seconds(setup_s),
+    `Pipeline and report` = if_else(status == "pass", seconds(run_s), ""),
+    Memory = if_else(is.na(peak_mib) | status != "pass", "", sprintf("%.0f MiB", peak_mib)),
+    Note = case_when(
+      !is.na(denied) & status != "pass" ~ paste("Blocked:", str_replace_all(denied, " ", ", ")),
+      str_detect(coalesce(note, ""), "memory") ~ str_to_sentence(note) |> str_replace("mib", "MiB"),
+      environment == "alpine" ~ "Alpine's C library cannot run rig's portable packages",
+      .default = ""
+    )
+  ) |>
+  table_md(
+    paste("Setting up the template from nothing, then running it once.", run_source(filter(checks, variant == "check"), "environments.csv")),
+    align = "llrrrl"
+  )
+```
+
+A second run rebuilds only what changed. In a container platform, the setup happens once, when you build the image.
+
+## One script, without a project
+
+A single script can list its packages at its top. `rig run` installs R and the packages the first time and reuses them after that.
+
+```{r}
+#| output: asis
+show_file("bench/install/script_example/answer.R", "r")
+show_file("bench/install/script_example/R/slope.R", "r")
+```
+
+```bash
+curl -fsSL "https://github.com/r-lib/rig/releases/download/v0.12.1/rig-linux-$(uname -m)-0.12.1.tar.gz" | sudo tar xz -C /usr/local bin/rig
+rig config set mode=user
+rig run answer.R
+```
+
+On a bare GitHub runner this took `r total("check-script", "github")`, and `r seconds(took("check-script", "github")$run_s)` the second time. `rig proj lock --script answer.R` writes a lock file next to the script.
+
+## What to tell the agent
+
+```{r}
+#| output: asis
+show_file("templates/pipeline/AGENTS.md", "markdown")
+```
+
+An agent does one of two jobs in a repository, and needs to know which commands belong to which:
+
+- **Use the workflow** to answer a question or to produce a file. It needs one command, where the results are, and the rule to leave the code alone. With the hook above, R is ready when the session starts.
+- **Change the code.** It needs the developer tools, how to add a package, and the check that shows it is done. `setup.sh dev` adds devtools, testthat, lintr, air and jarl. In Claude's imitated machine, installing them, checking the code and running the pipeline took `r total("check-dev", "claude-r")` in all.
+
+Keep the file to what the agent [cannot find by reading the repository](`r source_url("agentsmd_only_unfindable")`). In [one study](`r source_url("study_gloaguen_cost")`), context files raised the cost of an agent's work, without a clear gain in the tasks it solved. Print little: what the session hook writes to standard output [goes into Claude's context](`r source_url("claude_hook_stdout")`).
+
+## Keep it small
+
+```{r}
+sizes <- prebuilt |>
+  filter(way == "install_packages") |>
+  left_join(set_sizes, join_by(set)) |>
+  arrange(packages)
+sizes |>
+  transmute(
+    `What is in rproj.toml` = str_replace(description, "^the ", "The ") |> str_replace("^the same", "The same"),
+    Packages = packages,
+    `Installed in` = seconds(seconds),
+    Download = megabytes(transfer_mb),
+    Disk = megabytes(disk_mb)
+  ) |>
+  table_md(paste("Installing packages with rig on a GitHub runner, without R itself.", run_source(sizes, "prebuilt.csv")), align = "lrrrr")
+```
+
+Even the largest set installs quickly, so split an environment only when it helps. What does help:
+
+- Leave devtools, usethis and testthat out of `rproj.toml`. rig keeps them in a library called `tools` that every project sees.
+- Add a suggested package only when your code uses it.
+- Give a job that needs three packages its own script with its own list.
+
+## Check your repository
+
+This workflow tries a repository in the environments you name and fails if one of the `required` ones does. The [imitated machines](methods.qmd#real-and-imitated) have the platform's CPU, memory and disk, and block the hosts that Claude and Copilot block. Claude's and Copilot's hooks run instead of the `setup` command, and container platforms get the image from your `Dockerfile`, if the repository has them.
+
+```yaml
+# .github/workflows/environments.yml
+on: workflow_dispatch
+jobs:
+  environments:
+    uses: noamross/r-cloud-pipelines/.github/workflows/r-env-check.yml@main
+    with:
+      environments: github claude claude-r copilot-r lambda cloudflare-worker
+      required: github claude-r
+      setup: bash setup.sh
+      run: rig run make
+      wasm-script: answer.R # for the environments that run R as WebAssembly
+```
+
+[Environments](environments.qmd) lists the names. `claude-r` is Claude and `copilot-r` Copilot's sandbox with the R hosts allowed; `extra-domains` allows more.

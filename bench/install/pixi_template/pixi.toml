@@ -1,0 +1,19 @@
+[workspace]
+name = "r-anywhere"
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-arm64"] # linux-aarch64 has no r-secretbase, which targets needs
+
+[dependencies]
+r-base = "4.6.*"
+r-targets = "*"
+r-tarchetypes = "*"
+r-crew = "*"
+r-dplyr = "*"
+r-nanoparquet = "*"
+r-knitr = "*"
+r-rmarkdown = "*"
+r-quarto = "*"
+quarto = "*"
+
+[tasks]
+make = "Rscript make.R"

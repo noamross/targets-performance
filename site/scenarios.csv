@@ -1,0 +1,8 @@
+job,github,agents,containers,webr
+[One script](choose.qmd#one-script),"Yes. The cheapest runner, ubuntu-slim, is enough","Yes, once the R hosts are allowed","Yes, with R and the packages in the image","Yes, if its packages have WebAssembly builds and R itself needs no network"
+[A targets pipeline with a Quarto report](choose.qmd#a-targets-pipeline-with-a-quarto-report),"Yes. Keep _targets/ in a cache","Yes","Yes, with 1 GiB of memory or more","Only targets, in the same process. No Quarto"
+[An API: plumber or plumber2](choose.qmd#an-api),"Only to test it: nothing outside can reach a runner","Only to test it","Yes","No server. The runtime can call an R function for each request"
+[A Shiny app](choose.qmd#a-shiny-app),"Only to test it","Only to test it","Yes","No"
+[200 packages or more](choose.qmd#many-packages),"Yes","Yes","Yes. Images above 2 GB need more than the smallest size","No"
+[Geospatial work](choose.qmd#geospatial-work),"Yes. The sf and terra binaries include GDAL","Yes","Yes","sf, terra, stars and s2 run in Node, Deno and Bun. Only s2 fits into a Worker"
+[Developing a package](choose.qmd#developing-a-package),"Yes","Yes. setup.sh dev adds the tools","No: small images have no compiler","No"

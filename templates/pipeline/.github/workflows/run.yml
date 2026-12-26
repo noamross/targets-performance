@@ -1,0 +1,28 @@
+name: Run
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash setup.sh
+      - uses: actions/cache@v5
+        with:
+          path: _targets
+          key: targets-${{ github.run_id }}
+          restore-keys: targets-
+      - run: rig run make
+        env:
+          NPROC: 2
+      - uses: actions/upload-artifact@v6
+        with:
+          name: output
+          path: |
+            output
+            report.html

@@ -1,0 +1,152 @@
+# The test pipeline on one runner, on a fixed pool of runners, or on runners started on demand.
+name: "Benchmarks: several runners"
+run-name: Pipeline ${{ inputs.mode }} ${{ inputs.label }}
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {type: choice, options: [single, static, elastic], default: elastic}
+      with: {type: choice, options: [targets, mirai], default: targets}
+      label: {description: Free text for the run name, type: string, default: ''}
+      runner: {type: string, default: ubuntu-24.04-arm}
+      worker_runner: {type: string, default: ubuntu-24.04-arm}
+      machines: {description: Extra runners as a JSON list, type: string, default: '[1,2,3]'}
+      processes: {description: Workers on each extra runner, type: string, default: '4'}
+      local_workers: {description: Workers on the main runner, type: string, default: '4'}
+      tunnel: {type: choice, options: [cloudflare, tailcat, iroh], default: cloudflare}
+      store: {type: choice, options: [local, actions-cache], default: actions-cache}
+      seconds_idle: {type: string, default: '45'}
+      history: {description: Name of the store to continue from and save to, type: string, default: ''}
+      disturb: {description: 'What to break: worker or crash', type: string, default: ''}
+      work: {description: Width; units; units in the narrow part; megabytes per branch, type: string, default: 48 140 300 0.01}
+      limit: {description: Time limit of the pipeline step in minutes, type: string, default: '18'}
+
+permissions:
+  contents: read
+  actions: write # start the worker workflow
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  OMP_NUM_THREADS: 1
+
+jobs:
+  main:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 20
+    env:
+      TARGETS_STORE: ${{ inputs.store }}
+      SECONDS_IDLE: ${{ inputs.seconds_idle }}
+      LOCAL_WORKERS: ${{ inputs.local_workers }}
+      PROCESSES: ${{ inputs.processes }}
+      RUNNER_LABEL: ${{ inputs.worker_runner }}
+      WORKER_WORKFLOW: bench-runners-worker.yml
+      WORKER_LOGS: ${{ github.workspace }}/worker-logs
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            core.setSecret(process.env.ACTIONS_RUNTIME_TOKEN)
+            for (const name of ['ACTIONS_RUNTIME_TOKEN', 'ACTIONS_RESULTS_URL']) core.exportVariable(name, process.env[name])
+      - name: Settings
+        env:
+          MODE: ${{ inputs.mode }}
+          MACHINES: ${{ inputs.machines }}
+          WORK: ${{ inputs.work }}
+          INPUTS: ${{ toJSON(inputs) }}
+        run: |
+          jq -r '"SETUP|" + tojson' <<<"$INPUTS"
+          machines=$(jq length <<<"$MACHINES")
+          read -r width units narrow megabytes <<<"$WORK"
+          {
+            echo "WIDTH=$width"; echo "UNITS=$units"; echo "NARROW_UNITS=$narrow"; echo "MEGABYTES=$megabytes"
+            if [ "$MODE" = single ]; then
+              echo "CREW_WORKERS=$LOCAL_WORKERS"
+            else
+              echo "SUBMIT=$PWD/bench/runners/sbatch"
+              echo "CREW_WORKERS=$((LOCAL_WORKERS + machines * PROCESSES))"
+              echo "MAX_RUNNERS=$([ "$MODE" = elastic ] && echo "$machines" || echo 0)"
+              echo "CREW_TLS=$([ "$MODE" = elastic ] && echo automatic || echo none)"
+            fi
+          } >>"$GITHUB_ENV"
+      - parallel:
+          - name: R and packages
+            run: bench/runners/setup.sh
+          - name: Tunnel
+            run: |
+              [ "$MODE" != single ] || exit 0
+              bench/runners/net_tools.sh "$TUNNEL"
+              PATH=$RUNNER_TEMP/tunnel-tools:$PATH bench/runners/host.sh "$TUNNEL"
+            env:
+              MODE: ${{ inputs.mode }}
+              TUNNEL: ${{ inputs.tunnel }}
+          - name: Earlier results
+            uses: actions/cache/restore@v5
+            with:
+              path: bench/runners/pipeline/_targets
+              key: store-${{ inputs.history || github.run_id }}-${{ github.run_id }}
+              restore-keys: store-${{ inputs.history || github.run_id }}-
+      - if: inputs.mode == 'static'
+        uses: actions/upload-artifact@v7
+        with:
+          name: rendezvous
+          path: rendezvous.txt
+          retention-days: 1
+      - name: Break something on purpose
+        if: inputs.disturb
+        run: nohup bench/runners/disturb.sh "$DISTURB" >disturb.log 2>&1 &
+        env:
+          DISTURB: ${{ inputs.disturb }}
+      - name: Pipeline
+        timeout-minutes: ${{ fromJSON(inputs.limit) }}
+        working-directory: bench/runners/pipeline
+        env:
+          WITH: ${{ inputs.with }}
+        run: |
+          start=$(date +%s.%N)
+          if [ "$WITH" = mirai ]; then
+            Rscript mirai_map.R
+          else
+            Rscript -e 'targets::tar_make(reporter = "timestamp")'
+          fi
+          echo "PIPELINE|$start|$(date +%s.%N)"
+          cat "$GITHUB_WORKSPACE"/disturb.log 2>/dev/null || true
+      - name: Save results, also after a failure or a cancelled run
+        if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: bench/runners/pipeline/_targets
+          key: store-${{ inputs.history || github.run_id }}-${{ github.run_id }}
+      - name: Workers on this runner
+        if: always()
+        run: cat "$WORKER_LOGS"/* | grep -E '^(TASK|SBATCH)|Error|error' || true
+
+  worker:
+    if: inputs.mode == 'static'
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: ${{ fromJSON(inputs.machines) }}
+    runs-on: ${{ inputs.worker_runner }}
+    timeout-minutes: 20
+    steps:
+      - run: echo "JOB_STARTED=$(date +%s.%N)" >>"$GITHUB_ENV"
+      - uses: actions/checkout@v6
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            core.setSecret(process.env.ACTIONS_RUNTIME_TOKEN)
+            for (const name of ['ACTIONS_RUNTIME_TOKEN', 'ACTIONS_RESULTS_URL']) core.exportVariable(name, process.env[name])
+      - run: bench/runners/net_tools.sh ${{ inputs.tunnel }} & bench/runners/setup.sh && wait $!
+      - name: Work
+        env:
+          CALL: Rscript -e 'mirai::daemon("tcp://127.0.0.1:5555", cleanup = FALSE, output = TRUE)'
+          PROCESSES: ${{ inputs.processes }}
+          PARENT: ${{ github.run_id }}
+        run: |
+          until gh run download "$GITHUB_RUN_ID" -n rendezvous -D rv 2>/dev/null; do sleep 2; done
+          ADDRESS=$(cat rv/rendezvous.txt); echo "::add-mask::$ADDRESS"; export ADDRESS
+          bench/runners/worker.sh

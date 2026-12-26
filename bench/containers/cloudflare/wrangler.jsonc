@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "r-cloud-container",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "vars": { "INSTANCE": "standard-2", "WORKERS": "4" },
+  "r2_buckets": [{ "binding": "STORE", "bucket_name": "r-cloud-store" }],
+  "containers": [{
+    "class_name": "RContainer",
+    "scheduling_policy": "durable_object",
+    "images": { "r": { "dockerfile": "./Dockerfile", "build_context": "../.." } }
+  }],
+  "durable_objects": { "bindings": [{ "name": "R_CONTAINER", "class_name": "RContainer" }] },
+  "exports": { "RContainer": { "type": "durable-object", "storage": "sqlite" } }
+}

@@ -1,0 +1,12 @@
+Option,For it,Against it
+rig with portable binaries,"Fastest install. No root, no system libraries. One lock file covers R and packages on Linux and macOS","New: rig projects came in September 2026. Needs glibc 2.28, so not Alpine. A few packages have no portable binary. Agents need extra hosts allowed"
+pixi with conda-forge,"Allowed by the default network of Claude and Copilot. Also locks system programs such as GDAL and Quarto","Fewer packages, some versions older. Twice the disk space"
+rv,"Fast. One lock file for all systems","Does not install R. Few users so far"
+renv or pak,"Widely known. Work with the same portable binaries","Many times slower to install. Neither installs R"
+r-lib/actions,"The standard on GitHub, and the simplest way to run R CMD check","Only for GitHub Actions. Slower even with its cache"
+rocker images,"R, tidyverse, geospatial or Quarto ready to use","Pulling takes longer than installing. GitHub's smallest runner has no Docker"
+r2u images,"Nearly all of CRAN as Ubuntu packages, system libraries included","Only Ubuntu. No lock file: you get today's versions"
+Posit's standalone R,"A folder to unpack, for any Linux with glibc 2.28","Installs R only. rig unpacks the same one for you"
+Alpine and r-minimal,"The smallest image","No binary packages: everything compiles"
+webR,"Runs where nothing else does: edge workers, browsers, Node. No container to start","No processes, ports or threads. A few MB per package to download or bundle. Some packages missing"
+FreeBSD (NearlyFreeSpeech.NET),"R is there already, and it is cheap","Linux binaries do not load. Compile, or unpack FreeBSD's packages by hand. Short CPU limits"

@@ -1,0 +1,185 @@
+---
+title: "Installing and prebuilding"
+---
+
+```{r}
+source("_data.R")
+pipeline <- size_of("pipeline")
+way <- \(set, way, column = "seconds") value(prebuilt, column, .data$set == .env$set, .data$way == .env$way)
+sizes <- arrange(set_sizes, packages) |> filter(set %in% prebuilt$set)
+coverage <- result("coverage")
+compiled <- result("compiled")
+in_images_with <- if (all(str_detect(in_images$where, "2 CPUs"))) "with two CPUs" else "with four CPUs, as above"
+```
+
+In short: install with rig at the start of each job. The tables show why, and when to do something else.
+
+## Which tool
+
+```{r}
+flushed <- install_facts |>
+  filter(runner == "ubuntu-latest") |>
+  summarise(flush_s = median(flush_s), .by = recipe)
+tools |>
+  summarise(
+    across(c(tools_s, r_s, packages_s, total_s, download_mb, disk_mb), median),
+    runs = n(),
+    .by = c(recipe, label)
+  ) |>
+  left_join(flushed, join_by(recipe)) |>
+  arrange(total_s) |>
+  transmute(
+    Tool = label, `R and tool` = seconds(tools_s + r_s), Packages = seconds(packages_s), Total = seconds(total_s),
+    `Then to disk` = seconds(flush_s), Download = megabytes(download_mb), Disk = megabytes(disk_mb), Runs = runs
+  ) |>
+  table_md(
+    paste0("From a bare GitHub runner to R and ", pipeline, " packages: tidyverse, targets, arrow, duckdb, sf, quarto and what they need. Medians. ", run_source(bind_rows(tools, install_facts), "installs.csv")),
+    align = "lrrrrrrr"
+  )
+```
+
+Each run started on a new machine, and all but those marked "cache" without any cache, so everything was downloaded and unpacked within these times. rig, rv and pixi unpack each file into their own cache and hard-link it into the library, which saves writing it twice. When a fast tool finishes, part of the files is still in memory. R can use them at once. "Then to disk" is how long it took to write the rest. A machine with little memory has to do that during the installation.
+
+rig and renv read a lock file. The others also work out the versions in that time.
+
+All tools up to renv took the same portable binaries from [Posit Package Manager](https://p3m.dev), except pixi, which uses conda-forge. r-lib/actions uses Posit's binaries for the runner's Ubuntu version. Those need system libraries, which each run installs with `apt-get`, with or without the cache.
+
+Portable binaries carry the libraries they need inside each package. That makes them larger, but they work on any Linux with glibc 2.28 (2018) or newer, without root and without `apt-get`. A new Ubuntu release on the runner changes nothing.
+
+On other machines, rig needed for the same packages:
+
+```{r}
+other <- installs |> filter(recipe == "rig", set == "pipeline", where != "ubuntu-latest")
+other |>
+  summarise(across(c(tools_s, r_s, packages_s), median), runs = n(), .by = where) |>
+  transmute(
+    Runner = c(
+      "ubuntu-24.04-arm" = "`ubuntu-24.04-arm`, 4 CPUs", "ubuntu-slim" = "`ubuntu-slim`, 1 CPU",
+      "ubuntu-latest, 2 CPUs" = "`ubuntu-latest`, limited to 2 CPUs as in private repositories"
+    )[where],
+    `R and tool` = seconds(tools_s + r_s), Packages = seconds(packages_s), Runs = runs
+  ) |>
+  table_md(run_source(other, "installs.csv"), align = "lrrr")
+```
+
+### Lock files
+
+```{r}
+table_md(read_csv("locks.csv", show_col_types = FALSE), sprintf("What each tool's lock file covers, from the tools' documentation on %s.", retrieved))
+```
+
+Use rig for a new project. If a project already has an `renv.lock`, `rig proj renv import` makes the first `rproj.toml` from it. pixi is the choice when an agent's network cannot be changed, or when you need system programs with fixed versions.
+
+## Install or prebuild
+
+```{r}
+restore <- \(set) if (set == "tidy") NA else way(set, "cache_restore")
+sizes |>
+  transmute(
+    Packages = sprintf("%d (%s)", packages, str_to_lower(label)),
+    `Install R and packages` = seconds(map_dbl(set, \(s) way(s, "install_r") + way(s, "install_packages"))),
+    `Restore both from a cache` = coalesce(sprintf("%.0f s", map_dbl(set, restore)) |> na_if("NA s"), "not tested"),
+    `Build an image` = seconds(map_dbl(set, way, "build_image")),
+    `Image, compressed` = megabytes(map_dbl(set, way, "image_gzip", "transfer_mb")),
+    `Image, unpacked` = megabytes(map_dbl(set, way, "image_gzip", "disk_mb"))
+  ) |>
+  table_md(
+    paste("Getting R and packages onto a GitHub runner. Images: debian:trixie-slim with rig, R and the packages. [Setup](setup.qmd#keep-it-small) says what the sets contain.", run_source(prebuilt, "prebuilt.csv")),
+    align = "lrrrrr"
+  )
+```
+
+A cache saves two or three seconds for small sets and nothing for large ones. It costs `r between(filter(prebuilt, way == "cache_save")$seconds, \(x) sprintf("%.0f s", x))` to save, whenever the lock file changes, and counts toward the repository's `r published("gha_cache_per_repo_default")`. It is not worth a step in the workflow.
+
+Quarto adds `r megabytes(max(parse_number(filter(result("machines"), fact == "quarto1_disk_mb")$value)))` to an image.
+
+An image does not start faster either, because the runner has to pull it first. The images above were not pulled, but public ones of similar size were:
+
+```{r}
+images <- result("image_sizes") |> filter(arch == "amd64")
+has <- c(
+  "debian:trixie-slim" = "No R",
+  "rhub/r-minimal:4.6" = "R on Alpine, no compiler",
+  "rocker/r2u:24.04" = "R, and apt set up for all of CRAN",
+  "rocker/r-ver:4.6.2" = "R and a compiler",
+  "rocker/tidyverse:4.6.2" = "R, tidyverse, devtools, RStudio Server",
+  "rocker/verse:4.6.2" = "The same with TeX and Quarto",
+  "rocker/geospatial:4.6.2" = "The same with GDAL, sf and terra"
+)
+pulled <- pulls |> filter(way == "docker pull", image %in% names(has))
+pulled |>
+  arrange(compressed_mb) |>
+  transmute(Image = sprintf("`%s`", image), Contains = has[image], Download = megabytes(compressed_mb), `Pulled in` = seconds(seconds)) |>
+  table_md(paste("Public images on a GitHub runner, from Docker Hub.", run_source(pulled, "pulls.csv")), align = "llrr")
+```
+
+Installing the same `r pipeline` packages inside such an image took `r seconds(in_public("r2u"))` with r2u and `r seconds(in_public("r_ver_pak"))` with pak in `rocker/r-ver`, `r in_images_with`. As a job's `container:`, `rocker/r-ver` took `r seconds(value(pulls, "seconds", image == "rocker/r-ver:4.6.2", way != "docker pull"))` to start and `rocker/tidyverse` `r seconds(value(pulls, "seconds", str_detect(image, "tidyverse"), way != "docker pull"))`.
+
+### When to prebuild
+
+- **The platform runs images.** Cloudflare Containers and Cloud Run do, and AWS Lambda for anything larger than `r published("lambda_unzipped_max")`. The template's [`Dockerfile`](https://github.com/noamross/r-cloud-pipelines/blob/main/templates/pipeline/Dockerfile) uses the same `setup.sh` and lock file.
+- **Something has to compile.** One package without a binary can take longer than all the others together.
+- **You need system programs** that take long to install, such as TeX or Java.
+- **The network allows image registries but not R's hosts.** The default rules of Claude and Copilot allow Docker Hub and GitHub's registry. This site did not try that route.
+
+Build it on GitHub Actions when the lock file changes and store it in GitHub's registry. Do not rebuild it in every run.
+
+## Packages without a binary
+
+```{r}
+source_names <- c(
+  "p3m_manylinux_2_28-x86_64" = "Portable Linux binaries, x86-64",
+  "p3m_manylinux_2_28-aarch64" = "Portable Linux binaries, arm64",
+  "p3m_noble-x86_64" = "Posit's binaries for Ubuntu 24.04",
+  "r2u_noble" = "r2u, for Ubuntu 24.04",
+  "webr_wasm" = "webR's repository (WebAssembly)",
+  "conda_forge" = "conda-forge, R 4.5 or older",
+  "conda_forge_r46" = "conda-forge, R 4.6",
+  "ubuntu_noble_apt" = "Ubuntu 24.04's own packages",
+  "freebsd_pkg" = "FreeBSD's own packages"
+)
+stopifnot(setequal(names(source_names), coverage$source))
+n_of <- \(set) unique(coverage$n[coverage$set == set])
+coverage |>
+  select(source, set, n_binary) |>
+  pivot_wider(names_from = set, values_from = n_binary) |>
+  arrange(desc(cran_sample)) |>
+  transmute(Source = source_names[source], matrix, cran_sample) |>
+  rename_with(\(x) c("Source", sprintf("Of the %d packages on this site", n_of("matrix")), sprintf("Of %d random CRAN packages", n_of("cran_sample")))) |>
+  table_md(
+    sprintf("Packages that need no compiling. As of %s, from the repositories' indexes; [`bench/install/results/coverage.csv`](%s/blob/main/bench/install/results/coverage.csv).", max(coverage$as_of), repo_url),
+    align = "lrr"
+  )
+```
+
+The index changes from day to day. It had no portable binary of `r str_flatten(setdiff(filter(result("availability"), set == "matrix", source == "p3m_manylinux_2_28-x86_64", !binary)$package, compiled$package), " and ")` that day. rig looks further back, and installed the binaries of the same versions from an earlier date.
+
+rig compiles what has no binary at all, if the machine has a compiler. These `r n_distinct(compiled$package)` of the site's packages have none for Linux:
+
+```{r}
+why <- c(
+  rjags = "Needs the JAGS library first",
+  text2vec = "Its dependency rsparse has a portable binary that does not load"
+)
+compiled |>
+  arrange(result != "ok", desc(seconds)) |>
+  transmute(
+    Package = package, Result = if_else(result == "ok", "works", "[fails]{.no}"),
+    `Compiled in` = if_else(result == "ok", seconds(seconds), ""),
+    `Ubuntu packages added` = if_else(result == "ok", as.character(system_packages), ""),
+    Note = coalesce(why[package], "")
+  ) |>
+  table_md(paste("Compiling on a GitHub runner.", run_source(compiled, "compiled.csv")), align = "llrrl")
+```
+
+r2u has all but one of the packages and nearly all of the random sample. If your packages are missing elsewhere, start from its image.
+
+## Alpine and other small images
+
+Alpine uses another C library, musl. Portable binaries do not run there, and none of the repositories above has R packages for it.
+
+Installing the `r size_of("small")` packages of the small set took `r seconds(in_public("r_minimal"))` in `rhub/r-minimal` `r in_images_with`, against `r seconds(way("small", "install_packages"))` with portable binaries on a GitHub runner. A set like the `r pipeline` packages above had not finished on two CPUs when the job was stopped after `r seconds(value(result("job_times"), "seconds", job == "alpine"))`. The result is small: a `r megabytes(value(pulls, "compressed_mb", image == "rhub/r-minimal:4.6"))` download, plus packages that take `r megabytes(in_public("r_minimal", "disk_mb"))` on disk. That is worth it for one image that many machines pull often, with few packages. `debian:trixie-slim` is a `r megabytes(value(pulls, "compressed_mb", image == "debian:trixie-slim"))` download too, and runs all portable binaries.
+
+## Portable or Ubuntu binaries
+
+Take portable ones unless a package misbehaves. [A few](packages.qmd#portable-binaries-and-conda-forge) lack something: magick cannot draw text, for example. Security updates to the libraries inside them [arrive only with a new package build](`r source_url("D_security")`), so move `exclude-newer` forward from time to time.

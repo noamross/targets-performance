@@ -1,9 +1,10 @@
-name: benchmarks
+name: "Benchmarks: pipelines"
 
-# Weekly: install the latest R packages, compare versions with the last stored
+# Monthly: install the latest R packages, compare versions with the last stored
 # run, and when anything changed rerun the CI-safe benchmark suite
 # (bench/suite.csv, ci == TRUE) across OSs, CPU architectures, BLAS libraries
-# and R versions. Results go to the bench-results branch (see docs/architecture.md).
+# and R versions. The development version of R only runs when asked for (input devel).
+# Results go to the bench-results branch (see docs/architecture.md).
 on:
   schedule:
     - cron: "17 6 28 * *"
@@ -11,6 +12,10 @@ on:
     inputs:
       force:
         description: "Run benchmarks even if no versions changed"
+        type: boolean
+        default: false
+      devel:
+        description: "Also run on the development version of R (four long jobs)"
         type: boolean
         default: false
       scripts:
@@ -118,7 +123,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        label: [linux-x64, linux-x64-devel, linux-arm64, macos-arm64, macos-arm64-accelerate, macos-x64, windows-x64, rocker-x64-openblas, rocker-x64-reference]
+        label: ${{ fromJSON(format('[{0} "linux-x64", "linux-arm64", "macos-arm64", "macos-arm64-accelerate", "macos-x64", "windows-x64", "rocker-x64-openblas", "rocker-x64-reference"]', inputs.devel && '"linux-x64-devel",' || '')) }}
         # Shards split whole topics: scripts in one topic share result CSVs.
         shard:
           - { id: 1, topics: targets_mech }
@@ -127,7 +132,8 @@ jobs:
           - { id: 4, topics: "models,textfiles,repeatable,tests" }
         include:
           - { label: linux-x64, os: ubuntu-24.04, r: release, blas: default }
-          - { label: linux-x64-devel, os: ubuntu-24.04, r: devel, blas: default }
+          # Without devel this repeats the row above. A label that is not in the list would start a job without a shard.
+          - { label: "${{ inputs.devel && 'linux-x64-devel' || 'linux-x64' }}", os: ubuntu-24.04, r: "${{ inputs.devel && 'devel' || 'release' }}", blas: default }
           - { label: linux-arm64, os: ubuntu-24.04-arm, r: release, blas: default }
           - { label: macos-arm64, os: macos-15, r: release, blas: reference }
           - { label: macos-arm64-accelerate, os: macos-15, r: release, blas: accelerate }
@@ -292,7 +298,7 @@ jobs:
 
   site:
     # Rebuilds the results site from bench-results after every run, including
-    # weeks where nothing changed, and pushes it to the gh-pages branch.
+    # months where nothing changed, and pushes it to the gh-pages branch.
     needs: store
     if: always() && needs.store.result != 'failure' && needs.store.result != 'cancelled'
     runs-on: ubuntu-24.04
