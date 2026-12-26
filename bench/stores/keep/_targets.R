@@ -4,7 +4,7 @@
 #   SMALL, LARGE, LARGE_MB   number of small (10 kB) and large results, and size of the large ones
 #   EARLY, LATE  a new value makes one branch of each kind, or only the last step, out of date
 library(targets)
-tar_source("../../R")
+tar_source("../tar_repository_actions_cache.R")
 env <- \(name, default) type.convert(Sys.getenv(name, default), as.is = TRUE)
 keep <- env("KEEP", "folder")
 cas <- tar_repository_actions_cache(prefix = Sys.getenv("CAS_PREFIX", "keep-"))

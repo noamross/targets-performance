@@ -2,11 +2,11 @@
 // Usage: node webr.mjs | xargs -P 4 -n 1 node webr.mjs     prints the CAP| lines
 // One process each: webR's downloads in one process overwrite each other.
 import fs from "node:fs";
-import { Session } from "../webr/session.mjs";
+import { Session } from "../../wasm/webr/session.mjs";
 
 const near = (path) => fs.readFileSync(new URL(path, import.meta.url));
 const R = new Session({
-  known: [...near("../sets/matrix.txt").toString().split("\n"), "arrow", "polars"].filter(Boolean),
+  known: [...near("../../install/sets/matrix.txt").toString().split("\n"), "arrow", "polars"].filter(Boolean),
   setup: near("capabilities.R").toString().replace(/\nrequested <- [\s\S]*$/, ""), // only the definitions
   limit: 90,
 });

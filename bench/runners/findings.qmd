@@ -36,7 +36,7 @@ after_limit <- run("F-after-limit")
 as_of <- "25 December 2026"
 
 run_link <- \(id, text) {
-  sprintf("[%s](https://github.com/noamross/rcloud/actions/runs/%s)", text, id)
+  sprintf("[%s](../logs/raw/runners/%s.txt)", text, id)
 }
 faster <- \(x) format(round(one$took / x$took, 1), nsmall = 1)
 
@@ -126,8 +126,8 @@ at_once <- tasks |>
 main_end <- filter(jobs, pipeline == cancelled$pipeline, job == "main")$completed_at
 last_end <- max(filter(jobs, pipeline == cancelled$pipeline)$completed_at)
 code <- c(
-  file.path("experiments", c("setup.sh", "net_tools.sh", "host.sh", "worker.sh", "sbatch")),
-  file.path("../.github/workflows", c("gha-parallel-pipeline.yml", "gha-parallel-worker.yml"))
+  c("setup.sh", "net_tools.sh", "host.sh", "worker.sh", "sbatch"),
+  file.path("../../.github/workflows", c("bench-runners-pipeline.yml", "bench-runners-worker.yml"))
 )
 ```
 
@@ -174,7 +174,7 @@ tribble(
   left_join(runs, by = "label") |>
   mutate(
     setup = sprintf(
-      "[%s](https://github.com/noamross/rcloud/actions/runs/%s)",
+      "[%s](../logs/raw/runners/%s.txt)",
       setup,
       pipeline
     ),
@@ -202,7 +202,7 @@ tribble(
 
 - **An extra runner needs about `r round(median(quick$first_task - quick$asked_at))` seconds from request to first task.** GitHub starts the job after `r span(quick$started_at - quick$asked_at)` seconds. The rest is R, the packages and the tunnel.
 - **Runners that stop too soon cost time.** With a limit of 15 seconds without tasks, the extra runners stopped during the single 30-second task in the middle and had to be started again. The pipeline took `r round(short$took - long$took)` seconds longer than with 120 seconds, for the same `r short$billed_minutes` billed minutes.
-- **Where minutes cost money, let runners stop after 30 to 60 seconds without tasks.** In a [simple model](experiments/idle_model.R) with these start-up times, that is never more than `r round(max(filter(idle, idle %in% 30:60)$worst), 1)` billed minutes per runner worse than the best choice; five minutes can be `r round(filter(idle, idle == 300)$worst, 1)` worse. In a public repository, take a long limit.
+- **Where minutes cost money, let runners stop after 30 to 60 seconds without tasks.** In a [simple model](idle_model.R) with these start-up times, that is never more than `r round(max(filter(idle, idle %in% 30:60)$worst), 1)` billed minutes per runner worse than the best choice; five minutes can be `r round(filter(idle, idle == 300)$worst, 1)` worse. In a public repository, take a long limit.
 - **`ubuntu-slim` is no bargain.** Twelve of them have as many processors as three arm runners, but were slower, and per task they cost more than arm (see [Processors](#processors)). Their jobs end after `r value("gha_job_timeout_slim")` minutes.
 - **A job matrix does not put runners closer together.** Two runners of the same matrix were in the same region in `r percent(mean(filter(neighbours, matrix)$near))` of `r sum(neighbours$matrix)` pairs, other runners with the same label in `r percent(mean(filter(neighbours, !matrix)$near))`.
 
@@ -299,13 +299,13 @@ flowchart LR
 
 1. The main runner opens a tunnel to its own port 5555 and starts the pipeline. GitHub's new `r link("gha_parallel", "parallel steps")` set up R and the tunnel at the same time.
 2. On each extra runner, the tunnel program makes port 5555 lead to the main runner. Workers connect to it as if it were local, so the R code knows nothing about the network.
-3. For runners on demand, crew uses its controller for Slurm clusters. In place of Slurm's `sbatch` it calls a [short shell script](experiments/sbatch), which starts workers on the main runner first and then asks GitHub for more runners. mirai uses the same script. A launcher package of our own was not needed.
+3. For runners on demand, crew uses its controller for Slurm clusters. In place of Slurm's `sbatch` it calls a [short shell script](sbatch), which starts workers on the main runner first and then asks GitHub for more runners. mirai uses the same script. A launcher package of our own was not needed.
 4. Results go back to the main runner's disk, so there is nothing to merge at the end.
 
 ## What an existing pipeline has to change
 
 - **Workers must not expect a shared disk.** By default, targets lets each worker read and write the store itself. With workers on other runners, set `storage = "main"` and `retrieval = "main"`, unless results go to a [content-addressed store](#keeping-results-between-runs).
-- **The controller comes from the environment.** A [function of about 30 lines](experiments/pipeline/R/pipeline_controller.R) returns no controller, local workers, or the pool, depending on `CREW_WORKERS` and `SUBMIT`. On a laptop nothing else changes.
+- **The controller comes from the environment.** A [function of about 30 lines](pipeline/R/pipeline_controller.R) returns no controller, local workers, or the pool, depending on `CREW_WORKERS` and `SUBMIT`. On a laptop nothing else changes.
 - **Targets with `format = "file"` need `deployment = "main"`,** because the file would stay on the worker's disk.
 - **Large branches should stay a list** (`iteration = "list"`). In `r run_link("51848192062", "two")` `r run_link("51848881088", "early tests")`, one step merged up to 500 MB of results into one vector, and GitHub shut the runner down, probably for lack of memory.
 - **R and packages come from a lock file,** so that all runners have the same versions.
@@ -413,14 +413,14 @@ tibble(
 ## Security
 
 - **Traffic can be encrypted from end to end.** crew.cluster does this by default, and mirai does with a `tls+tcp://` address. Cloudflare then sees only encrypted data.
-- **Encryption does not keep strangers out.** In a [test on one computer](experiments/local_checks.R), someone who knew only the address fetched the certificate from the pool itself, joined, and was given a task. Such a worker sees your data and code, and the main runner reads whatever R object it sends back.
+- **Encryption does not keep strangers out.** In a [test on one computer](local_checks.R), someone who knew only the address fetched the certificate from the pool itself, joined, and was given a task. Such a worker sees your data and code, and the main runner reads whatever R object it sends back.
 - **On demand, the address is an input of the worker workflow,** and it was masked in all logs that I searched.
 - **The fixed pool is not safe in a public repository yet.** The test passed the address in an artifact, which anyone can download, and without encryption. The address must be encrypted with a repository secret first.
 - **For confidential data, use a network with accounts, such as Tailscale.** It needs a secret in each repository.
 
 ## Keeping results between runs
 
-This also works without extra runners. I compared the whole `_targets` folder as one entry in the Actions cache, the folder as an artifact, and a content-addressed store with one cache entry per target (`tar_repository_cas()` with [our functions](R/tar_repository_actions_cache.R)). In the mixed set, a fourth way keeps small targets in the folder and large ones in the content-addressed store.
+This also works without extra runners. I compared the whole `_targets` folder as one entry in the Actions cache, the folder as an artifact, and a content-addressed store with one cache entry per target (`tar_repository_cas()` with [our functions](../stores/tar_repository_actions_cache.R)). In the mixed set, a fourth way keeps small targets in the folder and large ones in the content-addressed store.
 
 ```{r}
 #| label: keep
@@ -452,7 +452,7 @@ keep |>
       "`ubuntu-latest`. The targets themselves take almost no time. Ranges are ",
       "from two runs, between which the upload code changed. The last column ",
       "changes one small and one large result. Source: ",
-      "`results/keep.csv`, ", as_of, "."
+      "`../stores/results/keep.csv`, ", as_of, "."
     )
   )
 ```
@@ -462,7 +462,7 @@ keep |>
 - **It can also use up the upload quota.** GitHub allows `r link("gha_cache_uploads_per_minute", paste(value("gha_cache_uploads_per_minute"), "uploads per minute"))` in a repository. Sometimes `r max(filter(store, what == "burst_ok")$megabytes)` went through in `r round(min(filter(store, what == "burst_ok")$seconds))` seconds. At other times GitHub refused, and then other jobs of the repository could not save their caches either.
 - **Entries expire, and belong to a branch.** GitHub deletes those unused for `r value("gha_cache_unused_eviction")` days and keeps `r value("gha_cache_size_default")` GB per repository by default, so a weekly pipeline can lose its store. A run `r link("gha_cache_scope", "sees only")` the entries of its own branch and of the default branch. Artifacts last `r value("gha_artifact_retention_default")` days by default.
 - **Save the store even when the run fails or is cancelled** (`if: always()`), and skip the save when nothing changed.
-- **A laptop and GitHub can use different stores,** chosen by an environment variable, because each keeps its own record of what is up to date. To share one record, both need the same definition of the store: when `repository` changes, targets [builds everything again](experiments/store_checks.R).
+- **A laptop and GitHub can use different stores,** chosen by an environment variable, because each keeps its own record of what is up to date. To share one record, both need the same definition of the store: when `repository` changes, targets [builds everything again](../stores/store_checks.R).
 
 R and the packages need no cache of their own. With the setup found in the other part of this repository, they were ready a few seconds after the job started.
 
@@ -498,7 +498,7 @@ For large data, these options remain:
 ## Logs and monitoring
 
 - targets reports its progress in the main job's log, whichever runner does the work.
-- Logs of on-demand workers are in workflow runs of their own, named after the main run. A [script](experiments/summarise_run.sh) collects them into tables of jobs and tasks, which this page uses.
+- Logs of on-demand workers are in workflow runs of their own, named after the main run. A [script](summarise_run.sh) collects them into tables of jobs and tasks, which this page uses.
 - A summary on the run's page, with failed targets, times and links to the worker runs, would be a small addition. It is not built yet.
 
 ## Limits
@@ -530,7 +530,7 @@ Decided on 25 December 2026, after these findings:
 - The template offers one runner with a kept store, and extra runners on demand. The fixed pool will not be built.
 - Cloudflare's quick tunnel is the default. Tailscale becomes an option for confidential data.
 - The workflows, scripts and reusable action go into the `crew.gha` repository, the store with one entry per target into `tarchive`.
-- This happens in a later session. [docs/status.md](docs/status.md) says what exists, what is missing, and in which cases it has to work.
+- This happens in a later session. [docs/status.md](../../docs/status.md) says what exists, what is missing, and in which cases it has to work.
 
 The template should also do what the tests had to learn: check that the store was saved, limit the time of the pipeline step, and never run twice at once.
 

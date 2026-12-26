@@ -16,7 +16,7 @@ active() {
 while read -r -u 9 line; do
   [ -n "$line" ] || continue
   until [ "$(active)" -le "${ROOM:-6}" ]; do sleep 10; done
-  eval "gh workflow run gha-parallel-pipeline.yml -R '$repo' --ref '$branch' $line" | grep -oE '[0-9]+$' | tr '\n' ' '
+  eval "gh workflow run bench-runners-pipeline.yml -R '$repo' --ref '$branch' $line" | grep -oE '[0-9]+$' | tr '\n' ' '
   echo "$(date -u +%T) $line"
   sleep 20 # until the new run and its workers show up as active
 done 9<"$1"

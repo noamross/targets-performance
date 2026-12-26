@@ -1,9 +1,9 @@
 // R as an AWS Lambda function on the Node runtime. Vercel and Netlify Node functions run on Lambda.
 import fs from "node:fs";
-import { saveMemory, startR } from "../../check/wasm/kit.mjs";
+import { saveMemory, startR } from "../../../check/wasm/kit.mjs";
 
 saveMemory();
-const generated = new URL("../../check/wasm/generated/", import.meta.url);
+const generated = new URL("../../../check/wasm/generated/", import.meta.url);
 const R = startR((name) => fs.promises.readFile(new URL(name, generated)));
 
 export async function handler(event) {

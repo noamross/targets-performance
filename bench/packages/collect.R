@@ -1,11 +1,11 @@
 # Combine the example runs of all environments: which packages install, load and run where?
 #
-#   gh run download <run_id> -R noamross/rcloud -p 'runs-*' -D <dir>/<run_id>     # one or more runs
-#   Rscript bench/matrix/collect.R <dir>
+#   gh run download <run_id> -R noamross/r-cloud-pipelines -p 'runs-*' -D <dir>/<run_id>     # one or more runs
+#   Rscript bench/packages/collect.R <dir>
 #
 # If several runs cover an environment, the newest one counts.
 #
-# Writes results/examples.csv.gz (one row per example and environment) and results/packages.csv
+# Writes bench/packages/results/examples.csv.gz (one row per example and environment) and bench/packages/results/packages.csv
 # (one row per package and environment). An example counts only if it passes in at least one
 # environment: the others need a key, a screen or a package that no environment has. It does not count
 # against an environment where only a suggested package is missing, or where native R needs more than
@@ -27,9 +27,9 @@ files <- tibble(file = Sys.glob(file.path(dir, "*", "runs-*", "runs.txt"))) |>
   filter(file.size(file) > 0) |>
   slice_max(as.numeric(run_id), by = way)
 stopifnot(nrow(files) > 0)
-chosen <- read_csv("bench/matrix/packages.csv", show_col_types = FALSE)
+chosen <- read_csv("bench/packages/packages.csv", show_col_types = FALSE)
 # rig's jobs skip the packages without a portable binary. All other packages leave a "(load)" line.
-skipped <- read_csv("results/compiled.csv", show_col_types = FALSE)$package
+skipped <- read_csv("bench/packages/results/compiled.csv", show_col_types = FALSE)$package
 
 examples <- files |>
   mutate(line = map(file, read_lines), .keep = "unused") |>
@@ -49,7 +49,7 @@ examples <- files |>
   select(run_id, way, package, topic, result, seconds, note) |>
   distinct(way, package, topic, .keep_all = TRUE) |>
   arrange(way, package, topic)
-write_csv(examples, "results/examples.csv.gz", na = "")
+write_csv(examples, "bench/packages/results/examples.csv.gz", na = "")
 
 loads <- examples |>
   filter(topic == "(load)") |>
@@ -136,7 +136,7 @@ packages <- distinct(examples, run_id, way) |>
 stopifnot(nrow(packages) == nrow(chosen) * n_distinct(examples$way))
 # A job that stopped early looks like many packages without a result.
 stopifnot(sum(packages$status == "no result") < 10)
-write_csv(packages, "results/packages.csv", na = "")
+write_csv(packages, "bench/packages/results/packages.csv", na = "")
 print(
   packages |>
     count(way, status) |>

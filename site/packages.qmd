@@ -5,7 +5,7 @@ title: "Packages"
 ```{r}
 source("_data.R")
 packages <- result("packages")
-chosen <- read_csv(file.path(root, "bench/matrix/packages.csv"), show_col_types = FALSE)
+chosen <- read_csv(file.path(root, "bench/packages/packages.csv"), show_col_types = FALSE)
 notes <- read_csv("package_notes.csv", show_col_types = FALSE) |> separate_longer_delim(packages, "|")
 compiled <- result("compiled")
 ways <- c(
@@ -142,4 +142,4 @@ DT::datatable(
 )
 ```
 
-"runs": all examples pass. "loads": the package loads and has no examples that can run by themselves. The search box looks through all columns, so "geospatial" or "no binary" work too. The same table with versions and error messages is [`results/packages.csv`](https://github.com/noamross/rcloud/blob/main/results/packages.csv); [`results/examples.csv.gz`](https://github.com/noamross/rcloud/blob/main/results/examples.csv.gz) has every example.
+"runs": all examples pass. "loads": the package loads and has no examples that can run by themselves. The search box looks through all columns, so "geospatial" or "no binary" work too. The same table with versions and error messages is [`bench/packages/results/packages.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/packages.csv); [`bench/packages/results/examples.csv.gz`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/examples.csv.gz) has every example.

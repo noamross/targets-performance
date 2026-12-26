@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # How many runners does the sbatch stand-in ask for? Uses fake workers and a fake `gh`; needs jq
 # and procps. Run in a container from the repository root:
-#   docker run --rm -v "$PWD:/repo:ro" gha-parallel-test bash /repo/gha-parallel/tests/test_sbatch_count.sh
+#   docker run --rm -v "$PWD:/repo:ro" runners-test bash /repo/bench/tests/test_sbatch_count.sh
 set -euo pipefail
 bin=$(mktemp -d) && export PATH="$bin:$PATH" WORKER_LOGS=$bin/logs
 printf '#!/usr/bin/env bash\nsleep 30\n' >"$bin/fake-worker"
@@ -11,7 +11,7 @@ export LOCAL_WORKERS=4 PROCESSES=4 MAX_RUNNERS=3 ADDRESS=a RUNNER_LABEL=x WORKER
 export GITHUB_RUN_ID=1 GITHUB_REPOSITORY=a/b GITHUB_REF_NAME=c
 failed=0
 ask() { # ask <workers> <expected end of the log line>
-  got=$(printf '#!/bin/sh\n#SBATCH --array=1-%s\nfake-worker\n' "$1" | /repo/gha-parallel/experiments/sbatch | cut -d'|' -f3-)
+  got=$(printf '#!/bin/sh\n#SBATCH --array=1-%s\nfake-worker\n' "$1" | /repo/bench/runners/sbatch | cut -d'|' -f3-)
   [ "$got" = "asked $1|$2" ] && echo "ok: $got" || { echo "FAIL: $got, expected $2"; failed=1; }
 }
 ask 1 "here 1|runners 0"
@@ -26,7 +26,7 @@ for round in 1 2 3; do
   export WORKER_LOGS=$bin/logs-$round
   pids=()
   for workers in 1 1 1 11 2; do
-    printf '#!/bin/sh\n#SBATCH --array=1-%s\nfake-worker\n' "$workers" | /repo/gha-parallel/experiments/sbatch >/dev/null &
+    printf '#!/bin/sh\n#SBATCH --array=1-%s\nfake-worker\n' "$workers" | /repo/bench/runners/sbatch >/dev/null &
     pids+=($!)
   done
   wait "${pids[@]}"

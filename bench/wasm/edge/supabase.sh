@@ -4,7 +4,7 @@
 set -euo pipefail
 set=$1 here=$(cd "$(dirname "$0")" && pwd) version=v1.84.1 port=$((9000 + RANDOM % 900))
 code=$(jq -r --arg s "$set" '.[$s].code' "$here/sets.json")
-id=$(docker run -d -v "$here/../../check/wasm:/wasm:ro" -p "$port:9000" "supabase/edge-runtime:$version" \
+id=$(docker run -d -v "$here/../../../check/wasm:/wasm:ro" -p "$port:9000" "supabase/edge-runtime:$version" \
   start --main-service /wasm/supabase/main -p 9000)
 trap 'docker rm -f "$id" >/dev/null' EXIT
 sleep 3

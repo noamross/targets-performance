@@ -1,15 +1,11 @@
-# Run from gha-parallel/: Rscript -e 'testthat::test_file("tests/test-actions-cache.R")'
+# The store in the Actions cache, against an imitation of GitHub's service.
+# Run from bench/: Rscript tests/test_actions_cache.R   (prints "ok" or stops)
 library(testthat)
-source("mock_cache_service.R")
-source("../R/tar_repository_actions_cache.R")
+source("tests/mock_cache_service.R")
+source("stores/tar_repository_actions_cache.R")
 
 service <- start_mock_cache_service()
-withr::defer(service$process$kill(), teardown_env())
-withr::local_envvar(
-  ACTIONS_RESULTS_URL = service$url,
-  ACTIONS_RUNTIME_TOKEN = "mock-token",
-  .local_envir = teardown_env()
-)
+Sys.setenv(ACTIONS_RESULTS_URL = service$url, ACTIONS_RUNTIME_TOKEN = "mock-token")
 
 test_that("a file survives a round trip", {
   repository <- actions_cache_methods()
@@ -83,7 +79,7 @@ test_that("a directory is refused", {
 })
 
 test_that("a pipeline on workers without a shared disk uses only the cache", {
-  code <- normalizePath("../R/tar_repository_actions_cache.R")
+  code <- normalizePath("stores/tar_repository_actions_cache.R")
   withr::local_dir(withr::local_tempdir())
   file.copy(code, "repository.R")
   targets::tar_script({
@@ -116,3 +112,6 @@ test_that("a pipeline on workers without a shared disk uses only the cache", {
   targets::tar_make(reporter = "silent")
   expect_true(all(targets::tar_progress()$progress == "skipped"))
 })
+
+service$process$kill()
+cat("ok\n")

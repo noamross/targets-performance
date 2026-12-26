@@ -1,6 +1,6 @@
 # Which way to keep a targets store between runs is fastest? Four chained jobs per setup:
 # first run, nothing changed, a late step changed, an early step changed. Manual only.
-name: Keep results between runs
+name: "Benchmarks: keeping results"
 on:
   workflow_dispatch:
     inputs:
@@ -16,9 +16,6 @@ on:
           {"keep": "artifact", "shape": "large", "small": 1, "large": 20},
           {"keep": "folder", "shape": "mixed", "small": 300, "large": 10},
           {"keep": "mix", "shape": "mixed", "small": 300, "large": 10}]
-  push: # registers this workflow while it is not on the default branch; the jobs are skipped
-    branches: [gha-parallel]
-    paths: [.github/workflows/gha-parallel-keep.yml]
 
 permissions:
   contents: read
@@ -26,11 +23,10 @@ permissions:
 defaults:
   run:
     shell: bash
-    working-directory: gha-parallel/experiments/keep
+    working-directory: bench/stores/keep
 
 jobs:
   first:
-    if: github.event_name == 'workflow_dispatch'
     name: first-${{ matrix.keep }}-${{ matrix.shape }}
     strategy: &setups
       fail-fast: false
@@ -58,19 +54,19 @@ jobs:
           script: |
             core.setSecret(process.env.ACTIONS_RUNTIME_TOKEN)
             for (const name of ['ACTIONS_RUNTIME_TOKEN', 'ACTIONS_RESULTS_URL']) core.exportVariable(name, process.env[name])
-      - run: ../setup.sh
+      - run: ../../runners/setup.sh
       - run: echo "RESTORE=$(date +%s.%N)" >>"$GITHUB_ENV"
       - if: matrix.keep != 'artifact'
         uses: actions/cache/restore@v5
         with:
-          path: gha-parallel/experiments/keep/_targets
+          path: bench/stores/keep/_targets
           key: ${{ env.STORE_KEY }}
           restore-keys: ${{ env.STORE_KEY }}
       - if: matrix.keep == 'artifact' && env.BEFORE
         uses: actions/download-artifact@v8
         with:
           name: ${{ env.STORE_KEY }}${{ env.BEFORE }}
-          path: gha-parallel/experiments/keep/_targets
+          path: bench/stores/keep/_targets
       - id: make
         run: |
           echo "MAKE=$(date +%s.%N)" >>"$GITHUB_ENV"
@@ -80,13 +76,13 @@ jobs:
       - if: matrix.keep != 'artifact' && steps.make.outputs.changed == 'true'
         uses: actions/cache/save@v5
         with:
-          path: gha-parallel/experiments/keep/_targets
+          path: bench/stores/keep/_targets
           key: ${{ env.STORE_KEY }}${{ github.job }}
       - if: matrix.keep == 'artifact'
         uses: actions/upload-artifact@v7
         with:
           name: ${{ env.STORE_KEY }}${{ github.job }}
-          path: gha-parallel/experiments/keep/_targets
+          path: bench/stores/keep/_targets
           compression-level: 0
           retention-days: 1
       - run: |

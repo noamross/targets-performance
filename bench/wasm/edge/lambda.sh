@@ -7,7 +7,7 @@ memory=$1 here=$(cd "$(dirname "$0")" && pwd) image=public.ecr.aws/lambda/nodejs
 # Lambda gives one CPU per 1,769 MB.
 id=$(docker run -d --read-only --tmpfs /tmp --cpus "$(awk -v m="$memory" 'BEGIN {printf "%.2f", m / 1769}')" \
   --memory "${memory}m" --memory-swap "${memory}m" -e AWS_LAMBDA_FUNCTION_MEMORY_SIZE="$memory" \
-  -e AWS_LAMBDA_FUNCTION_TIMEOUT=60 -v "$here/../..:/var/task:ro" -p "$port:8080" "$image" bench/edge/lambda.handler)
+  -e AWS_LAMBDA_FUNCTION_TIMEOUT=60 -v "$here/../../..:/var/task:ro" -p "$port:8080" "$image" bench/wasm/edge/lambda.handler)
 trap 'docker rm -f "$id" >/dev/null' EXIT
 sleep 1
 task='suppressPackageStartupMessages(library(dplyr)); cat(nrow(summarise(group_by(mtcars, cyl), m = mean(mpg))))'

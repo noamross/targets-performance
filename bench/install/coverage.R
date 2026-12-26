@@ -1,13 +1,13 @@
 # Which package sources have a prebuilt binary of the packages people use?
 #
-#   Rscript bench/coverage.R <index_dir>
+#   Rscript bench/install/coverage.R <index_dir>
 #
-# 1. For each package of the matrix (bench/matrix/packages.csv), which sources have a binary?
+# 1. For each package of the matrix (bench/packages/packages.csv), which sources have a binary?
 # 2. For a random sample of CRAN, what share does each source have?
 #
-# Inputs: package indexes fetched by bench/fetch_indexes.sh into <index_dir> (vintage: their
+# Inputs: package indexes fetched by bench/install/fetch_indexes.sh into <index_dir> (vintage: their
 # file dates) and live HEAD requests to p3m.dev.
-# Writes: results/availability.csv (one row per package and source), results/coverage.csv (shares)
+# Writes: bench/install/results/availability.csv (one row per package and source), bench/install/results/coverage.csv (shares)
 
 library(dplyr)
 library(purrr)
@@ -29,7 +29,7 @@ cran <- read.dcf(
   fields = c("Package", "Version", "NeedsCompilation")
 )
 cran <- as_tibble(cran) |> distinct(Package, .keep_all = TRUE)
-chosen <- intersect(read.csv("bench/matrix/packages.csv")$package, cran$Package)
+chosen <- intersect(read.csv("bench/packages/packages.csv")$package, cran$Package)
 set.seed(sample_seed)
 cran_sample <- sort(sample(cran$Package, sample_size))
 

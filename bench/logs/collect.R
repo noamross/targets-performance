@@ -1,11 +1,11 @@
 # Turn the result lines of the benchmark runs into one table per kind of measurement.
 #
-#   Rscript bench/collect.R
+#   Rscript bench/logs/collect.R
 #
-# Input: results/raw/<run_id>.txt, written by bench/save_runs.sh. Each line is
+# Input: bench/logs/raw/<run_id>.txt, written by bench/logs/save_runs.sh. Each line is
 # "<job> :: KIND|field|..." or "<job> :: KIND,field,...". A run's first line gives its commit and time.
-# Output: results/<kind>.csv. Every row keeps its run_id, which results/runs.csv explains.
-# Also results/set_sizes.csv, from the lock files in bench/sets.
+# Output: bench/<topic>/results/<kind>.csv, with the topics below. Every row keeps its run_id, which bench/logs/results/runs.csv explains.
+# Also bench/install/results/set_sizes.csv, from the lock files in bench/install/sets.
 
 library(dplyr)
 library(purrr)
@@ -13,8 +13,16 @@ library(readr)
 library(stringr)
 library(tidyr)
 
-raw_dir <- "results/raw"
-out_dir <- "results"
+raw_dir <- "bench/logs/raw"
+topics <- list(
+  logs = c("runs", "job_times"),
+  install = c("installs", "prebuilt", "set_sizes"),
+  environments = c("environments", "capabilities", "freebsd", "machines", "workflows"),
+  packages = "compiled",
+  containers = c("containers", "container_dev", "pulls"),
+  wasm = c("js_runtimes", "workers", "worker_loader")
+)
+topic_of <- set_names(rep(names(topics), lengths(topics)), unlist(topics))
 
 files <- list.files(raw_dir, pattern = "^[0-9]+\\.txt$", full.names = TRUE)
 stopifnot(length(files) > 0)
@@ -43,7 +51,7 @@ fields <- function(of_kind, names) {
 }
 number <- function(x) suppressWarnings(as.numeric(x)) # "failed" and "" become NA
 save <- function(data, name) {
-  write_csv(data, file.path(out_dir, paste0(name, ".csv")), na = "")
+  write_csv(data, file.path("bench", topic_of[[name]], "results", paste0(name, ".csv")), na = "")
   cat(sprintf("%-14s %5d rows\n", name, nrow(data)))
 }
 
@@ -139,7 +147,7 @@ install_columns <- c(
   "smoke",
   "image"
 )
-# bench/on_the_fly.sh ends its lines, for installs inside an image, with the time.
+# bench/install/on_the_fly.sh ends its lines, for installs inside an image, with the time.
 in_images <- lines |>
   filter(str_detect(line, "T[0-9]{2}:[0-9]{2}$")) |>
   mutate(rest = str_remove(line, ".* :: ")) |>
@@ -365,9 +373,9 @@ machines <- fields("FACT", c("fact", "value")) |>
 save(machines, "machines")
 
 # Package sets: how many packages each lock file installs ----
-set_sizes <- read_csv("bench/sets/sets.csv", show_col_types = FALSE) |>
+set_sizes <- read_csv("bench/install/sets/sets.csv", show_col_types = FALSE) |>
   mutate(
-    lock = file.path("bench/sets", set, "rproj.lock"),
+    lock = file.path("bench/install/sets", set, "rproj.lock"),
     packages = map_int(lock, \(file) {
       lock <- read_lines(file)
       sum(lock == "[[targets.packages]]") / sum(lock == "[[targets]]")

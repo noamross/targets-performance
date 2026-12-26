@@ -2,7 +2,7 @@
 # Where did GitHub put each job? Reads the cloud and region from the head of every job log.
 # Usage: placement.sh [number of recent runs]     updates results/runner_placement.csv (read-only API)
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd) out=$here/../results/runner_placement.csv
+here=$(cd "$(dirname "$0")" && pwd) out=$here/results/runner_placement.csv
 export REPO; REPO=$(git -C "$here" remote get-url origin | sed -E 's#.*github.com[:/]##; s#\.git$##')
 [ -s "$out" ] || echo "job_id,run_id,label,created_at,started_at,job,cloud,region" >"$out"
 place() { # place <job_id>,<run_id>,<label>,<created>,<started>,<name>

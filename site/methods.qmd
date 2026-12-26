@@ -66,7 +66,7 @@ air, jarl, panache
 ## Versions
 
 ```{r}
-setup <- read_file(file.path(root, "template/setup.sh"))
+setup <- read_file(file.path(root, "templates/pipeline/setup.sh"))
 wasm <- jsonlite::read_json(file.path(root, "check/wasm/package.json"))
 npm <- c(wasm$dependencies, wasm$devDependencies)
 version_in <- \(pattern) str_match(setup, pattern)[, 2]
@@ -74,7 +74,7 @@ tribble(
   ~Software, ~Version,
   "R, with rig", value(filter(installs, recipe == "rig") |> distinct(r_version), "r_version"),
   "R, from conda-forge", str_flatten_comma(unique(filter(installs, recipe == "pixi")$r_version)) |> paste("(4.6 for the template)"),
-  "Packages from CRAN", paste("as of", str_match(read_file(file.path(root, "template/rproj.toml")), 'exclude-newer = "([^"]+)"')[, 2]),
+  "Packages from CRAN", paste("as of", str_match(read_file(file.path(root, "templates/pipeline/rproj.toml")), 'exclude-newer = "([^"]+)"')[, 2]),
   "rig", version_in("releases/download/v([0-9.]+)/rig-linux"),
   "Quarto", version_in("quarto-cli/releases/download/v([0-9.]+)/"),
   "air, jarl", paste(version_in("air/releases/download/([0-9.]+)/"), version_in("jarl/releases/download/([0-9.]+)/"), sep = ", "),
@@ -97,14 +97,14 @@ tribble(
 All tests are in one workflow that starts only by hand. Then two scripts turn its logs into the tables that this site reads.
 
 ```bash
-gh workflow run bench.yml -f group=bare       # or check, capabilities, matrix, edge, ...; all runs everything
-bash bench/save_runs.sh <run id>              # keeps the result lines of the logs in results/raw/
-Rscript bench/collect.R                       # writes results/*.csv
+gh workflow run bench-cloud.yml -f group=bare # or check, capabilities, matrix, edge, ...; all runs everything
+bash bench/logs/save_runs.sh <run id>          # keeps the result lines of the logs in bench/logs/raw/
+Rscript bench/logs/collect.R                   # writes bench/*/results/*.csv
 quarto render site
 ```
 
-`bench/matrix/collect.R` does the same for the package table.
+`bench/packages/collect.R` does the same for the package table.
 
 ## Sources
 
-`r sum(!is.na(published_values$value))` limits and prices and `r nrow(published_facts)` other facts were read from the platforms' and tools' own pages on `r retrieved`. Each has its page, a quotation or the place on the page, and the date in [`data/sources/`](https://github.com/noamross/rcloud/tree/main/data/sources). Links in the text go to those pages. The numbers on this site are computed from the files when it is built.
+`r sum(!is.na(published_values$value))` limits and prices and `r nrow(published_facts)` other facts were read from the platforms' and tools' own pages on `r retrieved`. Each has its page, a quotation or the place on the page, and the date in [`data/sources/`](https://github.com/noamross/r-cloud-pipelines/tree/main/data/sources). Links in the text go to those pages. The numbers on this site are computed from the files when it is built.

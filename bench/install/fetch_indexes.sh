@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Download the package indexes that bench/coverage.R reads.
-# Usage: bench/fetch_indexes.sh <index_dir>     (about 130 MB; writes only there)
+# Download the package indexes that bench/install/coverage.R reads.
+# Usage: bench/install/fetch_indexes.sh <index_dir>     (about 130 MB; writes only there)
 # FreeBSD's list needs a tar that reads zstd (bsdtar, or GNU tar with zstd).
 set -euo pipefail
 dir=${1:?usage: fetch_indexes.sh <index_dir>}

@@ -1,19 +1,19 @@
-# Tables and small functions for findings.qmd. Reads results/ and data/sources/, writes nothing.
+# Tables and small functions for findings.qmd. Reads ../*/results/ and data/sources/, writes nothing.
 library(dplyr)
 library(tidyr)
 library(ggplot2)
 
 results <- function(name) {
-  read.csv(file.path("results", name), na.strings = c("", "NA")) |>
+  file <- Sys.glob(file.path("../*/results", name))
+  stopifnot(length(file) == 1)
+  read.csv(file, na.strings = c("", "NA")) |>
     mutate(across(any_of(c("pipeline", "run_id", "job_id")), as.character))
 }
 seconds <- \(x) as.numeric(as.POSIXct(x, "UTC", "%Y-%m-%dT%H:%M:%SZ"))
 
 # Sources: value("key") is a number from the web, link("key", "text") points to where it is from.
-sources <- c("values.csv", "facts.csv") |>
-  lapply(\(file) {
-    read.csv(file.path("data/sources", file), colClasses = "character")
-  }) |>
+sources <- list.files("../../data/sources", "_(cloud|runners)\\.csv$", full.names = TRUE) |>
+  lapply(read.csv, colClasses = "character") |>
   bind_rows()
 source_row <- function(name) {
   row <- filter(sources, key == name)

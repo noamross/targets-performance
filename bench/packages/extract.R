@@ -3,7 +3,7 @@
 # The file is a named list: package -> topic -> code. "Don't run" and "don't test" parts are left out.
 args <- commandArgs(TRUE)
 n_topics <- if (length(args) > 1) as.integer(args[[2]]) else 8
-packages <- intersect(readLines("bench/sets/matrix.txt"), rownames(installed.packages()))
+packages <- intersect(readLines("bench/install/sets/matrix.txt"), rownames(installed.packages()))
 
 examples_of <- function(package) {
   db <- tryCatch(tools::Rd_db(package), error = \(e) list())

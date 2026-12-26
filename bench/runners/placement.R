@@ -1,9 +1,9 @@
 # Are runners of one matrix more often in the same region than runners of separate jobs?
-# Run from the repository root: Rscript gha-parallel/experiments/placement.R
-# Input: gha-parallel/results/runner_placement.csv (written by placement.sh, one row per job)
+# Run from the repository root: Rscript bench/runners/placement.R
+# Input: bench/runners/results/runner_placement.csv (written by placement.sh, one row per job)
 library(dplyr)
 
-jobs <- read.csv("gha-parallel/results/runner_placement.csv") |>
+jobs <- read.csv("bench/runners/results/runner_placement.csv") |>
   as_tibble() |>
   mutate(
     matrix = paste(run_id, sub(" \\(.*", "", job)),

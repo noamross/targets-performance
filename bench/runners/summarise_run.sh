@@ -3,14 +3,14 @@
 # Usage: summarise_run.sh <run_id>...
 # Adds to results/pipeline_runs.csv, pipeline_jobs.csv and pipeline_tasks.csv
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd) results=$here/../results
+here=$(cd "$(dirname "$0")" && pwd) results=$here/results
 repo=$(git -C "$here" remote get-url origin | sed -E 's#.*github.com[:/]##; s#\.git$##')
 jobs=$results/pipeline_jobs.csv tasks=$results/pipeline_tasks.csv runs=$results/pipeline_runs.csv
 [ -s "$runs" ] || echo "pipeline,label,mode,with,store,tunnel,seconds_idle,runner,worker_runner,machines,processes,local_workers,work,history,disturb,commit,started_at,start,end" >"$runs"
 [ -s "$jobs" ] || echo "pipeline,title,run_id,job_id,job,runner_label,runner,created_at,started_at,completed_at,conclusion,cloud,region,cpu" >"$jobs"
 [ -s "$tasks" ] || echo "pipeline,kind,name,runner,pid,start,end" >"$tasks"
 logs=$(mktemp -d) && trap 'rm -rf "$logs"' EXIT
-workers=$(gh run list -R "$repo" --workflow gha-parallel-worker.yml --limit 200 --json databaseId,displayTitle \
+workers=$(gh run list -R "$repo" --workflow bench-runners-worker.yml --limit 200 --json databaseId,displayTitle \
   --jq '.[] | "\(.databaseId) \(.displayTitle)"')
 for run in "$@"; do
   if grep -q "^$run," "$jobs"; then echo "$run is there already"; continue; fi

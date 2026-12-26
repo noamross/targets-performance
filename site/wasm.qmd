@@ -45,7 +45,7 @@ Start it with V8's quick compiler. Without these flags, Node compiles R a second
 node --liftoff-only --no-wasm-tier-up npm.mjs . answer.R
 ```
 
-**A bundle** contains R, the packages and your files. Cloudflare Workers need this, because they do not let code download or compile WebAssembly. The scripts in [`check/wasm/`](https://github.com/noamross/rcloud/tree/main/check/wasm) build one and run R in the main thread. A Worker that offers one R function looks like this:
+**A bundle** contains R, the packages and your files. Cloudflare Workers need this, because they do not let code download or compile WebAssembly. The scripts in [`check/wasm/`](https://github.com/noamross/r-cloud-pipelines/tree/main/check/wasm) build one and run R in the main thread. A Worker that offers one R function looks like this:
 
 ```{r}
 #| output: asis
@@ -126,7 +126,7 @@ fits |>
   table_md(paste("The same sets: size, and time on Cloudflare's local platform.", run_source(workers, "workers.csv")), align = "llrrrr")
 ```
 
-The local platform does not enforce the memory limit, so the sets that come close to it still need a test on a real account. Packages can also stay out of the bundle: a Worker can load them [at run time](https://github.com/noamross/rcloud/tree/main/bench/cloudflare/webr-loader) into a new isolate. dplyr's first call then took `r seconds(value(result("worker_loader") |> newest("set"), "first_s", set == "dplyr"))`. That helps when many functions with different packages share one Worker.
+The local platform does not enforce the memory limit, so the sets that come close to it still need a test on a real account. Packages can also stay out of the bundle: a Worker can load them [at run time](https://github.com/noamross/r-cloud-pipelines/tree/main/bench/wasm/worker_loader) into a new isolate. dplyr's first call then took `r seconds(value(result("worker_loader") |> newest("set"), "first_s", set == "dplyr"))`. That helps when many functions with different packages share one Worker.
 
 ## Which packages run where
 
@@ -155,7 +155,7 @@ ran |>
   table_md(paste("One small task with each package. In the Worker, the size and the memory limit decide.", run_source(bind_rows(ran, workers), "js_runtimes.csv")))
 ```
 
-[The code of the tasks](https://github.com/noamross/rcloud/blob/main/bench/edge/sets.json) is one line per package. All packages of this site, in Node: [Packages](packages.qmd#webr).
+[The code of the tasks](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/wasm/edge/sets.json) is one line per package. All packages of this site, in Node: [Packages](packages.qmd#webr).
 
 ## Which platforms
 
@@ -179,4 +179,4 @@ Deno itself has an end date: its makers [stop its development after another year
 - **terra:** write GeoTIFF files with `gdal = "NUM_THREADS=1"`. Otherwise `writeRaster()` never returns.
 - **Documents:** knitr and litedown work. Quarto, pandoc and TeX are separate programs, and there are none.
 
-[Packages](packages.qmd) shows which of `r nrow(read_csv(file.path(root, "bench/matrix/packages.csv"), show_col_types = FALSE))` packages run their examples in webR.
+[Packages](packages.qmd) shows which of `r nrow(read_csv(file.path(root, "bench/packages/packages.csv"), show_col_types = FALSE))` packages run their examples in webR.

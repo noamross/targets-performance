@@ -1,6 +1,7 @@
 # Turn the logs of probe runs into tables: results/cpu.csv, network.csv, silence.csv, launch.csv,
-# store.csv, keep.csv. Reads the logs from GitHub again each time.
-# Run in gha-parallel/: Rscript experiments/probe_results.R
+# and store.csv, keep.csv in ../stores/results/. Reads the saved lines of the logs in ../logs/raw/runners/,
+# written by ../logs/save_runs.sh -r.
+# Run in bench/runners/: Rscript probe_results.R
 library(dplyr)
 library(tidyr)
 
@@ -21,24 +22,25 @@ runs <- c(
   "51853605847", # keep
   "51853605838" # net, with iroh
 )
-logs <- file.path(tempdir(), "logs")
-system2("experiments/fetch_logs.sh", c(logs, runs))
-
 first <- \(text, pattern) sub(pattern, "", grep(pattern, text, value = TRUE)[1])
-read_log <- function(file) {
-  text <- readLines(file, warn = FALSE)
+read_job <- function(text, run_id, job) {
   tibble(
-    run_id = basename(dirname(file)),
-    job = sub("^[0-9]+-(.*?)-?\\.log$", "\\1", basename(file)),
+    run_id = run_id,
+    job = sub("-$", "", gsub("[^A-Za-z0-9.]+", "-", job)),
     cloud = first(text, "^Cloud: "),
     region = first(text, "^(Azure )?Region: "),
     cpu = first(text, "^FACT\\|cpu_model\\|"),
     line = grep("^[A-Z]+[A-Z_]*\\|", text, value = TRUE)
   )
 }
-lines <- list.files(logs, "log$", recursive = TRUE, full.names = TRUE) |>
-  lapply(read_log) |>
-  bind_rows()
+read_run <- function(run_id) {
+  text <- readLines(file.path("../logs/raw/runners", paste0(run_id, ".txt")))
+  text <- grep(" :: ", text, value = TRUE) # the other lines describe the run and its steps
+  job <- sub(" :: .*$", "", text)
+  jobs <- split(sub("^.*? :: ", "", text, perl = TRUE), factor(job, unique(job)))
+  bind_rows(Map(read_job, jobs, run_id, names(jobs)))
+}
+lines <- bind_rows(lapply(runs, read_run))
 
 # Rows of one kind, with the fields after the first "|" as columns.
 rows <- function(kind, fields) {
@@ -52,8 +54,8 @@ rows <- function(kind, fields) {
     ) |>
     mutate(across(all_of(fields), \(x) type.convert(x, as.is = TRUE)))
 }
-save <- \(x, name) {
-  write.csv(x, file.path("results", name), row.names = FALSE, na = "")
+save <- \(x, name, folder = "results") {
+  write.csv(x, file.path(folder, name), row.names = FALSE, na = "")
 }
 
 # setup.sh prints a CPU line of its own in every job, with only the processor's name.
@@ -114,11 +116,11 @@ rows("LAUNCH", c("label", "job_started_s", "r_ready_s", "worker_region")) |>
 
 rows("STORE", c("what", "megabytes", "seconds", "mb_per_s")) |>
   select(run_id, cloud, region, what, megabytes, seconds, mb_per_s) |>
-  save("store.csv")
+  save("store.csv", "../stores/results")
 
 rows(
   "KEEP",
   c("keep", "shape", "stage", "restore_s", "pipeline_s", "save_s", "folder_mb")
 ) |>
   select(!c(job, cpu)) |>
-  save("keep.csv")
+  save("keep.csv", "../stores/results")

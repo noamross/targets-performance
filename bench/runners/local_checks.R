@@ -1,7 +1,7 @@
 # Two checks on one computer, without GitHub or a tunnel.
 #   1. Can someone who knows only the address join an encrypted pool of workers?
 #   2. How soon does the main process notice that a worker was killed?
-# Run in gha-parallel/: Rscript experiments/local_checks.R
+# Run in bench/runners/: Rscript local_checks.R
 # Writes results/local_checks.csv. Needs mirai, callr and the openssl program.
 library(mirai)
 

@@ -2,7 +2,7 @@
 #   1. Does a pipeline start over when `repository` changes from such a store to "local",
 #      or when one and the same store looks in another folder?
 #   2. Does a target survive when a new object becomes visible only on the second look?
-# Run in gha-parallel/: Rscript experiments/store_checks.R
+# Run in bench/stores/: Rscript store_checks.R
 # Writes results/store_checks.csv. Needs targets and withr.
 library(targets)
 

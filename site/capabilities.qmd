@@ -57,7 +57,7 @@ count_ok <- \(column) sum(cells$result[cells$column == column] == "ok")
 
 On GitHub's runners everything works. Elsewhere, most failures come from a blocked host, from packages that conda-forge does not have, or from an image without a compiler. webR in Node passes `r count_ok("webR in Node")` of the `r nrow(grid)`.
 
-`r run_source(tested, "capabilities.csv")` The [code of the tests](https://github.com/noamross/rcloud/blob/main/bench/smoke/capabilities.R) is short enough to read.
+`r run_source(tested, "capabilities.csv")` The [code of the tests](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/smoke/capabilities.R) is short enough to read.
 
 ## Documents
 
@@ -160,4 +160,4 @@ workflows |>
   table_md(paste("Time for the first run. Every second run skipped all targets.", run_source(workflows, "workflows.csv")), align = "lrrrr")
 ```
 
-Quarto 2 is a preview. It has no `quarto inspect`, which `tar_quarto()` needs, and it ignores `-P` for parameters. The [test pipeline](https://github.com/noamross/rcloud/blob/main/bench/workflow/_targets.R) shows a way to call it from targets. It also needs `QUARTO_R` set to `Rscript` when R is not on the `PATH`, as in a rig project.
+Quarto 2 is a preview. It has no `quarto inspect`, which `tar_quarto()` needs, and it ignores `-P` for parameters. The [test pipeline](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/workflow/_targets.R) shows a way to call it from targets. It also needs `QUARTO_R` set to `Rscript` when R is not on the `PATH`, as in a rig project.

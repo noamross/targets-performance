@@ -1,5 +1,5 @@
 # One or more runners that work for a job in another workflow run.
-name: Parallel workers
+name: "Worker for another run"
 run-name: Workers ${{ inputs.machines }} on ${{ inputs.runner }} for run ${{ inputs.parent }}
 on:
   workflow_dispatch:
@@ -36,10 +36,10 @@ jobs:
           script: |
             core.setSecret(process.env.ACTIONS_RUNTIME_TOKEN)
             for (const name of ['ACTIONS_RUNTIME_TOKEN', 'ACTIONS_RESULTS_URL']) core.exportVariable(name, process.env[name])
-      - run: gha-parallel/experiments/net_tools.sh "$ADDRESS" & gha-parallel/experiments/setup.sh && wait $!
+      - run: bench/runners/net_tools.sh "$ADDRESS" & bench/runners/setup.sh && wait $!
         env:
           ADDRESS: ${{ inputs.address }}
-      - run: gha-parallel/experiments/worker.sh
+      - run: bench/runners/worker.sh
         env:
           ADDRESS: ${{ inputs.address }}
           GH_TOKEN: ${{ github.token }}

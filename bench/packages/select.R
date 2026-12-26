@@ -1,6 +1,6 @@
 # Choose the packages of the compatibility matrix: the most downloaded ones, plus groups that
-# matter for workflows. Writes bench/matrix/packages.csv and bench/sets/matrix.txt.
-# Usage: Rscript bench/matrix/select.R      (about 90 requests to cranlogs.r-pkg.org)
+# matter for workflows. Writes bench/packages/packages.csv and bench/install/sets/matrix.txt.
+# Usage: Rscript bench/packages/select.R      (about 90 requests to cranlogs.r-pkg.org)
 library(dplyr)
 library(httr2)
 library(purrr)
@@ -64,8 +64,8 @@ chosen <- downloads |>
     groups = coalesce(groups, "")
   ) |>
   select(package, version, compiled, groups, downloads, rank, downloads_from = start, downloads_to = end)
-write.csv(chosen, "bench/matrix/packages.csv", row.names = FALSE)
-writeLines(chosen$package, "bench/sets/matrix.txt")
+write.csv(chosen, "bench/packages/packages.csv", row.names = FALSE)
+writeLines(chosen$package, "bench/install/sets/matrix.txt")
 cat(nrow(chosen), "packages:", sum(chosen$rank <= n_top), "of the top", n_top, "and", sum(chosen$groups != ""), "in groups;",
     sum(chosen$compiled), "need compiling from source\n")
 print(count(tidyr::separate_longer_delim(filter(chosen, groups != ""), groups, " "), groups))

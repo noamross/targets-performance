@@ -1,7 +1,7 @@
 #!/bin/sh
 # R on FreeBSD: what works without root, as on shared hosting?
 # Runs as root in a throwaway FreeBSD VM; each test is independent and prints
-# one RESULT line. Usage: sh bench/freebsd.sh
+# one RESULT line. Usage: sh bench/environments/freebsd.sh
 export ASSUME_ALWAYS_YES=yes
 say() { echo "RESULT|$1|$2"; }
 secs() { date +%s; }
@@ -52,8 +52,8 @@ say compile_from_source_cpu300 "$out in $(( $(secs) - t ))s wall, 1 job"
 # 4. webR under FreeBSD's Node
 t=$(secs)
 pkg install -q node24 npm-node24 >/dev/null 2>&1
-if [ -f bench/webr/run.mjs ]; then
-  cp -R bench/webr "$work/webr" && chown -R member "$work/webr"
+if [ -f bench/wasm/webr/run.mjs ]; then
+  cp -R bench/wasm/webr "$work/webr" && chown -R member "$work/webr"
   as_member "cd $work/webr && npm install --silent --no-audit --no-fund webr@0.6.1 >/dev/null 2>&1; node run.mjs small" 2>&1 | tail -3 > "$work/webr.out"
   say webr_on_node "$(tr '\n' ' ' < "$work/webr.out") in $(( $(secs) - t ))s"
 fi

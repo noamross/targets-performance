@@ -2,11 +2,11 @@
 // 20 seconds for each, because WebAssembly is slower.
 // Usage: node run.mjs <examples.rds> <package>     needs `npm ci` in check/wasm
 import fs from "node:fs";
-import { Session } from "../webr/session.mjs";
+import { Session } from "../wasm/webr/session.mjs";
 
 const [file, name] = [fs.realpathSync(process.argv[2]), process.argv[3]];
 const near = (path) => fs.readFileSync(new URL(path, import.meta.url));
-const known = near("../sets/matrix.txt").toString().split("\n").filter(Boolean);
+const known = near("../install/sets/matrix.txt").toString().split("\n").filter(Boolean);
 const quoted = JSON.stringify(name);
 const R = new Session({
   known, limit: 90,

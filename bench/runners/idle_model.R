@@ -1,7 +1,7 @@
 # When is it cheaper to keep idle runners than to start new ones?
 # A pipeline runs wide, then narrow for a while, then wide again. Extra runners either stop after
 # `idle` seconds without tasks, or stay. Bills are whole minutes per job.
-# Run in gha-parallel/: Rscript experiments/idle_model.R
+# Run in bench/runners/: Rscript idle_model.R
 # Writes results/idle_model.csv: runner minutes and seconds for each length of the narrow part and
 # idle limit. Input: measured start-up times from results/pipeline_*.csv, through report_data.R.
 source("report_data.R")

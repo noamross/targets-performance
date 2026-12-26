@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Load R and one package set into a Dynamic Worker at run time, from files, with local wrangler.
-# Usage: try.sh <set> [port]     sets: bench/edge/sets.json; needs `npm ci` in check/wasm
+# Usage: try.sh <set> [port]     sets: bench/wasm/edge/sets.json; needs `npm ci` in check/wasm
 # Prints LOADER,<set>,<first_s>,<warm_s>,<result>
 set -euo pipefail
 set_name=$1 port=${2:-$((8000 + RANDOM % 1000))}
 cd "$(dirname "$0")"
 wasm=$(cd ../../../check/wasm && pwd)
-field() { jq -r --arg s "$set_name" ".[\$s].$1" ../../edge/sets.json; }
+field() { jq -r --arg s "$set_name" ".[\$s].$1" ../edge/sets.json; }
 packages=$(field 'packages | join(" ")')
 # shellcheck disable=SC2086
 (cd "$wasm" && node build.mjs $packages >/dev/null)

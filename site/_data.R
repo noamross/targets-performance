@@ -1,5 +1,5 @@
-# Readers and formatters that all pages share. Numbers come from results/ (measured; written by
-# bench/collect.R, bench/coverage.R and bench/matrix/collect.R) and data/sources/ (published, with URLs).
+# Readers and formatters that all pages share. Numbers come from bench/<topic>/results/ (measured;
+# docs/architecture.md says by what) and data/sources/ (published, with URLs).
 library(dplyr)
 library(ggplot2)
 library(purrr)
@@ -7,10 +7,18 @@ library(readr)
 library(stringr)
 library(tidyr)
 
-root <- if (dir.exists("results")) "." else ".."
-repo_url <- "https://github.com/noamross/rcloud"
+root <- if (dir.exists("bench")) "." else ".."
+repo_url <- "https://github.com/noamross/r-cloud-pipelines"
+# A results file by its name, in whichever of the topics about cloud machines it is
+topics <- c("containers", "environments", "install", "logs", "packages", "wasm")
+result_path <- function(file) {
+  path <- file.path("bench", topics, "results", file) |>
+    keep(\(path) file.exists(file.path(root, path)))
+  stopifnot(length(path) == 1)
+  path
+}
 result <- function(name) {
-  file.path(root, "results", paste0(name, ".csv")) |>
+  file.path(root, result_path(paste0(name, ".csv"))) |>
     read_csv(show_col_types = FALSE, guess_max = Inf) |>
     mutate(across(any_of("run_id"), as.character))
 }
@@ -71,18 +79,18 @@ table_md <- function(data, caption, align = NULL) {
 }
 
 # Sources ----
-# For captions: the runs that `data` comes from, linked, and the table with the numbers
+# For captions: the saved lines of the runs that `data` comes from, linked, and the table with the numbers
 run_source <- function(data, file) {
   used <- filter(runs, run_id %in% data$run_id)
   stopifnot(nrow(used) > 0)
   links <- sprintf(
-    "[%s](%s/actions/runs/%s)",
+    "[%s](%s/blob/main/bench/logs/raw/%s.txt)",
     used$run_id,
     repo_url,
     used$run_id
   )
   sprintf(
-    "Source: GitHub Actions %s %s, %s; [`results/%s`](%s/blob/main/results/%s).",
+    "Source: GitHub Actions %s %s, %s; [`%s`](%s/blob/main/%s).",
     if (nrow(used) == 1) "run" else "runs",
     str_flatten_comma(links),
     str_flatten(
@@ -91,15 +99,15 @@ run_source <- function(data, file) {
     ),
     file,
     repo_url,
-    file
+    result_path(file)
   )
 }
 published_values <- read_csv(
-  file.path(root, "data/sources/values.csv"),
+  file.path(root, "data/sources/values_cloud.csv"),
   show_col_types = FALSE
 )
 published_facts <- read_csv(
-  file.path(root, "data/sources/facts.csv"),
+  file.path(root, "data/sources/facts_cloud.csv"),
   show_col_types = FALSE
 )
 retrieved <- published_values$retrieved |>
@@ -213,7 +221,7 @@ tools <- installs |>
     total_s = tools_s + r_s + packages_s
   )
 stopifnot(!anyNA(tools$label))
-# What bench/recipes/_run.sh found out about each install: links, caches, time to flush
+# What bench/install/recipes/_run.sh found out about each install: links, caches, time to flush
 install_facts <- result("machines") |>
   separate_wider_regex(
     job,

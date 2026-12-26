@@ -13,7 +13,7 @@ total <- \(...) seconds(sum(select(took(...), setup_s, run_s)))
 on_conda <- \(source, column = "n_binary") value(result("coverage"), column, set == "matrix", .data$source == .env$source)
 ```
 
-This is the smallest setup that ran the same workflow on a Mac, on GitHub Actions, in imitations of Claude's and Copilot's cloud machines, and in containers. Copy it from [`template/`](https://github.com/noamross/rcloud/tree/main/template). Its example is a small targets pipeline that ends in a Quarto report.
+This is the smallest setup that ran the same workflow on a Mac, on GitHub Actions, in imitations of Claude's and Copilot's cloud machines, and in containers. Copy it from [`templates/pipeline/`](https://github.com/noamross/r-cloud-pipelines/tree/main/templates/pipeline). Its example is a small targets pipeline that ends in a Quarto report.
 
 | File | What it does |
 |---|---|
@@ -49,7 +49,7 @@ rig proj renv import
 
 ```{r}
 #| output: asis
-show_file("template/rproj.toml", "toml")
+show_file("templates/pipeline/rproj.toml", "toml")
 ```
 
 - `exclude-newer` fixes the date. Newer versions of packages stay invisible until you move it.
@@ -59,17 +59,17 @@ show_file("template/rproj.toml", "toml")
 
 ```{r}
 #| output: asis
-show_file("template/setup.sh", "bash")
+show_file("templates/pipeline/setup.sh", "bash")
 ```
 
 These files run it: on GitHub Actions, for Claude, for Copilot on GitHub Actions, and in Copilot's sandbox. The first one also keeps the results of targets from run to run.
 
 ```{r}
 #| output: asis
-show_file("template/.github/workflows/run.yml", "yaml")
-show_file("template/.claude/settings.json", "json")
-show_file("template/.github/workflows/copilot-setup-steps.yml", "yaml")
-show_file("template/.github/hooks/setup.json", "json")
+show_file("templates/pipeline/.github/workflows/run.yml", "yaml")
+show_file("templates/pipeline/.claude/settings.json", "json")
+show_file("templates/pipeline/.github/workflows/copilot-setup-steps.yml", "yaml")
+show_file("templates/pipeline/.github/hooks/setup.json", "json")
 ```
 
 The conditions in the two hooks keep them from running on your own computer, where Claude Code and Copilot's command line read the same files. `COPILOT_AGENT_PROMPT` [exists in Copilot's cloud](`r source_url("copilot_hook_env")`).
@@ -108,8 +108,8 @@ conda-forge is on both default lists. [pixi](https://pixi.sh) installs R, the pa
 
 ```{r}
 #| output: asis
-show_file("bench/pixi_template/pixi.toml", "toml")
-show_file("bench/pixi_template/setup.sh", "bash")
+show_file("bench/install/pixi_template/pixi.toml", "toml")
+show_file("bench/install/pixi_template/setup.sh", "bash")
 ```
 
 The same workflow took `r total("check-pixi", "claude")` in the imitation of Claude's machine with its default rules. The price is choice. Of the `r on_conda("conda_forge", "n")` packages in [this site's table](packages.qmd), conda-forge has `r on_conda("conda_forge")` for R 4.5, some in older versions, and only `r on_conda("conda_forge_r46")` for R 4.6 so far. If yours are missing, set `r-base` to `4.5.*`.
@@ -147,8 +147,8 @@ A single script can list its packages at its top. `rig run` installs R and the p
 
 ```{r}
 #| output: asis
-show_file("bench/script_example/answer.R", "r")
-show_file("bench/script_example/R/slope.R", "r")
+show_file("bench/install/script_example/answer.R", "r")
+show_file("bench/install/script_example/R/slope.R", "r")
 ```
 
 ```bash
@@ -163,7 +163,7 @@ On a bare GitHub runner this took `r total("check-script", "github")`, and `r se
 
 ```{r}
 #| output: asis
-show_file("template/AGENTS.md", "markdown")
+show_file("templates/pipeline/AGENTS.md", "markdown")
 ```
 
 An agent does one of two jobs in a repository, and needs to know which commands belong to which:
@@ -206,7 +206,7 @@ This workflow tries a repository in the environments you name and fails if one o
 on: workflow_dispatch
 jobs:
   environments:
-    uses: noamross/rcloud/.github/workflows/r-env-check.yml@main
+    uses: noamross/r-cloud-pipelines/.github/workflows/r-env-check.yml@main
     with:
       environments: github claude claude-r copilot-r lambda cloudflare-worker
       required: github claude-r

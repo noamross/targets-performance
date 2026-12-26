@@ -3,3 +3,6 @@ paths:
     ignore:
       # Newer than actionlint 1.7.12: https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context
       - property "workflow_(repository|sha)" is not defined
+      # `parallel`, `background`, `wait` and `cancel` steps, new in June 2026:
+      # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsparallel
+      - step must run script with "run" section or run action with "uses" section

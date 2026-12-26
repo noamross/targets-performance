@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compressed (pull) size of public images, read from registry manifests.
-# Nothing is pulled. Usage: bench/image_sizes.sh > results/image_sizes.csv
+# Nothing is pulled. Usage: bench/containers/image_sizes.sh > bench/containers/results/image_sizes.csv
 set -uo pipefail
 
 images=(

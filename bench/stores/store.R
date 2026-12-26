@@ -1,6 +1,6 @@
 # Speed and limits of the Actions cache as a store that R writes to directly.
 # Prints STORE|what|megabytes|seconds|MB per second lines.
-source("gha-parallel/R/tar_repository_actions_cache.R")
+source("bench/stores/tar_repository_actions_cache.R")
 store <- actions_cache_methods("probe-")
 run <- Sys.getenv("GITHUB_RUN_ID")
 row <- \(...) cat("STORE", ..., sep = "|", fill = TRUE)

@@ -1,6 +1,6 @@
-# One-off measurements for gha-parallel/. Manual only. A workflow that is not on the default
+# One-off measurements for bench/runners/. Manual only. A workflow that is not on the default
 # branch can be started by hand once a push has run it; this file had a push trigger for that.
-name: Parallel probes
+name: "Benchmarks: processors, tunnels, start-up"
 run-name: Parallel probe ${{ inputs.probe }}
 on:
   workflow_dispatch:
@@ -37,15 +37,15 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
-      - run: gha-parallel/experiments/net_tools.sh && gha-parallel/experiments/setup.sh
-      - run: gha-parallel/experiments/facts.sh
-      - run: gha-parallel/experiments/net_main.sh
+      - run: bench/runners/net_tools.sh && bench/runners/setup.sh
+      - run: bench/runners/facts.sh
+      - run: bench/runners/net_main.sh
       - uses: actions/upload-artifact@v7
         with:
           name: rendezvous-${{ matrix.pair }}
           path: rendezvous.json
           retention-days: 1
-      - run: Rscript gha-parallel/experiments/net_main.R
+      - run: Rscript bench/runners/net_main.R
       - if: always()
         run: grep -iE 'now using|derp|direct' /tmp/tailcat.log | cut -c1-240 | tail -8
 
@@ -59,9 +59,9 @@ jobs:
       RENDEZVOUS: rendezvous-${{ matrix.pair }}
     steps:
       - uses: actions/checkout@v6
-      - run: gha-parallel/experiments/net_tools.sh && gha-parallel/experiments/setup.sh
-      - run: gha-parallel/experiments/facts.sh
-      - run: gha-parallel/experiments/net_worker.sh
+      - run: bench/runners/net_tools.sh && bench/runners/setup.sh
+      - run: bench/runners/facts.sh
+      - run: bench/runners/net_worker.sh
 
   cpu:
     if: inputs.probe == 'cpu'
@@ -75,13 +75,13 @@ jobs:
       OMP_NUM_THREADS: 1
     steps:
       - uses: actions/checkout@v6
-      - run: gha-parallel/experiments/setup.sh
-      - run: gha-parallel/experiments/facts.sh
-      - run: Rscript gha-parallel/experiments/cpu.R
-      - run: env -u OMP_NUM_THREADS Rscript gha-parallel/experiments/cpu.R
+      - run: bench/runners/setup.sh
+      - run: bench/runners/facts.sh
+      - run: Rscript bench/runners/cpu.R
+      - run: env -u OMP_NUM_THREADS Rscript bench/runners/cpu.R
       - name: As a 2-CPU private runner
         if: matrix.runner != 'ubuntu-slim'
-        run: CPUS=2 taskset -c 0,1 Rscript gha-parallel/experiments/cpu.R
+        run: CPUS=2 taskset -c 0,1 Rscript bench/runners/cpu.R
 
   launch:
     if: inputs.probe == 'launch'
@@ -92,14 +92,14 @@ jobs:
       actions: write # start the worker workflow
     steps:
       - uses: actions/checkout@v6
-      - run: gha-parallel/experiments/net_tools.sh && gha-parallel/experiments/setup.sh
+      - run: bench/runners/net_tools.sh && bench/runners/setup.sh
       - name: Open the tunnel
         run: |
           tailcat --verbose serve 5555 >/tmp/tailcat.log 2>&1 &
           until address=$(grep -oE 'tc[A-Za-z0-9_-]{40,}' /tmp/tailcat.log | head -1) && [ -n "$address" ]; do sleep 0.1; done
           echo "::add-mask::$address"
           echo "ADDRESS=$address" >>"$GITHUB_ENV"
-      - run: Rscript gha-parallel/experiments/launch.R
+      - run: Rscript bench/runners/launch.R
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -115,14 +115,14 @@ jobs:
       MODE: ${{ inputs.probe }}
     steps:
       - uses: actions/checkout@v6
-      - run: gha-parallel/experiments/net_tools.sh && gha-parallel/experiments/setup.sh
-      - run: gha-parallel/experiments/net_main.sh
+      - run: bench/runners/net_tools.sh && bench/runners/setup.sh
+      - run: bench/runners/net_main.sh
       - uses: actions/upload-artifact@v7
         with:
           name: rendezvous-${{ matrix.runner }}
           path: rendezvous.json
           retention-days: 1
-      - run: Rscript gha-parallel/experiments/net_hold.R
+      - run: Rscript bench/runners/net_hold.R
 
   hold-worker:
     if: inputs.probe == 'hold' || inputs.probe == 'loss'
@@ -135,8 +135,8 @@ jobs:
       RENDEZVOUS: rendezvous-${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v6
-      - run: gha-parallel/experiments/net_tools.sh && gha-parallel/experiments/setup.sh
-      - run: gha-parallel/experiments/net_worker.sh
+      - run: bench/runners/net_tools.sh && bench/runners/setup.sh
+      - run: bench/runners/net_worker.sh
 
   store:
     if: inputs.probe == 'store'
@@ -144,10 +144,10 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
-      - run: gha-parallel/experiments/setup.sh
+      - run: bench/runners/setup.sh
       - uses: actions/github-script@v9
         with:
           script: |
             core.setSecret(process.env.ACTIONS_RUNTIME_TOKEN)
             for (const name of ['ACTIONS_RUNTIME_TOKEN', 'ACTIONS_RESULTS_URL']) core.exportVariable(name, process.env[name])
-      - run: Rscript gha-parallel/experiments/store.R
+      - run: Rscript bench/stores/store.R

@@ -67,20 +67,19 @@ Three setups for the same pipeline code
 On demand is the better default for parallel runs. It took 11 to 31
 seconds longer than the fixed pool here. With an up-to-date store it
 started no extra runner, and [the whole
-job](https://github.com/noamross/rcloud/actions/runs/51854838462) took
-15 seconds.
+job](../logs/raw/runners/51854838462.txt) took 15 seconds.
 
 ## Speed and cost
 
 | Setup | R workers | Pipeline (min:s) | Runner minutes | Minutes billed | Processor time used |
 |:---|---:|---:|---:|---:|---:|
-| [One runner](https://github.com/noamross/rcloud/actions/runs/51850938793) | 4 | 6:22 | 6.6 | 7 | 90% |
-| [Three more, fixed pool](https://github.com/noamross/rcloud/actions/runs/51850989033) | 16 | 2:07 | 9.2 | 12 | 66% |
-| [Three more on demand, stop after 120 s without tasks](https://github.com/noamross/rcloud/actions/runs/51851160512) | 16 | 2:17 | 8.8 | 12 | 66% |
-| [Three more on demand, stop after 15 s without tasks](https://github.com/noamross/rcloud/actions/runs/51851113051) | 16 | 2:38 | 9.1 | 12 | 66% |
-| [Three more on demand, plain mirai script](https://github.com/noamross/rcloud/actions/runs/51851285445) | 16 | 2:13 | 9.0 | 12 | 65% |
-| [Three more on demand, all `ubuntu-latest`](https://github.com/noamross/rcloud/actions/runs/51851514456) | 16 | 2:30 | 9.8 | 12 | 68% |
-| [Twelve `ubuntu-slim` on demand](https://github.com/noamross/rcloud/actions/runs/51851689256) | 16 | 3:15 | 39.8 | 52 | 59% |
+| [One runner](../logs/raw/runners/51850938793.txt) | 4 | 6:22 | 6.6 | 7 | 90% |
+| [Three more, fixed pool](../logs/raw/runners/51850989033.txt) | 16 | 2:07 | 9.2 | 12 | 66% |
+| [Three more on demand, stop after 120 s without tasks](../logs/raw/runners/51851160512.txt) | 16 | 2:17 | 8.8 | 12 | 66% |
+| [Three more on demand, stop after 15 s without tasks](../logs/raw/runners/51851113051.txt) | 16 | 2:38 | 9.1 | 12 | 66% |
+| [Three more on demand, plain mirai script](../logs/raw/runners/51851285445.txt) | 16 | 2:13 | 9.0 | 12 | 65% |
+| [Three more on demand, all `ubuntu-latest`](../logs/raw/runners/51851514456.txt) | 16 | 2:30 | 9.8 | 12 | 68% |
+| [Twelve `ubuntu-slim` on demand](../logs/raw/runners/51851689256.txt) | 16 | 3:15 | 39.8 | 52 | 59% |
 
 The same 97 tasks in seven setups, on `ubuntu-24.04-arm` unless stated:
 48 tasks of 15 s, one of 30 s, then 48 of 15 s again. Each job is billed
@@ -96,10 +95,10 @@ runners. Source: `results/pipeline_*.csv`, 25 December 2026.
   task in the middle and had to be started again. The pipeline took 21
   seconds longer than with 120 seconds, for the same 12 billed minutes.
 - **Where minutes cost money, let runners stop after 30 to 60 seconds
-  without tasks.** In a [simple model](experiments/idle_model.R) with
-  these start-up times, that is never more than 0.9 billed minutes per
-  runner worse than the best choice; five minutes can be 4.8 worse. In a
-  public repository, take a long limit.
+  without tasks.** In a [simple model](idle_model.R) with these start-up
+  times, that is never more than 0.9 billed minutes per runner worse
+  than the best choice; five minutes can be 4.8 worse. In a public
+  repository, take a long limit.
 - **`ubuntu-slim` is no bargain.** Twelve of them have as many
   processors as three arm runners, but were slower, and per task they
   cost more than arm (see [Processors](#processors)). Their jobs end
@@ -147,9 +146,9 @@ flowchart LR
     code knows nothing about the network.
 3.  For runners on demand, crew uses its controller for Slurm clusters.
     In place of Slurm’s `sbatch` it calls a [short shell
-    script](experiments/sbatch), which starts workers on the main runner
-    first and then asks GitHub for more runners. mirai uses the same
-    script. A launcher package of our own was not needed.
+    script](sbatch), which starts workers on the main runner first and
+    then asks GitHub for more runners. mirai uses the same script. A
+    launcher package of our own was not needed.
 4.  Results go back to the main runner’s disk, so there is nothing to
     merge at the end.
 
@@ -161,17 +160,16 @@ flowchart LR
   results go to a [content-addressed
   store](#keeping-results-between-runs).
 - **The controller comes from the environment.** A [function of about 30
-  lines](experiments/pipeline/R/pipeline_controller.R) returns no
-  controller, local workers, or the pool, depending on `CREW_WORKERS`
-  and `SUBMIT`. On a laptop nothing else changes.
+  lines](pipeline/R/pipeline_controller.R) returns no controller, local
+  workers, or the pool, depending on `CREW_WORKERS` and `SUBMIT`. On a
+  laptop nothing else changes.
 - **Targets with `format = "file"` need `deployment = "main"`,** because
   the file would stay on the worker’s disk.
 - **Large branches should stay a list** (`iteration = "list"`). In
-  [two](https://github.com/noamross/rcloud/actions/runs/51848192062)
-  [early
-  tests](https://github.com/noamross/rcloud/actions/runs/51848881088),
-  one step merged up to 500 MB of results into one vector, and GitHub
-  shut the runner down, probably for lack of memory.
+  [two](../logs/raw/runners/51848192062.txt) [early
+  tests](../logs/raw/runners/51848881088.txt), one step merged up to 500
+  MB of results into one vector, and GitHub shut the runner down,
+  probably for lack of memory.
 - **R and packages come from a lock file,** so that all runners have the
   same versions.
 
@@ -247,10 +245,10 @@ means under 3 MB/s, or not finished in 40 seconds. Sources:
   by default, and mirai does with a `tls+tcp://` address. Cloudflare
   then sees only encrypted data.
 - **Encryption does not keep strangers out.** In a [test on one
-  computer](experiments/local_checks.R), someone who knew only the
-  address fetched the certificate from the pool itself, joined, and was
-  given a task. Such a worker sees your data and code, and the main
-  runner reads whatever R object it sends back.
+  computer](local_checks.R), someone who knew only the address fetched
+  the certificate from the pool itself, joined, and was given a task.
+  Such a worker sees your data and code, and the main runner reads
+  whatever R object it sends back.
 - **On demand, the address is an input of the worker workflow,** and it
   was masked in all logs that I searched.
 - **The fixed pool is not safe in a public repository yet.** The test
@@ -266,8 +264,8 @@ This also works without extra runners. I compared the whole `_targets`
 folder as one entry in the Actions cache, the folder as an artifact, and
 a content-addressed store with one cache entry per target
 (`tar_repository_cas()` with [our
-functions](R/tar_repository_actions_cache.R)). In the mixed set, a
-fourth way keeps small targets in the folder and large ones in the
+functions](../stores/tar_repository_actions_cache.R)). In the mixed set,
+a fourth way keeps small targets in the folder and large ones in the
 content-addressed store.
 
 | Results | Kept as | First run | Nothing changed | Last step changed | First step changed |
@@ -284,8 +282,8 @@ content-addressed store.
 Seconds to restore the store, run the pipeline and save the store, on
 `ubuntu-latest`. The targets themselves take almost no time. Ranges are
 from two runs, between which the upload code changed. The last column
-changes one small and one large result. Source: `results/keep.csv`, 25
-December 2026.
+changes one small and one large result. Source:
+`../stores/results/keep.csv`, 25 December 2026.
 
 - **Keep the folder as one cache entry.** With up to 501 MB it took at
   most 9 seconds, and it needs only `actions/cache`.
@@ -312,7 +310,7 @@ December 2026.
   environment variable, because each keeps its own record of what is up
   to date. To share one record, both need the same definition of the
   store: when `repository` changes, targets [builds everything
-  again](experiments/store_checks.R).
+  again](../stores/store_checks.R).
 
 R and the packages need no cache of their own. With the setup found in
 the other part of this repository, they were ready a few seconds after
@@ -353,10 +351,10 @@ For large data, these options remain:
 | The whole run was cancelled | The store was saved, and the extra runners stopped 4 seconds after the main one. The next run did only the other 49 tasks |
 | The pipeline step reached its time limit | The store was saved, and the next run did the other 49 tasks |
 | The next run started before the store was saved | It found no store and did all 97 tasks again. A `concurrency` group in the workflow prevents this |
-| The upload quota was used up by another test | The store of [two](https://github.com/noamross/rcloud/actions/runs/51848897382) [runs](https://github.com/noamross/rcloud/actions/runs/51849746323) was not saved, although the step stayed green. The workflow must check that the entry exists |
+| The upload quota was used up by another test | The store of [two](../logs/raw/runners/51848897382.txt) [runs](../logs/raw/runners/51849746323.txt) was not saved, although the step stayed green. The workflow must check that the entry exists |
 | A worker process was killed | Noticed after 0.01 seconds, on one computer |
 | A runner vanished without closing its connections | With Cloudflare and tailcat, the main runner still waited after 10 minutes. The pipeline step needs a time limit, and the next run continues from the store |
-| A new Cloudflare address [never worked](https://github.com/noamross/rcloud/actions/runs/51854191834) | The setup waited without end. It now opens another tunnel after 30 seconds, which I could test only with a fake one |
+| A new Cloudflare address [never worked](../logs/raw/runners/51854191834.txt) | The setup waited without end. It now opens another tunnel after 30 seconds, which I could test only with a fake one |
 | The account already ran as many jobs as it may | The extra runners came 29–87 seconds after the request |
 
 Failures, most of them on purpose, and what followed
@@ -366,8 +364,8 @@ Failures, most of them on purpose, and what followed
 - targets reports its progress in the main job’s log, whichever runner
   does the work.
 - Logs of on-demand workers are in workflow runs of their own, named
-  after the main run. A [script](experiments/summarise_run.sh) collects
-  them into tables of jobs and tasks, which this page uses.
+  after the main run. A [script](summarise_run.sh) collects them into
+  tables of jobs and tasks, which this page uses.
 - A summary on the run’s page, with failed targets, times and links to
   the worker runs, would be a small addition. It is not built yet.
 
@@ -424,8 +422,9 @@ Decided on 25 December 2026, after these findings:
   for confidential data.
 - The workflows, scripts and reusable action go into the `crew.gha`
   repository, the store with one entry per target into `tarchive`.
-- This happens in a later session. [docs/status.md](docs/status.md) says
-  what exists, what is missing, and in which cases it has to work.
+- This happens in a later session.
+  [docs/status.md](../../docs/status.md) says what exists, what is
+  missing, and in which cases it has to work.
 
 The template should also do what the tests had to learn: check that the
 store was saved, limit the time of the pipeline step, and never run

@@ -1,18 +1,33 @@
-.rvenv/
-_targets*/
-bench/**/tmp/
+# Private: patterns of names that must not be published, and working notes
+.private-names
+notes/
+
+.DS_Store
+.worktrees/
 .claude/*
 !.claude/skills
 .claude/settings.local.json
-.DS_Store
+
+# R: project libraries, stores, scratch
+.rvenv/
+_targets*/
+bench/**/tmp/
 bench/.extralib/
 bench/.hold
 bench/ci/
-
-.private-names
-# Local working notes and private context (not published)
-notes/
 bench/blas/results/*.rds
-bench/site/_site/
+bench/install/results/*.log
+bench/install/sets/*/setup.sh
+
+# Node and WebAssembly
+node_modules/
+.wrangler/
+check/wasm/generated/
+check/wasm/.cache/
+bench/wasm/worker_loader/assets/
+
+# Quarto
+.quarto/
+_site/
+site/figures/
 bench/site/figures/
-bench/site/.quarto/

@@ -2,10 +2,10 @@
 # Usage: Rscript run.R <examples.rds> <shard> <shards>     run from the repository root
 args <- commandArgs(TRUE)
 examples <- readRDS(args[[1]])
-packages <- readLines("bench/sets/matrix.txt")
+packages <- readLines("bench/install/sets/matrix.txt")
 mine <- packages[seq_along(packages) %% as.integer(args[[3]]) == as.integer(args[[2]]) - 1]
 file <- normalizePath(args[[1]])
-topics_r <- normalizePath("bench/matrix/topics.R")
+topics_r <- normalizePath("bench/packages/topics.R")
 
 run <- function(package, topics, timeout) {
   dir <- tempfile("ex")

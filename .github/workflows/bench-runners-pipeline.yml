@@ -1,5 +1,5 @@
 # The test pipeline on one runner, on a fixed pool of runners, or on runners started on demand.
-name: Parallel pipeline
+name: "Benchmarks: several runners"
 run-name: Pipeline ${{ inputs.mode }} ${{ inputs.label }}
 on:
   workflow_dispatch:
@@ -42,7 +42,7 @@ jobs:
       LOCAL_WORKERS: ${{ inputs.local_workers }}
       PROCESSES: ${{ inputs.processes }}
       RUNNER_LABEL: ${{ inputs.worker_runner }}
-      WORKER_WORKFLOW: gha-parallel-worker.yml
+      WORKER_WORKFLOW: bench-runners-worker.yml
       WORKER_LOGS: ${{ github.workspace }}/worker-logs
     steps:
       - uses: actions/checkout@v6
@@ -66,7 +66,7 @@ jobs:
             if [ "$MODE" = single ]; then
               echo "CREW_WORKERS=$LOCAL_WORKERS"
             else
-              echo "SUBMIT=$PWD/gha-parallel/experiments/sbatch"
+              echo "SUBMIT=$PWD/bench/runners/sbatch"
               echo "CREW_WORKERS=$((LOCAL_WORKERS + machines * PROCESSES))"
               echo "MAX_RUNNERS=$([ "$MODE" = elastic ] && echo "$machines" || echo 0)"
               echo "CREW_TLS=$([ "$MODE" = elastic ] && echo automatic || echo none)"
@@ -74,19 +74,19 @@ jobs:
           } >>"$GITHUB_ENV"
       - parallel:
           - name: R and packages
-            run: gha-parallel/experiments/setup.sh
+            run: bench/runners/setup.sh
           - name: Tunnel
             run: |
               [ "$MODE" != single ] || exit 0
-              gha-parallel/experiments/net_tools.sh "$TUNNEL"
-              PATH=$RUNNER_TEMP/tunnel-tools:$PATH gha-parallel/experiments/host.sh "$TUNNEL"
+              bench/runners/net_tools.sh "$TUNNEL"
+              PATH=$RUNNER_TEMP/tunnel-tools:$PATH bench/runners/host.sh "$TUNNEL"
             env:
               MODE: ${{ inputs.mode }}
               TUNNEL: ${{ inputs.tunnel }}
           - name: Earlier results
             uses: actions/cache/restore@v5
             with:
-              path: gha-parallel/experiments/pipeline/_targets
+              path: bench/runners/pipeline/_targets
               key: store-${{ inputs.history || github.run_id }}-${{ github.run_id }}
               restore-keys: store-${{ inputs.history || github.run_id }}-
       - if: inputs.mode == 'static'
@@ -97,12 +97,12 @@ jobs:
           retention-days: 1
       - name: Break something on purpose
         if: inputs.disturb
-        run: nohup gha-parallel/experiments/disturb.sh "$DISTURB" >disturb.log 2>&1 &
+        run: nohup bench/runners/disturb.sh "$DISTURB" >disturb.log 2>&1 &
         env:
           DISTURB: ${{ inputs.disturb }}
       - name: Pipeline
         timeout-minutes: ${{ fromJSON(inputs.limit) }}
-        working-directory: gha-parallel/experiments/pipeline
+        working-directory: bench/runners/pipeline
         env:
           WITH: ${{ inputs.with }}
         run: |
@@ -118,7 +118,7 @@ jobs:
         if: always()
         uses: actions/cache/save@v5
         with:
-          path: gha-parallel/experiments/pipeline/_targets
+          path: bench/runners/pipeline/_targets
           key: store-${{ inputs.history || github.run_id }}-${{ github.run_id }}
       - name: Workers on this runner
         if: always()
@@ -140,7 +140,7 @@ jobs:
           script: |
             core.setSecret(process.env.ACTIONS_RUNTIME_TOKEN)
             for (const name of ['ACTIONS_RUNTIME_TOKEN', 'ACTIONS_RESULTS_URL']) core.exportVariable(name, process.env[name])
-      - run: gha-parallel/experiments/net_tools.sh ${{ inputs.tunnel }} & gha-parallel/experiments/setup.sh && wait $!
+      - run: bench/runners/net_tools.sh ${{ inputs.tunnel }} & bench/runners/setup.sh && wait $!
       - name: Work
         env:
           CALL: Rscript -e 'mirai::daemon("tcp://127.0.0.1:5555", cleanup = FALSE, output = TRUE)'
@@ -149,4 +149,4 @@ jobs:
         run: |
           until gh run download "$GITHUB_RUN_ID" -n rendezvous -D rv 2>/dev/null; do sleep 2; done
           ADDRESS=$(cat rv/rendezvous.txt); echo "::add-mask::$ADDRESS"; export ADDRESS
-          gha-parallel/experiments/worker.sh
+          bench/runners/worker.sh

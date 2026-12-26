@@ -21,7 +21,7 @@ for app in plumber plumber2 shiny; do
   t0=$(now)
   code=$(curl -sS -m 90 -o /dev/null -w '%{http_code}' "$base/$app/$path")
   first=$(perl -e "printf '%.1f', $(now) - $t0")
-  out=$(timeout 60 node ../../apps/client.mjs $app "$base/$app" 2>&1)
+  out=$(timeout 60 node ../apps/client.mjs $app "$base/$app" 2>&1)
   get() { echo "$out" | awk -F'|' -v m="$1" '$3 == m {print $4}'; }
   echo "DEV,$app,$first,$(get async4_s),$(get latency_during_async_ms),$code $(get result)"
 done

@@ -4,7 +4,7 @@
 # Usage: worker.sh <set> <port> [workdir]     sets are in sets.json
 set -u
 here=$(cd "$(dirname "$0")" && pwd); set_name=$1 port=$2 dir=${3:-$(mktemp -d)}/$1
-wasm=$here/../../check/wasm
+wasm=$here/../../../check/wasm
 mkdir -p "$dir"; cp "$wasm"/*.mjs "$wasm"/wrangler.jsonc "$dir"
 ln -sfn "$(realpath "$wasm")/node_modules" "$dir/node_modules"; cd "$dir" || exit 1
 field() { node -p "const s = require('$here/sets.json')['$set_name']; [].concat(s['$1']).join(' ')"; }

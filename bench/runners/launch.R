@@ -10,7 +10,7 @@ daemons(url = "tcp://127.0.0.1:5555")
 github <- function(runner) {
   http_config(
     url = sprintf(
-      "https://api.github.com/repos/%s/actions/workflows/gha-parallel-worker.yml/dispatches",
+      "https://api.github.com/repos/%s/actions/workflows/bench-runners-worker.yml/dispatches",
       Sys.getenv("GITHUB_REPOSITORY")
     ),
     headers = c(

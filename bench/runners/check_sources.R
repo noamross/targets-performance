@@ -1,5 +1,5 @@
 # Does every quote in data/sources/ occur on the page that it comes from?
-# Run in gha-parallel/: Rscript experiments/check_sources.R    (reads the web, writes nothing)
+# Run in bench/runners/: Rscript check_sources.R    (reads the web, writes nothing)
 library(dplyr)
 
 # Pages split a sentence over tags and table cells, so compare letters and digits only.
@@ -13,9 +13,9 @@ plain <- function(x) {
     tolower()
 }
 
-rows <- c("values.csv", "facts.csv") |>
+rows <- c("values_runners.csv", "facts_runners.csv") |>
   lapply(\(file) {
-    read.csv(file.path("data/sources", file), colClasses = "character")
+    read.csv(file.path("../../data/sources", file), colClasses = "character")
   }) |>
   bind_rows() |>
   mutate(url = sub("#.*", "", source_url))

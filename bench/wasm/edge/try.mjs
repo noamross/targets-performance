@@ -16,9 +16,9 @@ let evalR;
 const t0 = now();
 try {
   if (way === "kit") {
-    const { startR, saveMemory } = await import("../../check/wasm/kit.mjs");
+    const { startR, saveMemory } = await import("../../../check/wasm/kit.mjs");
     if (process.env.SAVE_MEMORY) saveMemory();
-    const dir = new URL("../../check/wasm/generated/", here);
+    const dir = new URL("../../../check/wasm/generated/", here);
     const R = await startR((name) => fs.promises.readFile(new URL(name, dir)));
     evalR = async (text) => R.eval(text);
   } else {

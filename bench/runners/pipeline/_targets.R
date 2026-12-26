@@ -7,7 +7,7 @@
 library(targets)
 library(tarchetypes)
 tar_source()
-tar_source("../../R")
+tar_source("../../stores/tar_repository_actions_cache.R")
 
 env <- \(name, default) type.convert(Sys.getenv(name, default), as.is = TRUE)
 shared_disk <- !nzchar(Sys.getenv("SUBMIT"))

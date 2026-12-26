@@ -1,5 +1,5 @@
 // Example of a Worker that offers one R function: GET /?species=Gentoo
-// Build with: node build.mjs --repo ../../bench/script_example --script answer.R
+// Build with: node build.mjs --repo ../../bench/install/script_example --script answer.R
 // Try with:   npx wrangler dev function.mjs
 import { createR } from "./host.mjs";
 import kit from "./generated/kit.mjs";

@@ -51,7 +51,7 @@ known |>
   )
 ```
 
-The [examples](https://github.com/noamross/rcloud/tree/main/bench/script_example) are small on purpose: a script with one package, and the [template](setup.qmd). Use the names in the [workflow that checks your own repository](setup.qmd#check-your-repository).
+The [examples](https://github.com/noamross/r-cloud-pipelines/tree/main/bench/install/script_example) are small on purpose: a script with one package, and the [template](setup.qmd). Use the names in the [workflow that checks your own repository](setup.qmd#check-your-repository).
 
 ## GitHub Actions
 
@@ -135,7 +135,7 @@ apps |>
 
 The image holds R, both plumber packages, Shiny, targets and mirai. It is a `r megabytes(max(parse_number(filter(machines, fact == "image_gzip_mb")$value)))` download and `r megabytes(max(parse_number(filter(machines, fact == "image_disk_mb")$value)))` on disk. An hour on `basic` costs about `r sprintf("$%.3f", 3600 * (0.25 * value(published_values, "value", key == "cloudflare_price_vcpu") |> as.numeric() + 1 * value(published_values, "value", key == "cloudflare_price_memory") |> as.numeric() + 4 * value(published_values, "value", key == "cloudflare_price_disk") |> as.numeric()))` if the CPU is busy all the time, at the [published prices](`r source_url("cloudflare_price_vcpu")`), on top of the paid plan.
 
-All three apps, and a targets job that keeps its store in R2, also ran in `wrangler dev`, Cloudflare's local platform. The [example](https://github.com/noamross/rcloud/tree/main/bench/cloudflare/container) has the Worker and the Dockerfile.
+All three apps, and a targets job that keeps its store in R2, also ran in `wrangler dev`, Cloudflare's local platform. The [example](https://github.com/noamross/r-cloud-pipelines/tree/main/bench/containers/cloudflare) has the Worker and the Dockerfile.
 
 ## Other places for containers
 

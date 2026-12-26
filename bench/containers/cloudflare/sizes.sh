@@ -27,7 +27,7 @@ if [ -z "$start" ]; then
   why=$(docker inspect -f 'exit {{.State.ExitCode}} oom={{.State.OOMKilled}}' "$name")
   echo "SIZE,$app,$size,$cpu,$mib,$workers,,,,,did not start: $why"; exit
 fi
-out=$(timeout "${CLIENT_LIMIT:-40}" node "$here/../../apps/client.mjs" "$app" "http://localhost:$port" 2>&1)
+out=$(timeout "${CLIENT_LIMIT:-40}" node "$here/../apps/client.mjs" "$app" "http://localhost:$port" 2>&1)
 get() { echo "$out" | awk -F'|' -v m="$1" '$3 == m {print $4}'; }
 result=$(get result); [ -n "$result" ] || result="fail: no answer in ${CLIENT_LIMIT:-40} s"
 oom=$(docker inspect -f '{{.State.OOMKilled}}' "$name"); [ "$oom" = true ] && result="$result (out of memory)"
