@@ -1,10 +1,10 @@
-# List recorded facts and values that no reference and no site page uses. Every new one should end up applied
+# List recorded facts and values that no reference, site page or report uses. Every new one should end up applied
 # (cited on a page), rejected or open; this finds the ones that were recorded and then forgotten.
 # Usage (from bench/): Rscript unused_facts.R [since=YYYY-MM-DD]
 # Prints counts per file; with since= also lists the unused rows retrieved on or after that date.
 
 since <- sub("^since=", "", grep("^since=", commandArgs(trailingOnly = TRUE), value = TRUE))
-pages <- unlist(lapply(c("report", "site"), list.files, pattern = "\\.(qmd|R|csv)$", full.names = TRUE))
+pages <- unlist(lapply(c("../references", "site", "../site", "runners"), list.files, pattern = "\\.(qmd|R|csv)$", full.names = TRUE))
 words <- unique(unlist(strsplit(unlist(lapply(pages, readLines, warn = FALSE)), "[^A-Za-z0-9_.-]+")))
 rows <- lapply(Sys.glob("../data/sources/*_*.csv"), function(file) {
   d <- utils::read.csv(file, colClasses = "character")

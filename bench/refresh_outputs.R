@@ -20,7 +20,7 @@ for (s in c(if (!keep) "write_tested_versions.R", "storage/write_throughput.R"))
   r <- run(rscript, s, file.path(root, "bench"))
   if (r$status != 0) fail(s, " failed:\n", paste(utils::tail(r$out, 15), collapse = "\n"))
 }
-r <- run("quarto", c("render", "bench/report"), root)
+r <- run("quarto", c("render", "references"), root)
 if (r$status != 0 || any(grepl("ERROR|Error|WARN", r$out))) fail("render failed:\n", paste(utils::tail(r$out, 20), collapse = "\n"))
 refs <- list.files(file.path(root, "skills/targets-performance/references"), "\\.md$")
 cat("refresh: references rendered:", length(refs), "files\n")

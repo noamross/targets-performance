@@ -4,7 +4,7 @@ title: "Every row of the benchmark results: search, do not read"
 
 ```{r}
 source("_helpers.R")
-files <- sort(sub(paste0("^", file.path(repo, "bench"), "/"), "", Sys.glob(file.path(repo, "bench", "*", "results", "*.csv"))))
+files <- pipeline_files()
 ```
 
 This file is hundreds of kilobytes long. Search it for a task, a method or a file (`grep -n "matrix_rowSums" benchmarks-full.md`), then read a few lines around the hit; `grep -n "^## "` lists the files. The column names stand in the first row of each table. Times are in seconds, from the machine named above the table; `benchmarks.md` describes the machines and says how far results carry over to others.

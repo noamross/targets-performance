@@ -1,5 +1,5 @@
 # Readers for results of several platforms: a folder with one folder per platform label (bench/ci-results, or latest/ on the
-# bench-results branch). Used by site/_data.R, site/guide-platforms.qmd and report/benchmarks.qmd. Base R only.
+# bench-results branch). Used by site/_data.R, site/guide-platforms.qmd and references/benchmarks.qmd. Base R only.
 
 DIFF_MARK <- " †" # follows the name of a method whose output was not identical to the reference on some platform
 

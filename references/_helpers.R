@@ -1,9 +1,9 @@
-# Shared loaders and formatters for the bench/report/*.qmd references.
+# Shared loaders and formatters for the references/*.qmd references.
 # Base R only, so the references render with any R that has knitr + rmarkdown.
 # Every number in a reference comes from pick() (benchmark CSVs) or val()
 # (data/sources/values_*.csv); pick() stops unless exactly one row matches.
 
-repo <- normalizePath(file.path(getwd(), "..", ".."))
+repo <- normalizePath(file.path(getwd(), ".."))
 .cache <- new.env()
 
 csv <- function(path) {
@@ -39,6 +39,11 @@ ratio <- function(d, slow, fast, ..., by = "method", col = "median_s") {
 }
 
 # The same ratio on each CI platform that ran both methods (bench/ci-results/, imported by ci_results.R)
+# Results of the pipeline benchmarks, as <topic>/results/<file>.csv. The other topics in bench/ are about cloud machines.
+pipeline_files <- function() {
+  topics <- c("blas", "docker", "fastfns", "models", "remote", "repeatable", "startup", "storage", "targets_mech", "textfiles", "vectorize")
+  sort(sub(paste0("^", file.path(repo, "bench"), "/"), "", Sys.glob(file.path(repo, "bench", topics, "results", "*.csv"))))
+}
 ci_labels <- basename(dirname(Sys.glob(file.path(repo, "bench", "ci-results", "*", "ci"))))
 ci_ratio <- function(path, slow, fast, ...) {
   ratio(csv(path), slow, fast, ...) # stops if the local results do not have these rows either: a renamed task or method
