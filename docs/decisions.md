@@ -140,6 +140,7 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2026-12-25 | crew.gha counts the processors of each machine while it runs, because the sizes of runners differ between public and private repositories and between labels. | agreed | maintainer; [decisions of crew.gha](https://github.com/noamross/crew.gha/blob/main/docs/decisions.md) |
 | 2026-12-25 | `targets-store/save` writes a summary on the page of the run: how many targets were built, which ones failed and why, which took longest. It reads the text files of the store, because the action cannot rely on R finding targets. | proposed | `actions/targets-store/save/summary.sh` |
 | 2026-12-25 | Plan, status and decisions are compared with what was built after each step, and brought up to date together. | agreed | maintainer |
+| 2026-12-25 | A pull request that can be merged is changed from draft to ready for review at once, in all three repositories. It can be merged when it is reviewed, its checks pass and its text is final. | agreed | maintainer |
 
 ## Open questions
 

@@ -276,7 +276,7 @@ R comes from rig: 6 s for R and 146 packages, against 102 s with `r-lib/actions`
 | 6 | **Website.** One site by the topics of the skills, with Quarto 2, in place of the two old ones and the report on several runners | every page builds, links are checked, no measurement of the old sites is lost, published |
 | 7 | **Release.** r-universe, plugin 1.0, tag `v1` | installed from scratch on a clean machine |
 
-Each step ends with a pull request that the maintainer merges. The order of the merges is 2, 3, 4: the workflows that crew.gha writes use the actions of step 2 as `@main`. The packages themselves did not wait for that, their own workflows use the actions at a fixed commit.
+Each step ends with a pull request that the maintainer merges. It is a draft while work on it goes on, and becomes ready for review as soon as it can be merged: reviewed, checks pass, final text (maintainer). In tarchive and crew.gha that step also starts the checks on macOS, Windows, R-devel and the previous R, which then have to pass too. The order of the merges is 2, 3, 4: the workflows that crew.gha writes use the actions of step 2 as `@main`. The packages themselves did not wait for that, their own workflows use the actions at a fixed commit.
 
 Step 4 needs a Tailscale account from the maintainer, and access to it for Actions. Its two connections are timed as a test of the package, not as a benchmark. Without the account, 0.1 comes with the Cloudflare tunnel tested and Tailscale marked as not tested.
 

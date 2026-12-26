@@ -93,6 +93,7 @@ quarto render site                               # the site about cloud machines
 - Actions and `setup.sh` files download fixed versions and compare checksums. A new version needs new ones, from the release page.
 - Do not run two workflows that save many cache entries at once: they share a quota of uploads per minute. The account runs at most 20 jobs at once.
 - Any change to the text of the store functions in `bench/stores/` makes every target that uses them out of date.
+- A pull request stays a draft while work on it goes on. As soon as it can be merged (reviewed, checks pass, final text), change it to ready for review.
 - Before every commit, run `Rscript bench/refresh_outputs.R` and `tests/run_all.R`; the first searches `skills/` for the patterns in `.private-names` (ignored by git), if present.
 
 ## Standing approvals

@@ -9,7 +9,7 @@ R [{targets}](https://docs.ropensci.org/targets/) pipelines that run fast, on yo
 | set up R on GitHub's runners, check a package, or keep a pipeline's results between runs | the [actions and workflows](#in-github-actions) |
 | see whether your repository works in those places | the reusable workflow [`r-env-check.yml`](#try-a-repository-in-other-environments) |
 | share the results of a pipeline between computers, colleagues and automatic runs | the R package [tarchive](https://github.com/noamross/tarchive) |
-| spread one pipeline over several GitHub runners | the [findings](bench/runners/findings.md). A package is planned |
+| spread one pipeline over several GitHub runners | the R package [crew.gha](https://github.com/noamross/crew.gha), which rests on these [findings](bench/runners/findings.md) |
 
 The advice rests on the measurements and the cited sources in this repository.
 
