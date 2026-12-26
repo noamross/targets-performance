@@ -1,0 +1,33 @@
+RUN|51853605847|312bcd7|2026-12-25T21:54:32Z|success
+TIME|first-cas-small|success|2026-12-25T21:54:41Z|2026-12-25T21:57:42Z
+TIME|again-cas-small|success|2026-12-25T21:57:50Z|2026-12-25T21:58:05Z
+TIME|late-cas-small|success|2026-12-25T21:58:11Z|2026-12-25T21:58:25Z
+TIME|early-cas-small|success|2026-12-25T21:58:32Z|2026-12-25T22:01:53Z
+STEP|first-cas-small|Run actions/cache/restore@v5|2026-12-25T21:54:49Z|2026-12-25T21:54:49Z
+STEP|first-cas-small|Run actions/cache/save@v5|2026-12-25T21:57:40Z|2026-12-25T21:57:41Z
+STEP|again-cas-small|Run actions/cache/restore@v5|2026-12-25T21:57:59Z|2026-12-25T21:57:59Z
+STEP|again-cas-small|Run actions/cache/save@v5|2026-12-25T21:58:04Z|2026-12-25T21:58:04Z
+STEP|late-cas-small|Run actions/cache/restore@v5|2026-12-25T21:58:18Z|2026-12-25T21:58:18Z
+STEP|late-cas-small|Run actions/cache/save@v5|2026-12-25T21:58:22Z|2026-12-25T21:58:23Z
+STEP|early-cas-small|Run actions/cache/restore@v5|2026-12-25T21:58:40Z|2026-12-25T21:58:41Z
+STEP|early-cas-small|Run actions/cache/save@v5|2026-12-25T22:01:49Z|2026-12-25T22:01:50Z
+first-cas-small :: Region: eastus
+first-cas-small :: Cloud: Azure
+first-cas-small :: CPU|AMD EPYC 7763 64-Core Processor
+first-cas-small :: KEEP_TARGETS|507|0
+first-cas-small :: KEEP|cas|small|first|0.2|170.9|0.4|4
+again-cas-small :: Region: eastus2
+again-cas-small :: Cloud: Azure
+again-cas-small :: CPU|AMD EPYC 7763 64-Core Processor
+again-cas-small :: KEEP_TARGETS|0|507
+again-cas-small :: KEEP|cas|small|again|0.3|5.0|0.0|4
+late-cas-small :: Region: eastus
+late-cas-small :: Cloud: Azure
+late-cas-small :: CPU|Intel(R) Xeon(R) 6973P-C
+late-cas-small :: KEEP_TARGETS|1|506
+late-cas-small :: KEEP|cas|small|late|0.5|3.9|0.4|4
+early-cas-small :: Region: westus2
+early-cas-small :: Cloud: Azure
+early-cas-small :: CPU|AMD EPYC 9V74 80-Core Processor
+early-cas-small :: KEEP_TARGETS|7|500
+early-cas-small :: KEEP|cas|small|early|1.0|187.8|1.0|4

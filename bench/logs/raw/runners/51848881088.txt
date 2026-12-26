@@ -1,0 +1,56 @@
+RUN|51848881088|d507fe1|2026-12-25T21:13:47Z|cancelled
+TIME|first-artifact-large|failure|2026-12-25T21:13:54Z|2026-12-25T21:17:18Z
+TIME|first-cas-small|cancelled|2026-12-25T21:13:55Z|2026-12-25T21:18:51Z
+TIME|first-folder-small|success|2026-12-25T21:13:56Z|2026-12-25T21:14:46Z
+TIME|first-artifact-small|success|2026-12-25T21:13:56Z|2026-12-25T21:14:42Z
+TIME|first-folder-large|failure|2026-12-25T21:13:56Z|2026-12-25T21:17:01Z
+TIME|first-folder-mixed|failure|2026-12-25T21:13:55Z|2026-12-25T21:17:15Z
+TIME|first-cas-large|failure|2026-12-25T21:13:55Z|2026-12-25T21:16:42Z
+TIME|first-mix-mixed|failure|2026-12-25T21:13:54Z|2026-12-25T21:17:16Z
+TIME|again-${{ matrix.keep }}-${{ matrix.shape }}|cancelled|2026-12-25T21:18:51Z|2026-12-25T21:18:51Z
+TIME|late-${{ matrix.keep }}-${{ matrix.shape }}|cancelled|2026-12-25T21:18:51Z|2026-12-25T21:18:51Z
+TIME|early-${{ matrix.keep }}-${{ matrix.shape }}|cancelled|2026-12-25T21:18:51Z|2026-12-25T21:18:51Z
+STEP|first-artifact-large|Run actions/cache/restore@v5|2026-12-25T21:14:03Z|2026-12-25T21:14:03Z
+STEP|first-artifact-large|Run actions/cache/save@v5|2026-12-25T21:17:16Z|2026-12-25T21:17:16Z
+STEP|first-cas-small|Run actions/cache/restore@v5|2026-12-25T21:14:03Z|2026-12-25T21:14:03Z
+STEP|first-cas-small|Run actions/cache/save@v5|2026-12-25T21:18:49Z|2026-12-25T21:18:49Z
+STEP|first-folder-small|Run actions/cache/restore@v5|2026-12-25T21:14:05Z|2026-12-25T21:14:06Z
+STEP|first-folder-small|Run actions/cache/save@v5|2026-12-25T21:14:42Z|2026-12-25T21:14:43Z
+STEP|first-artifact-small|Run actions/cache/restore@v5|2026-12-25T21:14:04Z|2026-12-25T21:14:04Z
+STEP|first-artifact-small|Run actions/cache/save@v5|2026-12-25T21:14:39Z|2026-12-25T21:14:39Z
+STEP|first-folder-large|Run actions/cache/restore@v5|2026-12-25T21:14:11Z|2026-12-25T21:14:11Z
+STEP|first-folder-large|Run actions/cache/save@v5|2026-12-25T21:16:59Z|2026-12-25T21:16:59Z
+STEP|first-folder-mixed|Run actions/cache/restore@v5|2026-12-25T21:14:01Z|2026-12-25T21:14:01Z
+STEP|first-folder-mixed|Run actions/cache/save@v5|2026-12-25T21:17:13Z|2026-12-25T21:17:13Z
+STEP|first-cas-large|Run actions/cache/restore@v5|2026-12-25T21:14:02Z|2026-12-25T21:14:03Z
+STEP|first-cas-large|Run actions/cache/save@v5|2026-12-25T21:16:41Z|2026-12-25T21:16:41Z
+STEP|first-mix-mixed|Run actions/cache/restore@v5|2026-12-25T21:14:02Z|2026-12-25T21:14:03Z
+STEP|first-mix-mixed|Run actions/cache/save@v5|2026-12-25T21:17:14Z|2026-12-25T21:17:14Z
+first-artifact-large :: Region: centralus
+first-artifact-large :: Cloud: Azure
+first-artifact-large :: CPU|AMD EPYC 9V45 96-Core Processor
+first-cas-small :: Region: eastus2
+first-cas-small :: Cloud: Azure
+first-cas-small :: CPU|AMD EPYC 9V74 80-Core Processor
+first-folder-small :: Region: westus
+first-folder-small :: Cloud: Azure
+first-folder-small :: CPU|Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+first-folder-small :: KEEP_TARGETS|507|0
+first-folder-small :: KEEP|folder|small|first|0.4|36.6|0.5|30
+first-artifact-small :: Region: eastus
+first-artifact-small :: Cloud: Azure
+first-artifact-small :: CPU|AMD EPYC 7763 64-Core Processor
+first-artifact-small :: KEEP_TARGETS|507|0
+first-artifact-small :: KEEP|artifact|small|first|0.0|34.8|1.4|30
+first-folder-large :: Region: westus2
+first-folder-large :: Cloud: Azure
+first-folder-large :: CPU|INTEL(R) XEON(R) PLATINUM 8573C
+first-folder-mixed :: Region: eastus
+first-folder-mixed :: Cloud: Azure
+first-folder-mixed :: CPU|Intel(R) Xeon(R) 6973P-C
+first-cas-large :: Region: eastus2
+first-cas-large :: Cloud: Azure
+first-cas-large :: CPU|AMD EPYC 9V74 80-Core Processor
+first-mix-mixed :: Region: centralus
+first-mix-mixed :: Cloud: Azure
+first-mix-mixed :: CPU|AMD EPYC 9V45 96-Core Processor

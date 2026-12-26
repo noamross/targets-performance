@@ -1,0 +1,65 @@
+RUN|51853053879|312bcd7|2026-12-25T21:49:42Z|success
+TIME|first-mix-mixed|success|2026-12-25T21:50:15Z|2026-12-25T21:51:18Z
+TIME|first-cas-large|success|2026-12-25T21:50:25Z|2026-12-25T21:52:02Z
+TIME|again-cas-large|success|2026-12-25T21:52:35Z|2026-12-25T21:52:49Z
+TIME|again-mix-mixed|success|2026-12-25T21:52:25Z|2026-12-25T21:52:41Z
+TIME|late-cas-large|success|2026-12-25T21:53:16Z|2026-12-25T21:53:33Z
+TIME|late-mix-mixed|success|2026-12-25T21:53:10Z|2026-12-25T21:53:21Z
+TIME|early-cas-large|success|2026-12-25T21:53:40Z|2026-12-25T21:54:03Z
+TIME|early-mix-mixed|success|2026-12-25T21:53:39Z|2026-12-25T21:54:15Z
+STEP|first-mix-mixed|Run actions/cache/restore@v5|2026-12-25T21:50:25Z|2026-12-25T21:50:25Z
+STEP|first-mix-mixed|Run actions/cache/save@v5|2026-12-25T21:51:13Z|2026-12-25T21:51:15Z
+STEP|first-cas-large|Run actions/cache/restore@v5|2026-12-25T21:50:34Z|2026-12-25T21:50:35Z
+STEP|first-cas-large|Run actions/cache/save@v5|2026-12-25T21:51:58Z|2026-12-25T21:51:59Z
+STEP|again-cas-large|Run actions/cache/restore@v5|2026-12-25T21:52:44Z|2026-12-25T21:52:45Z
+STEP|again-cas-large|Run actions/cache/save@v5|2026-12-25T21:52:47Z|2026-12-25T21:52:47Z
+STEP|again-mix-mixed|Run actions/cache/restore@v5|2026-12-25T21:52:35Z|2026-12-25T21:52:37Z
+STEP|again-mix-mixed|Run actions/cache/save@v5|2026-12-25T21:52:39Z|2026-12-25T21:52:39Z
+STEP|late-cas-large|Run actions/cache/restore@v5|2026-12-25T21:53:26Z|2026-12-25T21:53:27Z
+STEP|late-cas-large|Run actions/cache/save@v5|2026-12-25T21:53:29Z|2026-12-25T21:53:30Z
+STEP|late-mix-mixed|Run actions/cache/restore@v5|2026-12-25T21:53:17Z|2026-12-25T21:53:18Z
+STEP|late-mix-mixed|Run actions/cache/save@v5|2026-12-25T21:53:19Z|2026-12-25T21:53:20Z
+STEP|early-cas-large|Run actions/cache/restore@v5|2026-12-25T21:53:49Z|2026-12-25T21:53:49Z
+STEP|early-cas-large|Run actions/cache/save@v5|2026-12-25T21:54:01Z|2026-12-25T21:54:01Z
+STEP|early-mix-mixed|Run actions/cache/restore@v5|2026-12-25T21:53:48Z|2026-12-25T21:53:49Z
+STEP|early-mix-mixed|Run actions/cache/save@v5|2026-12-25T21:54:10Z|2026-12-25T21:54:12Z
+first-mix-mixed :: Region: westus2
+first-mix-mixed :: Cloud: Azure
+first-mix-mixed :: CPU|AMD EPYC 7763 64-Core Processor
+first-mix-mixed :: KEEP_TARGETS|316|0
+first-mix-mixed :: KEEP|mix|mixed|first|0.4|47.9|1.5|4
+first-cas-large :: Region: westus2
+first-cas-large :: Cloud: Azure
+first-cas-large :: CPU|AMD EPYC 9V74 80-Core Processor
+first-cas-large :: KEEP_TARGETS|27|0
+first-cas-large :: KEEP|cas|large|first|0.4|83.4|0.9|1
+again-cas-large :: Region: eastus2
+again-cas-large :: Cloud: Azure
+again-cas-large :: CPU|AMD EPYC 7763 64-Core Processor
+again-cas-large :: KEEP_TARGETS|0|27
+again-cas-large :: KEEP|cas|large|again|0.4|2.6|0.0|1
+again-mix-mixed :: Region: us-west-2
+again-mix-mixed :: Cloud: AWS
+again-mix-mixed :: CPU|Intel(R) Xeon(R) 6975P-C
+again-mix-mixed :: KEEP_TARGETS|0|316
+again-mix-mixed :: KEEP|mix|mixed|again|2.1|2.1|0.0|4
+late-cas-large :: Region: westus
+late-cas-large :: Cloud: Azure
+late-cas-large :: CPU|AMD EPYC 9V74 80-Core Processor
+late-cas-large :: KEEP_TARGETS|1|26
+late-cas-large :: KEEP|cas|large|late|1.0|2.8|1.0|1
+late-mix-mixed :: Region: eastus
+late-mix-mixed :: Cloud: Azure
+late-mix-mixed :: CPU|Intel(R) Xeon(R) 6973P-C
+late-mix-mixed :: KEEP_TARGETS|1|315
+late-mix-mixed :: KEEP|mix|mixed|late|0.4|1.8|0.5|4
+early-cas-large :: Region: eastus
+early-cas-large :: Cloud: Azure
+early-cas-large :: CPU|AMD EPYC 7763 64-Core Processor
+early-cas-large :: KEEP_TARGETS|7|20
+early-cas-large :: KEEP|cas|large|early|0.3|11.5|0.4|1
+early-mix-mixed :: Region: westus2
+early-mix-mixed :: Cloud: Azure
+early-mix-mixed :: CPU|AMD EPYC 9V45 96-Core Processor
+early-mix-mixed :: KEEP_TARGETS|7|309
+early-mix-mixed :: KEEP|mix|mixed|early|1.4|21.1|1.5|4

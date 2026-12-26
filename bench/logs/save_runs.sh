@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
 # Save the result lines of benchmark runs, because GitHub deletes logs after 90 days.
-# Usage: save_runs.sh <run_id>...     writes results/raw/<run_id>.txt; collect.R reads them
+# Usage: save_runs.sh <run_id>...     writes bench/logs/raw/<run_id>.txt; collect.R reads them
+#        save_runs.sh -r <run_id>...  runs of bench-runners-*.yml and bench-stores.yml: writes
+#                                     bench/logs/raw/runners/; bench/runners/probe_results.R reads them
+# REPO: the repository of the runs, if it is not that of the origin remote.
 # First line: run id, commit, start time. Then TIME (job, result, start, end), STEP (job, step, start, end)
 # and result lines.
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd) out=$here/../results/raw
-repo=$(git -C "$here" remote get-url origin | sed -E 's#.*github.com[:/]##; s#\.git$##')
+here=$(cd "$(dirname "$0")" && pwd) out=$here/raw
+if [ "$1" = -r ]; then
+  shift && out=$out/runners
+  export LINES='^([A-Z][A-Z_]*\||Cloud: |(Azure )?Region: )'
+fi
+repo=${REPO:-$(git -C "$here" remote get-url origin | sed -E 's#.*github.com[:/]##; s#\.git$##')}
 mkdir -p "$out"
 save() {
   [ "$(gh api "repos/$repo/actions/runs/$1" --jq .status)" = completed ] || { echo "$1 is still running" >&2; return 1; }
