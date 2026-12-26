@@ -1,0 +1,14 @@
+{
+  "name": "webr-function",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bash build.sh",
+    "dev": "wrangler dev",
+    "start": "node --liftoff-only --no-wasm-tier-up --no-wasm-dynamic-tiering server.mjs",
+    "test": "node test.mjs",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": { "webr": "0.6.1" },
+  "devDependencies": { "wrangler": "4.177.0" }
+}
