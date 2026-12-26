@@ -23,7 +23,7 @@ skills/               the seven skills; each folder works alone
 .agents/skills/       maintainer skill for refreshing results, not shipped
 references/           Quarto sources of the skills' reference pages
 actions/              setup-r, targets-store, check-package
-.github/workflows/    reusable: r-check, r-env-check, crew-worker; own: tests, site, benchmarks
+.github/workflows/    reusable: r-check, r-env-check; own: tests, site, benchmarks
 templates/            pipeline, package, app, webr-function
 check/                tries a repository in imitated cloud environments
 site/                 one website, from step 6 on; until then see "Website"
@@ -203,13 +203,13 @@ So by default the pipeline does not wait. Results go to the local layer at once,
 
 ## Reusable workflows and templates
 
-Other repositories use them as `noamross/r-cloud-pipelines/actions/setup-r@v1`. GitHub downloads the whole repository for that; the archive would be about 3 MB. The tag `v1` comes with step 7. Until then they are used by commit.
+Other repositories use them as `noamross/r-cloud-pipelines/actions/setup-r@v1`. GitHub downloads the whole repository for that; the archive would be about 3 MB. The tag `v1` comes with step 7. Until then they are used as `@main`.
 
-- **`actions/setup-r`:** rig, R and packages from `rproj.lock`, `renv.lock` or `DESCRIPTION`.
-- **`actions/targets-store`:** restores and saves `_targets/`, skips the save when nothing changed, and fails if the entry is not there afterwards.
+- **`actions/setup-r`:** rig, R and packages from `rproj.lock`, `renv.lock` or `DESCRIPTION`. With `r-version` always from `DESCRIPTION`.
+- **`actions/targets-store`:** restores and saves `_targets/`, and other files that `also` names. It skips the save when nothing changed, and fails if the entry is not there afterwards or a saved store cannot be downloaded.
 - **`r-check.yml`:** `R CMD check`, quick or full. `actions/check-package` is the check alone.
 - **`r-env-check.yml`:** exists.
-- **`crew-worker.yml`:** the job that an extra runner runs.
+- **The work of an extra runner** is an action in the repository of crew.gha, `noamross/crew.gha/worker`. GitHub prints the inputs of a reusable workflow, and the address of the tunnel must stay out of the log.
 
 Templates: `pipeline`, `package`, `app` (API or Shiny in a container) and `webr-function`.
 

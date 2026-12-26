@@ -54,21 +54,31 @@ Copy a folder with its hidden files. In the first three, `setup.sh` installs R a
 - uses: noamross/r-cloud-pipelines/actions/setup-r@main
   with:
     packages: covr      # more packages, if you need them
-    # r-version: devel  # or release, oldrel, 4.5. A lock file names its own version
+    # r-version: devel  # or release, oldrel, 4.5. Takes the packages from DESCRIPTION, not a lock file
 ```
 
 ```yaml
 # Keep the results of a targets pipeline, so that the next run builds only what changed
+concurrency: # in the workflow or the job: two runs at once would lose the results of one
+  group: targets-${{ github.ref }}
+
+# and in the steps of the job
 - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
+  # with:
+  #   path: analysis/_targets  # needed if the pipeline is in a subfolder
+  #   also: analysis/output    # files written outside the store, one per line
+  # Give save the same path and also.
 - run: Rscript -e 'targets::tar_make()'
   timeout-minutes: 300 # less than the job has, so that there is time to save
 - uses: noamross/r-cloud-pipelines/actions/targets-store/save@main
   if: always()
 ```
 
+Set `path` if the pipeline is in a subfolder. It is relative to the root of the repository.
+
 ```yaml
 # .github/workflows/check.yml: check an R package. A push is checked on Linux. A pull request that is
-# ready for review adds macOS, Windows, R-devel and the previous R.
+# ready for review runs Linux, macOS, Windows, R-devel and the previous R.
 on:
   push:
     branches: ['**']
@@ -113,4 +123,4 @@ jobs:
 
 ## License
 
-MIT.
+[MIT](LICENSE).

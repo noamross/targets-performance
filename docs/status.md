@@ -7,7 +7,7 @@ As of 2026-12-25. Read this first, then [merge-plan.md](merge-plan.md) for the p
 | Step of the plan | State |
 |---|---|
 | 1. Merge of `rcloud` | done, pull request 6. `rcloud` is private, the local folder is renamed |
-| 2. Actions and templates | pull request 7. All tests pass on GitHub |
+| 2. Actions and templates | pull request 7, reviewed. It waits for the merge |
 | 3. tarchive | the package is written, with its own `docs/`; see "For step 3" |
 | 4. crew.gha | design in the plan, a prototype of the launcher ran on one computer; the repository is empty |
 | 5. Skills | only `targets-performance` exists |
@@ -18,7 +18,6 @@ As of 2026-12-25. Read this first, then [merge-plan.md](merge-plan.md) for the p
 
 - **Now:** the merge of pull request 7, and marks for the decisions that are still `proposed`.
 - **Once:** add the marketplace again, because its name has changed: `claude plugin marketplace remove targets-performance`, then the install line of the [README](../README.md).
-- **Soon:** a `LICENSE` file. The README says MIT, but the repository has no such file.
 - **For step 4:** a Tailscale account, and an OAuth client or a trust for GitHub's identity tokens that Actions can use. It must not be pasted into a chat.
 - **At some point:** open `templates/pipeline/` in one real Claude session, one Copilot session on Actions and one in Copilot's sandbox; try the containers and Workers of `templates/app/` and `templates/webr-function/` on real accounts.
 - **Later:** new benchmarks and repeated ones. Both are [open questions](decisions.md#open-questions).
