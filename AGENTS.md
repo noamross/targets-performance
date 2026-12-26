@@ -51,12 +51,18 @@ Shared scripts in `bench/`: `run_suite.R` and `run_capped.R` (memory caps; they 
 ## How to run
 
 ```sh
-cd bench && Rscript tests/run_all.R              # all tests, about two minutes
+cd bench && Rscript tests/run_all.R              # all R tests, about two minutes; run_all.R '<pattern>' runs some. Do not run
+                                                 # test_ci.R and test_runner.R at once: the runner refuses to start twice
 Rscript bench/refresh_outputs.R                  # from the repo root: versions, throughput, reference pages, checks;
                                                  # keep_versions=TRUE when no benchmark was rerun
 cd bench && Rscript run_suite.R topics=storage   # or: Rscript run_capped.R <topic>/<script>.R [cap_gb]
-bash check/test.sh                               # after a change to check/ (needs Docker)
+bash check/test.sh                               # after a change to check/ (needs Docker, jq, perl, npm and Node)
 bash check/check.sh claude-r templates/pipeline "bash setup.sh" "rig run make"   # tests the last commit
+
+# after a change to the shell scripts in bench/runners/ (needs Docker):
+docker build -t runners-test - < bench/tests/runners.Dockerfile
+docker run --rm -v "$PWD:/repo:ro" runners-test bash /repo/bench/tests/test_host.sh   # and test_sbatch_count.sh
+docker run --rm -v "$PWD:/repo:ro" ubuntu:24.04 bash /repo/bench/tests/test_sbatch.sh
 
 # results of cloud runs: start a group, save the lines of its log, make the tables
 gh workflow run bench-cloud.yml --ref <branch> -f group=<group>
@@ -87,7 +93,7 @@ quarto render site                               # the site about cloud machines
 - 2026-11-03: create a public repo under github.com/noamross for this project, push to it, and dispatch the `benchmarks` workflow to test CI.
 - 2026-11-02: install zap, Rfast2, fastverse, kit, fst in the benchmark library.
 - 2026-12-22: push feature branches; dispatch `benchmarks`, whose `site` job publishes the results site; repair and rerun failed jobs. The merge of `public-resource` into `main` was approved twice, for that branch only: 0.6.0 (merged 2026-12-22), then 0.6.1 with the repairs after its CI run ("When current issues are fixed, merge, push, rebuild site"). Ask before the next merge or push to `main`.
-- 2026-12-25: here (to be renamed `r-cloud-pipelines`), in `tarchive` and in `crew.gha`: commit, push feature branches, open pull requests, run Actions. Once each: the first push to `main` of `tarchive` and `crew.gha`, which are empty, and the new name of this repository on GitHub. After the import, `rcloud` becomes private. Merges, releases, deletions and later pushes to `main`: ask.
+- 2026-12-25: here, in `tarchive` and in `crew.gha`: commit, push feature branches, open pull requests, run Actions. Once each: the first push to `main` of `tarchive` and `crew.gha`, and the new name of this repository on GitHub (done). After the import, `rcloud` becomes private. Merges, releases, deletions and later pushes to `main`: ask.
 - 2026-12-25: install R packages as needed for the merge, `tarchive` and `crew.gha`.
 - 2026-12-25: one pre-release `store-test` in `tarchive`, made for a test and deleted afterwards. After the merge, rename the maintainer's local folder to `r-cloud-pipelines`.
 

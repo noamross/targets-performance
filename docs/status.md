@@ -6,7 +6,7 @@ As of 2026-12-25. Read this first, then [merge-plan.md](merge-plan.md) for the p
 
 | Step of the plan | State |
 |---|---|
-| 1. Merge of `rcloud` | on branch `merge-rcloud`, waits for the maintainer's merge |
+| 1. Merge of `rcloud` | on branch `merge-rcloud`, waits for the maintainer's merge. The repository already has its new name on GitHub |
 | 2. Actions and templates | not begun |
 | 3. tarchive | design in the plan, no code yet; the repository is empty |
 | 4. crew.gha | design in the plan, a prototype of the launcher ran on one computer; the repository is empty |
@@ -89,7 +89,7 @@ Also to do: try a second tunnel after a real failure of the first (so far it met
 **Tunnels, crew and mirai**
 
 - A new `trycloudflare.com` name that is looked up too early counts as missing for a minute. `host.sh` waits for it, and opens another tunnel if it never works.
-- crew makes its certificate when the pipeline starts. Workers that start earlier cannot know it.
+- crew makes its certificate when the pipeline starts. Workers that start earlier cannot know it, so the fixed pool, still an option of `bench-runners-pipeline.yml`, runs only with `CREW_TLS=none`.
 - A timeout in mirai is an integer with a class. Test it with `is_error_value()`, not `is.integer()`.
 - A pipeline run gets a label of its own (`-f label=`), because `run("label")` in `report_data.R` finds it by that.
 

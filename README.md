@@ -9,7 +9,7 @@ R [{targets}](https://docs.ropensci.org/targets/) pipelines that run fast, on yo
 | see whether your repository works in those places | the reusable workflow [`r-env-check.yml`](#try-a-repository-in-other-environments) |
 | spread one pipeline over several GitHub runners, or keep its results between runs | the [findings](bench/runners/findings.md). A package for each is planned |
 
-Everything is backed by measurements, which are in this repository.
+The advice rests on the measurements and the cited sources in this repository.
 
 ## Install
 

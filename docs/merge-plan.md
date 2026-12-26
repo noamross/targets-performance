@@ -28,7 +28,7 @@ templates/            pipeline, package, app, webr-function
 check/                tries a repository in imitated cloud environments
 site/                 one website, from step 6 on; until then see "Website"
 bench/<topic>/        every experiment, with its results in bench/<topic>/results/
-data/sources/         facts.csv and values.csv: everything that comes from the web or a document
+data/sources/         facts_*.csv and values_*.csv: everything that comes from the web or a document
 docs/                 decisions, architecture, status
 ```
 
@@ -115,7 +115,7 @@ The plugin replaces the stand-in for Slurm's `sbatch`, its lock files and proces
 | Needs | nothing | an account, and an OAuth client or GitHub's identity token for it |
 | Who can join | whoever knows the address | machines of the private network |
 | Dependability | no guarantee | made for lasting use |
-| Limits | | the free plan has a monthly number of minutes for short-lived machines (`net_ts_free_ephemeral_min` in `data/sources/values.csv`) |
+| Limits | | the free plan has a monthly number of minutes for short-lived machines (`net_ts_free_ephemeral_min` in `data/sources/values_runners.csv`) |
 
 Tailscale has not been tested yet. Before it is built, it has to be measured like the other tunnels.
 
@@ -294,7 +294,7 @@ Steps 3 and 4 can run at the same time, once step 2 is merged. Tests are written
 | What the test code takes for granted: paths, the job name `main`, the folder in `setup.sh`, tokens for all steps, four processors | gha-parallel | 4 |
 | Try the second tunnel after a real failure of the first | gha-parallel | 4 |
 | Real sessions of Claude and Copilot, a real Cloudflare account | rcloud | maintainer |
-| Comments that still call the benchmarks weekly | this repository | 1 |
+| Comments that still call the benchmarks weekly | this repository | 1, on the website 6 |
 | Pruning, terra over the network, h3jsr | all | later |
 
 Open questions are in `docs/decisions.md`.
