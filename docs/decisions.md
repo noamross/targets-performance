@@ -119,6 +119,17 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2026-12-25 | Package checks: Linux with the current R on every push; macOS, Windows, R-devel and the previous R on pull requests that are not drafts. R-devel leaves the monthly benchmarks and is started by hand | agreed | maintainer |
 | 2026-12-25 | Website: one site, organised by the topics of the skills, that merges the content of both old ones and of `bench/runners/findings.md`. Its content is not touched before the packages are built and the skills are revised, because it has to describe their functions. Until then `bench/site/` is published as before, and `site/`, from `rcloud`, is not published | agreed | maintainer |
 | 2026-12-25 | No new benchmarks and no repeated ones for now. Both are open questions below | agreed | maintainer |
+| 2026-12-25 | `actions/setup-r` uses rig for everything: R, and the packages of `rproj.lock`, `renv.lock` or `DESCRIPTION`. It keeps no cache of packages. | proposed | `actions/setup-r/setup.sh` |
+| 2026-12-25 | R-devel on Linux gets its packages from `cran.r-universe.dev`, because Posit's package manager has no binaries for it. They fit only the Ubuntu release for which r-universe builds them. | proposed | `actions/setup-r/setup.sh` |
+| 2026-12-25 | Everything that an action or a template downloads as a program is compared with a checksum. The exception is `bench/runners/setup.sh`, which stays as it was measured. | proposed | `setup.sh` files |
+| 2026-12-25 | Each save of `targets-store` gets a name of its own. GitHub cannot replace an entry, and a lookup under the old name would find the old one. | proposed | `actions/targets-store/save/action.yml`; run 51877456529 failed without it |
+| 2026-12-25 | In `r-check.yml`, warnings fail the check and notes do not. A pull request from a branch of the same repository does not repeat the check of the push. | proposed | `.github/workflows/r-check.yml` |
+| 2026-12-25 | On Windows, Rtools is installed only for packages with code to compile, because that takes minutes. | proposed | `actions/setup-r/setup.sh`; job `compiled (windows-latest)` of run 51877786843 |
+| 2026-12-25 | Three more templates: `package`, `app` and `webr-function`. No accounts of Google or Cloudflare were used to test them. | templates agreed, content proposed | `templates/` |
+| 2026-12-25 | Two workflows start by themselves on pull requests, but only if these change what they test. | proposed | `test-actions.yml`, `test-check.yml` |
+| 2026-12-25 | The imitated proxy goes by the host that is contacted and by the `Host` header. For Claude it also refuses GitHub's GraphQL interface and data of other repositories by number. | proposed | `check/allow.py`; `claude_github_graphql` in `data/sources/facts_cloud.csv` |
+| 2026-12-25 | Hooks of agents are stopped at their time limits, as the agents do. Lambda's stand-in has 512 MB in `/tmp` and no shared memory. | proposed | `check/check.sh`; `lambda_tmp_default` in `data/sources/values_cloud.csv` |
+| 2026-12-25 | tarchive: paws makes all S3 requests, mirai runs the uploads, and old results can be deleted by age, size, key and use. Its own [decisions](https://github.com/noamross/tarchive/blob/main/docs/decisions.md) say more. | agreed | maintainer |
 
 ## Open questions
 
@@ -134,6 +145,7 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2026-12-25 | Does dplyr stay within a Worker's 128 MB on a real account? | deploy `check/wasm/function.mjs` with a paid plan | `bench/wasm/results/workers.csv`: the local platform does not enforce the limit | maintainer |
 | 2026-12-25 | Which new things deserve a benchmark? First of all: do the recommendations for speed hold on WebAssembly platforms (Node, Deno, edge workers, browsers), and which of them matter there? R has one thread and no second process in WebAssembly, and some of the recommended packages are missing or older | run the rows of `bench/suite.csv` that need no other process in webR on Node; only the methods that the guides recommend; say on the site that it was not tested | put off by the maintainer to a later session. Packages with WebAssembly builds: `bench/packages/results/packages.csv`; memory and start-up: `bench/wasm/results/` | maintainer |
 | 2026-12-25 | When are measurements repeated? | together with the new benchmarks; one group at a time | put off by the maintainer. Waiting in `bench-cloud.yml`: group `check` (nothing ran on GitHub since the last changes to `check/` and `templates/pipeline/`, and `copilot-r` has no results at all; `github`, `claude-r`, `copilot-actions`, `copilot-r` and `check-test` must pass, Cloud Run with 512 MiB passes only in some runs) and group `containers` (the numbers are from two processors, the job now uses four) | maintainer |
+| 2026-12-25 | Is `mori`, perhaps also `mizu`, usable on Lambda? | rerun group `capabilities` | The stand-in now has no shared memory, as Lambda. The rows of `lambda` in `bench/environments/results/capabilities.csv` are from before | with the next measurements |
 
 ## Bugs in other packages, not reported
 

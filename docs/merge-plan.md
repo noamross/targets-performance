@@ -22,7 +22,7 @@ The decisions behind this plan are the rows of 2026-12-25 in [decisions.md](deci
 skills/               the seven skills; each folder works alone
 .agents/skills/       maintainer skill for refreshing results, not shipped
 references/           Quarto sources of the skills' reference pages
-actions/              setup-r, targets-store
+actions/              setup-r, targets-store, check-package
 .github/workflows/    reusable: r-check, r-env-check, crew-worker; own: tests, site, benchmarks
 templates/            pipeline, package, app, webr-function
 check/                tries a repository in imitated cloud environments
@@ -177,7 +177,7 @@ So by default the pipeline does not wait. Results go to the local layer at once,
 - After Ctrl-C it ran as well, but not when the process was killed (SIGTERM and SIGKILL, same test). The results are then in the local layer and on the list. On GitHub a cancelled job loses its disk too.
 - An upload that fails at the end cannot make `tar_make()` fail: it printed the error and ended with status 0. On GitHub, a last step with `if: always()` therefore calls `cas_push()`. It sends what is missing, also after a cancelled run, and fails if it cannot.
 - Whoever shares `_targets/meta/meta` through git must send the results first. A colleague whose metadata names results that are not in the cloud yet builds them again. `cas_status()` says what is missing.
-- The second process gets only file names. callr is enough for that, and targets needs it anyway. mirai and mizu would add nothing here.
+- mirai starts the processes that send, and hands out one file at a time. paws sends one file at a time, so more processes are faster. The list on disk stays behind it, because mirai's own is gone when the first process ends.
 - targets 1.12.1 gives up on an object that appears late, if the store has a `list` function and says `consistent = FALSE`. Each layer therefore waits until its upload can be read, and says `consistent = TRUE`.
 
 ### Tests
@@ -189,7 +189,8 @@ So by default the pipeline does not wait. Results go to the local layer at once,
 ### Later, but prepared
 
 - `{relic}` needs objects by key, outside a pipeline. `cas_exists()` and `cas_download()` are therefore exported.
-- A read-only layer for HTTP (Zenodo), pruning, and packing small results into one file for releases.
+- A read-only layer for HTTP (Zenodo), and packing small results into one file for releases.
+- `cas_purge()` deletes by age, size, key and use. It is part of 0.1.
 
 ## What does not become a package
 
@@ -206,11 +207,11 @@ Other repositories use them as `noamross/r-cloud-pipelines/actions/setup-r@v1`. 
 
 - **`actions/setup-r`:** rig, R and packages from `rproj.lock`, `renv.lock` or `DESCRIPTION`.
 - **`actions/targets-store`:** restores and saves `_targets/`, skips the save when nothing changed, and fails if the entry is not there afterwards.
-- **`r-check.yml`:** `R CMD check`, quick or full.
+- **`r-check.yml`:** `R CMD check`, quick or full. `actions/check-package` is the check alone.
 - **`r-env-check.yml`:** exists.
 - **`crew-worker.yml`:** the job that an extra runner runs.
 
-Templates: `pipeline` (exists), `package`, `app` (API or Shiny in a container) and `webr-function`.
+Templates: `pipeline`, `package`, `app` (API or Shiny in a container) and `webr-function`.
 
 ## Website
 

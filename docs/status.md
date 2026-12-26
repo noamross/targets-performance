@@ -6,47 +6,37 @@ As of 2026-12-25. Read this first, then [merge-plan.md](merge-plan.md) for the p
 
 | Step of the plan | State |
 |---|---|
-| 1. Merge of `rcloud` | on branch `merge-rcloud`, waits for the maintainer's merge. The repository already has its new name on GitHub |
-| 2. Actions and templates | not begun |
-| 3. tarchive | design in the plan, no code yet; the repository is empty |
+| 1. Merge of `rcloud` | done, pull request 6. `rcloud` is private, the local folder is renamed |
+| 2. Actions and templates | pull request 7. All tests pass on GitHub |
+| 3. tarchive | the package is written, with its own `docs/`; see "For step 3" |
 | 4. crew.gha | design in the plan, a prototype of the launcher ran on one computer; the repository is empty |
 | 5. Skills | only `targets-performance` exists |
 | 6. Website | not begun, see "Website" in the plan. The two old ones are unchanged |
 | 7. Release | |
 
-## Right after the merge
-
-1. Make `noamross/rcloud` private (approved). Its files, its results and the saved lines of its logs are here. What stays there: the history, the old runs, test caches that expire by themselves, and private notes in the maintainer's checkout.
-2. Rename the maintainer's local folder to `r-cloud-pipelines`, with the path in the workspace file (approved).
-3. The maintainer adds the marketplace again, because its name has changed: `claude plugin marketplace remove targets-performance`, then the install line of the [README](../README.md).
-
 ## What needs the maintainer
 
-- **Now:** the merge, and marks for the decisions that are still `proposed`.
+- **Now:** the merge of pull request 7, and marks for the decisions that are still `proposed`.
+- **Once:** add the marketplace again, because its name has changed: `claude plugin marketplace remove targets-performance`, then the install line of the [README](../README.md).
+- **Soon:** a `LICENSE` file. The README says MIT, but the repository has no such file.
 - **For step 4:** a Tailscale account, and an OAuth client or a trust for GitHub's identity tokens that Actions can use. It must not be pasted into a chat.
-- **At some point:** open `templates/pipeline/` in one real Claude session, one Copilot session on Actions and one in Copilot's sandbox; try the Worker and the container on a real Cloudflare account.
+- **At some point:** open `templates/pipeline/` in one real Claude session, one Copilot session on Actions and one in Copilot's sandbox; try the containers and Workers of `templates/app/` and `templates/webr-function/` on real accounts.
 - **Later:** new benchmarks and repeated ones. Both are [open questions](decisions.md#open-questions).
 
-## For step 2, actions and templates
+## Left from step 2
 
-- `bench/runners/setup.sh` runs `rig proj sync --frozen`. renv and `DESCRIPTION` are not covered yet.
-- `templates/pipeline/setup.sh` and `bench/runners/setup.sh` download fixed versions, but do not compare checksums.
-- Composite actions, which bundle steps, cannot contain GitHub's background steps. Scripts must do that part.
-- `actions/cache/save` stays green when the save fails. `targets-store` has to look whether the entry exists, and try again if not.
-- Skip the save when nothing changed, but not after a failure: run `bench/stores/keep/changed.R` in a step of its own with `if: always()`, and save unless it says `changed=false`.
-- Add a `concurrency` group and a time limit for the step that runs the pipeline.
+- Whether `targets-store/save` also saves when somebody cancels the run was not tried. It can be, once `test-actions.yml` is on `main`: start it by hand and cancel it while a pipeline runs.
+- Other repositories use the actions as `@main` until the tag `v1` exists (step 7).
 - `rig proj sync` also tries to install pak from `r-lib.github.io`. The networks of agents block that host, which does no harm. On open networks it costs about a second. rig has no setting to leave it out.
-- `check/test.sh` passed on an arm64 Mac. On x86-64 it has to run on GitHub, as job `check-test` of `bench-cloud.yml`.
-- A fresh look at `check/check.sh` is due: the last review saw the version before the fixes.
+- Composite actions, which bundle steps, cannot contain GitHub's background steps. Scripts must do that part.
 
 ## For step 3, tarchive
 
-- **What exists:** `bench/stores/tar_repository_actions_cache.R` keeps each target as an entry in the Actions cache. It has a test (`bench/tests/test_actions_cache.R`) and an imitation of GitHub's service (`bench/tests/mock_cache_service.R`), and ran in real workflows.
-- **Keep the text of the store functions stable.** targets saves it, and any change makes all targets out of date. Thin functions that call the package solve this.
-- **One record of what is up to date needs one definition of the store.** A change of `repository` from such a store to `"local"` makes targets build everything again. The same definition, whose functions look up their place at run time, does not (`bench/stores/results/store_checks.csv`).
+- The code of `bench/stores/tar_repository_actions_cache.R` and its imitation of GitHub's service went into the package. The files here stay, because the measurements used them.
+- **Keep the text of the store functions stable.** targets saves it, and any change makes all targets out of date. The functions therefore only call the package.
 - **Late objects:** see the bug in targets at the end of [decisions.md](decisions.md). Uploads wait until the object can be read, and say `consistent = TRUE`.
-- **Reading is the slow part.** Every object is read back alone. Splitting downloads of large objects and reading ahead are open ideas.
-- **The Actions cache cannot be the shared store.** Its service needs a token that exists only inside a running job.
+- `actions/targets-store/restore` passes on the token of the Actions cache, if asked (`cache-token: true`).
+- To do after the first version: r-universe (step 7), the skill `targets-cloud-cas` (step 5).
 
 ## For step 4, crew.gha
 
