@@ -5,21 +5,23 @@ on:
 permissions:
   contents: read
 
+concurrency: # one run after the other, so that each builds on the results of the last one
+  group: run-${{ github.ref }}
+
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - run: bash setup.sh
-      - uses: actions/cache@v5
-        with:
-          path: _targets
-          key: targets-${{ github.run_id }}
-          restore-keys: targets-
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
       - run: rig run make
+        timeout-minutes: 20 # less than the job has, so that there is time to save what is finished
         env:
           NPROC: 2
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@main
+        if: always()
       - uses: actions/upload-artifact@v6
         with:
           name: output
