@@ -59,7 +59,7 @@ file_info <- function(file) {
   if (nrow(hit) == 1) return(as.list(hit))
   list(file = file, title = sub("\\.csv$", "", basename(file)), compares = "", read_as = "", reference = "", by_platform = FALSE)
 }
-repo_url <- "https://github.com/noamross/targets-performance"
+repo_url <- "https://github.com/noamross/r-cloud-pipelines"
 # Links to the benchmark scripts' folder and to a results file as stored for one platform.
 scripts_link <- function(file) sprintf("[`bench/%s/`](%s/tree/main/bench/%s)", sub("/.*", "", file), repo_url, sub("/.*", "", file))
 results_link <- function(file, label) sprintf("[`%s`](%s/blob/bench-results/latest/%s/%s)", file, repo_url, label, file)
