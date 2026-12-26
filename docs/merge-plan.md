@@ -1,6 +1,6 @@
 # Plan: r-cloud-pipelines
 
-Approved on 2026-12-25. [status.md](status.md) says how far it is. The plan is compared with what was built at the end of each step, and changed where they differ. Last time: 2026-12-25, after the live tests of tarchive and crew.gha.
+Approved on 2026-12-25. [status.md](status.md) says how far it is. The plan is compared with what was built at the end of each step, and changed where they differ. Last time: 2026-12-25, after the merge of steps 2 and 3 and the review of crew.gha.
 
 ## What we end up with
 
@@ -103,11 +103,13 @@ The plugin replaces the stand-in for Slurm's `sbatch`, its lock files and proces
 
 **How it behaves:**
 
-- The tunnel opens only when extra runners are needed, in a background process, so that crew does not wait for it. A tunnel whose name does not work after 30 s is replaced, twice at most. If that fails too, the message goes to the run's log, and the pipeline goes on with the local workers.
+- The tunnel opens only when extra runners are needed, in a background process, so that crew does not wait for it. A tunnel whose name does not work after 30 s is replaced, twice at most. If that fails too, a warning goes to the run's log, and the pipeline goes on with the local workers. A later request tries again.
 - The number of workers follows the processors of each machine, counted while it runs: runners of public repositories have more than those of private ones, and other labels have other sizes (maintainer).
 - At the end, runners that are still being set up are cancelled. The page of the run links to the extra runners.
-- crew counts a worker as lost if it does not connect within `seconds_launch`. The tests used 180 s, and the plugin keeps that, so that it does not ask twice for the same runner.
-- Traffic stays encrypted with crew's own TLS, as in the prototype. The tunnel's address is masked in all logs.
+- crew counts a worker as lost if it does not connect within `seconds_launch` (180 s), but a runner that waits for a free machine or installs packages still comes. So the plugin asks GitHub first what has become of its runners, never has more of them than `workers` allows, and waits longer and longer after failures. Tasks do not wait for runners while there is room on this one.
+- Extra runners check out the commit of the pipeline, also if somebody has pushed another one since.
+- Every runner has a disk of its own. Targets that write files, also reports, therefore need `deployment = "main"`. The docs say so prominently, because the package cannot see it before a target fails.
+- Traffic stays encrypted with crew's own TLS, as in the prototype. The tunnel's address is in no log.
 - All results go to the main runner, which needs `storage = "main"` and `retrieval = "main"`. The template sets both, and the controller stops with an error if extra runners are allowed without them.
 
 **Two ways to connect:**
@@ -121,7 +123,7 @@ The plugin replaces the stand-in for Slurm's `sbatch`, its lock files and proces
 
 The code for Tailscale is there, but it has never run on GitHub: that needs the maintainer's account.
 
-**It is not for** confidential data over the Cloudflare tunnel, because whoever knows its address can join the pool. Nor for large results, because all of them pass through one runner, unless a store of tarchive takes them from the workers directly (to be tested).
+**It is not for** confidential data over the Cloudflare tunnel, because whoever knows its address can join the pool. Nor for large results, because all of them pass through one runner, unless a store of tarchive takes them from the workers directly. In a test with 48 results of 10 MB that was hardly faster: 107 s instead of 112 s (runs 51892620476 and 51891300599 of `noamross/crew.gha`, 2026-12-25).
 
 ## tarchive
 
@@ -279,6 +281,8 @@ R comes from rig: 6 s for R and 146 packages, against 102 s with `r-lib/actions`
 Each step ends with a pull request that the maintainer merges. It is a draft while work on it goes on, and becomes ready for review as soon as it can be merged: reviewed, checks pass, final text (maintainer). In tarchive and crew.gha that step also starts the checks on macOS, Windows, R-devel and the previous R, which then have to pass too. The order of the merges is 2, 3, 4: the workflows that crew.gha writes use the actions of step 2 as `@main`. The packages themselves did not wait for that, their own workflows use the actions at a fixed commit.
 
 Step 4 needs a Tailscale account from the maintainer, and access to it for Actions. Its two connections are timed as a test of the package, not as a benchmark. Without the account, 0.1 comes with the Cloudflare tunnel tested and Tailscale marked as not tested.
+
+**Steps 4 to 7 are done with parallel subagents as far as possible,** in worktrees where several would edit the same repository (maintainer, 2026-12-25). [status.md](status.md#work-in-parallel) says how to split them.
 
 Tests are written before the code. Before each pull request is ready, a reviewer without this history reads the result. After each step, `status.md`, `decisions.md` and this plan are brought up to date, so that a fresh session can continue from them.
 

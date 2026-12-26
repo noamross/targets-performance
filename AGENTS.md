@@ -2,7 +2,7 @@
 
 R {targets} pipelines that run fast, on your own computer and on machines that start empty and disappear: agent skills, templates, reusable workflows, and the research and benchmarks behind them. Platform-neutral: skills, templates and the benchmark suite must not assume an OS, CPU, core count, R installer or container runtime unless they are about one.
 
-The plugin ships one skill so far, `targets-performance`. Six more, the packages `tarchive` and `crew.gha` and one website follow, see `docs/merge-plan.md`.
+The plugin ships one skill so far, `targets-performance`. Six more and one website follow, see `docs/merge-plan.md`. The packages `tarchive` and `crew.gha` have repositories of their own.
 
 ## Read first, by task
 
@@ -29,6 +29,7 @@ The plugin ships one skill so far, `targets-performance`. Six more, the packages
 | `skills/` | what the plugin ships. `skills/targets-performance/`: `SKILL.md`, `references/` (generated), `scripts/` (read-only) |
 | `.claude-plugin/` | plugin and marketplace; raise both versions with every change to a skill |
 | `.agents/skills/` | skill for the maintainer, not shipped; `.claude/skills` links to it |
+| `.agents/shared/scripts/` | helpers for work on the packages `tarchive` and `crew.gha`, in folders beside this one; usage at the top of each |
 | `references/` | Quarto sources of the skill's reference pages |
 | `templates/` | folders to copy: `pipeline`, `package`, `app` (API or Shiny in a container), `webr-function` |
 | `actions/` | actions for other repositories: `setup-r`, `targets-store/restore` and `save`, `check-package`. `.github/workflows/r-check.yml` is built from them |
@@ -69,6 +70,11 @@ bash check/check.sh claude-r templates/pipeline "bash setup.sh" "rig run make"  
 docker build -t runners-test - < bench/tests/runners.Dockerfile
 docker run --rm -v "$PWD:/repo:ro" runners-test bash /repo/bench/tests/test_host.sh   # and test_sbatch_count.sh
 docker run --rm -v "$PWD:/repo:ro" ubuntu:24.04 bash /repo/bench/tests/test_sbatch.sh
+
+# the packages, from the root of this repository
+bash .agents/shared/scripts/package-tests.sh ../crew.gha                # installs it and runs all test files at once
+bash .agents/shared/scripts/package-linux-check.sh ../crew.gha          # R CMD check --as-cran in a container (needs Docker)
+bash .agents/shared/scripts/package-break.sh ../crew.gha inst/helper.sh helper 's/\$GITHUB_SHA/x/'   # do the tests notice?
 
 # results of cloud runs: start a group, save the lines of its log, make the tables
 gh workflow run bench-cloud.yml --ref <branch> -f group=<group>
