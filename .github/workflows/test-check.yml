@@ -1,0 +1,24 @@
+# Tests of the environment check: does it fail when something in a repository fails, and only then?
+name: "Tests: environment check"
+on:
+  pull_request:
+    paths:
+      - 'check/**'
+      - '.github/workflows/r-env-check.yml'
+      - '.github/workflows/test-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash check/test.sh

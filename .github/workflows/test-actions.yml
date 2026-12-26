@@ -1,0 +1,180 @@
+# Tests of the actions, of the reusable package check and of the templates, on real runners.
+name: "Tests: actions and templates"
+on:
+  pull_request:
+    paths:
+      - 'actions/**'
+      - 'templates/**'
+      - 'check/wasm/*.mjs'
+      - '.github/workflows/r-check.yml'
+      - '.github/workflows/test-actions.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # The three kinds of projects one after the other, so that each also has to replace the R before it.
+  setup-r:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-slim, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: DESCRIPTION
+        uses: ./actions/setup-r
+        with:
+          working-directory: templates/package
+          r-version: '4.5'
+          packages: praise
+      - run: Rscript -e 'library(cli); library(testthat); library(praise); stopifnot(startsWith(as.character(getRversion()), "4.5."))'
+      - name: renv.lock
+        id: renv
+        uses: ./actions/setup-r
+        with:
+          working-directory: actions/setup-r/test/renv
+          packages: r-lib/crayon
+      - working-directory: actions/setup-r/test/renv
+        env:
+          INSTALLED: ${{ steps.renv.outputs.r-version }}
+        run: Rscript -e 'library(jsonlite); library(crayon); stopifnot(getRversion() == Sys.getenv("INSTALLED"), getRversion() == "4.6.1", packageVersion("jsonlite") == "2.0.0")'
+      - name: rproj.lock
+        uses: ./actions/setup-r
+        with:
+          working-directory: actions/setup-r/test/rproj
+          packages: praise
+      - run: Rscript -e 'library(cli); library(jsonlite); library(praise); stopifnot(getRversion() == "4.6.1", packageVersion("jsonlite") == "2.0.0")'
+      - run: Rscript -e 'library(cli); library(jsonlite); library(praise); stopifnot(getRversion() == "4.6.1", packageVersion("jsonlite") == "2.0.0")'
+        working-directory: actions/setup-r/test/rproj
+      - name: DESCRIPTION after a lock file
+        uses: ./actions/setup-r
+        with:
+          working-directory: templates/package
+      - run: Rscript -e 'library(cli); library(testthat)'
+
+  # A package with C code needs a compiler, which Windows does not have without Rtools.
+  compiled:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          mkdir templates/package/src
+          printf '#include <Rinternals.h>\nSEXP one(void) { return Rf_ScalarInteger(1); }\n' >templates/package/src/one.c
+          echo 'useDynLib(mypackage, one)' >>templates/package/NAMESPACE
+      - uses: ./actions/setup-r
+        with:
+          working-directory: templates/package
+      - run: R CMD INSTALL templates/package && Rscript -e 'stopifnot(.Call(mypackage:::one) == 1L)'
+
+  # A target fails, the next run repairs it, the third has nothing to do. One target writes a file
+  # outside the store, which the later runs skip only if it was kept too.
+  store-1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps: &store
+      - uses: actions/checkout@v6
+      - uses: ./actions/setup-r
+        with:
+          packages: targets
+      - uses: ./actions/targets-store/restore
+        with:
+          path: actions/targets-store/test/_targets
+          also: actions/targets-store/test/out
+          name: test-${{ github.run_id }}
+      - id: make
+        continue-on-error: true
+        working-directory: actions/targets-store/test
+        env:
+          FAIL: ${{ github.job == 'store-1' && 'yes' || '' }}
+        run: Rscript -e 'targets::tar_make()'
+      - id: save
+        if: always()
+        uses: ./actions/targets-store/save
+        with:
+          path: actions/targets-store/test/_targets
+          also: actions/targets-store/test/out
+          name: test-${{ github.run_id }}
+      - name: Compare with what should have happened
+        working-directory: actions/targets-store/test
+        env:
+          GOT: ${{ github.job }} ${{ steps.make.outcome }} saved=${{ steps.save.outputs.saved }}
+        run: |
+          progress=$(Rscript -e 'cat(sort(targets::tar_progress()[["progress"]]))')
+          echo "$GOT $progress"
+          case "$GOT $progress" in
+          'store-1 failure saved=true completed completed errored') ;;
+          'store-2 success saved=true completed skipped skipped') ;;
+          'store-3 success saved=false skipped skipped skipped') ;;
+          *) exit 1 ;;
+          esac
+  store-2:
+    needs: store-1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps: *store
+  store-3:
+    needs: store-2
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps: *store
+
+  check:
+    uses: ./.github/workflows/r-check.yml
+    with:
+      working-directory: templates/package
+      extent: full
+      before: test -f DESCRIPTION
+      error-on: note
+
+  check-notices-faults:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      # Other repositories get the actions as an archive of this one. GitHub stops at a link in it that leads nowhere.
+      - run: |
+          archive=$(mktemp -d) && git archive HEAD | tar x -C "$archive"
+          links=$(find "$archive" -xtype l) && echo "$links" && [ -z "$links" ]
+      - uses: ./actions/setup-r
+        with:
+          working-directory: templates/package
+      - run: bash actions/check-package/test.sh
+      - run: bash actions/targets-store/test/summary.sh
+
+  templates:
+    name: Template ${{ matrix.template }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {template: pipeline, run: 'bash setup.sh dev && air format --check . && jarl check . && rig run make'}
+          - {template: package, run: 'bash setup.sh && air format --check . && jarl check . && rig run -e "devtools::test(stop_on_failure = TRUE)"'}
+          - {template: app, run: bash test.sh}
+          - {template: webr-function, run: npm ci && npm test}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: templates/${{ matrix.template }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: ${{ matrix.run }}
+      - if: matrix.template == 'webr-function'
+        run: for file in webr/*.mjs; do cmp "$file" "../../check/wasm/${file##*/}"; done

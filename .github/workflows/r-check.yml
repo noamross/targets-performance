@@ -1,0 +1,135 @@
+# R CMD check for an R package. A push is checked on Linux with the current R. A pull request that
+# is ready for review runs Linux, macOS, Windows, R-devel and the previous R.
+#
+#   on:
+#     push:
+#       branches: ['**']
+#     pull_request:
+#       types: [opened, synchronize, reopened, ready_for_review]
+#   jobs:
+#     check:
+#       uses: noamross/r-cloud-pipelines/.github/workflows/r-check.yml@main
+#
+# A draft pull request from a branch of the same repository runs nothing, because the push checks
+# Linux, so keep both triggers, or set `extent: full`. A draft from a fork runs Linux.
+#
+# The packages come from DESCRIPTION, and lock files are ignored.
+#
+# For packages from private repositories, write a workflow of your own: a step that gives git the
+# credentials, then actions/setup-r and actions/check-package.
+name: R package check
+on:
+  workflow_call:
+    inputs:
+      extent:
+        description: quick (Linux with the current R), full (all five), or auto, which decides as described above
+        type: string
+        default: auto
+      working-directory:
+        description: Folder of the package
+        type: string
+        default: .
+      packages:
+        description: More packages to install, separated by spaces
+        type: string
+        default: ''
+      before:
+        description: Bash commands to run in the package's folder before the check, for example to install a program that tests need
+        type: string
+        default: ''
+      error-on:
+        description: The mildest finding that fails the check, one of note, warning, error
+        type: string
+        default: warning
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  extent:
+    name: extent
+    if: inputs.extent != 'quick' && inputs.extent != 'full' && inputs.extent != 'auto'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - env:
+          EXTENT: ${{ inputs.extent }}
+        run: |
+          echo "::error::extent must be quick, full or auto, not '$EXTENT'"
+          exit 1
+
+  linux:
+    name: Linux, current R
+    if: >-
+      inputs.extent == 'quick' || inputs.extent == 'full'
+      || (inputs.extent == 'auto' && (github.event_name != 'pull_request' || !github.event.pull_request.draft
+      || github.event.pull_request.head.repo.full_name != github.repository))
+    strategy:
+      matrix:
+        r: [release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps: &steps
+      - uses: actions/checkout@v6
+        with:
+          path: package
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: tools
+          sparse-checkout: actions
+          persist-credentials: false
+      - uses: ./tools/actions/setup-r
+        with:
+          working-directory: package/${{ inputs.working-directory }}
+          r-version: ${{ matrix.r }}
+          packages: ${{ inputs.packages }}
+      - if: hashFiles('package/**/vignettes/*.Rmd') != ''
+        uses: r-lib/actions/setup-pandoc@v2
+      - if: hashFiles('package/**/vignettes/*.qmd') != ''
+        uses: quarto-dev/quarto-actions/setup@v2
+      - if: inputs.before != ''
+        working-directory: package/${{ inputs.working-directory }}
+        env:
+          BEFORE: ${{ inputs.before }}
+        run: bash -eo pipefail -c "$BEFORE"
+      - uses: ./tools/actions/check-package
+        with:
+          working-directory: package/${{ inputs.working-directory }}
+          error-on: ${{ inputs.error-on }}
+      - if: failure()
+        id: folder
+        env:
+          DIR: ${{ inputs.working-directory }}
+        run: echo "name=$(printf %s "$DIR" | tr '\\/:<>|*?"' -)" >>"$GITHUB_OUTPUT" # not allowed in artifact names
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: check-${{ steps.folder.outputs.name }}-${{ runner.os }}-${{ matrix.r }}
+          path: ${{ runner.temp }}/r-check/*.Rcheck
+          retention-days: 7
+          if-no-files-found: ignore
+          overwrite: true # a second attempt of a run
+
+  others:
+    name: ${{ matrix.name }}
+    if: >-
+      inputs.extent == 'full'
+      || (inputs.extent == 'auto' && github.event_name == 'pull_request' && !github.event.pull_request.draft)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: macOS, os: macos-latest, r: release}
+          - {name: Windows, os: windows-latest, r: release}
+          - {name: 'Linux, R-devel', os: ubuntu-latest, r: devel}
+          - {name: 'Linux, previous R', os: ubuntu-latest, r: oldrel}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps: *steps

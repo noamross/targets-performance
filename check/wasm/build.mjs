@@ -168,7 +168,14 @@ for (const p of load) {
 }
 // A few calls that load R's own modules on first use.
 R.eval('solve(matrix(c(2, 0, 0, 2), 2)); capabilities()');
-if (repo) console.error(`${script} while building:\n${R.eval(`setwd("/repo"); source("${script}")`)}`);
+const version = R.eval("cat(R.version.string)"); // before the script, which may quit R
+if (repo) {
+  try {
+    console.error(`${script} while building:\n${R.eval(`setwd("/repo"); source("${script}")`)}`);
+  } catch (e) {
+    if (e?.status !== 0) throw e; // q() ends R with its exit status
+  }
+}
 
 for (const sig of signatures) fs.writeFileSync(`${out}/wasm/sig_${sig}.wasm`, wrapper(sig));
 const id = (s) => s.replace(/[^A-Za-z0-9]/g, "_");
@@ -197,5 +204,5 @@ console.log(JSON.stringify({
   packages: packages.size, libraries: libraries.size, snippets: snippets.size,
   signatures: [...signatures], bundle_mib: mb(wasms + data.length + size("R.mjs") + size("files.json")),
   wasm_mib: mb(wasms), files_mib: mb(data.length), r_memory_mib: mb(R.memory()),
-  r_version: R.eval("cat(R.version.string)"),
+  r_version: version,
 }));

@@ -1,6 +1,6 @@
 # Plan: r-cloud-pipelines
 
-Approved on 2026-12-25. `docs/status.md` says how far it is.
+Approved on 2026-12-25. [status.md](status.md) says how far it is. The plan is compared with what was built at the end of each step, and changed where they differ. Last time: 2026-12-25, after the live tests of tarchive and crew.gha.
 
 ## What we end up with
 
@@ -22,8 +22,8 @@ The decisions behind this plan are the rows of 2026-12-25 in [decisions.md](deci
 skills/               the seven skills; each folder works alone
 .agents/skills/       maintainer skill for refreshing results, not shipped
 references/           Quarto sources of the skills' reference pages
-actions/              setup-r, targets-store
-.github/workflows/    reusable: r-check, r-env-check, crew-worker; own: tests, site, benchmarks
+actions/              setup-r, targets-store, check-package
+.github/workflows/    reusable: r-check, r-env-check; own: tests, site, benchmarks
 templates/            pipeline, package, app, webr-function
 check/                tries a repository in imitated cloud environments
 site/                 one website, from step 6 on; until then see "Website"
@@ -95,7 +95,7 @@ Yes, as a small launcher plugin with a narrow purpose.
 
 Sources: `bench/runners/results/pipeline_*.csv` and `bench/runners/findings.md`, 2026-12-25; the source of crew 1.3.3.
 
-A prototype of the plugin ran 15 tasks on this computer. It filled the local worker first, then asked for two "machines" with two workers each, and had no errors. The machines were local processes; it has not run on GitHub.
+The package is written (pull request 1 of its repository) and works on GitHub: 48 tasks of 20 s took 98 s with three extra runners that came on demand, and 242 s on one runner (runs 51888495982 and 51888829668 of `noamross/crew.gha`, 2026-12-25). Its own `docs/` describe it. This section keeps the reasons.
 
 The plugin replaces the stand-in for Slurm's `sbatch`, its lock files and process counting, and the dependency on crew.cluster. The separate script for plain mirai goes too: `controller$map()` does the same and also replaces lost runners.
 
@@ -103,7 +103,9 @@ The plugin replaces the stand-in for Slurm's `sbatch`, its lock files and proces
 
 **How it behaves:**
 
-- The tunnel opens only when extra runners are needed, in a background process, so that crew does not wait for it. If that fails, the message goes to the run's log, and the pipeline goes on with the local workers.
+- The tunnel opens only when extra runners are needed, in a background process, so that crew does not wait for it. A tunnel whose name does not work after 30 s is replaced, twice at most. If that fails too, the message goes to the run's log, and the pipeline goes on with the local workers.
+- The number of workers follows the processors of each machine, counted while it runs: runners of public repositories have more than those of private ones, and other labels have other sizes (maintainer).
+- At the end, runners that are still being set up are cancelled. The page of the run links to the extra runners.
 - crew counts a worker as lost if it does not connect within `seconds_launch`. The tests used 180 s, and the plugin keeps that, so that it does not ask twice for the same runner.
 - Traffic stays encrypted with crew's own TLS, as in the prototype. The tunnel's address is masked in all logs.
 - All results go to the main runner, which needs `storage = "main"` and `retrieval = "main"`. The template sets both, and the controller stops with an error if extra runners are allowed without them.
@@ -117,9 +119,9 @@ The plugin replaces the stand-in for Slurm's `sbatch`, its lock files and proces
 | Dependability | no guarantee | made for lasting use |
 | Limits | | the free plan has a monthly number of minutes for short-lived machines (`net_ts_free_ephemeral_min` in `data/sources/values_runners.csv`) |
 
-Tailscale has not been tested yet. Before it is built, it has to be measured like the other tunnels.
+The code for Tailscale is there, but it has never run on GitHub: that needs the maintainer's account.
 
-**It is not for** confidential data over the Cloudflare tunnel, because whoever knows its address can join the pool. Nor for large results, because all of them pass through one runner.
+**It is not for** confidential data over the Cloudflare tunnel, because whoever knows its address can join the pool. Nor for large results, because all of them pass through one runner, unless a store of tarchive takes them from the workers directly (to be tested).
 
 ## tarchive
 
@@ -135,6 +137,7 @@ tar_option_set(repository = tar_cas_layered(
 2. **Thin functions.** targets saves the text of the store functions. They only call the package, so an update of tarchive does not rebuild anything.
 3. **Read from the nearest layer,** and copy what came from afar into the nearer ones.
 4. **No secrets in the definition,** because targets writes it to disk.
+5. **Limits, if wanted,** as in the package cachem: `max_size`, `max_days` and `max_n` for each layer (maintainer). At the end of a run that built something, the oldest results beyond them go. What the pipeline uses or still has to send always stays.
 
 ### Layers
 
@@ -171,25 +174,27 @@ So by default the pipeline does not wait. Results go to the local layer at once,
 | `"manual"` | when you call `cas_push()` | slow or metered connections |
 
 - What was not sent stays on the list, as long as the disk exists. The next run or `cas_push()` sends it.
-- crew workers on the same machine write into the same local layer and know the mode (same test as below).
+- crew workers on the same machine write into the same local layer and know the mode. Workers on other machines send at once, and their target fails if they cannot, because the result would be lost.
 - The mode is not part of the definition that targets compares, so changing it rebuilds nothing.
-- targets has no hook for the end of a run. The store registers a finalizer in the pipeline's process instead. In a test with targets 1.12.1 (2026-12-25) it ran after a normal run, after a failed target and with crew workers, and not for `tar_manifest()` or `tar_outdated()`. With `tar_make(callr_function = NULL)` it runs only when the R session ends, so there you call `cas_push()`.
-- After Ctrl-C it ran as well, but not when the process was killed (SIGTERM and SIGKILL, same test). The results are then in the local layer and on the list. On GitHub a cancelled job loses its disk too.
+- targets has no hook for the end of a run. The store hangs its last work on the function of targets that runs the pipeline (`on.exit`), also with `tar_make(callr_function = NULL)`. The finalizer that was planned at first crashed R, because the objects of mirai are gone by then. The work is done after a normal run and after a failed target, but not for `tar_manifest()` or `tar_outdated()`, and not by a second `tar_make()` that targets refuses.
+- After Ctrl-C and after a kill, results are in the local layer and on the list, and the next run sends them (tried with targets 1.12.1 on a Mac, 2026-12-25). On GitHub a cancelled job loses its disk too.
+- After one file has failed with all attempts, the others wait for the next time. Otherwise a service that is down would hold up the end of the run for each of them.
 - An upload that fails at the end cannot make `tar_make()` fail: it printed the error and ended with status 0. On GitHub, a last step with `if: always()` therefore calls `cas_push()`. It sends what is missing, also after a cancelled run, and fails if it cannot.
 - Whoever shares `_targets/meta/meta` through git must send the results first. A colleague whose metadata names results that are not in the cloud yet builds them again. `cas_status()` says what is missing.
-- The second process gets only file names. callr is enough for that, and targets needs it anyway. mirai and mizu would add nothing here.
+- mirai starts the processes that send, and hands out one file at a time. paws sends one file at a time, so more processes are faster. The list on disk stays behind it, because mirai's own is gone when the first process ends.
 - targets 1.12.1 gives up on an object that appears late, if the store has a `list` function and says `consistent = FALSE`. Each layer therefore waits until its upload can be read, and says `consistent = TRUE`.
 
 ### Tests
 
 - **S3:** the tests start [versitygw](https://github.com/versity/versitygw) on the same machine and stop it afterwards. Where the program is missing, they are skipped. CI downloads it as one file, with a fixed version and checksum; on a Mac, `brew install versitygw` does it. This needs no account and no secret. Version 1.12.0 passed 19 of 19 checks with paws.storage 0.11.0 on 2026-12-25, among them multipart uploads, wrong keys, wrong checksums and `If-None-Match`.
-- **Actions cache and releases:** an imitation of the service first, as `bench/tests/mock_cache_service.R` already is for the cache. Then one real run of each on GitHub.
+- **Actions cache and releases:** an imitation of the service first, as `bench/tests/mock_cache_service.R` already is for the cache. Then real ones: `services.yml` in the repository of tarchive runs one pipeline with each way to upload, and a second machine must find everything done. This computer has read the results of such a run through a release (2026-12-25).
 - **Not covered:** AWS and R2 themselves. The README says so until somebody has tried them.
 
 ### Later, but prepared
 
 - `{relic}` needs objects by key, outside a pipeline. `cas_exists()` and `cas_download()` are therefore exported.
-- A read-only layer for HTTP (Zenodo), pruning, and packing small results into one file for releases.
+- A read-only layer for HTTP (Zenodo), and packing small results into one file for releases.
+- `cas_purge()` deletes by age, size, number, key and use. It is part of 0.1.
 
 ## What does not become a package
 
@@ -202,15 +207,15 @@ So by default the pipeline does not wait. Results go to the local layer at once,
 
 ## Reusable workflows and templates
 
-Other repositories use them as `noamross/r-cloud-pipelines/actions/setup-r@v1`. GitHub downloads the whole repository for that; the archive would be about 3 MB. The tag `v1` comes with step 7. Until then they are used by commit.
+Other repositories use them as `noamross/r-cloud-pipelines/actions/setup-r@v1`. GitHub downloads the whole repository for that; the archive would be about 3 MB. The tag `v1` comes with step 7. Until then they are used as `@main`.
 
-- **`actions/setup-r`:** rig, R and packages from `rproj.lock`, `renv.lock` or `DESCRIPTION`.
-- **`actions/targets-store`:** restores and saves `_targets/`, skips the save when nothing changed, and fails if the entry is not there afterwards.
-- **`r-check.yml`:** `R CMD check`, quick or full.
+- **`actions/setup-r`:** rig, R and packages from `rproj.lock`, `renv.lock` or `DESCRIPTION`. With `r-version` always from `DESCRIPTION`.
+- **`actions/targets-store`:** restores and saves `_targets/`, and other files that `also` names. It skips the save when nothing changed, and fails if the entry is not there afterwards or a saved store cannot be downloaded. On the page of the run it says what was built, what failed and what took longest.
+- **`r-check.yml`:** `R CMD check`, quick or full. `actions/check-package` is the check alone.
 - **`r-env-check.yml`:** exists.
-- **`crew-worker.yml`:** the job that an extra runner runs.
+- **The work of an extra runner** is an action in the repository of crew.gha, `noamross/crew.gha/worker`. GitHub prints the inputs of a reusable workflow, and the address of the tunnel must stay out of the log.
 
-Templates: `pipeline` (exists), `package`, `app` (API or Shiny in a container) and `webr-function`.
+Templates: `pipeline`, `package`, `app` (API or Shiny in a container) and `webr-function`.
 
 ## Website
 
@@ -271,30 +276,30 @@ R comes from rig: 6 s for R and 146 packages, against 102 s with `r-lib/actions`
 | 6 | **Website.** One site by the topics of the skills, with Quarto 2, in place of the two old ones and the report on several runners | every page builds, links are checked, no measurement of the old sites is lost, published |
 | 7 | **Release.** r-universe, plugin 1.0, tag `v1` | installed from scratch on a clean machine |
 
-Each step ends with a pull request that the maintainer merges. Steps 2 to 4 have to wait for the merge before them, because GitHub starts a workflow by hand only if it is on the default branch.
+Each step ends with a pull request that the maintainer merges. It is a draft while work on it goes on, and becomes ready for review as soon as it can be merged: reviewed, checks pass, final text (maintainer). In tarchive and crew.gha that step also starts the checks on macOS, Windows, R-devel and the previous R, which then have to pass too. The order of the merges is 2, 3, 4: the workflows that crew.gha writes use the actions of step 2 as `@main`. The packages themselves did not wait for that, their own workflows use the actions at a fixed commit.
 
-Step 4 needs a Tailscale account from the maintainer, and access to it for Actions. Its two connections are timed as a test of the package, not as a benchmark.
+Step 4 needs a Tailscale account from the maintainer, and access to it for Actions. Its two connections are timed as a test of the package, not as a benchmark. Without the account, 0.1 comes with the Cloudflare tunnel tested and Tailscale marked as not tested.
 
-Steps 3 and 4 can run at the same time, once step 2 is merged. Tests are written before the code. After steps 1, 4 and 6, a reviewer without this history reads the result, and a fresh session continues from `docs/status.md`.
+Tests are written before the code. Before each pull request is ready, a reviewer without this history reads the result. After each step, `status.md`, `decisions.md` and this plan are brought up to date, so that a fresh session can continue from them.
 
 ## Taken over from the handoffs
 
-| Item | From | Step |
-|---|---|---|
-| Merge `ci-bench`, turn on Pages | rcloud | replaced by the import |
-| Rows still marked `proposed` in the three decisions files (13, 6 and 33): one list for approval | all | 1 |
-| Run the groups `check` (with the missing row `copilot-r`) and `containers`, save the results | rcloud | later: no measurement is repeated for now, see the open questions |
-| Run `check/test.sh` on x86-64, as job `check-test` | rcloud | 2 |
-| A fresh look at `check/check.sh` | rcloud | 2 |
-| Compare checksums of downloaded programs | both | 2 |
-| Windows, and packages from GitHub or R-universe, were not tested | rcloud | 2 |
-| Check that the store was saved, one run at a time, time limit | gha-parallel | 2 |
-| Summary on the run's page: failed targets, times, links | gha-parallel | 4 |
-| Runs for pull requests: `GITHUB_REF_NAME` is not a branch there | gha-parallel | 4 |
-| What the test code takes for granted: paths, the job name `main`, the folder in `setup.sh`, tokens for all steps, four processors | gha-parallel | 4 |
-| Try the second tunnel after a real failure of the first | gha-parallel | 4 |
-| Real sessions of Claude and Copilot, a real Cloudflare account | rcloud | maintainer |
-| Comments that still call the benchmarks weekly | this repository | 1, on the website 6 |
-| Pruning, terra over the network, h3jsr | all | later |
+| Item | From | Step | State |
+|---|---|---|---|
+| Merge `ci-bench`, turn on Pages | rcloud | | replaced by the import |
+| Rows still marked `proposed` in the three decisions files (13, 6 and 33): one list for approval | all | 1 | waits for the maintainer's marks |
+| Run the groups `check` (with the missing row `copilot-r`) and `containers`, save the results | rcloud | later | no measurement is repeated for now, see the open questions |
+| Run `check/test.sh` on x86-64 | rcloud | 2 | done, `test-check.yml` |
+| A fresh look at `check/check.sh` | rcloud | 2 | done |
+| Compare checksums of downloaded programs | both | 2 | done |
+| Windows, and packages from GitHub or R-universe, were not tested | rcloud | 2 | done, `test-actions.yml` |
+| Check that the store was saved, one run at a time, time limit | gha-parallel | 2 | done, `actions/targets-store/` |
+| Summary on the run's page: failed targets, times, links | gha-parallel | 4 | done, `actions/targets-store/save` and crew.gha |
+| Runs for pull requests: `GITHUB_REF_NAME` is not a branch there | gha-parallel | 4 | crew.gha uses the branch of the pull request; not tried on GitHub |
+| What the test code takes for granted: paths, the job name `main`, the folder in `setup.sh`, tokens for all steps, four processors | gha-parallel | 4 | done in crew.gha |
+| Try the second tunnel after a real failure of the first | gha-parallel | 4 | happened in a live test and showed a fault, which is repaired |
+| Real sessions of Claude and Copilot, a real Cloudflare account | rcloud | maintainer | open |
+| Comments that still call the benchmarks weekly | this repository | 1, on the website 6 | open on the website |
+| Pruning, terra over the network, h3jsr | all | later | open |
 
 Open questions are in `docs/decisions.md`.

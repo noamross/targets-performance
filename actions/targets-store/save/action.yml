@@ -1,0 +1,87 @@
+# Keeps the _targets/ folder in the Actions cache for the next run. See ../restore for an example.
+# Saves nothing if the pipeline did not run or had nothing to do, and fails if the folder did not arrive.
+# Says on the page of the run how many targets were built, which ones failed and which took longest.
+# Runs started by pull_request_target, issue_comment or workflow_run may only read the default
+# branch's cache, so this action fails in them if there is something to save.
+name: Save a targets store
+description: Saves the _targets folder for the next run, if the pipeline changed it
+inputs:
+  path:
+    description: The store, relative to the root of the repository
+    default: _targets
+  name:
+    description: Needed only when one repository has several stores
+    default: targets
+  also:
+    description: >-
+      More paths to keep, one per line, such as files that targets write outside the store.
+      Give ../restore the same value.
+    default: ''
+outputs:
+  saved:
+    description: true if there was something to save
+    value: ${{ steps.look.outputs.changed }}
+runs:
+  using: composite
+  steps:
+    - id: look
+      shell: bash
+      env:
+        STORE: ${{ inputs.path }}
+        NAME: ${{ inputs.name }}
+      # targets writes meta/progress anew in every run. Its last column says what happened to each target.
+      run: |
+        if [ ! -f "$STORE/meta/progress" ]; then
+          echo "::warning::No $STORE/meta/progress, so nothing is saved. path must point to the store of the pipeline."
+        fi
+        if [ "$STORE/meta/progress" -nt "$RUNNER_TEMP/restored-$NAME" ]; then
+          awk -F'|' '(NR == 1 && $NF != "progress") || (NR > 1 && $NF != "skipped") {changed = 1}
+            END {print "changed=" (changed ? "true" : "false")}' "$STORE/meta/progress"
+        else
+          echo changed=false
+        fi | tee -a "$GITHUB_OUTPUT"
+        echo "key=$NAME--$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$(date +%s)" >>"$GITHUB_OUTPUT" # entries cannot be replaced
+        if [ "$STORE/meta/progress" -nt "$RUNNER_TEMP/restored-$NAME" ]; then
+          bash "$GITHUB_ACTION_PATH/summary.sh" "$STORE" >>"$GITHUB_STEP_SUMMARY" ||
+            echo "::warning::The page of the run has no summary." # saving is more important
+        fi
+    - if: always() && steps.look.outputs.changed == 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: |
+          ${{ inputs.path }}
+          ${{ inputs.also }}
+        key: ${{ steps.look.outputs.key }}
+    # The step above also ends well when it could not save.
+    - id: first
+      if: always() && steps.look.outputs.changed == 'true'
+      uses: actions/cache/restore@v5
+      with:
+        path: |
+          ${{ inputs.path }}
+          ${{ inputs.also }}
+        key: ${{ steps.look.outputs.key }}
+        lookup-only: true
+    - if: always() && steps.look.outputs.changed == 'true' && steps.first.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: |
+          ${{ inputs.path }}
+          ${{ inputs.also }}
+        key: ${{ steps.look.outputs.key }}
+    - id: second
+      if: always() && steps.look.outputs.changed == 'true' && steps.first.outputs.cache-hit != 'true'
+      uses: actions/cache/restore@v5
+      with:
+        path: |
+          ${{ inputs.path }}
+          ${{ inputs.also }}
+        key: ${{ steps.look.outputs.key }}
+        lookup-only: true
+    - if: >-
+        always() && steps.look.outputs.changed == 'true' && steps.first.outputs.cache-hit != 'true'
+        && steps.second.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        echo "::error::The store was not saved. The warnings above say why. Runs started by pull_request_target, issue_comment or workflow_run may only read the cache."
+        exit 1

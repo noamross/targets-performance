@@ -18,6 +18,7 @@ The plugin ships one skill so far, `targets-performance`. Six more, the packages
 | Measurements of cloud machines, several runners, stores | `.github/workflows/bench-*.yml`, `bench/logs/` |
 | What was found about several runners, keeping results and tunnels | `bench/runners/findings.md` |
 | Try a repository in imitated cloud environments | header of `check/check.sh` |
+| Change an action or a template | the comments at its top, and its test in `.github/workflows/test-actions.yml` |
 | The websites | `bench/site/`, `site/`: leave their content alone until step 6 of the plan |
 | Check a claim's source | `data/sources/` |
 
@@ -29,7 +30,8 @@ The plugin ships one skill so far, `targets-performance`. Six more, the packages
 | `.claude-plugin/` | plugin and marketplace; raise both versions with every change to a skill |
 | `.agents/skills/` | skill for the maintainer, not shipped; `.claude/skills` links to it |
 | `references/` | Quarto sources of the skill's reference pages |
-| `templates/pipeline/` | the smallest setup of a repository that ran everywhere, ready to copy |
+| `templates/` | folders to copy: `pipeline`, `package`, `app` (API or Shiny in a container), `webr-function` |
+| `actions/` | actions for other repositories: `setup-r`, `targets-store/restore` and `save`, `check-package`. `.github/workflows/r-check.yml` is built from them |
 | `check/` | imitated cloud environments; `check/wasm/` runs R in JavaScript runtimes |
 | `bench/<topic>/` | scripts of one topic, with their results in `results/` |
 | `bench/site/`, `site/` | the published website of the pipeline benchmarks, and the unpublished one about cloud machines |
@@ -57,6 +59,10 @@ Rscript bench/refresh_outputs.R                  # from the repo root: versions,
                                                  # keep_versions=TRUE when no benchmark was rerun
 cd bench && Rscript run_suite.R topics=storage   # or: Rscript run_capped.R <topic>/<script>.R [cap_gb]
 bash check/test.sh                               # after a change to check/ (needs Docker, jq, perl, npm and Node)
+bash actions/check-package/test.sh               # after a change to that action
+bash actions/targets-store/test/summary.sh       # after a change to the summary on the page of a run
+bash templates/app/test.sh                       # builds and calls the container (needs Docker)
+cd templates/webr-function && npm ci && npm test # a function as WebAssembly, in Node and wrangler dev
 bash check/check.sh claude-r templates/pipeline "bash setup.sh" "rig run make"   # tests the last commit
 
 # after a change to the shell scripts in bench/runners/ (needs Docker):
@@ -82,9 +88,12 @@ quarto render site                               # the site about cloud machines
 - Benchmarks: ratios over absolutes; check `identical()` on every rewrite; record machine, cores, R and package versions, date. One at a time, always under a memory cap. Keep any single object ≤ 400 MB. Scratch stores and big files go in `BENCH_SCRATCH` (default: a temp dir), never the repo.
 - Reference pages render with the default R on PATH; `references/_helpers.R` uses base R only.
 - Never `tar_make()` in a real project. Remote benchmarks: public no-key endpoints only; no writes anywhere.
-- After editing a workflow: `actionlint`. No workflow starts by itself on a push; `benchmarks.yml` runs monthly and publishes the website.
+- After editing a workflow: `actionlint`. `benchmarks.yml` runs monthly and publishes the website. Two start on pull requests, if these change what they test: `test-actions.yml` (`actions/`, `templates/`, `check/wasm/*.mjs`) and `test-check.yml` (`check/`). All others start by hand.
+- `templates/webr-function/webr/` holds copies of files in `check/wasm/`. Change both. A test compares them.
+- Actions and `setup.sh` files download fixed versions and compare checksums. A new version needs new ones, from the release page.
 - Do not run two workflows that save many cache entries at once: they share a quota of uploads per minute. The account runs at most 20 jobs at once.
 - Any change to the text of the store functions in `bench/stores/` makes every target that uses them out of date.
+- A pull request stays a draft while work on it goes on. As soon as it can be merged (reviewed, checks pass, final text), change it to ready for review.
 - Before every commit, run `Rscript bench/refresh_outputs.R` and `tests/run_all.R`; the first searches `skills/` for the patterns in `.private-names` (ignored by git), if present.
 
 ## Standing approvals

@@ -1,0 +1,36 @@
+# Installs R and packages as binaries, without a cache, on Linux, macOS and Windows.
+# With no r-version, a lock file gives R and the packages. Without a lock file, DESCRIPTION gives the
+# packages and R is the current release. With r-version, lock files are ignored.
+#
+#   - uses: actions/checkout@v6
+#   - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+#   - run: Rscript -e 'targets::tar_make()'
+name: Set up R with rig
+description: Installs R and the packages of rproj.lock, renv.lock or DESCRIPTION
+inputs:
+  working-directory:
+    description: >-
+      Folder with rproj.lock, renv.lock or DESCRIPTION. Without r-version, the first of the three that exists counts.
+    default: .
+  r-version:
+    description: >-
+      release, devel, oldrel, or a number such as 4.5. Empty means the version of the lock file, or the current
+      release if there is none. If it is set, the packages come from DESCRIPTION and lock files are ignored.
+    default: ''
+  packages:
+    description: More packages, separated by spaces, from CRAN (covr), Bioconductor or GitHub (owner/repository)
+    default: ''
+outputs:
+  r-version:
+    description: The version of R that was installed, for example 4.6.2
+    value: ${{ steps.setup.outputs.r-version }}
+runs:
+  using: composite
+  steps:
+    - id: setup
+      shell: bash
+      env:
+        DIR: ${{ inputs.working-directory }}
+        R_VERSION: ${{ inputs.r-version }}
+        PACKAGES: ${{ inputs.packages }}
+      run: '"$GITHUB_ACTION_PATH/setup.sh"'
