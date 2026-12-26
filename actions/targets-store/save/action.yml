@@ -1,0 +1,56 @@
+# Keeps the _targets/ folder in the Actions cache for the next run. See ../restore for an example.
+# Saves nothing if the pipeline did not run or had nothing to do, and fails if the folder did not arrive.
+name: Save a targets store
+description: Saves the _targets folder for the next run, if the pipeline changed it
+inputs:
+  path:
+    description: The store, relative to the root of the repository
+    default: _targets
+  name:
+    description: Needed only when one repository has several stores
+    default: targets
+outputs:
+  saved:
+    description: true if there was something to save
+    value: ${{ steps.look.outputs.changed }}
+runs:
+  using: composite
+  steps:
+    - id: look
+      shell: bash
+      env:
+        STORE: ${{ inputs.path }}
+        NAME: ${{ inputs.name }}
+      # targets writes meta/progress anew in every run. Its last column says what happened to each target.
+      run: |
+        if [ "$STORE/meta/progress" -nt "$RUNNER_TEMP/restored-$NAME" ]; then
+          awk -F'|' '(NR == 1 && $NF != "progress") || (NR > 1 && $NF != "skipped") {changed = 1}
+            END {print "changed=" (changed ? "true" : "false")}' "$STORE/meta/progress"
+        else
+          echo changed=false
+        fi | tee -a "$GITHUB_OUTPUT"
+    - if: always() && steps.look.outputs.changed == 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: ${{ inputs.path }}
+        key: ${{ inputs.name }}-${{ github.run_id }}-${{ github.run_attempt }}
+    # The step above also ends well when it could not save.
+    - id: first
+      if: always() && steps.look.outputs.changed == 'true'
+      uses: actions/cache/restore@v5
+      with:
+        path: ${{ inputs.path }}
+        key: ${{ inputs.name }}-${{ github.run_id }}-${{ github.run_attempt }}
+        lookup-only: true
+    - if: always() && steps.look.outputs.changed == 'true' && steps.first.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: ${{ inputs.path }}
+        key: ${{ inputs.name }}-${{ github.run_id }}-${{ github.run_attempt }}
+    - if: always() && steps.look.outputs.changed == 'true' && steps.first.outputs.cache-hit != 'true'
+      uses: actions/cache/restore@v5
+      with:
+        path: ${{ inputs.path }}
+        key: ${{ inputs.name }}-${{ github.run_id }}-${{ github.run_attempt }}
+        lookup-only: true
+        fail-on-cache-miss: true

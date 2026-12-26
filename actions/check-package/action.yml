@@ -1,0 +1,27 @@
+# R CMD build and R CMD check. The reusable workflow r-check.yml uses it on several systems.
+#
+#   - uses: actions/checkout@v6
+#   - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+#   - uses: noamross/r-cloud-pipelines/actions/check-package@main
+name: Check an R package
+description: Runs R CMD check, and fails from the severity that you choose
+inputs:
+  working-directory:
+    description: Folder of the package
+    default: .
+  error-on:
+    description: The mildest finding that fails, one of note, warning, error
+    default: warning
+outputs:
+  status:
+    description: What R CMD check said at the end, for example "1 WARNING, 2 NOTEs"
+    value: ${{ steps.check.outputs.status }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        DIR: ${{ inputs.working-directory }}
+        ERROR_ON: ${{ inputs.error-on }}
+      run: '"$GITHUB_ACTION_PATH/check.sh"'
