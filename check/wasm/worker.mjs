@@ -14,6 +14,12 @@ export default {
       return Response.json({ cold, r_memory_bytes: R.memory() });
     }
     const code = request.method === "POST" ? await request.text() : "R.version.string";
-    return new Response(R.eval(code) + "\n", { headers: { "x-cold-start": String(cold) } });
+    let answer = "";
+    try {
+      answer = R.eval(code);
+    } catch (e) {
+      if (e?.status !== 0) throw e; // q() ends R with its exit status
+    }
+    return new Response(answer + "\n", { headers: { "x-cold-start": String(cold) } });
   },
 };

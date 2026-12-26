@@ -9,6 +9,7 @@
 #
 # The environments webr-node, webr-deno, cloudflare-worker and supabase-edge run R as WebAssembly,
 # without a shell. They ignore `setup` and `run`, and run the R script named in `wasm-script`.
+# Each environment has 14 minutes.
 name: R environment check
 on:
   workflow_call:
@@ -22,7 +23,7 @@ on:
         type: string
         default: github
       setup:
-        description: Command that installs R and packages. The repository's hooks take its place for Claude and Copilot, and its Dockerfile for platforms that run images.
+        description: Command that installs R and packages. The repository's hooks take its place for Claude and Copilot's sandbox (not copilot-actions), and its Dockerfile for platforms that run images.
         type: string
         default: bash setup.sh
       run:
@@ -73,14 +74,17 @@ jobs:
         env:
           ENVIRONMENTS: ${{ inputs.environments }}
           REQUIRED: ${{ inputs.required }}
+          RUN: ${{ inputs.run }}
         run: |
-          jq -ce --arg wanted "$ENVIRONMENTS" --arg required "$REQUIRED" '
+          jq -ce --arg wanted "$ENVIRONMENTS" --arg required "$REQUIRED" --arg run "$RUN" '
             def words: [splits("\\s+") | select(. != "")];
             ($required | words) as $required
             | (if $wanted == "all" then keys_unsorted else ($wanted | words) end + $required) as $names
             | . as $known
             | ($names - keys) as $unknown
             | if $unknown != [] then error("unknown environments: \($unknown | join(" "))") else . end
+            | if $names == [] then error("no environments: set the input environments") else . end
+            | if ($run | words) == [] and any($names[]; $known[.].wasm | not) then error("no command: set the input run") else . end
             | [keys_unsorted[] | select(IN($names[])) | {name: ., label: $known[.].label, runner: $known[.].runner, required: IN($required[])}]
           ' check/environments.json | sed 's/^/matrix=/' | tee -a "$GITHUB_OUTPUT"
 
@@ -148,7 +152,7 @@ jobs:
             ([inputs | {(.environment): .}] | add // {}) as $got
             | ["| Environment | Result | Must pass | Setup (s) | Run (s) | Peak memory (MiB) | Disk (MB) | Notes |",
                "|---|---|---|---:|---:|---:|---:|---|"][],
-              ($plan[] | ($got[.name] // {status: "no result"}) as $r
+              ($plan[] | ($got[.name] // {status: "no result", note: "the job ended early; its limit of 14 minutes is a possible cause"}) as $r
                | "| \(.label) | \({pass: "✅ pass", fail: "❌ fail"}[$r.status] // $r.status) | \(if .required then "yes" else "" end) | \($r.setup_s // "") | \($r.run_s // "") | \($r.peak_mib // "") | \($r.disk_mb // "") | \([$r.note, (if ($r.denied // []) != [] then "blocked: \($r.denied | join(", "))" else empty end)] | map(select(. != null and . != "")) | join("; ") | gsub("[|\\s]+"; " ")) |"),
               "", "Disk: what setup added on GitHub\u0027s runners, the whole image or machine in containers, the bundle for the Worker."
           ' all.json | tee -a "$GITHUB_STEP_SUMMARY"
