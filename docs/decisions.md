@@ -136,6 +136,10 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2026-12-25 | Files that targets write outside `_targets/` are kept only if the input `also` names them, in both parts of `targets-store`. | proposed | `actions/targets-store/`, `templates/pipeline/.github/workflows/run.yml` |
 | 2026-12-25 | The lock files of the templates cover Linux on both processors, macOS on both, and Windows. | proposed | `templates/pipeline/rproj.toml`, `templates/app/rproj.toml` |
 | 2026-12-25 | The extra runners of crew.gha work through an action in the repository of that package, not through a reusable workflow here. GitHub prints the inputs of a reusable workflow, and the address of the tunnel is one. | proposed | `worker/action.yml` in `noamross/crew.gha` |
+| 2026-12-25 | tarchive: layers can have limits for size, age and number, as in cachem. At the end of a run the oldest results beyond them go, but never what the pipeline uses or still has to send. | limits agreed, details proposed | maintainer; [decisions of tarchive](https://github.com/noamross/tarchive/blob/main/docs/decisions.md) |
+| 2026-12-25 | crew.gha counts the processors of each machine while it runs, because the sizes of runners differ between public and private repositories and between labels. | agreed | maintainer; [decisions of crew.gha](https://github.com/noamross/crew.gha/blob/main/docs/decisions.md) |
+| 2026-12-25 | `targets-store/save` writes a summary on the page of the run: how many targets were built, which ones failed and why, which took longest. It reads the text files of the store, because the action cannot rely on R finding targets. | proposed | `actions/targets-store/save/summary.sh` |
+| 2026-12-25 | Plan, status and decisions are compared with what was built after each step, and brought up to date together. | agreed | maintainer |
 
 ## Open questions
 

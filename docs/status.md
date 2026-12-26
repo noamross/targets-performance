@@ -7,63 +7,44 @@ As of 2026-12-25. Read this first, then [merge-plan.md](merge-plan.md) for the p
 | Step of the plan | State |
 |---|---|
 | 1. Merge of `rcloud` | done, pull request 6. `rcloud` is private, the local folder is renamed |
-| 2. Actions and templates | pull request 7, reviewed. It waits for the merge |
-| 3. tarchive | the package is written, with its own `docs/`; see "For step 3" |
-| 4. crew.gha | design in the plan, a prototype of the launcher ran on one computer; the repository is empty |
-| 5. Skills | only `targets-performance` exists |
+| 2. Actions and templates | pull request 7, reviewed, all checks pass. It waits for the merge |
+| 3. tarchive | pull request 1 of [its repository](https://github.com/noamross/tarchive/pull/1): reviewed twice, tested with GitHub's releases and Actions cache |
+| 4. crew.gha | pull request 1 of [its repository](https://github.com/noamross/crew.gha/pull/1): all cases below pass with the Cloudflare tunnel. Tailscale waits for an account |
+| 5. Skills | only `targets-performance` exists. Next step |
 | 6. Website | not begun, see "Website" in the plan. The two old ones are unchanged |
 | 7. Release | |
 
+Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only one of them is written there.
+
 ## What needs the maintainer
 
-- **Now:** the merge of pull request 7, and marks for the decisions that are still `proposed`.
+- **Now:** the merges, in this order: pull request 7 here, 1 in tarchive, 1 in crew.gha. The workflows that crew.gha writes use the actions here as `@main`. Also marks for the decisions that are still `proposed`.
 - **Once:** add the marketplace again, because its name has changed: `claude plugin marketplace remove targets-performance`, then the install line of the [README](../README.md).
-- **For step 4:** a Tailscale account, and an OAuth client or a trust for GitHub's identity tokens that Actions can use. It must not be pasted into a chat.
+- **For Tailscale in crew.gha:** an account, and an OAuth client or a trust for GitHub's identity tokens that Actions can use. It must not be pasted into a chat. Without it, 0.1 says that Tailscale is not tested.
 - **At some point:** open `templates/pipeline/` in one real Claude session, one Copilot session on Actions and one in Copilot's sandbox; try the containers and Workers of `templates/app/` and `templates/webr-function/` on real accounts.
 - **Later:** new benchmarks and repeated ones. Both are [open questions](decisions.md#open-questions).
 
 ## Left from step 2
 
-- Whether `targets-store/save` also saves when somebody cancels the run was not tried. It can be, once `test-actions.yml` is on `main`: start it by hand and cancel it while a pipeline runs.
+- `targets-store/save` also saves when somebody cancels the run or when the step of the pipeline reaches its time limit (tried in the live tests of crew.gha, 2026-12-25).
 - Other repositories use the actions as `@main` until the tag `v1` exists (step 7).
 - `rig proj sync` also tries to install pak from `r-lib.github.io`. The networks of agents block that host, which does no harm. On open networks it costs about a second. rig has no setting to leave it out.
 - Composite actions, which bundle steps, cannot contain GitHub's background steps. Scripts must do that part.
 - Other repositories get the actions as an archive of the whole repository, and GitHub stops at a link in it that leads nowhere. The tests here use the actions by their path and did not notice. `test-actions.yml` now looks for such links; the live tests of tarchive and crew.gha use the actions from outside.
 
-## For step 3, tarchive
+## Left from step 3, tarchive
 
 - The code of `bench/stores/tar_repository_actions_cache.R` and its imitation of GitHub's service went into the package. The files here stay, because the measurements used them.
 - **Keep the text of the store functions stable.** targets saves it, and any change makes all targets out of date. The functions therefore only call the package.
-- **Late objects:** see the bug in targets at the end of [decisions.md](decisions.md). Uploads wait until the object can be read, and say `consistent = TRUE`.
-- `actions/targets-store/restore` passes on the token of the Actions cache, if asked (`cache-token: true`).
-- To do after the first version: r-universe (step 7), the skill `targets-cloud-cas` (step 5).
+- Amazon S3 and Cloudflare R2 themselves are not tested, only versitygw.
+- For the skill `targets-cloud-cas` (step 5): input files need `repository = "local"`; workers on several computers need `upload = "now"`; scripts that read results outside a pipeline need `TAR_ASK=false`; the metadata file `_targets/meta/meta` has to travel with the code.
 
-## For step 4, crew.gha
+## Left from step 4, crew.gha
 
-What the test code in `bench/runners/` takes for granted, and the package must not:
-
-- Paths begin with `bench/runners/`, in the workflows and in the tests.
-- `worker.sh` asks GitHub for the job named `main`. If the job has another name, workers of a finished run go on trying until their time limit.
-- `disturb.sh` and `summarise_run.sh` find worker runs by the end of their title, `for run <id>`, and by the file name `bench-runners-worker.yml`.
-- `sbatch` starts the worker workflow on `$GITHUB_REF_NAME`. In a run for a pull request that is not a branch, so it will probably fail there. Not tested.
-- The workflows hand `ACTIONS_RUNTIME_TOKEN` to all later steps. Only the store with one entry per target needs it.
-- Port 5555, four workers per runner and `ubuntu-24.04-arm` are fixed values or defaults. Private runners have two processors.
-
-Two rules of GitHub shape the package. A pipeline can start only a workflow of its own repository, so the worker workflow is copied into each project. And that workflow must be on the default branch, or have run once.
-
-Cases that have to pass before the first release, with both connections. They exist as options of `bench-runners-pipeline.yml`, with results under these labels in `bench/runners/results/pipeline_*.csv`:
-
-| Case | Label |
-|---|---|
-| One runner | `F-one-runner` |
-| On demand | `F-demand-120` |
-| Nothing to update: no extra runner starts | `F-unchanged-2` |
-| Extra runners cancelled | `F-lose-worker` |
-| Whole run cancelled, then continued | `F-cancelled`, `F-resumed` |
-| Time limit reached, then continued | `F-limit`, `F-after-limit` |
-| 10 MB per result | `F-10MB-tunnel` |
-
-Also to do: try a second tunnel after a real failure of the first (so far it met only a fake one), and a summary on the run's page with failed targets, times and links to the worker runs.
+- The cases that had to pass before the first release have passed on GitHub: one runner, on demand, nothing to update, extra runners cancelled, whole run cancelled and continued, time limit and continued, 10 MB per result. Two more: runners with fewer processors than supposed, and workers that share a store of tarchive. The [results](https://github.com/noamross/crew.gha/blob/main/docs/architecture.md#live-tests) are in the package's docs.
+- Not tried: runs for pull requests, macOS and Windows as extra runners, private repositories, Tailscale.
+- After the merges, both packages and their workflows for tests can use `@main` and `noamross/tarchive` instead of a fixed commit and the branch.
+- For the skill `r-targets-gha` (step 5): both packages install from GitHub with `DESCRIPTION` and `Remotes:`, with `renv.lock` and with `rproj.lock` (tried in a Linux container, 2026-12-25). Extra runners with 4 processors had their first task 29 to 52 s after the first one of the pipeline, so pipelines of a few minutes gain little.
 
 ## Traps
 
@@ -82,6 +63,8 @@ Also to do: try a second tunnel after a real failure of the first (so far it met
 - crew makes its certificate when the pipeline starts. Workers that start earlier cannot know it, so the fixed pool, still an option of `bench-runners-pipeline.yml`, runs only with `CREW_TLS=none`.
 - A timeout in mirai is an integer with a class. Test it with `is_error_value()`, not `is.integer()`.
 - A pipeline run gets a label of its own (`-f label=`), because `run("label")` in `report_data.R` finds it by that.
+- Two programs that write into the same log file leave null bytes in it when the second one starts it anew. GNU `grep` then finds "binary file matches" and prints nothing. That is why the second tunnel of crew.gha did not work at first.
+- `R CMD check` hides `Rscript` on Linux, and with `--as-cran` it allows two processors. Tests that start processes have to undo both.
 
 **The check, rig and the websites**
 
