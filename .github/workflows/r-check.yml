@@ -1,5 +1,5 @@
 # R CMD check for an R package. A push is checked on Linux with the current R. A pull request that
-# is ready for review adds macOS, Windows, R-devel and the previous R.
+# is ready for review runs Linux, macOS, Windows, R-devel and the previous R.
 #
 #   on:
 #     push:
@@ -10,8 +10,13 @@
 #     check:
 #       uses: noamross/r-cloud-pipelines/.github/workflows/r-check.yml@main
 #
-# A pull request from a branch of the same repository does not repeat the check that the push started,
-# so keep both triggers, or set `extent: full`.
+# A draft pull request from a branch of the same repository runs nothing, because the push checks
+# Linux, so keep both triggers, or set `extent: full`. A draft from a fork runs Linux.
+#
+# The packages come from DESCRIPTION, and lock files are ignored.
+#
+# For packages from private repositories, write a workflow of your own: a step that gives git the
+# credentials, then actions/setup-r and actions/check-package.
 name: R package check
 on:
   workflow_call:
@@ -45,11 +50,24 @@ defaults:
     shell: bash
 
 jobs:
+  extent:
+    name: extent
+    if: inputs.extent != 'quick' && inputs.extent != 'full' && inputs.extent != 'auto'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - env:
+          EXTENT: ${{ inputs.extent }}
+        run: |
+          echo "::error::extent must be quick, full or auto, not '$EXTENT'"
+          exit 1
+
   linux:
     name: Linux, current R
     if: >-
-      inputs.extent != 'auto' || github.event_name != 'pull_request'
-      || github.event.pull_request.head.repo.full_name != github.repository
+      inputs.extent == 'quick' || inputs.extent == 'full'
+      || (inputs.extent == 'auto' && (github.event_name != 'pull_request' || !github.event.pull_request.draft
+      || github.event.pull_request.head.repo.full_name != github.repository))
     strategy:
       matrix:
         r: [release]
@@ -86,13 +104,18 @@ jobs:
           working-directory: package/${{ inputs.working-directory }}
           error-on: ${{ inputs.error-on }}
       - if: failure()
+        id: folder
+        env:
+          DIR: ${{ inputs.working-directory }}
+        run: echo "name=$(printf %s "$DIR" | tr '\\/:<>|*?"' -)" >>"$GITHUB_OUTPUT" # not allowed in artifact names
+      - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: check-${{ runner.os }}-${{ matrix.r }}
+          name: check-${{ steps.folder.outputs.name }}-${{ runner.os }}-${{ matrix.r }}
           path: ${{ runner.temp }}/r-check/*.Rcheck
           retention-days: 7
           if-no-files-found: ignore
-          overwrite: true # two packages in one run
+          overwrite: true # a second attempt of a run
 
   others:
     name: ${{ matrix.name }}
