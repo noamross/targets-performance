@@ -41,11 +41,24 @@ on_path "$tools/bin"
 rig config set mode=user # R goes into the home folder and needs no administrator
 
 cd "$DIR"
+locked=''
 if [ -f rproj.lock ] || [ -f renv.lock ]; then
+  if [ -z "$R_VERSION" ]; then
+    locked=yes
+  elif [ ! -f DESCRIPTION ]; then
+    echo "::error::r-version takes the packages from DESCRIPTION, and $DIR has none. Leave r-version empty to use the lock file." && exit 1
+  fi
+elif [ ! -f DESCRIPTION ]; then
+  if [ -f rproj.toml ]; then
+    echo "::error::$DIR has rproj.toml and no rproj.lock. Run 'rig proj lock' there and commit rproj.lock." && exit 1
+  fi
+  echo "::notice::No rproj.lock, renv.lock or DESCRIPTION in $DIR: only R (and packages) is installed."
+fi
+if [ -n "$locked" ]; then
   if [ ! -f rproj.lock ]; then
-    mkdir -p "$RUNNER_TEMP/r-project"
-    cp renv.lock "$RUNNER_TEMP/r-project/"
-    cd "$RUNNER_TEMP/r-project"
+    project=$(mktemp -d "$RUNNER_TEMP/r-project.XXXXXX") # one for each call
+    cp renv.lock "$project/"
+    cd "$project"
     rig -q proj renv import
     echo RENV_CONFIG_AUTOLOADER_ENABLED=FALSE >>"$GITHUB_ENV"
   fi
@@ -57,9 +70,20 @@ if [ -f rproj.lock ] || [ -f renv.lock ]; then
   # So that R finds the packages from any folder.
   Rscript --vanilla -e 'cat("R_LIBS_USER=", paste(commandArgs(TRUE), collapse = .Platform$path.sep), "\n", sep = "")' \
     "$PWD/.rvenv/lib" "$(config tools-lib)" >>"$GITHUB_ENV"
+  echo SETUP_R_LOCKED=yes >>"$GITHUB_ENV"
 else
-  name=$(rig -q add "$R_VERSION" --without-pak --json | jq -r .name) # 4.5.3 for 4.5
+  # renv's .Rprofile would hide the packages that are installed here.
+  if [ -f renv.lock ]; then
+    export RENV_CONFIG_AUTOLOADER_ENABLED=FALSE
+    echo RENV_CONFIG_AUTOLOADER_ENABLED=FALSE >>"$GITHUB_ENV"
+  fi
+  previous=${SETUP_R_LOCKED:-}
+  [ -z "$previous" ] || unset R_LIBS_USER # it names the library of an earlier call with a lock file
+  name=$(rig -q add "${R_VERSION:-release}" --without-pak --json | jq -r .name) # 4.5.3 for 4.5
   rig -q default "$name"
+  # GITHUB_ENV cannot unset a variable, so later steps get R's own user library by name.
+  [ -z "$previous" ] ||
+    Rscript --vanilla -e 'cat("R_LIBS_USER=", Sys.getenv("R_LIBS_USER"), "\n", sep = "")' >>"$GITHUB_ENV"
   options=(-r "$name")
   if [ -f DESCRIPTION ]; then
     PACKAGES=". $PACKAGES"

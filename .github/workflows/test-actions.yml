@@ -57,6 +57,11 @@ jobs:
       - run: Rscript -e 'library(cli); library(jsonlite); library(praise); stopifnot(getRversion() == "4.6.1", packageVersion("jsonlite") == "2.0.0")'
       - run: Rscript -e 'library(cli); library(jsonlite); library(praise); stopifnot(getRversion() == "4.6.1", packageVersion("jsonlite") == "2.0.0")'
         working-directory: actions/setup-r/test/rproj
+      - name: DESCRIPTION after a lock file
+        uses: ./actions/setup-r
+        with:
+          working-directory: templates/package
+      - run: Rscript -e 'library(cli); library(testthat)'
 
   # A package with C code needs a compiler, which Windows does not have without Rtools.
   compiled:
