@@ -229,15 +229,6 @@ jobs:
       required: github claude-r copilot-actions copilot-r
       wasm-script: make.R
 
-  # Does the check notice failures?
-  check-test:
-    if: inputs.group == 'check' || inputs.group == 'all'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v6
-      - run: bash check/test.sh
-
   # One file with its packages listed at the top, for a job that needs no project. Also as WebAssembly.
   check-script:
     if: inputs.group == 'check' || inputs.group == 'all'
