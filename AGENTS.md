@@ -6,6 +6,7 @@ Source for the `targets-performance` agent skill (speeding up R {targets} pipeli
 
 | Task | Read |
 |---|---|
+| Merge with `rcloud` into `r-cloud-pipelines`, build `tarchive` and `crew.gha` | `docs/merge-plan.md` |
 | Change the skill | `skills/targets-performance/SKILL.md`, `docs/decisions.md`; edit references in `bench/report/*.qmd`, never the rendered `.md` |
 | Refresh benchmarks and references | `skills/targets-performance-update/SKILL.md` |
 | CI benchmarks (workflow, suite, importing results) | `.github/workflows/benchmarks.yml`, `bench/suite.csv`, `docs/architecture.md` |
@@ -52,6 +53,9 @@ Rscript bench/refresh_outputs.R                  # from the repo root; needs Qua
 - 2026-11-03: create a public repo under github.com/noamross for this project, push to it, and dispatch the `benchmarks` workflow to test CI.
 - 2026-11-02: install zap, Rfast2, fastverse, kit, fst in the benchmark library.
 - 2026-12-22: push feature branches; dispatch `benchmarks`, whose `site` job publishes the results site; repair and rerun failed jobs. The merge of `public-resource` into `main` was approved twice, for that branch only: 0.6.0 (merged 2026-12-22), then 0.6.1 with the repairs after its CI run ("When current issues are fixed, merge, push, rebuild site"). Ask before the next merge or push to `main`.
+
+- 2026-12-25: here (to be renamed `r-cloud-pipelines`), in `tarchive` and in `crew.gha`: commit, push feature branches, open pull requests, run Actions. Once each: the first push to `main` of `tarchive` and `crew.gha`, which are empty, and the new name of this repository on GitHub. After the import, `rcloud` becomes private. Merges, releases, deletions and later pushes to `main`: ask.
+- 2026-12-25: install R packages as needed for the merge, `tarchive` and `crew.gha`.
 
 ## Package notes
 
