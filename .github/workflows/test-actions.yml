@@ -155,6 +155,7 @@ jobs:
         with:
           working-directory: templates/package
       - run: bash actions/check-package/test.sh
+      - run: bash actions/targets-store/test/summary.sh
 
   templates:
     name: Template ${{ matrix.template }}

@@ -94,7 +94,7 @@ Nothing starts on a push. The two tests start on pull requests that change what 
 | Action | How it works |
 |---|---|
 | `actions/setup-r` | [rig](https://github.com/r-lib/rig) installs R and the packages, from the first of `rproj.lock`, `renv.lock` and `DESCRIPTION` that exists, or from `DESCRIPTION` if `r-version` is set. Later steps find `Rscript` on the `PATH` and the packages through `R_LIBS_USER`. R-devel on Linux gets binaries from `cran.r-universe.dev`, and the system libraries that these miss from Ubuntu |
-| `actions/targets-store` | `restore` takes the newest entry of the Actions cache whose name begins like the store's, and fails if there is one that it cannot download. The input `also` names files outside the store that are kept with it. `save` looks in `meta/progress` whether the pipeline did anything, stores the folder under a new name, and looks whether it arrived |
+| `actions/targets-store` | `restore` takes the newest entry of the Actions cache whose name begins like the store's, and fails if there is one that it cannot download. The input `also` names files outside the store that are kept with it. `save` looks in `meta/progress` whether the pipeline did anything, stores the folder under a new name, and looks whether it arrived. `save/summary.sh` writes what was built, what failed and what took longest to the page of the run |
 | `actions/check-package` | `R CMD build` and `R CMD check`. `check.sh` reads the result and decides, `test.sh` tests that in eight ways with five variants of `templates/package` |
 
 ## The environment check

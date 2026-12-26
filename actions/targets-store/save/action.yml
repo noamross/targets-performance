@@ -1,5 +1,6 @@
 # Keeps the _targets/ folder in the Actions cache for the next run. See ../restore for an example.
 # Saves nothing if the pipeline did not run or had nothing to do, and fails if the folder did not arrive.
+# Says on the page of the run how many targets were built, which ones failed and which took longest.
 # Runs started by pull_request_target, issue_comment or workflow_run may only read the default
 # branch's cache, so this action fails in them if there is something to save.
 name: Save a targets store
@@ -40,6 +41,10 @@ runs:
           echo changed=false
         fi | tee -a "$GITHUB_OUTPUT"
         echo "key=$NAME--$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$(date +%s)" >>"$GITHUB_OUTPUT" # entries cannot be replaced
+        if [ "$STORE/meta/progress" -nt "$RUNNER_TEMP/restored-$NAME" ]; then
+          bash "$GITHUB_ACTION_PATH/summary.sh" "$STORE" >>"$GITHUB_STEP_SUMMARY" ||
+            echo "::warning::The page of the run has no summary." # saving is more important
+        fi
     - if: always() && steps.look.outputs.changed == 'true'
       uses: actions/cache/save@v5
       with:

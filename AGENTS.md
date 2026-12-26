@@ -60,6 +60,7 @@ Rscript bench/refresh_outputs.R                  # from the repo root: versions,
 cd bench && Rscript run_suite.R topics=storage   # or: Rscript run_capped.R <topic>/<script>.R [cap_gb]
 bash check/test.sh                               # after a change to check/ (needs Docker, jq, perl, npm and Node)
 bash actions/check-package/test.sh               # after a change to that action
+bash actions/targets-store/test/summary.sh       # after a change to the summary on the page of a run
 bash templates/app/test.sh                       # builds and calls the container (needs Docker)
 cd templates/webr-function && npm ci && npm test # a function as WebAssembly, in Node and wrangler dev
 bash check/check.sh claude-r templates/pipeline "bash setup.sh" "rig run make"   # tests the last commit

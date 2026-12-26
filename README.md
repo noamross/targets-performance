@@ -74,7 +74,7 @@ concurrency: # in the workflow or the job: two runs at once would lose the resul
   if: always()
 ```
 
-Set `path` if the pipeline is in a subfolder. It is relative to the root of the repository.
+Set `path` if the pipeline is in a subfolder. It is relative to the root of the repository. The page of the run then says how many targets were built, which ones failed and which took longest.
 
 ```yaml
 # .github/workflows/check.yml: check an R package. A push is checked on Linux. A pull request that is
