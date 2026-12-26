@@ -29,28 +29,29 @@ runs:
         else
           echo changed=false
         fi | tee -a "$GITHUB_OUTPUT"
+        echo "key=$NAME--$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$(date +%s)" >>"$GITHUB_OUTPUT" # entries cannot be replaced
     - if: always() && steps.look.outputs.changed == 'true'
       uses: actions/cache/save@v5
       with:
         path: ${{ inputs.path }}
-        key: ${{ inputs.name }}-${{ github.run_id }}-${{ github.run_attempt }}
+        key: ${{ steps.look.outputs.key }}
     # The step above also ends well when it could not save.
     - id: first
       if: always() && steps.look.outputs.changed == 'true'
       uses: actions/cache/restore@v5
       with:
         path: ${{ inputs.path }}
-        key: ${{ inputs.name }}-${{ github.run_id }}-${{ github.run_attempt }}
+        key: ${{ steps.look.outputs.key }}
         lookup-only: true
     - if: always() && steps.look.outputs.changed == 'true' && steps.first.outputs.cache-hit != 'true'
       uses: actions/cache/save@v5
       with:
         path: ${{ inputs.path }}
-        key: ${{ inputs.name }}-${{ github.run_id }}-${{ github.run_attempt }}
+        key: ${{ steps.look.outputs.key }}
     - if: always() && steps.look.outputs.changed == 'true' && steps.first.outputs.cache-hit != 'true'
       uses: actions/cache/restore@v5
       with:
         path: ${{ inputs.path }}
-        key: ${{ inputs.name }}-${{ github.run_id }}-${{ github.run_attempt }}
+        key: ${{ steps.look.outputs.key }}
         lookup-only: true
         fail-on-cache-miss: true

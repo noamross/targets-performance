@@ -34,7 +34,7 @@ mkdir -p "$tools"
 curl -fsSL --retry 3 "https://github.com/r-lib/rig/releases/download/v$version/$file" -o "$archive"
 (cd "$RUNNER_TEMP" && grep "  $file\$" <<<"$checksums" | sha256sum -c -)
 case $file in
-*.zip) unzip -qo "$archive" 'bin/*' -d "$tools" ;;
+*.zip) "$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" xf "$(cygpath -w "$archive")" -C "$(cygpath -w "$tools")" bin ;;
 *) tar xzf "$archive" -C "$tools" bin/rig ;;
 esac
 on_path "$tools/bin"
@@ -53,7 +53,7 @@ if [ -f rproj.lock ] || [ -f renv.lock ]; then
   config() { sed -n "s/^$1 = //p" .rvenv/rvenv.cfg | tr -d '\r' | sed 's|\\|/|g'; }
   on_path "$(dirname "$(config r-binary)")"
   options=(-l tools -r "$(config r-version)") # rig adds the library of this name to every project
-  [ -z "$PACKAGES" ] || rig -q library add tools -r "$(config r-version)"
+  [ -z "$PACKAGES" ] || rig -q library add tools -r "$(config r-version)" || true # it may exist
   # So that R finds the packages from any folder.
   Rscript --vanilla -e 'cat("R_LIBS_USER=", paste(commandArgs(TRUE), collapse = .Platform$path.sep), "\n", sep = "")' \
     "$PWD/.rvenv/lib" "$(config tools-lib)" >>"$GITHUB_ENV"
