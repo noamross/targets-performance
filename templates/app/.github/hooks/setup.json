@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "[ -z \"${COPILOT_AGENT_PROMPT:-}\" ] || bash setup.sh",
+        "cwd": ".",
+        "timeoutSec": 600
+      }
+    ]
+  }
+}
