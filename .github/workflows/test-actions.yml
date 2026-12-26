@@ -82,7 +82,8 @@ jobs:
           working-directory: templates/package
       - run: R CMD INSTALL templates/package && Rscript -e 'stopifnot(.Call(mypackage:::one) == 1L)'
 
-  # A target fails, the next run repairs it, the third has nothing to do.
+  # A target fails, the next run repairs it, the third has nothing to do. One target writes a file
+  # outside the store, which the later runs skip only if it was kept too.
   store-1:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -94,6 +95,7 @@ jobs:
       - uses: ./actions/targets-store/restore
         with:
           path: actions/targets-store/test/_targets
+          also: actions/targets-store/test/out
           name: test-${{ github.run_id }}
       - id: make
         continue-on-error: true
@@ -106,6 +108,7 @@ jobs:
         uses: ./actions/targets-store/save
         with:
           path: actions/targets-store/test/_targets
+          also: actions/targets-store/test/out
           name: test-${{ github.run_id }}
       - name: Compare with what should have happened
         working-directory: actions/targets-store/test
@@ -115,9 +118,9 @@ jobs:
           progress=$(Rscript -e 'cat(sort(targets::tar_progress()[["progress"]]))')
           echo "$GOT $progress"
           case "$GOT $progress" in
-          'store-1 failure saved=true completed errored') ;;
-          'store-2 success saved=true completed skipped') ;;
-          'store-3 success saved=false skipped skipped') ;;
+          'store-1 failure saved=true completed completed errored') ;;
+          'store-2 success saved=true completed skipped skipped') ;;
+          'store-3 success saved=false skipped skipped skipped') ;;
           *) exit 1 ;;
           esac
   store-2:

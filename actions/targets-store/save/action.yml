@@ -1,5 +1,7 @@
 # Keeps the _targets/ folder in the Actions cache for the next run. See ../restore for an example.
 # Saves nothing if the pipeline did not run or had nothing to do, and fails if the folder did not arrive.
+# Runs started by pull_request_target, issue_comment or workflow_run may only read the default
+# branch's cache, so this action fails in them if there is something to save.
 name: Save a targets store
 description: Saves the _targets folder for the next run, if the pipeline changed it
 inputs:
@@ -9,6 +11,11 @@ inputs:
   name:
     description: Needed only when one repository has several stores
     default: targets
+  also:
+    description: >-
+      More paths to keep, one per line, such as files that targets write outside the store.
+      Give ../restore the same value.
+    default: ''
 outputs:
   saved:
     description: true if there was something to save
@@ -23,6 +30,9 @@ runs:
         NAME: ${{ inputs.name }}
       # targets writes meta/progress anew in every run. Its last column says what happened to each target.
       run: |
+        if [ ! -f "$STORE/meta/progress" ]; then
+          echo "::warning::No $STORE/meta/progress, so nothing is saved. path must point to the store of the pipeline."
+        fi
         if [ "$STORE/meta/progress" -nt "$RUNNER_TEMP/restored-$NAME" ]; then
           awk -F'|' '(NR == 1 && $NF != "progress") || (NR > 1 && $NF != "skipped") {changed = 1}
             END {print "changed=" (changed ? "true" : "false")}' "$STORE/meta/progress"
@@ -33,25 +43,40 @@ runs:
     - if: always() && steps.look.outputs.changed == 'true'
       uses: actions/cache/save@v5
       with:
-        path: ${{ inputs.path }}
+        path: |
+          ${{ inputs.path }}
+          ${{ inputs.also }}
         key: ${{ steps.look.outputs.key }}
     # The step above also ends well when it could not save.
     - id: first
       if: always() && steps.look.outputs.changed == 'true'
       uses: actions/cache/restore@v5
       with:
-        path: ${{ inputs.path }}
+        path: |
+          ${{ inputs.path }}
+          ${{ inputs.also }}
         key: ${{ steps.look.outputs.key }}
         lookup-only: true
     - if: always() && steps.look.outputs.changed == 'true' && steps.first.outputs.cache-hit != 'true'
       uses: actions/cache/save@v5
       with:
-        path: ${{ inputs.path }}
+        path: |
+          ${{ inputs.path }}
+          ${{ inputs.also }}
         key: ${{ steps.look.outputs.key }}
-    - if: always() && steps.look.outputs.changed == 'true' && steps.first.outputs.cache-hit != 'true'
+    - id: second
+      if: always() && steps.look.outputs.changed == 'true' && steps.first.outputs.cache-hit != 'true'
       uses: actions/cache/restore@v5
       with:
-        path: ${{ inputs.path }}
+        path: |
+          ${{ inputs.path }}
+          ${{ inputs.also }}
         key: ${{ steps.look.outputs.key }}
         lookup-only: true
-        fail-on-cache-miss: true
+    - if: >-
+        always() && steps.look.outputs.changed == 'true' && steps.first.outputs.cache-hit != 'true'
+        && steps.second.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        echo "::error::The store was not saved. The warnings above say why. Runs started by pull_request_target, issue_comment or workflow_run may only read the cache."
+        exit 1

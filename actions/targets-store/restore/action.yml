@@ -1,4 +1,8 @@
 # Puts back the _targets/ folder that ../save kept in the Actions cache, so that only what changed runs again.
+# Fails if there is a saved store that cannot be downloaded.
+#
+#   concurrency: # two runs at once would lose the results of one
+#     group: targets-${{ github.ref }}
 #
 #   - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
 #   - run: Rscript -e 'targets::tar_make()'
@@ -14,6 +18,9 @@ inputs:
   name:
     description: Needed only when one repository has several stores
     default: targets
+  also:
+    description: More paths to keep, one per line. The same value as in ../save, or nothing is found.
+    default: ''
   cache-token:
     description: >-
       true lets later steps use the Actions cache directly, which cas_actions_cache() of the R package tarchive needs.
@@ -22,11 +29,39 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/cache/restore@v5
+    - id: first
+      uses: actions/cache/restore@v5
       with:
-        path: ${{ inputs.path }}
+        path: |
+          ${{ inputs.path }}
+          ${{ inputs.also }}
         key: ${{ inputs.name }}--newest # no entry has this name, so the newest that begins like it counts
         restore-keys: ${{ inputs.name }}--
+    # A download that fails looks like an empty cache. A pipeline that starts from nothing would hide the full store.
+    - id: look
+      if: steps.first.outputs.cache-matched-key == ''
+      uses: actions/cache/restore@v5
+      with:
+        path: |
+          ${{ inputs.path }}
+          ${{ inputs.also }}
+        key: ${{ inputs.name }}--newest
+        restore-keys: ${{ inputs.name }}--
+        lookup-only: true
+    - id: second
+      if: steps.look.outputs.cache-matched-key != ''
+      uses: actions/cache/restore@v5
+      with:
+        path: |
+          ${{ inputs.path }}
+          ${{ inputs.also }}
+        key: ${{ inputs.name }}--newest
+        restore-keys: ${{ inputs.name }}--
+    - if: steps.look.outputs.cache-matched-key != '' && steps.second.outputs.cache-matched-key == ''
+      shell: bash
+      run: |
+        echo "::error::There is a saved store, but its download failed. Run the job again."
+        exit 1
     - shell: bash
       env:
         NAME: ${{ inputs.name }}
