@@ -20,16 +20,15 @@ export function handler(startR) {
     if (!species.includes(input.species)) return reply(400, "Unknown species\n");
     if (input.label.length > 100 || input.label.includes("\0")) return reply(400, "Bad label\n");
     try {
-      ready ??= startR().then((R) => (run(R, load), R)).catch((error) => {
-        ready = undefined; // so that the next request tries again
-        throw error;
-      });
+      ready ??= startR().then((R) => (run(R, load), R));
       const R = await ready;
       // Request text goes to R as data in a file, never as part of the code.
       // No await between writing and reading: requests share the file.
       R.Module.FS.writeFile("/tmp/request.json", JSON.stringify(input));
       return reply(200, run(R, call), "application/json");
     } catch (error) {
+      // R may not have started, or has ended (q(), a crash), so the next request starts a new one.
+      ready = undefined;
       console.error(error);
       return reply(500, "R failed\n");
     }

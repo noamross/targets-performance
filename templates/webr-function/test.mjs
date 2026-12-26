@@ -20,8 +20,25 @@ for (let i = 0; i < 2; i++) {
   assert.equal(response.status, 500);
   assert.equal(await response.text(), "R failed\n");
 }
-console.error = log;
 assert.equal(starts, 2);
+
+// R that ended, as after q() or a crash, is replaced for the next request.
+let lives = 0;
+const ends = handler(async () => {
+  const life = ++lives;
+  return {
+    Module: { FS: { writeFile() {} } },
+    eval: (code) => {
+      if (life === 1 && code.startsWith("cat")) throw new Error("ExitStatus");
+      return "{}";
+    },
+  };
+});
+for (const status of [500, 200, 200]) {
+  assert.equal((await ends(new Request("http://x/?species=Gentoo"))).status, status);
+}
+console.error = log;
+assert.equal(lives, 2);
 
 execFileSync("bash", ["build.sh"], { stdio: "inherit" });
 
@@ -75,6 +92,18 @@ for (const [name, at, command, args] of targets) {
       if (status === 200) times.push(Math.round(performance.now() - t0));
       assert.equal(response.status, status, body);
       assert.deepEqual(status === 200 ? JSON.parse(body) : body, expected);
+    }
+    // A request line that is no URL must not stop the server. wrangler has its own parser.
+    if (name === "node") {
+      const first = await new Promise((resolve, reject) => {
+        const socket = net.connect(at, "localhost", () =>
+          socket.end("GET *:99999/ HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"));
+        socket.once("data", (data) => resolve(`${data}`.split("\r\n")[0]));
+        socket.once("close", () => reject(new Error("No answer to a bad request line")));
+        socket.once("error", reject);
+      });
+      assert.equal(first, "HTTP/1.1 400 Bad Request");
+      assert.equal((await get({ species: "Gentoo" })).status, 200);
     }
     console.log(`ok ${name}: first answer ${times[0]} ms, later ${times[1]} ms`);
   } catch (error) {

@@ -10,7 +10,13 @@ const answer = handler(() => startR((name) => fs.promises.readFile(new URL(name,
 const port = Number(process.env.PORT ?? 8000);
 
 http.createServer(async (req, res) => {
-  const response = await answer(new Request(`http://localhost${req.url}`));
+  let request;
+  try {
+    request = new Request(`http://localhost${req.url}`);
+  } catch {
+    return res.writeHead(400).end("Bad request\n"); // an error here would stop the server
+  }
+  const response = await answer(request);
   res.writeHead(response.status, Object.fromEntries(response.headers));
   res.end(await response.text());
 }).listen(port, () => console.log(`Listening on port ${port}`));
