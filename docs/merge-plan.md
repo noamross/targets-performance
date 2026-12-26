@@ -13,22 +13,7 @@ Approved on 2026-12-25. `docs/status.md` says how far it is.
 
 Both packages go to `noamross.r-universe.dev`.
 
-## Decided on 2026-12-25
-
-| Decision | By |
-|---|---|
-| The files of `rcloud` are imported in one commit that names its source, without the history. Links to its runs are replaced by the saved log extracts. Then `rcloud` becomes private | maintainer |
-| tarchive: the maintainer is author. The README credits the proposal and its three authors | maintainer |
-| Seven skills, as below. `r-containers` does not describe tarchive | maintainer |
-| tarchive 0.1 has all four stores and all four ways to upload, one of them at the end of `tar_make()` by itself. The S3 part uses paws.storage as a suggested package. S3 is tested against a local versitygw server | maintainer |
-| crew.gha 0.1 has the Cloudflare tunnel and Tailscale. It has one R6 class, because plugins for crew are R6 classes | maintainer |
-| One integrated tree: one `bench/` by topic, one `data/sources/`, one `docs/`, one website by the topics of the skills | maintainer |
-| The skill for refreshing results stays in the repository and is no longer shipped. There is no third R package. Reusable workflows live here, with the tag `v1` | maintainer |
-| Quarto 2 wherever Quarto is used, also for the pages of the skills | maintainer |
-| Package checks: Linux with the current R on every push, the rest on pull requests that are not drafts. R-devel leaves the monthly benchmarks | maintainer |
-| Repository, website, plugin and marketplace are called `r-cloud-pipelines`. The old address of the website stops working | maintainer |
-| Both packages have the MIT licence. New commits carry GitHub's noreply address | maintainer |
-| Approved without asking each time, in `r-cloud-pipelines`, `tarchive` and `crew.gha`: commit, push branches, open pull requests, run Actions; the first push to `main` of the two empty repositories; the new name on GitHub. Also one pre-release `store-test` in `tarchive`, made for a test and deleted afterwards | maintainer |
+The decisions behind this plan are the rows of 2026-12-25 in [decisions.md](decisions.md), the approvals are in `AGENTS.md`.
 
 ## Layout
 
@@ -41,7 +26,7 @@ actions/              setup-r, targets-store
 .github/workflows/    reusable: r-check, r-env-check, crew-worker; own: tests, site, benchmarks
 templates/            pipeline, package, app, webr-function
 check/                tries a repository in imitated cloud environments
-site/                 one website
+site/                 one website, from step 6 on; until then see "Website"
 bench/<topic>/        every experiment, with its results in bench/<topic>/results/
 data/sources/         facts.csv and values.csv: everything that comes from the web or a document
 docs/                 decisions, architecture, status
@@ -229,22 +214,26 @@ Templates: `pipeline` (exists), `package`, `app` (API or Shiny in a container) a
 
 ## Website
 
-One website, organised by the topics of the skills. It merges the content of both old sites and of the report on parallel runs, and says everything only once.
+**The website comes last.** It has to describe the functions of tarchive and crew.gha, so its content is not touched before the packages are built and the skills are revised (maintainer, 2026-12-25). Until then the two old sites stay as they are: `bench/site/` is published after each benchmark run, `site/` (from `rcloud`) is not published. Both render from this tree with the same text, tables and figures as before.
 
-| Menu | Pages | Skill |
+Then one website replaces both, organised by the topics of the skills. It merges their content and that of `bench/runners/findings.md`, and says everything only once. No measurement gets lost.
+
+| Section | Pages | Content from |
 |---|---|---|
-| Start | what do you want to do, the main results, how far to trust them | |
-| Faster pipelines | the seven guides, and where the choice of method matters most | targets-performance |
-| Keep and share results | which store for which case, how long uploads take, traps | targets-cloud-cas |
-| GitHub Actions | R on a runner in seconds | r-fast-gha |
-| | pipelines that keep their results and use several runners | r-targets-gha |
-| Agents | Claude and Copilot in the cloud: hosts to allow, hooks, what works | r-cloud-agents |
-| Containers | images, apps and jobs on Cloud Run, Lambda and Cloudflare | r-containers |
-| WebAssembly | R in Node, Deno and edge workers | r-webr |
-| Reference | set up a repository, choose where to run, environments, what works where, packages, benchmarks by topic, run status | several |
-| Methods | how everything was measured, terms, sources | |
+| Start | what do you want to do, the main results, how far to trust them, the plugin for agents | `site/index.qmd` ("In short", "How far to trust this"), `findings.md` ("In short"), `bench/site/index.qmd` |
+| Faster pipelines | overview; the seven guides | `bench/site/index.qmd` (guides, largest gaps, how to read), `bench/site/guide-*.qmd` |
+| Keep and share results | which store for which case, layers, uploads, publishing | tarchive; `bench/stores/results/`; `findings.md` (keeping and moving results); the part on content-addressed stores in `guide-iteration.qmd`; `container_dev.csv` (R2) |
+| R on GitHub Actions | setup in seconds; install or prebuild; processors; checks of packages | `site/index.qmd` (chart of tools, options), `install.qmd`, `environments.qmd` (runners), `findings.md` (processors), `choose.qmd` (developing a package) |
+| Pipelines on GitHub Actions | one runner that keeps its results; several runners | crew.gha; `findings.md` (setups, cost, timeline, how it works, tunnels, security, what breaks, limits) |
+| Claude and Copilot | hosts to allow, hooks, what works, what to tell the agent | `setup.qmd`, `environments.qmd` |
+| Containers | images and jobs; APIs and Shiny apps | `choose.qmd`, `environments.qmd` (Cloudflare Containers, other platforms), `install.qmd` (when to prebuild) |
+| WebAssembly | R in Node, Deno and edge workers | `wasm.qmd` |
+| Reference | set up a repository, choose where to run, environments, what works where, packages | the pages of the same name; "What goes wrong" of `site/index.qmd` |
+| Benchmarks | one page per topic, run status | `bench/site/` |
+| Methods | how everything was measured, terms, sources | `methods.qmd`, `findings.md` |
 
-Step 1 builds it from what is known now. Step 6 adds what `tarchive`, `crew.gha` and the actions change.
+- **For agents:** `llms-txt: true` writes `llms.txt`, a Markdown copy of each page and `llms-full.txt`. Each page gets a `description:`, which becomes its line in `llms.txt`.
+- **To correct on the way:** `bench/site/index.qmd` and `status.qmd` still call the benchmarks weekly. They run monthly.
 
 **Quarto 2** (command `q2`) works, after small corrections. In a trial with q2 2.0.55 on 2026-12-25, 14 of the 26 pages of both sites rendered unchanged. After corrections in about 60 places, 31 of them links written in the same way, all 26 did, with the same number of tables, figures, headings and captions as with Quarto 1. The two sites took 2 to 3 s and 7 to 9 s, instead of 14 s and 41 s. The maintainer's private notes list the corrections (`notes/quarto-2-migration.md`) and get every new problem that comes up.
 
@@ -274,17 +263,17 @@ R comes from rig: 6 s for R and 146 packages, against 102 s with `r-lib/actions`
 
 | | Step | Done when |
 |---|---|---|
-| 1 | **Merge.** Import the files of `noamross/rcloud`: branch `ci-bench` at 9621d6e, and from branch `gha-parallel` at fcfcd5d its folder and its four workflows. One tree, one set of docs and sources, one website by topic, built with Quarto 2. Save the log extracts of the parallel runs, which have none yet. Give the repository and the plugin the new name. Only then make `rcloud` private | all tests pass, the tables that are made from logs do not change, every page builds, and no measurement of the old sites is lost |
-| 2 | **Actions and templates.** `setup-r`, `targets-store`, `r-check`; the runs that `rcloud` still needs (groups `check` and `containers`) | the actions pass on three systems |
+| 1 | **Merge.** Import the files of `noamross/rcloud`: branch `ci-bench` at 9621d6e, and from branch `gha-parallel` at fcfcd5d its folder and its four workflows. One tree, one set of docs and sources. Save the log extracts of the parallel runs, which have none yet. Give the repository and the plugin the new name. Only then make `rcloud` private | all tests pass, the tables that are made from logs do not change, and both old sites render with the same text |
+| 2 | **Actions and templates.** `setup-r`, `targets-store`, `r-check`, the templates `package`, `app` and `webr-function` | the actions pass on three systems |
 | 3 | **tarchive 0.1,** with all four stores and all four ways to upload | checks pass, one pipeline shares a store between this computer and GitHub through a release, and the time that each way costs is measured |
 | 4 | **crew.gha 0.1,** with the Cloudflare tunnel and Tailscale | the seven cases in `docs/status.md` pass with both |
 | 5 | **Skills.** Shared pages, six new skills, links to the packages, Quarto 2 for all pages | the test prompts load the right skills, and each skill passes a trial by an agent that sees only its folder |
-| 6 | **Website.** What the packages and actions add | every page builds, links are checked, published |
+| 6 | **Website.** One site by the topics of the skills, with Quarto 2, in place of the two old ones and the report on several runners | every page builds, links are checked, no measurement of the old sites is lost, published |
 | 7 | **Release.** r-universe, plugin 1.0, tag `v1` | installed from scratch on a clean machine |
 
 Each step ends with a pull request that the maintainer merges. Steps 2 to 4 have to wait for the merge before them, because GitHub starts a workflow by hand only if it is on the default branch.
 
-Step 4 needs a Tailscale account from the maintainer, and access to it for Actions.
+Step 4 needs a Tailscale account from the maintainer, and access to it for Actions. Its two connections are timed as a test of the package, not as a benchmark.
 
 Steps 3 and 4 can run at the same time, once step 2 is merged. Tests are written before the code. After steps 1, 4 and 6, a reviewer without this history reads the result, and a fresh session continues from `docs/status.md`.
 
@@ -294,7 +283,8 @@ Steps 3 and 4 can run at the same time, once step 2 is merged. Tests are written
 |---|---|---|
 | Merge `ci-bench`, turn on Pages | rcloud | replaced by the import |
 | Rows still marked `proposed` in the three decisions files (13, 6 and 33): one list for approval | all | 1 |
-| Run the groups `check` (with `check-test` on x86-64 and the missing row `copilot-r`) and `containers`, save the results | rcloud | 2 |
+| Run the groups `check` (with the missing row `copilot-r`) and `containers`, save the results | rcloud | later: no measurement is repeated for now, see the open questions |
+| Run `check/test.sh` on x86-64, as job `check-test` | rcloud | 2 |
 | A fresh look at `check/check.sh` | rcloud | 2 |
 | Compare checksums of downloaded programs | both | 2 |
 | Windows, and packages from GitHub or R-universe, were not tested | rcloud | 2 |
