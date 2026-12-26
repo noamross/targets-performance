@@ -4,7 +4,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { WebR } from "webr"; // bench/node_modules is a link to check/wasm/node_modules
+import { createRequire } from "node:module";
+
+const { WebR } = createRequire(new URL("../../../check/wasm/package.json", import.meta.url))("webr"); // installed there
 
 // `setup` is R code that defines what the pieces use, `known` the package names to look for in errors.
 export class Session {

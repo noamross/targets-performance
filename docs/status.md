@@ -28,6 +28,7 @@ As of 2026-12-25. Read this first, then [merge-plan.md](merge-plan.md) for the p
 - Other repositories use the actions as `@main` until the tag `v1` exists (step 7).
 - `rig proj sync` also tries to install pak from `r-lib.github.io`. The networks of agents block that host, which does no harm. On open networks it costs about a second. rig has no setting to leave it out.
 - Composite actions, which bundle steps, cannot contain GitHub's background steps. Scripts must do that part.
+- Other repositories get the actions as an archive of the whole repository, and GitHub stops at a link in it that leads nowhere. The tests here use the actions by their path and did not notice. `test-actions.yml` now looks for such links; the live tests of tarchive and crew.gha use the actions from outside.
 
 ## For step 3, tarchive
 

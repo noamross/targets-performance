@@ -147,6 +147,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
+      # Other repositories get the actions as an archive of this one. GitHub stops at a link in it that leads nowhere.
+      - run: |
+          archive=$(mktemp -d) && git archive HEAD | tar x -C "$archive"
+          links=$(find "$archive" -xtype l) && echo "$links" && [ -z "$links" ]
       - uses: ./actions/setup-r
         with:
           working-directory: templates/package
