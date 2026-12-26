@@ -3,7 +3,7 @@
 
 **When this matters.** To check where a number in another reference came from, or whether it holds on the user's machine. The other references cite the CSV of each number as `<topic>/<file>.csv`. `benchmarks-full.md` has every row of these files: search it for the task or the file name, never read it whole.
 
-The CSVs, benchmark scripts and run logs are not shipped with the skill. They are in its source repository under `bench/<topic>/results/`. The same results, with plots, are at <https://noamross.github.io/targets-performance/>.
+The CSVs, benchmark scripts and run logs are not shipped with the skill. They are in its source repository under `bench/<topic>/results/`. The same results, with plots, are at <https://noamross.github.io/r-cloud-pipelines/>.
 
 ## Machines
 
@@ -97,4 +97,4 @@ In the source repository, from `bench/`, on any OS, one script at a time under a
 Rscript run_suite.R topics=storage   # or: Rscript run_capped.R <topic>/<script>.R [cap_gb]
 ```
 
-Optional Linux container runs with CPU and memory limits: `bench/docker/`. Afterwards run `Rscript bench/refresh_outputs.R` from the repository root (tested versions, format throughput, these references). The `targets-performance-update` skill lists the full procedure.
+Optional Linux container runs with CPU and memory limits: `bench/docker/`. Afterwards run `Rscript bench/refresh_outputs.R` from the repository root (tested versions, format throughput, these references). `.agents/skills/targets-performance-update/SKILL.md` there lists the full procedure.

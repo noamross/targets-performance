@@ -31,5 +31,5 @@ missing <- out$package[out$status == "not installed"]
 if (length(missing)) cat("\nnot installed:", paste(missing, collapse = ", "), "\n")
 if (any(grepl("major/minor", status))) {
   cat("\nFor NEWER packages, check NEWS for performance or default changes before trusting the\n",
-      "skill's numbers; consider running the targets-performance-update skill.\n", sep = "")
+      "skill's numbers, and update the plugin if there is a newer version.\n", sep = "")
 }

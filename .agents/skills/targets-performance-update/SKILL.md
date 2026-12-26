@@ -22,7 +22,7 @@ Refresh the skill's evidence and regenerate everything derived from it. One job:
 
 ## 1. Pull CI results
 
-The `benchmarks` GitHub Actions workflow reruns the suite rows with `ci == TRUE` (`bench/suite.csv`) on a matrix of OSs, CPU architectures, BLAS libraries and R versions whenever R or package versions change, and stores results on the `bench-results` branch. This is the main evidence; it doesn't depend on where you run.
+The GitHub Actions workflow `benchmarks.yml` reruns the suite rows with `ci == TRUE` (`bench/suite.csv`) on a matrix of OSs, CPU architectures, BLAS libraries and R versions every month if R or package versions changed, and stores results on the `bench-results` branch. This is the main evidence; it doesn't depend on where you run.
 
 ```sh
 cd bench
@@ -35,11 +35,11 @@ Rscript ci_vs_local.R    # where the local winner, which the references quote, l
 - A number from a task that `ci_vs_local.R` lists must not stand as general advice. Name the platforms it holds on, or recommend the method that is close to the best on all of them. In a reference, `ci_range()` prints the range of a ratio over the platforms for a table, `ci_span()` and `ci_count()` give it for a sentence, and `ci_ratio()` returns it per platform; `swap_tbl()` adds the range by itself.
 - A check in a page that compares timings (`stopifnot()`) uses the median over the platforms and leaves room for noise: single times vary by a quarter or more from run to run, and a check that stops in a guide stops the publication of the whole site.
 
-If the stored run is older than the latest package releases, ask the user before dispatching a fresh run (`gh workflow run benchmarks -f force=true`; it takes hours, uses CI minutes, and publishes the results site at the end).
+If the stored run is older than the latest package releases, ask the user before dispatching a fresh run (`gh workflow run benchmarks.yml -f force=true`; it takes hours, uses CI minutes, and publishes the results site at the end).
 
 Starting and repairing runs:
 
-- After a change to scripts or to the workflow, first run only the changed scripts on every platform: `gh workflow run benchmarks --ref <branch> -f force=true -f scripts=<topic>/<script>.R`. The results go to `runs/`, not to `latest/`. It also shows whether the jobs that store results and publish the site still work. Then start the full run. Both take an hour or more, because R-devel compiles every package.
+- After a change to scripts or to the workflow, first run only the changed scripts on every platform: `gh workflow run benchmarks.yml --ref <branch> -f force=true -f scripts=<topic>/<script>.R`. The results go to `runs/`, not to `latest/`. It also shows whether the jobs that store results and publish the site still work. Then start the full run. R-devel runs only with `-f devel=true`; it compiles every package, which adds an hour or more.
 - `gh run watch <id> --compact --exit-status` follows a run. A failed script stops neither the other jobs nor the storing of results; its log is in the artifact `bench-<label>-s<shard>` under `ci/logs/`.
 - A repair needs a commit and a new run: `gh run rerun --failed` repeats the old commit.
 - Stop a full run with `gh run cancel --force <id>`. Without `--force`, the job that stores results may still run and put unfinished results in the place of complete ones.
@@ -115,7 +115,7 @@ Rscript bench/refresh_outputs.R    # keep_versions=TRUE when no benchmark was re
 Rscript bench/render_site.R        # the results site, from the fetched bench-results branch, into bench/site/_site/
 ```
 
-`refresh_outputs.R` writes `tested-versions.csv` and `format-throughput.csv`, renders every reference (`quarto render bench/report`), checks the source CSVs for malformed rows and greps `skills/` for patterns in the local `.private-names` file if present. A render error means that a result row changed name or count, or that a new result contradicts a sentence (`stopifnot()` in the page's first chunk): fix the `.qmd`, not the rendered `.md`. Give a new sentence that compares two results such a check.
+`refresh_outputs.R` writes `tested-versions.csv` and `format-throughput.csv`, renders every reference (`quarto render references`), checks the source CSVs for malformed rows and greps `skills/` for patterns in the local `.private-names` file if present. A render error means that a result row changed name or count, or that a new result contradicts a sentence (`stopifnot()` in the page's first chunk): fix the `.qmd`, not the rendered `.md`. Give a new sentence that compares two results such a check.
 
 Read the reference diffs (`git diff skills/targets-performance/references`) and the CI cross-platform table. Where a ratio crossed a decision threshold, or the fastest method differs by platform, propose the text change (state which platforms it holds on).
 

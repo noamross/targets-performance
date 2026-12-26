@@ -103,4 +103,4 @@ A profiling subagent's brief: read-only, never `tar_make()`, timings from `tar_m
 
 ## Keeping this skill current
 
-Run the `targets-performance-update` skill after package upgrades: it pulls the cross-platform CI benchmark results, checks NEWS for performance changes, reruns what CI cannot, regenerates `tested-versions.csv`, `format-throughput.csv` and the references, and checks the sources again. `check_versions.R` tells you when that is due. Fix the skill at its source repository, not in an installed copy.
+`check_versions.R` tells you when the installed packages are newer than those that the numbers come from. First update the plugin. If the newest version is still behind, tell the user, and check the NEWS of the packages that matter. The source repository, <https://github.com/noamross/r-cloud-pipelines>, reruns the benchmarks and regenerates `tested-versions.csv`, `format-throughput.csv` and the references. Fix the skill there, not in an installed copy.
