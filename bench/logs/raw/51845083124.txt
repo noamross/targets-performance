@@ -1,0 +1,57 @@
+RUN|51845083124|63af0e6|2026-12-25T20:41:10Z|success
+TIME|check-pixi / plan|success|2026-12-25T20:41:15Z|2026-12-25T20:41:23Z
+TIME|check-wasm / plan|success|2026-12-25T20:41:15Z|2026-12-25T20:41:21Z
+TIME|check / plan|success|2026-12-25T20:41:15Z|2026-12-25T20:41:20Z
+TIME|check / Cloudflare Container standard-1|success|2026-12-25T20:44:10Z|2026-12-25T20:45:22Z
+TIME|check / GitHub ubuntu-24.04-arm|success|2026-12-25T20:41:27Z|2026-12-25T20:41:46Z
+TIME|check / GitHub ubuntu-slim (1 CPU)|success|2026-12-25T20:41:25Z|2026-12-25T20:42:00Z
+TIME|check / Claude cloud, R hosts allowed (required)|success|2026-12-25T20:45:29Z|2026-12-25T20:47:03Z
+TIME|check / Copilot agent on Actions (required)|success|2026-12-25T20:41:56Z|2026-12-25T20:43:17Z
+TIME|check / Claude cloud, default network|failure|2026-12-25T20:42:07Z|2026-12-25T20:43:34Z
+TIME|check / Cloudflare Container basic|success|2026-12-25T20:44:39Z|2026-12-25T20:46:06Z
+TIME|check / Cloudflare Container lite|failure|2026-12-25T20:41:43Z|2026-12-25T20:43:11Z
+TIME|check / Alpine container (musl)|failure|2026-12-25T20:42:14Z|2026-12-25T20:42:28Z
+TIME|check / webR in a Supabase Edge Function|failure|2026-12-25T20:44:58Z|2026-12-25T20:45:37Z
+TIME|check / Cloud Run default (1 CPU, 512 MiB)|failure|2026-12-25T20:43:50Z|2026-12-25T20:44:49Z
+TIME|check / Cloudflare Container standard-2|success|2026-12-25T20:43:16Z|2026-12-25T20:44:28Z
+TIME|check / webR in Node|failure|2026-12-25T20:45:18Z|2026-12-25T20:45:47Z
+TIME|check / GitHub ubuntu-latest (required)|success|2026-12-25T20:44:45Z|2026-12-25T20:45:05Z
+TIME|check / webR in Deno|failure|2026-12-25T20:44:03Z|2026-12-25T20:44:38Z
+TIME|check / AWS Lambda container (2 GB)|success|2026-12-25T20:45:19Z|2026-12-25T20:46:34Z
+TIME|check / Copilot cloud sandbox, small|failure|2026-12-25T20:45:47Z|2026-12-25T20:47:09Z
+TIME|check / webR in a Cloudflare Worker|failure|2026-12-25T20:45:52Z|2026-12-25T20:46:20Z
+TIME|check-wasm / webR in Node (required)|success|2026-12-25T20:46:09Z|2026-12-25T20:46:38Z
+TIME|check-wasm / webR in a Cloudflare Worker (required)|success|2026-12-25T20:45:57Z|2026-12-25T20:46:17Z
+TIME|check-wasm / webR in Deno|success|2026-12-25T20:46:16Z|2026-12-25T20:46:47Z
+TIME|check-wasm / webR in a Supabase Edge Function|success|2026-12-25T20:45:48Z|2026-12-25T20:46:14Z
+TIME|check-pixi / Copilot cloud sandbox, small|success|2026-12-25T20:46:46Z|2026-12-25T20:48:26Z
+TIME|check-pixi / Claude cloud, default network|success|2026-12-25T20:46:26Z|2026-12-25T20:48:11Z
+TIME|check-pixi / GitHub ubuntu-latest|failure|2026-12-25T20:46:43Z|2026-12-25T20:46:54Z
+TIME|check-wasm / report|success|2026-12-25T20:47:06Z|2026-12-25T20:47:11Z
+TIME|check / report|success|2026-12-25T20:47:31Z|2026-12-25T20:47:37Z
+TIME|check-pixi / report|success|2026-12-25T20:48:51Z|2026-12-25T20:48:56Z
+check / Cloudflare Container standard-1 :: ENV|{"environment":"cloudflare-standard-1","label":"Cloudflare Container standard-1","status":"pass","note":"","setup_s":7.5,"run_s":15.4,"background_s":null,"peak_mib":504,"disk_mb":1258,"denied":[],"required":false}
+check / GitHub ubuntu-24.04-arm :: ENV|{"environment":"github-arm","label":"GitHub ubuntu-24.04-arm","status":"pass","note":"","setup_s":4.4,"run_s":7.3,"background_s":null,"peak_mib":null,"disk_mb":859,"denied":[],"required":false}
+check / GitHub ubuntu-slim (1 CPU) :: ENV|{"environment":"github-slim","label":"GitHub ubuntu-slim (1 CPU)","status":"pass","note":"","setup_s":15.4,"run_s":11.9,"background_s":null,"peak_mib":null,"disk_mb":8,"denied":[],"required":false}
+check / Claude cloud, R hosts allowed (required) :: ENV|{"environment":"claude-r","label":"Claude cloud, R hosts allowed","status":"pass","note":"","setup_s":8.2,"run_s":7.2,"background_s":null,"peak_mib":1743,"disk_mb":2052,"denied":["r-lib.github.io"],"required":true}
+check / Copilot agent on Actions (required) :: ENV|{"environment":"copilot-actions","label":"Copilot agent on Actions","status":"pass","note":"","setup_s":4.6,"run_s":5.2,"background_s":null,"peak_mib":1773,"disk_mb":2073,"denied":[],"required":true}
+check / Claude cloud, default network :: ENV|{"environment":"claude","label":"Claude cloud, default network","status":"fail","note":"setup failed","setup_s":2.8,"run_s":null,"background_s":null,"peak_mib":null,"disk_mb":null,"denied":["api.r-hub.io","p3m.dev"],"required":false}
+check / Cloudflare Container basic :: ENV|{"environment":"cloudflare-basic","label":"Cloudflare Container basic","status":"pass","note":"","setup_s":6.4,"run_s":25.4,"background_s":null,"peak_mib":506,"disk_mb":1258,"denied":[],"required":false}
+check / Cloudflare Container lite :: ENV|{"environment":"cloudflare-lite","label":"Cloudflare Container lite","status":"fail","note":"out of memory at 256 MiB","setup_s":6.6,"run_s":24.2,"background_s":null,"peak_mib":256,"disk_mb":1258,"denied":[],"required":false}
+check / Alpine container (musl) :: ENV|{"environment":"alpine","label":"Alpine container (musl)","status":"fail","note":"setup failed","setup_s":2.8,"run_s":null,"background_s":null,"peak_mib":null,"disk_mb":null,"denied":[],"required":false}
+check / webR in a Supabase Edge Function :: ENV|{"environment":"supabase-edge","label":"webR in a Supabase Edge Function","status":"fail","note":"run failed: ERROR: worker failed: WorkerResourceExhausted: request cancelled: worker exceeded its resource limits","setup_s":8.4,"run_s":4.7,"background_s":null,"peak_mib":null,"disk_mb":40,"denied":[],"required":false}
+check / Cloud Run default (1 CPU, 512 MiB) :: ENV|{"environment":"cloud-run","label":"Cloud Run default (1 CPU, 512 MiB)","status":"fail","note":"out of memory at 512 MiB","setup_s":6.1,"run_s":6.6,"background_s":null,"peak_mib":512,"disk_mb":1258,"denied":[],"required":false}
+check / Cloudflare Container standard-2 :: ENV|{"environment":"cloudflare-standard-2","label":"Cloudflare Container standard-2","status":"pass","note":"","setup_s":6.3,"run_s":6.9,"background_s":null,"peak_mib":528,"disk_mb":1258,"denied":[],"required":false}
+check / webR in Node :: ENV|{"environment":"webr-node","label":"webR in Node","status":"fail","note":"run failed","setup_s":2.0,"run_s":19.4,"background_s":null,"peak_mib":735,"disk_mb":null,"denied":[],"required":false}
+check / GitHub ubuntu-latest (required) :: ENV|{"environment":"github","label":"GitHub ubuntu-latest","status":"pass","note":"","setup_s":5.9,"run_s":5.8,"background_s":null,"peak_mib":null,"disk_mb":928,"denied":[],"required":true}
+check / webR in Deno :: ENV|{"environment":"webr-deno","label":"webR in Deno","status":"fail","note":"run failed","setup_s":6.6,"run_s":21.7,"background_s":null,"peak_mib":844,"disk_mb":null,"denied":[],"required":false}
+check / AWS Lambda container (2 GB) :: ENV|{"environment":"lambda","label":"AWS Lambda container (2 GB)","status":"pass","note":"","setup_s":6.5,"run_s":6.3,"background_s":null,"peak_mib":733,"disk_mb":1258,"denied":[],"required":false}
+check / Copilot cloud sandbox, small :: ENV|{"environment":"copilot-cloud","label":"Copilot cloud sandbox, small","status":"fail","note":"setup failed","setup_s":2.7,"run_s":null,"background_s":null,"peak_mib":null,"disk_mb":null,"denied":["api.r-hub.io","p3m.dev"],"required":false}
+check / webR in a Cloudflare Worker :: ENV|{"environment":"cloudflare-worker","label":"webR in a Cloudflare Worker","status":"fail","note":"run failed: ERROR: Cannot find R executable at `/usr/lib/R/bin/R`","setup_s":10.4,"run_s":3.7,"background_s":null,"peak_mib":122,"disk_mb":40,"denied":[],"required":false}
+check-wasm / webR in Node (required) :: ENV|{"environment":"webr-node","label":"webR in Node","status":"pass","note":"","setup_s":6.1,"run_s":13.2,"background_s":null,"peak_mib":529,"disk_mb":null,"denied":[],"required":true}
+check-wasm / webR in a Cloudflare Worker (required) :: ENV|{"environment":"cloudflare-worker","label":"webR in a Cloudflare Worker","status":"pass","note":"","setup_s":8.2,"run_s":1.0,"background_s":null,"peak_mib":98,"disk_mb":24,"denied":[],"required":true}
+check-wasm / webR in Deno :: ENV|{"environment":"webr-deno","label":"webR in Deno","status":"pass","note":"","setup_s":5.9,"run_s":9.3,"background_s":null,"peak_mib":613,"disk_mb":null,"denied":[],"required":false}
+check-wasm / webR in a Supabase Edge Function :: ENV|{"environment":"supabase-edge","label":"webR in a Supabase Edge Function","status":"pass","note":"","setup_s":6.3,"run_s":1.6,"background_s":null,"peak_mib":null,"disk_mb":24,"denied":[],"required":false}
+check-pixi / Copilot cloud sandbox, small :: ENV|{"environment":"copilot-cloud","label":"Copilot cloud sandbox, small","status":"pass","note":"","setup_s":8.5,"run_s":7.0,"background_s":null,"peak_mib":2631,"disk_mb":2880,"denied":[],"required":false}
+check-pixi / Claude cloud, default network :: ENV|{"environment":"claude","label":"Claude cloud, default network","status":"pass","note":"","setup_s":6.4,"run_s":6.1,"background_s":null,"peak_mib":2634,"disk_mb":2880,"denied":[],"required":false}
+check-pixi / GitHub ubuntu-latest :: ENV|{"environment":"github","label":"GitHub ubuntu-latest","status":"fail","note":"setup failed","setup_s":null,"run_s":null,"background_s":null,"peak_mib":null,"disk_mb":null,"denied":[],"required":false}

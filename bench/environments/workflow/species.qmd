@@ -1,0 +1,15 @@
+---
+title: One species
+format: html
+params:
+  species: Adelie
+---
+
+```{r}
+#| include: false
+targets::tar_load(species_fit)
+fit <- species_fit[species_fit$species == params$species, ]
+stopifnot(nrow(fit) == 1)
+```
+
+Species report for `r params$species`: slope `r round(fit$slope, 1)`.

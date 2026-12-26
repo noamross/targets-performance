@@ -1,0 +1,24 @@
+---
+title: Penguins
+format: html
+---
+
+```{r}
+#| include: false
+library(targets)
+tar_load(c(species_summary, species_fit, boot_mirai, boot_mizu))
+```
+
+Penguins in total: `r sum(species_summary$n)`.
+Mean mass interval: `r paste(round(boot_mirai), collapse = " to ")` g.
+
+```{r}
+#| label: fig-mass
+#| fig-cap: Mean body mass by species
+library(ggplot2)
+ggplot(species_summary, aes(species, mass)) + geom_col() + labs(y = "Mass (g)")
+```
+
+```{r}
+knitr::kable(species_fit[c("species", "slope")], digits = 1)
+```

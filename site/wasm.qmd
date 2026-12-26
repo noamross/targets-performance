@@ -1,0 +1,182 @@
+---
+title: "R in JavaScript runtimes"
+---
+
+```{r}
+source("_data.R")
+edge <- result("js_runtimes") |> newest(c("name", "way", "set", "memory"))
+at <- \(column, runtime, way, set, memory = "1g") {
+  value(edge, column, .data$runtime == .env$runtime, .data$way == .env$way, .data$set == .env$set,
+    .data$memory == .env$memory, name == runtime)
+}
+workers <- result("workers") |> newest("set")
+worker <- \(column, set) value(workers, column, .data$set == .env$set)
+limit_mib <- 128e6 / 2^20
+# The flags came between these two runs of the environment check.
+script_mib <- \(run) value(result("environments"), "peak_mib", run_id == run, variant == "check-script", environment == "webr-node") |>
+  sprintf(fmt = "%.0f MiB")
+fits <- workers |>
+  filter(result == "ok") |>
+  mutate(total = r_memory_mib + js_memory_mib, ok = total <= limit_mib & bundle_mib <= 64)
+sets_with <- \(under) with(arrange(fits, total), set[(total <= limit_mib) == under]) |> str_replace("^base$", "R alone") |> str_replace("_", " with ") |> str_flatten_comma()
+worker_alt <- sprintf("Stacked bars of memory by package set, split into R and JavaScript. Under the 128 MB line: %s. Over it: %s.", sets_with(TRUE), sets_with(FALSE))
+worker_caption <- paste(
+  "Memory after loading each set of packages in a Worker, on Cloudflare's local platform. The line is the limit of 128 MB.",
+  run_source(workers, "workers.csv")
+)
+```
+
+[webR](https://docs.r-wasm.org/webr/latest/) is R compiled to WebAssembly. It runs in any browser, and also on servers that run JavaScript: Node, Deno, Bun, and edge platforms that start a function close to the visitor. There is no container to start and no R to install. In exchange, R is alone in there: it cannot start other processes, use threads or listen on a port.
+
+Use it for a small function that answers a request: a model prediction, a plot, a table from a Parquet file. For anything with Quarto, crew, plumber or Shiny, use a container.
+
+## Two ways to run it
+
+**The `webr` package from npm** starts R in a second thread and downloads R packages when they are needed. It works in Node and Deno, and in Bun except for network access. This is a complete runner for a script:
+
+```{r}
+#| output: asis
+show_file("check/wasm/npm.mjs", "javascript")
+```
+
+Start it with V8's quick compiler. Without these flags, Node compiles R a second time in the background, for speed that a short job never gets back. With them, the [example script](setup.qmd#one-script-without-a-project) needed `r script_mib("51853032752")` of memory instead of `r script_mib("51848541337")`:
+
+```bash
+node --liftoff-only --no-wasm-tier-up npm.mjs . answer.R
+```
+
+**A bundle** contains R, the packages and your files. Cloudflare Workers need this, because they do not let code download or compile WebAssembly. The scripts in [`check/wasm/`](https://github.com/noamross/rcloud/tree/main/check/wasm) build one and run R in the main thread. A Worker that offers one R function looks like this:
+
+```{r}
+#| output: asis
+show_file("check/wasm/function.mjs", "javascript")
+```
+
+R code from a request must never reach `R.eval()`. The example only accepts names from a fixed list.
+
+## How fast it is
+
+```{r}
+runtimes <- c(node = "Node 24", deno = "Deno 2", bun = "Bun 1")
+rows <- expand_grid(runtime = names(runtimes), way = c("npm", "kit")) |>
+  mutate(
+    start = map2_dbl(runtime, way, \(r, w) at("start_s", r, w, "base")),
+    dplyr_start = map2_dbl(runtime, way, \(r, w) at("start_s", r, w, "dplyr")),
+    dplyr_first = map2_dbl(runtime, way, \(r, w) at("first_call_s", r, w, "dplyr")),
+    later = map2_dbl(runtime, way, \(r, w) at("warm_ms", r, w, "dplyr")) / 1000,
+    memory = map2_dbl(runtime, way, \(r, w) at("rss_mb", r, w, "dplyr"))
+  )
+lambda <- \(column) at(column, "lambda", "kit", "dplyr", "1769m")
+bind_rows(
+  transmute(rows,
+    Runtime = runtimes[runtime], Way = c(npm = "npm", kit = "bundle")[way], start, first = dplyr_start - start + dplyr_first,
+    later, memory = megabytes(memory)
+  ),
+  tibble(
+    Runtime = "AWS Lambda, 1 CPU", Way = "bundle", start = lambda("start_s"), first = lambda("first_call_s"),
+    later = lambda("warm_ms") / 1000, memory = megabytes(lambda("rss_mb"))
+  ),
+  tibble(
+    Runtime = "Cloudflare Worker, local", Way = "bundle", start = worker("cold_s", "dplyr"), first = worker("first_call_s", "dplyr"),
+    later = worker("warm_s", "dplyr"), memory = sprintf("%.0f MB", (worker("r_memory_mib", "dplyr") + worker("js_memory_mib", "dplyr")) * 2^20 / 1e6)
+  )
+) |>
+  transmute(
+    Runtime, Way, `R starts` = seconds(start), `dplyr, first call` = seconds(first), `Later calls` = seconds(later), Memory = memory
+  ) |>
+  table_md(paste("Starting R and calling dplyr. For npm, the first call includes downloading the packages. Node, Deno and Bun in containers with 2 CPUs and 1 GB, Node and Deno with the quick compiler only. Lambda in AWS's image for Node.", run_source(bind_rows(edge, workers), "js_runtimes.csv")), align = "llrrrr")
+```
+
+## What fits into a Cloudflare Worker
+
+A Worker has `r published("workers_memory")` of memory for R and JavaScript together, and its files may have `r published("workers_size")`. R alone takes `r sprintf("%.0f MB", (worker("r_memory_mib", "base") + worker("js_memory_mib", "base")) * 2^20 / 1e6)` of that. R's memory grows by a fifth at a time, so sets just below and just above such a step differ more than their packages do.
+
+```{r}
+#| label: fig-worker
+#| fig-cap: !expr worker_caption
+#| fig-alt: !expr worker_alt
+#| fig-width: 7.5
+#| fig-height: 5
+fits |>
+  pivot_longer(c(r_memory_mib, js_memory_mib), names_to = "part", values_to = "mib") |>
+  mutate(
+    set = reorder(str_replace(set, "readr_tidyr", "readr, tidyr") |> str_replace("^base$", "R alone"), -total),
+    part = factor(part, c("js_memory_mib", "r_memory_mib"), c("JavaScript", "R")),
+    mb = mib * 2^20 / 1e6
+  ) |>
+  ggplot(aes(mb, set, fill = part)) +
+  geom_col(width = 0.6, colour = "white", linewidth = 0.4) +
+  geom_vline(xintercept = 128, colour = ink[["primary"]], linewidth = 0.5) +
+  annotate("text", x = 130, y = Inf, label = "limit", hjust = 0, vjust = 1.4, size = 3.5, colour = ink[["primary"]]) +
+  scale_fill_manual(values = c(R = series[[1]], JavaScript = series[[2]]), breaks = c("R", "JavaScript")) +
+  scale_x_continuous("MB", expand = expansion(c(0, 0.05))) +
+  labs(y = NULL) +
+  theme(panel.grid.major.y = element_blank())
+```
+
+```{r}
+fits |>
+  arrange(!ok, total) |>
+  transmute(
+    Packages = str_replace(set, "readr_tidyr", "readr, tidyr") |> str_replace("^base$", "R alone"),
+    `Fits` = case_when(ok ~ "yes", bundle_mib > 64 & total > limit_mib ~ "[no]{.no}: memory and size", bundle_mib > 64 ~ "[no]{.no}: size", .default = "[no]{.no}: memory"),
+    Bundle = sprintf("%.0f MiB", bundle_mib),
+    `R starts` = seconds(cold_s), `First call` = seconds(first_call_s), `Later calls` = seconds(warm_s)
+  ) |>
+  table_md(paste("The same sets: size, and time on Cloudflare's local platform.", run_source(workers, "workers.csv")), align = "llrrrr")
+```
+
+The local platform does not enforce the memory limit, so the sets that come close to it still need a test on a real account. Packages can also stay out of the bundle: a Worker can load them [at run time](https://github.com/noamross/rcloud/tree/main/bench/cloudflare/webr-loader) into a new isolate. dplyr's first call then took `r seconds(value(result("worker_loader") |> newest("set"), "first_s", set == "dplyr"))`. That helps when many functions with different packages share one Worker.
+
+## Which packages run where
+
+```{r}
+names_of_sets <- c(base = "R alone", readr_tidyr = "readr, tidyr", mirai = "mirai (loading it)")
+ran <- edge |>
+  filter(name == runtime, runtime %in% c(names(runtimes), "supabase"), memory == if_else(runtime == "supabase", "256m", "1g")) |>
+  mutate(ok = result == "ok")
+in_worker <- transmute(fits, set, `Cloudflare Worker` = if_else(ok, "yes", "[no]{.no}: too large"))
+short_result <- function(ok, runtime, way) {
+  case_when(ok ~ "yes", runtime == "supabase" ~ "[no]{.no}: over its limits", way == "npm" ~ "[no]{.no}: no network", .default = "[no]{.no}: no network")
+}
+ran |>
+  mutate(
+    column = if_else(runtime == "supabase", "Supabase, bundle", paste0(runtimes[runtime], ", ", c(npm = "npm", kit = "bundle")[way])),
+    cell = short_result(ok, runtime, way)
+  ) |>
+  select(set, column, cell) |>
+  pivot_wider(names_from = column, values_from = cell) |>
+  left_join(in_worker, join_by(set)) |>
+  arrange(set != "base", str_to_lower(set)) |>
+  transmute(
+    Packages = coalesce(names_of_sets[set], set), `Node 24, npm`, `Node 24, bundle`, `Deno 2, npm`, `Deno 2, bundle`, `Bun 1, npm`, `Bun 1, bundle`,
+    `Cloudflare Worker` = coalesce(`Cloudflare Worker`, "[no]{.no}: no network"), `Supabase, bundle`
+  ) |>
+  table_md(paste("One small task with each package. In the Worker, the size and the memory limit decide.", run_source(bind_rows(ran, workers), "js_runtimes.csv")))
+```
+
+[The code of the tasks](https://github.com/noamross/rcloud/blob/main/bench/edge/sets.json) is one line per package. All packages of this site, in Node: [Packages](packages.qmd#webr).
+
+## Which platforms
+
+```{r}
+limit_of <- \(key) map_chr(key, \(k) if (is.na(k)) "" else published(k))
+read_csv("platforms.csv", show_col_types = FALSE) |>
+  transmute(
+    Platform = platform, Verdict = str_replace(verdict, "^No$", "[No]{.no}"),
+    Memory = limit_of(memory), `CPU or run time` = limit_of(time), `Size of the code` = limit_of(size), Why = why
+  ) |>
+  table_md(sprintf("Limits of the largest or usual paid plan, as published on %s. R alone is a bundle of %.0f MiB.", retrieved, worker("bundle_mib", "base")))
+```
+
+Deno itself has an end date: its makers [stop its development after another year](`r source_url("deno_runtime_ends")`). Take Node or Bun for something new.
+
+## What to do differently
+
+- **Files:** write Parquet with nanoparquet. arrow and qs2 have no WebAssembly build.
+- **targets:** run `tar_make(callr_function = NULL)`. There is no second R process.
+- **Network:** let JavaScript download the data and hand R a file. In the bundle, R itself has no network. With the npm package, httr2 worked in Node and Deno, not in Bun.
+- **terra:** write GeoTIFF files with `gdal = "NUM_THREADS=1"`. Otherwise `writeRaster()` never returns.
+- **Documents:** knitr and litedown work. Quarto, pandoc and TeX are separate programs, and there are none.
+
+[Packages](packages.qmd) shows which of `r nrow(read_csv(file.path(root, "bench/matrix/packages.csv"), show_col_types = FALSE))` packages run their examples in webR.

@@ -1,0 +1,541 @@
+---
+title: "Parallel R on GitHub Actions: findings"
+date: "2026-12-25"
+format:
+  gfm:
+    toc: true
+    toc-depth: 2
+execute:
+  echo: false
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dpi: 200
+    fig.path: figures/
+---
+
+```{r}
+#| label: setup
+source("report_data.R")
+
+one <- run("F-one-runner")
+fixed <- run("F-fixed")
+short <- run("F-demand-15")
+long <- run("F-demand-120")
+plain <- run("F-mirai")
+unchanged <- run("F-unchanged-2")
+lost <- run("F-lose-worker")
+lost_mirai <- run("F-mirai-lost")
+cancelled <- run("F-cancelled")
+resumed <- run("F-resumed")
+too_early <- run("F-crash-2")
+limited <- run("F-limit")
+after_limit <- run("F-after-limit")
+as_of <- "25 December 2026"
+
+run_link <- \(id, text) {
+  sprintf("[%s](https://github.com/noamross/rcloud/actions/runs/%s)", text, id)
+}
+faster <- \(x) format(round(one$took / x$took, 1), nsmall = 1)
+
+# Processors
+cpu <- results("cpu.csv")
+full <- cpu |>
+  filter(threads == "1", processes == pmax(2, cpus_allowed), cpus_allowed != 2)
+threads <- \(name, all) {
+  rows <- filter(cpu, run_id == "51848426708", processes == 4, cpus_allowed == 4)
+  filter(rows, label == name, threads == all)$tasks_per_minute
+}
+more <- \(name, allowed, from, to) {
+  with(
+    cpu |>
+      filter(
+        threads == "1",
+        cpus_allowed == allowed,
+        label == name,
+        processes %in% c(from, to)
+      ) |>
+      summarise(
+        ratio = max(tasks_per_minute[processes == to]) /
+          max(tasks_per_minute[processes == from]),
+        .by = run_id
+      ),
+    ratio
+  )
+}
+
+# Tunnels: typical speed of each pair of runners in each direction. Under 3 MB/s, or no result
+# at all within 40 s, means that the traffic went through a shared server of the tunnel.
+network <- results("network.csv")
+silence <- results("silence.csv")
+speeds <- network |>
+  filter(metric %in% c("from_worker_mb_s", "to_worker_mb_s")) |>
+  mutate(value = as.numeric(value)) |>
+  summarise(
+    speed = median(value, na.rm = TRUE),
+    .by = c(run_id, pair, method, metric)
+  ) |>
+  mutate(slow = is.na(speed) | speed < 3)
+speed <- \(way, direction) {
+  rows <- filter(speeds, method == way, metric == direction)
+  round(median(rows$speed, na.rm = TRUE))
+}
+trips <- \(way) {
+  filter(network, method == way, metric == "task_ms_median")$value |> as.numeric()
+}
+checks <- results("local_checks.csv")
+
+# Runners of the same matrix against others with the same label
+placement <- results("runner_placement.csv")
+neighbours <- inner_join(
+  placement,
+  placement,
+  by = join_by(label, x$job_id < y$job_id),
+  relationship = "many-to-many"
+) |>
+  mutate(
+    matrix = run_id.x == run_id.y & sub(" \\(.*", "", job.x) == sub(" \\(.*", "", job.y),
+    near = region.x == region.y
+  )
+
+# Keeping and moving results
+store <- results("store.csv")
+keep <- results("keep.csv") |> mutate(total = restore_s + pipeline_s + save_s)
+kept <- \(way, set, when) filter(keep, keep == way, shape == set, stage == when)$total
+region_20 <- store |>
+  filter(what == "get", megabytes == 20) |>
+  summarise(seconds = median(seconds), .by = region) |>
+  arrange(seconds)
+collecting <- \(big_run) {
+  part <- filter(tasks, pipeline == big_run$pipeline)
+  min(filter(part, group == "narrow")$start) - max(filter(part, group == "wide")$end)
+}
+
+idle <- results("idle_model.csv") |>
+  mutate(extra = runner_minutes - min(runner_minutes), .by = narrow) |>
+  summarise(worst = max(extra), .by = idle)
+quick <- filter(arrivals, pipeline %in% c(short$pipeline, long$pipeline, plain$pipeline))
+late <- filter(arrivals, started_at - asked_at > 25)
+at_once <- tasks |>
+  mutate(
+    others = vapply(start, \(t) sum(start <= t & end > t), 1L),
+    .by = pipeline
+  )
+main_end <- filter(jobs, pipeline == cancelled$pipeline, job == "main")$completed_at
+last_end <- max(filter(jobs, pipeline == cancelled$pipeline)$completed_at)
+code <- c(
+  file.path("experiments", c("setup.sh", "net_tools.sh", "host.sh", "worker.sh", "sbatch")),
+  file.path("../.github/workflows", c("gha-parallel-pipeline.yml", "gha-parallel-worker.yml"))
+)
+```
+
+These are the findings of tests that ran one R pipeline on several GitHub Actions runners. All measurements are from `r as_of`, on standard GitHub-hosted runners. This repository is public, so its runners have `r value("gha_public_x64_vcpu")` processors; in a private repository they have `r value("gha_private_x64_vcpu")`. Each figure comes from one run unless a range or a number of pairs is given, so treat small differences as noise.
+
+## In short
+
+- **Several runners can work as one pool, with existing packages.** The main runner runs the pipeline. The others connect to it through a tunnel and serve as crew or mirai workers. The same `_targets.R` runs on a laptop, and environment variables choose the workers and the store.
+- **Extra runners save time, not minutes.** The test pipeline took `r minutes(one$took)` minutes on one runner. With three more from the start it was `r faster(fixed)` times as fast, and with three more on demand `r faster(short)` to `r faster(long)` times. The billed minutes rose from `r one$billed_minutes` to `r fixed$billed_minutes`.
+- **Begin with one runner that keeps its store between runs.** With `r max(filter(keep, keep == "folder", stage == "again")$folder_mb)` MB of results and nothing to update, a run needs `r round(kept("folder", "large", "again"))` seconds besides setting up R.
+- **Set `OMP_NUM_THREADS=1`.** With four R processes on a runner, this made matrix-heavy tasks `r round(threads("ubuntu-latest", "1") / threads("ubuntu-latest", "all"))` times as fast on `ubuntu-latest` and `r round(threads("ubuntu-24.04-arm", "1") / threads("ubuntu-24.04-arm", "all"), 1)` times on `ubuntu-24.04-arm`.
+- **The tunnel is the weak point.** Only Cloudflare's gave a usable speed between all pairs of runners. It is free, needs no account, and comes without any guarantee.
+- **The address of the tunnel is a password.** Whoever knows it can join the pool while the pipeline runs, see its data, and send back results.
+
+## Three setups
+
+| | One runner | Fixed pool | On demand |
+|---|---|---|---|
+| Extra runners | none | a job matrix in the same workflow | started by the pipeline while tasks wait |
+| Suits | short pipelines, or few outdated targets | many tasks at once nearly all the time | work that varies, or is often up to date |
+| When nothing is outdated | cheap | all runners start for nothing | no extra runner starts |
+| When extra runners are cancelled | | the pool stays smaller | crew starts new ones, plain mirai does not |
+| Token permission | read | read | `actions: write` |
+| Worker logs | in the run | in the run | in separate workflow runs |
+
+: Three setups for the same pipeline code
+
+On demand is the better default for parallel runs. It took `r round(long$took - fixed$took)` to `r round(short$took - fixed$took)` seconds longer than the fixed pool here. With an up-to-date store it started no extra runner, and `r run_link(unchanged$pipeline, "the whole job")` took `r round(60 * unchanged$runner_minutes)` seconds.
+
+## Speed and cost
+
+```{r}
+#| label: setups
+tribble(
+  ~label, ~setup, ~workers,
+  "F-one-runner", "One runner", 4,
+  "F-fixed", "Three more, fixed pool", 16,
+  "F-demand-120", "Three more on demand, stop after 120 s without tasks", 16,
+  "F-demand-15", "Three more on demand, stop after 15 s without tasks", 16,
+  "F-mirai", "Three more on demand, plain mirai script", 16,
+  "F-x64", "Three more on demand, all `ubuntu-latest`", 16,
+  "F-slim", "Twelve `ubuntu-slim` on demand", 16
+) |>
+  left_join(runs, by = "label") |>
+  mutate(
+    setup = sprintf(
+      "[%s](https://github.com/noamross/rcloud/actions/runs/%s)",
+      setup,
+      pipeline
+    ),
+    took = minutes(took),
+    runner_minutes = round(runner_minutes, 1),
+    used = percent(used)
+  ) |>
+  select(setup, workers, took, runner_minutes, billed_minutes, used) |>
+  knitr::kable(
+    col.names = c(
+      "Setup", "R workers", "Pipeline (min:s)", "Runner minutes",
+      "Minutes billed", "Processor time used"
+    ),
+    align = "lrrrrr",
+    caption = paste0(
+      "The same ", one$tasks, " tasks in seven setups, on `ubuntu-24.04-arm` ",
+      "unless stated: 48 tasks of 15 s, one of 30 s, then 48 of 15 s again. ",
+      "Each job is billed in whole minutes; public repositories pay nothing. ",
+      "Processor time used is the time spent on tasks as a share of all ",
+      "processor time of the runners. Source: `results/pipeline_*.csv`, ",
+      as_of, "."
+    )
+  )
+```
+
+- **An extra runner needs about `r round(median(quick$first_task - quick$asked_at))` seconds from request to first task.** GitHub starts the job after `r span(quick$started_at - quick$asked_at)` seconds. The rest is R, the packages and the tunnel.
+- **Runners that stop too soon cost time.** With a limit of 15 seconds without tasks, the extra runners stopped during the single 30-second task in the middle and had to be started again. The pipeline took `r round(short$took - long$took)` seconds longer than with 120 seconds, for the same `r short$billed_minutes` billed minutes.
+- **Where minutes cost money, let runners stop after 30 to 60 seconds without tasks.** In a [simple model](experiments/idle_model.R) with these start-up times, that is never more than `r round(max(filter(idle, idle %in% 30:60)$worst), 1)` billed minutes per runner worse than the best choice; five minutes can be `r round(filter(idle, idle == 300)$worst, 1)` worse. In a public repository, take a long limit.
+- **`ubuntu-slim` is no bargain.** Twelve of them have as many processors as three arm runners, but were slower, and per task they cost more than arm (see [Processors](#processors)). Their jobs end after `r value("gha_job_timeout_slim")` minutes.
+- **A job matrix does not put runners closer together.** Two runners of the same matrix were in the same region in `r percent(mean(filter(neighbours, matrix)$near))` of `r sum(neighbours$matrix)` pairs, other runners with the same label in `r percent(mean(filter(neighbours, !matrix)$near))`.
+
+```{r}
+#| label: fig-timeline
+#| fig-width: 8
+#| fig-height: 6.2
+#| fig-cap: !expr 'paste0("When each R worker had work, in three setups. Each row is one worker, each bar one task, and the grey bands show how long a runner was paid for. Source: results/pipeline_*.csv, ", as_of, ".")'
+#| fig-alt: "Timeline with one panel per setup. On one runner, four rows of tasks fill more than six minutes. With a fixed pool, sixteen rows finish in about two minutes, and most rows are empty in the middle while a single task runs. On demand, the twelve rows of the extra runners begin about sixteen seconds later than those of the main runner."
+timeline <- c(
+  "F-one-runner" = "One runner",
+  "F-fixed" = "Three more, fixed pool",
+  "F-demand-120" = "Three more, on demand"
+)
+shown <- runs |>
+  filter(label %in% names(timeline)) |>
+  mutate(setup = factor(timeline[label], timeline)) |>
+  select(pipeline, setup) |>
+  left_join(mains, by = "pipeline")
+bars <- inner_join(tasks, shown, by = "pipeline")
+lanes <- bars |>
+  distinct(setup, runner, main, pid) |>
+  arrange(setup, runner != main, runner, pid) |>
+  mutate(lane = row_number(), .by = setup)
+bands <- lanes |>
+  summarise(low = min(lane), high = max(lane), .by = c(setup, runner)) |>
+  left_join(inner_join(jobs, shown, by = "pipeline"), by = c("setup", "runner"))
+ggplot() +
+  geom_rect(
+    aes(
+      xmin = started_at - zero,
+      xmax = completed_at - zero,
+      ymin = low - 0.5,
+      ymax = high + 0.5
+    ),
+    bands,
+    fill = "#ececec",
+    colour = "white",
+    linewidth = 1
+  ) +
+  geom_rect(
+    aes(
+      xmin = start - zero,
+      xmax = end - zero,
+      ymin = lane - 0.36,
+      ymax = lane + 0.36,
+      fill = if_else(runner == main, "Main runner", "Extra runners")
+    ),
+    left_join(bars, lanes, by = c("setup", "runner", "main", "pid")),
+    colour = "white",
+    linewidth = 0.3
+  ) +
+  facet_grid(setup ~ ., scales = "free_y", space = "free_y", switch = "y") +
+  scale_y_reverse(breaks = NULL, name = NULL) +
+  scale_x_continuous(
+    "Minutes since the main job started",
+    breaks = 60 * 0:7,
+    labels = 0:7,
+    expand = expansion(c(0, 0.02))
+  ) +
+  scale_fill_manual(
+    NULL,
+    breaks = c("Main runner", "Extra runners"),
+    values = c("Main runner" = "#257de0", "Extra runners" = "#f47230")
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    legend.position = "top",
+    legend.justification = "left",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    strip.text.y.left = element_text(angle = 0, hjust = 0),
+    text = element_text(colour = "#191919")
+  )
+```
+
+## How it works
+
+```{mermaid}
+flowchart LR
+  subgraph main [Main runner]
+    T[targets or mirai] --> D["listens on 127.0.0.1:5555"]
+    L[4 R workers] --> D
+    S[(store on disk)] --- T
+  end
+  subgraph more [Extra runners]
+    W[4 R workers each] --> F["127.0.0.1:5555"]
+  end
+  F -- tunnel --> D
+  T -. "asks for runners" .-> G[GitHub]
+  G -. "starts" .-> more
+  S <-. "kept between runs" .-> C[(Actions cache)]
+```
+
+1. The main runner opens a tunnel to its own port 5555 and starts the pipeline. GitHub's new `r link("gha_parallel", "parallel steps")` set up R and the tunnel at the same time.
+2. On each extra runner, the tunnel program makes port 5555 lead to the main runner. Workers connect to it as if it were local, so the R code knows nothing about the network.
+3. For runners on demand, crew uses its controller for Slurm clusters. In place of Slurm's `sbatch` it calls a [short shell script](experiments/sbatch), which starts workers on the main runner first and then asks GitHub for more runners. mirai uses the same script. A launcher package of our own was not needed.
+4. Results go back to the main runner's disk, so there is nothing to merge at the end.
+
+## What an existing pipeline has to change
+
+- **Workers must not expect a shared disk.** By default, targets lets each worker read and write the store itself. With workers on other runners, set `storage = "main"` and `retrieval = "main"`, unless results go to a [content-addressed store](#keeping-results-between-runs).
+- **The controller comes from the environment.** A [function of about 30 lines](experiments/pipeline/R/pipeline_controller.R) returns no controller, local workers, or the pool, depending on `CREW_WORKERS` and `SUBMIT`. On a laptop nothing else changes.
+- **Targets with `format = "file"` need `deployment = "main"`,** because the file would stay on the worker's disk.
+- **Large branches should stay a list** (`iteration = "list"`). In `r run_link("51848192062", "two")` `r run_link("51848881088", "early tests")`, one step merged up to 500 MB of results into one vector, and GitHub shut the runner down, probably for lack of memory.
+- **R and packages come from a lock file,** so that all runners have the same versions.
+
+## Processors
+
+```{r}
+#| label: processors
+price <- c(
+  "ubuntu-24.04-arm" = value("gha_price_arm64_2core"),
+  "ubuntu-latest" = value("gha_price_x64_2core"),
+  "ubuntu-slim" = value("gha_price_slim")
+)
+full |>
+  mutate(
+    private = if_else(
+      label == "ubuntu-slim",
+      tasks_per_minute,
+      tasks_per_minute / 2
+    ),
+    cost = 10000 / private * price[label]
+  ) |>
+  summarise(
+    tasks = span(tasks_per_minute),
+    cost = span(cost, 3),
+    .by = c(label, cpu)
+  ) |>
+  arrange(match(label, names(price)), cpu) |>
+  mutate(
+    label = paste0("`", label, "`"),
+    cpu = gsub("\\(R\\)| [0-9]+-Core Processor", "", cpu)
+  ) |>
+  knitr::kable(
+    col.names = c(
+      "Runner", "Processor", "Tasks per minute, whole runner",
+      "USD per 10,000 tasks, private repository"
+    ),
+    align = "llrr",
+    caption = paste0(
+      "Model fits and matrix algebra with one R process per processor (two on ",
+      "`ubuntu-slim`) and `OMP_NUM_THREADS=1`. Private runners have half the ",
+      "processors of the ones measured (`ubuntu-slim` has one in both), so the ",
+      "price assumes half the speed. ",
+      "Sources: `results/cpu.csv`, ", as_of, "; ",
+      link("gha_price_x64_2core", "GitHub's prices"), "."
+    )
+  )
+```
+
+- **You cannot choose the processor.** `ubuntu-latest` did anything from `r min(filter(full, label == "ubuntu-latest")$tasks_per_minute)` to `r max(filter(full, label == "ubuntu-latest")$tasks_per_minute)` tasks per minute.
+- **Arm runners have real cores.** Going from two to four R processes gave `r span(more("ubuntu-24.04-arm", 4, 2, 4), 1)` times the speed there, but only `r span(more("ubuntu-latest", 4, 2, 4), 1)` times on x64, where two processors share a core. One R process per processor was still the best choice on both.
+- **On `ubuntu-slim`, two R processes did `r span(more("ubuntu-slim", 1, 1, 2), 1)` times as much as one,** although it has a single processor.
+- **Without `OMP_NUM_THREADS=1`,** four processes on `ubuntu-latest` did `r threads("ubuntu-latest", "all")` tasks per minute instead of `r threads("ubuntu-latest", "1")`, because each one also started four threads for matrix algebra.
+
+## Connecting the runners
+
+By address, runners cannot reach each other: `r sum(filter(network, metric == "reachable")$value == "yes")` of `r sum(network$metric == "reachable")` attempts succeeded, through private or public addresses. A tunnel is needed. These three need no account:
+
+- **Cloudflare quick tunnel:** all traffic goes through Cloudflare's network.
+- **tailcat,** a small program by Tailscale, and **iroh,** used through its program dumbpipe: both try to open a direct path between the runners, and fall back to a shared server.
+
+```{r}
+#| label: tunnels
+hold <- \(way, kind) filter(silence, method == way, probe == kind)
+tibble(
+  way = c("cf_tcp", "tailcat", "iroh"),
+  name = c("Cloudflare", "tailcat", "iroh")
+) |>
+  rowwise() |>
+  mutate(
+    to = speed(way, "to_worker_mb_s"),
+    from = speed(way, "from_worker_mb_s"),
+    slow = with(
+      filter(speeds, method == way, metric == "to_worker_mb_s"),
+      paste(sum(slow), "of", length(slow))
+    ),
+    trip = sprintf("%.0f (%s)", median(trips(way)), span(trips(way))),
+    silent = if (all(hold(way, "hold")$outcome == "finished")) "survives" else "breaks",
+    gone = if (all(hold(way, "loss")$outcome == "error 19")) {
+      paste("noticed after", span(hold(way, "loss")$seconds - 30), "s")
+    } else {
+      "not noticed in 10 minutes"
+    }
+  ) |>
+  ungroup() |>
+  select(!way) |>
+  knitr::kable(
+    col.names = c(
+      "Tunnel", "MB/s to a worker", "MB/s back", "Pairs without usable speed",
+      "Round trip, ms (range)", "Ten minutes without traffic", "Runner vanishes"
+    ),
+    align = "lrrrrll",
+    caption = paste0(
+      "Median over pairs of runners, for pieces of 20 MB. Without usable speed ",
+      "means under 3 MB/s, or not finished in 40 seconds. Sources: ",
+      "`results/network.csv`, `results/silence.csv`, ", as_of, "."
+    )
+  )
+```
+
+- **Cloudflare is the best of the three.** tailcat is about as fast when it gets a direct path, with shorter round trips, but in some pairs it did not get one. iroh failed to move data in `r with(filter(speeds, method == "iroh", metric == "to_worker_mb_s"), paste(sum(slow), "of", length(slow)))` pairs.
+- **None of them promises anything.** Cloudflare says that its quick tunnels are `r link("net_cf_quick_testing", "for testing and development")`. The shared servers of `r link("net_iroh_public_limits", "iroh")` and `r link("net_tailcat_relays", "tailcat")` limit how much they pass on.
+- **Too many new tunnels are refused.** After about 15 tunnels in 15 minutes from my own computer, Cloudflare answered with status 429. I saw this by hand; there is no log of it.
+
+## Security
+
+- **Traffic can be encrypted from end to end.** crew.cluster does this by default, and mirai does with a `tls+tcp://` address. Cloudflare then sees only encrypted data.
+- **Encryption does not keep strangers out.** In a [test on one computer](experiments/local_checks.R), someone who knew only the address fetched the certificate from the pool itself, joined, and was given a task. Such a worker sees your data and code, and the main runner reads whatever R object it sends back.
+- **On demand, the address is an input of the worker workflow,** and it was masked in all logs that I searched.
+- **The fixed pool is not safe in a public repository yet.** The test passed the address in an artifact, which anyone can download, and without encryption. The address must be encrypted with a repository secret first.
+- **For confidential data, use a network with accounts, such as Tailscale.** It needs a secret in each repository.
+
+## Keeping results between runs
+
+This also works without extra runners. I compared the whole `_targets` folder as one entry in the Actions cache, the folder as an artifact, and a content-addressed store with one cache entry per target (`tar_repository_cas()` with [our functions](R/tar_repository_actions_cache.R)). In the mixed set, a fourth way keeps small targets in the folder and large ones in the content-addressed store.
+
+```{r}
+#| label: keep
+sets <- c(
+  large = "20 of 25 MB",
+  mixed = "300 of 10 kB and 10 of 25 MB",
+  small = "500 of 10 kB and 1 of 25 MB"
+)
+ways <- c(
+  folder = "Folder in the cache",
+  artifact = "Folder as artifact",
+  cas = "One entry per target",
+  mix = "Large targets one by one"
+)
+keep |>
+  summarise(total = span(total, 1), .by = c(shape, keep, stage)) |>
+  pivot_wider(id_cols = c(shape, keep), names_from = stage, values_from = total) |>
+  arrange(match(shape, names(sets)), match(keep, names(ways))) |>
+  mutate(shape = sets[shape], keep = ways[keep]) |>
+  select(shape, keep, first, again, late, early) |>
+  knitr::kable(
+    col.names = c(
+      "Results", "Kept as", "First run", "Nothing changed",
+      "Last step changed", "First step changed"
+    ),
+    align = "llrrrr",
+    caption = paste0(
+      "Seconds to restore the store, run the pipeline and save the store, on ",
+      "`ubuntu-latest`. The targets themselves take almost no time. Ranges are ",
+      "from two runs, between which the upload code changed. The last column ",
+      "changes one small and one large result. Source: ",
+      "`results/keep.csv`, ", as_of, "."
+    )
+  )
+```
+
+- **Keep the folder as one cache entry.** With up to `r max(filter(keep, keep == "folder")$folder_mb)` MB it took at most `r ceiling(max(filter(keep, keep == "folder")$total))` seconds, and it needs only `actions/cache`.
+- **One entry per target pays only for large results of which few change.** Each result is uploaded by itself, and read back by itself when a later target needs it. That is slow for many results, and in regions far from GitHub's storage: 20 MB came down in `r format(region_20$seconds[1], digits = 1)` seconds in `r region_20$region[1]`, and in `r format(tail(region_20$seconds, 1), digits = 2)` in `r tail(region_20$region, 1)`.
+- **It can also use up the upload quota.** GitHub allows `r link("gha_cache_uploads_per_minute", paste(value("gha_cache_uploads_per_minute"), "uploads per minute"))` in a repository. Sometimes `r max(filter(store, what == "burst_ok")$megabytes)` went through in `r round(min(filter(store, what == "burst_ok")$seconds))` seconds. At other times GitHub refused, and then other jobs of the repository could not save their caches either.
+- **Entries expire, and belong to a branch.** GitHub deletes those unused for `r value("gha_cache_unused_eviction")` days and keeps `r value("gha_cache_size_default")` GB per repository by default, so a weekly pipeline can lose its store. A run `r link("gha_cache_scope", "sees only")` the entries of its own branch and of the default branch. Artifacts last `r value("gha_artifact_retention_default")` days by default.
+- **Save the store even when the run fails or is cancelled** (`if: always()`), and skip the save when nothing changed.
+- **A laptop and GitHub can use different stores,** chosen by an environment variable, because each keeps its own record of what is up to date. To share one record, both need the same definition of the store: when `repository` changes, targets [builds everything again](experiments/store_checks.R).
+
+R and the packages need no cache of their own. With the setup found in the other part of this repository, they were ready a few seconds after the job started.
+
+## Moving results during a run
+
+Results can take two ways to the next target. Through the tunnel, they arrive at the main runner while the other tasks still run. With the content-addressed store, workers upload them, and the next target reads them back. With 48 results of 10 MB, the target that needed all of them started `r round(collecting(run("F-10MB-tunnel")))` seconds after the last was done with the tunnel, and `r round(collecting(run("F-10MB-cache")))` seconds after with the store. The tunnel is the better choice at this size, and the simpler one.
+
+For large data, these options remain:
+
+- **Input files that all workers read:** save them once as a cache entry or artifact and restore them on each runner.
+- **Tables:** keep them as Parquet and let DuckDB read `r link("store_duckdb_range", "only the parts it needs")` over HTTP.
+- **Large targets that change rarely:** the content-addressed store. An entry of 200 MB took `r span(filter(store, what == "put", megabytes == 200)$seconds)` seconds to upload and `r span(filter(store, what == "get", megabytes == 200)$seconds)` to download, depending on the region.
+- **The main runner's disk as a network disk:** not tested, and I do not recommend it. Every file operation would wait for the tunnel's round trip, and all workers would depend on it.
+- **An S3 bucket such as Cloudflare R2:** put off, as you asked. It would add durability, more space, and access from a laptop.
+
+## When something breaks
+
+| What happened | Result |
+|---|---|
+| Extra runners were cancelled | With crew, their tasks ran again elsewhere and new runners started. All `r lost$tasks` tasks finished in `r minutes(lost$took)` minutes |
+| The same with the plain mirai script | The script sent the lost tasks again, but no new runners started. The main runner finished alone, in `r minutes(lost_mirai$took)` minutes |
+| The whole run was cancelled | The store was saved, and the extra runners stopped `r last_end - main_end` seconds after the main one. The next run did only the other `r resumed$tasks` tasks |
+| The pipeline step reached its time limit | The store was saved, and the next run did the other `r after_limit$tasks` tasks |
+| The next run started before the store was saved | It found no store and did all `r too_early$tasks` tasks again. A `concurrency` group in the workflow prevents this |
+| The upload quota was used up by another test | The store of `r run_link("51848897382", "two")` `r run_link("51849746323", "runs")` was not saved, although the step stayed green. The workflow must check that the entry exists |
+| A worker process was killed | Noticed after `r format(filter(checks, check == "seconds_to_notice_kill")$value)` seconds, on one computer |
+| A runner vanished without closing its connections | With Cloudflare and tailcat, the main runner still waited after 10 minutes. The pipeline step needs a time limit, and the next run continues from the store |
+| A new Cloudflare address `r run_link("51854191834", "never worked")` | The setup waited without end. It now opens another tunnel after 30 seconds, which I could test only with a fake one |
+| The account already ran as many jobs as it may | The extra runners came `r span(late$started_at - late$asked_at)` seconds after the request |
+
+: Failures, most of them on purpose, and what followed
+
+## Logs and monitoring
+
+- targets reports its progress in the main job's log, whichever runner does the work.
+- Logs of on-demand workers are in workflow runs of their own, named after the main run. A [script](experiments/summarise_run.sh) collects them into tables of jobs and tasks, which this page uses.
+- A summary on the run's page, with failed targets, times and links to the worker runs, would be a small addition. It is not built yet.
+
+## Limits
+
+| Limit | Value |
+|---|---|
+| Jobs at once, whole account | `r link("gha_concurrent_jobs_free", paste(value("gha_concurrent_jobs_free"), "(Free)"))`, `r value("gha_concurrent_jobs_pro")` (Pro), `r value("gha_concurrent_jobs_team")` (Team) |
+| Length of a job | `r link("gha_job_timeout_hosted", paste(value("gha_job_timeout_hosted"), "hours"))`, `r value("gha_job_timeout_slim")` minutes on `ubuntu-slim` |
+| Memory and disk of a runner | `r link("gha_public_x64_ram", paste(value("gha_public_x64_ram"), "GB"))` and `r value("gha_public_x64_ssd")` GB; `r value("gha_private_x64_ram")` GB and `r value("gha_private_x64_ssd")` GB in a private repository |
+| Requests at once through a Cloudflare quick tunnel | `r link("net_cf_quick_inflight", value("net_cf_quick_inflight"))` |
+| Most R workers tested together | `r max(at_once$others)` |
+
+: Limits that matter for a pool of runners
+
+- GitHub's terms allow Actions only for work `r link("net_gh_actions_project_only", "related to the repository's own software project")`. Large computations for their own sake are a risk.
+- A pipeline can start the worker workflow only if that is `r link("gha_dispatch_default_branch", "on the default branch")` or has run once before.
+- Pull requests from forks get `r link("gha_fork_token_read_only", "a read-only token")`, so they cannot start runners on demand.
+
+## Reproducibility, scalability, maintenance
+
+- **Reproducibility.** R and package versions are the same on every runner. targets gives each target its own seed, so the number of runners does not change results; a mirai script must set a seed itself. Processors differ between runners, and arm and x64 can differ in the last digits, so keep one store per architecture. I did not compare results between processors.
+- **Scalability.** All results pass through one main runner, so its memory and the tunnel set the limit for large data. For many small tasks it is the number of jobs: `r value("gha_concurrent_jobs_free")` give at most `r value("gha_concurrent_jobs_free") * value("gha_public_x64_vcpu")` workers. Beyond that, use a larger runner or a real cluster.
+- **Maintenance.** The test version consists of `r sum(lengths(lapply(code, readLines)))` lines of shell scripts and workflows. It depends on a free tunnel service, and on the form of the job scripts that crew.cluster writes for Slurm. The store with one entry per target also relies on a GitHub interface that is not documented for this use. The plain cache folder depends on none of these.
+
+## What comes next
+
+Decided on 25 December 2026, after these findings:
+
+- The template offers one runner with a kept store, and extra runners on demand. The fixed pool will not be built.
+- Cloudflare's quick tunnel is the default. Tailscale becomes an option for confidential data.
+- The workflows, scripts and reusable action go into the `crew.gha` repository, the store with one entry per target into `tarchive`.
+- This happens in a later session. [docs/status.md](docs/status.md) says what exists, what is missing, and in which cases it has to work.
+
+The template should also do what the tests had to learn: check that the store was saved, limit the time of the pipeline step, and never run twice at once.
+
+## Not tested
+
+- Tailscale's own network, which includes `r format(value("net_ts_free_ephemeral_min"), big.mark = ",")` `r link("net_ts_free_ephemeral_min", "free minutes a month")` for short-lived computers, and ngrok, whose free plan ends at `r value("net_ngrok_free_transfer")` `r link("net_ngrok_free_transfer", "GB a month")` and asks for `r link("net_ngrok_tcp_card", "a payment card")`. Both need accounts.
+- S3 storage, and more than `r max(at_once$others)` workers.
+- Private repositories. Their speed is estimated from half the processors.

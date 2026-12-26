@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Stands in for Slurm's sbatch, so that crew.cluster and mirai::cluster_config() can use GitHub
+# runners. Starts R workers on this runner while it has room, then asks GitHub for more runners.
+#   LOCAL_WORKERS   workers that this runner may have
+#   PROCESSES       workers on each extra runner
+#   RUNNER_LABEL    label of the extra runners; MAX_RUNNERS how many may be asked for at once
+#   ADDRESS         how the extra runners reach this one
+#   WORKER_WORKFLOW file name of the workflow that they run
+# Usage: sbatch <script>, or the script on standard input
+set -euo pipefail
+script=$(cat "${1:-/dev/stdin}")
+count=$(sed -nE 's/^#SBATCH --array=1-([0-9]+).*/\1/p' <<<"$script")
+command=$(grep -vE '^(#|$)' <<<"$script")
+logs=${WORKER_LOGS:-/tmp/workers} && mkdir -p "$logs"
+
+# Several requests can come at the same moment, but only one may count and start workers at a time.
+exec 9>"$logs/lock" && flock 9
+running=$(pgrep -fc -- '--args local-worker$' || true)
+here=$((LOCAL_WORKERS - running))
+here=$((here < 0 ? 0 : here)) && here=$((here > ${count:-1} ? ${count:-1} : here))
+for _ in $(seq "$here"); do
+  nohup bash -c "$command --args local-worker" >"$(mktemp "$logs/XXXXXX")" 2>&1 9>&- &
+done
+
+# A runner brings PROCESSES workers. crew does not see the extra ones until they have connected, so
+# they count for the requests of the next seconds.
+now=$(date +%s)
+read -r since spare <<<"$(cat "$logs/spare" 2>/dev/null || echo 0 0)"
+[ $((now - since)) -le 15 ] || spare=0
+left=$((${count:-1} - here - spare))
+machines=$((left > 0 ? (left + PROCESSES - 1) / PROCESSES : 0))
+machines=$((machines > MAX_RUNNERS ? MAX_RUNNERS : machines))
+[ "$machines" = 0 ] || since=$now
+spare=$((machines * PROCESSES - left))
+echo "$since $((spare > 0 ? spare : 0))" >"$logs/spare"
+echo "SBATCH|$now|asked ${count:-1}|here $here|runners $machines" | tee -a "$logs/sbatch.txt"
+flock -u 9
+[ "$machines" -gt 0 ] || exit 0
+jq -n --arg call "$command" --arg address "$ADDRESS" --arg runner "$RUNNER_LABEL" \
+  --arg processes "$PROCESSES" --arg parent "$GITHUB_RUN_ID" \
+  --arg machines "$(seq "$machines" | jq -sc .)" '$ARGS.named' |
+  gh workflow run "$WORKER_WORKFLOW" --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" --json

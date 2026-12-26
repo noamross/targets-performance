@@ -1,0 +1,23 @@
+probe,source,label,why,fix
+compiler,rig,Cloudflare Container|Lambda,The slim image has no compiler,"Install build-essential in the image, if you compile there"
+devtools_load_all|r_cmd_check,rig,Cloudflare Container|Lambda,The slim image has no compiler,"Develop on a machine with a compiler: GitHub, Claude and Copilot have one"
+polars,rig,Cloudflare Container|Lambda,polars is not on CRAN and has to be compiled,Install it while building the image
+polars,rig|conda-forge,Claude|Copilot,polars comes from community.r-multiverse.org,Allow that host
+duckdb_httpfs|duckdb_spatial,rig|conda-forge,Claude|Copilot,DuckDB downloads extensions from extensions.duckdb.org,"Allow that host, or read files with arrow or nanoparquet"
+https,rig|conda-forge,Copilot|default,The probe asks p3m.dev,Allow the hosts that your code calls
+openxlsx2,rig,Claude|Cloudflare Container|Lambda,"Portable R expects /usr/bin/zip. Slim images do not have it, and Claude's list of tools does not name it","Add the package zip and set options(openxlsx2.no_utils_zip = TRUE) in .Rprofile, or run apt-get install zip in setup.sh"
+mori|mizu|plumber2_async,conda-forge,.,conda-forge does not have the package,Use rig
+terra_remote_tif,conda-forge,Copilot,It failed in some runs and passed in others. This site did not find out why,"Download the file first, or try again"
+arrow|arrow_s3|qs2,webr,.,No WebAssembly binary,Use nanoparquet
+tmap_png,webr,.,"No WebAssembly binary of XML, which tmap needs",Use ggplot2 with geom_sf()
+polars,webr,.,No WebAssembly binary,"Use dplyr, data.table or duckdb"
+compiler|devtools_load_all|r_cmd_check,webr,.,WebAssembly cannot start programs,
+quarto_html|quarto_pdf_typst|quarto2_html|pandoc_rmarkdown|air|jarl|panache,webr,.,WebAssembly cannot start programs,Use knitr or litedown for documents
+mizu,webr,.,webR has an old version without worker pools,
+targets_default|targets_crew|crew|mirai|mori|shiny_async,webr,.,WebAssembly cannot start other R processes,Run targets with callr_function = NULL
+shiny_page|plumber_async|plumber2_async,webr,.,webR cannot listen on a port,Use a container
+duckdb_httpfs|duckdb_spatial,webr,.,DuckDB has no extensions for webR's R,
+terra_remote_tif,webr,.,GDAL cannot use the network in WebAssembly,Download the file first
+terra_raster,webr,.,"terra writes GeoTIFF files with threads, which hangs","writeRaster(..., gdal = ""NUM_THREADS=1"")"
+s2_lwgeom|exactextractr,webr,.,The WebAssembly builds of lwgeom and exactextractr do not work,"Use sf, s2, stars and terra without them"
+testthat|roxygen2|covr|pkgdown,webr,.,pkgload does not load in webR 0.6.1,

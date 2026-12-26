@@ -1,0 +1,4488 @@
+version = 8
+
+[tool.rig]
+exclude-newer = "2026-12-24"
+
+[[tool.rig.repository]]
+name = "bioc"
+metadata = "https://ppm-bioc.r-pkg.org/v1/%v"
+
+[[tool.rig.repository]]
+name = "cran"
+metadata = "https://ppm.r-pkg.org/v1"
+
+[[targets]]
+r_version = "4.6.2"
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+bioc-version = "3.23"
+
+[[targets.direct_dependencies]]
+name = "arrow"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "crew"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "data.table"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "duckdb"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "gt"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "httr2"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "jsonlite"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "openxlsx2"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "qs2"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "quarto"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "rmarkdown"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "sf"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "tarchetypes"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "targets"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "tidyverse"
+constraint = "*"
+
+[[targets.packages]]
+package = "uuid"
+version = "1.2-2"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-01-24/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/uuid_1.2-2.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/uuid_1.2-2-ac6139b6.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b1b73b87180d7b15095e6b33092ccf9dbd7ed3177791682711b8151ebbe9025f" }
+
+[[targets.packages]]
+package = "stringi"
+version = "1.8.9"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-08-05/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/stringi_1.8.9.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/stringi_1.8.9-226ba057.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "427fcebd281d7ea850becce75e0807576dd394a723a814b2d487419b93275a33" }
+
+[[targets.packages]]
+package = "isoband"
+version = "0.3.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "cli",
+    "rlang",
+    "cpp11",
+]
+sources = ["https://p3m.dev/cran/2026-05-07/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/isoband_0.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/isoband_0.3.0-f1a93d7e.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "fe8d3d58ca75bbee32f389152ac0058818f3f76f09c9867949531de7abc424ac", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "gt"
+version = "1.4.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "bigD",
+    "vctrs",
+    "glue",
+    "base64enc",
+    "cli",
+    "dplyr",
+    "rlang",
+    "scales",
+    "bitops",
+    "markdown",
+    "juicyjuice",
+    "sass",
+    "tidyselect",
+    "htmltools",
+    "xml2",
+    "reactable",
+    "htmlwidgets",
+    "fs",
+    "magrittr",
+    "commonmark",
+]
+sources = ["https://p3m.dev/cran/2026-10-16/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/gt_1.4.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/gt_1.4.0-e7569c65.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "fc1122c2a26d17bcb48394ff05ae5ea7d0dbe796fce8d18e824736db5eb631d3" }
+
+[[targets.packages]]
+package = "carrier"
+version = "0.4.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rlang",
+    "lobstr",
+]
+sources = ["https://p3m.dev/cran/2026-10-29/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/carrier_0.4.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/carrier_0.4.0-def0ee5b.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "149f1dc6c674fdb94559abb055a47844c4200095ce4c4a2f47be866d229b66d2" }
+
+[[targets.packages]]
+package = "dplyr"
+version = "1.2.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rlang",
+    "tibble",
+    "tidyselect",
+    "glue",
+    "vctrs",
+    "lifecycle",
+    "pillar",
+    "cli",
+    "R6",
+    "generics",
+    "magrittr",
+]
+sources = ["https://p3m.dev/cran/2026-04-04/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/dplyr_1.2.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/dplyr_1.2.1-050cebcf.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "18d66fe2f24cda8b619c177326d39dd015229ab99695fa67d3fa31e4569390e0" }
+
+[[targets.packages]]
+package = "scales"
+version = "1.4.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "glue",
+    "labeling",
+    "lifecycle",
+    "farver",
+    "RColorBrewer",
+    "R6",
+    "cli",
+    "rlang",
+    "viridisLite",
+]
+sources = ["https://p3m.dev/cran/2025-04-25/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/scales_1.4.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/scales_1.4.0-31bbfc1d.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "d55ef5f08c92652d7a95cfa27584024723ab17873f1b2577dd488cb7c883ceee" }
+
+[[targets.packages]]
+package = "askpass"
+version = "1.2.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["sys"]
+sources = ["https://p3m.dev/cran/2024-10-05/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/askpass_1.2.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/askpass_1.2.1-8ea2713a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "6c2106a74c44a748f2cea795d9686e27a0058a90debcfd8558b62b06aec0c7dd" }
+
+[[targets.packages]]
+package = "litedown"
+version = "1.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["xfun"]
+sources = ["https://p3m.dev/cran/2026-12-19/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/litedown_1.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/litedown_1.1-a7b1217a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "902cf0477878e5e1727960638b67bda31b0cf93b85980bb909b1dae46691712c" }
+
+[[targets.packages]]
+package = "lifecycle"
+version = "1.0.5"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rlang",
+    "cli",
+]
+sources = ["https://p3m.dev/cran/2026-01-09/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/lifecycle_1.0.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/lifecycle_1.0.5-fbf429a7.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "61841e3e6edba056a88355a3f1d6698ab8d5d9cb3c05f2af0ec5a44ab516f8ee" }
+
+[[targets.packages]]
+package = "cachem"
+version = "1.1.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "fastmap",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2024-05-17/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/cachem_1.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/cachem_1.1.0-c7485274.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "550839fc2ae5d865db475ba2c1714144f07fa0c052c72135b0e4a70287492e21" }
+
+[[targets.packages]]
+package = "jsonlite"
+version = "2.1.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-23/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/jsonlite_2.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/jsonlite_2.1.0-f2bf6d2e.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "342412ae7b52c6695d5f94333113439475b334cf9b51b2572bc7547a16f44e29" }
+
+[[targets.packages]]
+package = "curl"
+version = "8.3.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-12/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/curl_8.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/curl_8.3.0-30d04e59.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "81121c15724458a22a9d8280a826d4924cd56593944d3c74efade76b1bcba149" }
+
+[[targets.packages]]
+package = "lobstr"
+version = "1.2.2"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "prettyunits",
+    "crayon",
+    "rlang",
+    "cpp11",
+]
+sources = ["https://p3m.dev/cran/2026-09-01/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/lobstr_1.2.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/lobstr_1.2.2-1b44d85d.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "31c094077c4cc3b6e9da14f4e4486fd45f45f5fe91514ed40bd282ccefbf640f", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "Rcpp"
+version = "1.1.2"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-07-06/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/Rcpp_1.1.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/Rcpp_1.1.2-0af8c486.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+
+[[targets.packages]]
+package = "ids"
+version = "1.0.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "openssl",
+    "uuid",
+]
+sources = ["https://p3m.dev/cran/2017-10-10/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/ids_1.0.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/ids_1.0.1-77de05b1.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b6212a186063c23116c5cbd3cca65dbb8977dd737261e4526ebee8f64852cfe8" }
+
+[[targets.packages]]
+package = "hms"
+version = "1.1.4"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rlang",
+    "vctrs",
+    "cli",
+    "lifecycle",
+    "pkgconfig",
+]
+sources = ["https://p3m.dev/cran/2025-10-18/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/hms_1.1.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/hms_1.1.4-d509b7d4.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "efc525f797b62b3740d06c6fa8202593ab5aa4fc1edeefb76b6eb9be89e87b94" }
+
+[[targets.packages]]
+package = "rematch"
+version = "2.0.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2023-08-31/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/rematch_2.0.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/rematch_2.0.0-7833b279.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "15daf7bf2907aef8503635bc8631fce9fd75248a1fc2496825588c4bdf785c26" }
+
+[[targets.packages]]
+package = "withr"
+version = "3.0.3"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-06-20/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/withr_3.0.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/withr_3.0.3-937174ff.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "d86c6454164fc85678bfc85e2a6cce42f7461d45fa9a87de71f376e7956c991e" }
+
+[[targets.packages]]
+package = "jquerylib"
+version = "0.1.4"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["htmltools"]
+sources = ["https://p3m.dev/cran/2021-04-28/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/jquerylib_0.1.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/jquerylib_0.1.4-6380f3d1.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f0bcc11dcde3a6ff180277e45c24642d3da3c8690900e38f44495efbc9064411" }
+
+[[targets.packages]]
+package = "gtable"
+version = "0.3.6"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "cli",
+    "glue",
+    "lifecycle",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2024-10-26/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/gtable_0.3.6.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/gtable_0.3.6-5d270656.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "d305a5fa11278b649d2d8edc5288bf28009be888a42be58ff8714018e49de0ef" }
+
+[[targets.packages]]
+package = "crayon"
+version = "1.5.3"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2024-06-21/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/crayon_1.5.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/crayon_1.5.3-f2d80489.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "3e74a0685541efb5ea763b92cfd5c859df71c46b0605967a0b5dbb7326e9da69" }
+
+[[targets.packages]]
+package = "cli"
+version = "3.6.6"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-10/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/cli_3.6.6.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/cli_3.6.6-20e4b277.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b2b58d6dd82f5798b335e39c00591686a01fd3e94399ef898e146173e36f18f9" }
+
+[[targets.packages]]
+package = "later"
+version = "1.4.8"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "Rcpp",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-07-06/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/later_1.4.8.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/later_1.4.8-65d05100.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "ce5d88b3fd1df409eaa21aa53bf20b1a9331f75cd69e7e9b2a27b40d2290d219", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+
+[[targets.packages]]
+package = "qs2"
+version = "0.5.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "Rcpp",
+    "charport",
+    "RcppParallel",
+]
+sources = ["https://p3m.dev/cran/2026-12-16/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/qs2_0.5.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/qs2_0.5.0-74cee1b4.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "c67a7b872d25a84a9149f4f5cea39ef494479ab68fed98d0ce69c6a9674abbf6", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppParallel@6.2.2=652c01fe42bbd796cfd8e9e66cbaf69df08f3081e5d84f393a80d747ef7118bc, charport@0.3.0=033a3214d4721c4f3707bffd8bbace207190c4249eb0d661a83cb6586b72847d" }
+
+[[targets.packages]]
+package = "codetools"
+version = "0.2-20"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2024-04-01/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/codetools_0.2-20.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/codetools_0.2-20-f63b6416.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "3be6f375ec178723ddfd559d1e8e85bfeee04a5fbaf9f53f2f844e1669fea863" }
+
+[[targets.packages]]
+package = "DBI"
+version = "1.4.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-01/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/DBI_1.4.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/DBI_1.4.0-4cdb0089.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "c7ecd8c0e14fa8aa6db2973d5a6068a58bb45f0a5a4cb8c8fcbbbba6d0c62791" }
+
+[[targets.packages]]
+package = "assertthat"
+version = "0.2.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2019-03-25/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/assertthat_0.2.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/assertthat_0.2.1-5a885991.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "85cf7fcc4753a8c86da9a6f454e46c2a58ffc70c4f47cac4d3e3bcefda2a9e9f" }
+
+[[targets.packages]]
+package = "haven"
+version = "2.6.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "vctrs",
+    "hms",
+    "S7",
+    "tibble",
+    "forcats",
+    "lifecycle",
+    "cpp11",
+    "cli",
+    "rlang",
+    "tidyselect",
+]
+sources = ["https://p3m.dev/cran/2026-12-19/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/haven_2.6.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/haven_2.6.1-8b9f5311.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "0e6ac40ad18e082d6a5e89cfcca3ac5827bee11fe0e966f28af529a2f6e5f07f", RemoteLinkingToHashes = "cli@3.6.6=b2b58d6dd82f5798b335e39c00591686a01fd3e94399ef898e146173e36f18f9, cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "xml2"
+version = "1.6.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "cli",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-06-23/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/xml2_1.6.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/xml2_1.6.0-f431ab66.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b0660edab0a839866a0cccd44721c54d497000fd6577a25106a33280318bf579" }
+
+[[targets.packages]]
+package = "knitr"
+version = "1.53"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "evaluate",
+    "yaml",
+    "highr",
+    "xfun",
+]
+sources = ["https://p3m.dev/cran/2026-12-24/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/knitr_1.53.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/knitr_1.53-11e09e1d.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "4459c616657f51d0aae4cba68d0e78fcc2b700c5749725a4f59bd7102af5a323" }
+
+[[targets.packages]]
+package = "rstudioapi"
+version = "0.19.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-06-12/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/rstudioapi_0.19.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/rstudioapi_0.19.0-6ce0090a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f1e3bb445a90aadc07b043493022d120493eba7ff30c0b3055442d8b77d8069a" }
+
+[[targets.packages]]
+package = "openxlsx2"
+version = "1.32"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "R6",
+    "Rcpp",
+]
+sources = ["https://p3m.dev/cran/2026-12-09/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/openxlsx2_1.32.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/openxlsx2_1.32-0556ff16.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "019a8209066bc0e64832d9dff04204c838d262ed3388f5589ed977454e6a82ed", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+
+[[targets.packages]]
+package = "rvest"
+version = "1.1.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "tibble",
+    "glue",
+    "lifecycle",
+    "xml2",
+    "cli",
+    "selectr",
+    "R6",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-12-16/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/rvest_1.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/rvest_1.1.0-d5ae3526.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "a87cdf41ef2ce925a81415c9e66be9ffec675d6a6d259048e9b848165f84a244" }
+
+[[targets.packages]]
+package = "googlesheets4"
+version = "1.1.3"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "vctrs",
+    "rematch2",
+    "glue",
+    "withr",
+    "purrr",
+    "cli",
+    "cellranger",
+    "rlang",
+    "tibble",
+    "curl",
+    "googledrive",
+    "gargle",
+    "httr",
+    "magrittr",
+    "ids",
+]
+sources = ["https://p3m.dev/cran/2026-10-30/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/googlesheets4_1.1.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/googlesheets4_1.1.3-2601349b.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "fe31b35031020d8c0b4c7bc18770feefc0100618dd4a38da9be126bb6439361e" }
+
+[[targets.packages]]
+package = "ragg"
+version = "1.6.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "textshaping",
+    "systemfonts",
+]
+sources = ["https://p3m.dev/cran/2026-12-11/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/ragg_1.6.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/ragg_1.6.0-a4ed61a7.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "9b6040b326373a8148539cc0db61964f345a3538a55831f1d823822fd78aff35", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4, systemfonts@1.3.6=a2696226793c8bd8eba401afc93c29f997e6e6e93ebc069c60e6a9e351e1d9fb, textshaping@1.1.0=2ad296fe15b3ae939c01052a1a43fde19b12091e6ae81bd0413e3d6c73c9f9c7" }
+
+[[targets.packages]]
+package = "lattice"
+version = "0.23-1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-08-13/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/lattice_0.23-1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/lattice_0.23-1-e5eeae8d.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "34e9b2fc023582c4246959b543c331233c62118efd922bcc1ba72b4888adc590" }
+
+[[targets.packages]]
+package = "S7"
+version = "1.0.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-05/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/S7_1.0.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/S7_1.0.1-fbc0f222.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1877cb63ec1a6c5e9b45b3418396d8f1fdb08111677779dea5b63c73df013fc9" }
+
+[[targets.packages]]
+package = "evaluate"
+version = "1.0.5"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-08-28/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/evaluate_1.0.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/evaluate_1.0.5-5d48b781.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "47aac79f889a828a5f8b4756cb972d7c2966bb984cbae17a4bd2389a73270794" }
+
+[[targets.packages]]
+package = "glue"
+version = "1.8.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-18/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/glue_1.8.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/glue_1.8.1-c40aadfc.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1c55905d3efc3d5c199ceb0bd12218e97f0d4c64df6038ff41ecef415478a122" }
+
+[[targets.packages]]
+package = "bslib"
+version = "0.12.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "sass",
+    "mime",
+    "htmltools",
+    "jquerylib",
+    "cachem",
+    "base64enc",
+    "fastmap",
+    "jsonlite",
+    "lifecycle",
+    "memoise",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-08-04/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/bslib_0.12.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/bslib_0.12.0-d8cbac28.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "26fc11793dc1fdccd6d8d2fc1d638c29c47aa0c2e5cbadc6a35af3819f5446d1" }
+
+[[targets.packages]]
+package = "RcppParallel"
+version = "6.2.2"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-16/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/RcppParallel_6.2.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/RcppParallel_6.2.2-31a89d83.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "652c01fe42bbd796cfd8e9e66cbaf69df08f3081e5d84f393a80d747ef7118bc" }
+
+[[targets.packages]]
+package = "rmarkdown"
+version = "2.33"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "bslib",
+    "evaluate",
+    "fontawesome",
+    "htmltools",
+    "jquerylib",
+    "jsonlite",
+    "knitr",
+    "xfun",
+    "tinytex",
+    "yaml",
+]
+sources = ["https://p3m.dev/cran/2026-12-23/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/rmarkdown_2.33.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/rmarkdown_2.33-68b5e9f7.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "363bfae71d928474aba83b62379f8181f0680324234e51a6d7f27e7bff68955b" }
+
+[[targets.packages]]
+package = "highr"
+version = "0.12"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["xfun"]
+sources = ["https://p3m.dev/cran/2026-03-07/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/highr_0.12.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/highr_0.12-465b14f8.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "e8e1d6460022a9948799602d6b95dc78fbfa318ff6f0627e95c20b7190fc612b" }
+
+[[targets.packages]]
+package = "httr2"
+version = "1.3.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "openssl",
+    "glue",
+    "curl",
+    "lifecycle",
+    "withr",
+    "cli",
+    "R6",
+    "rlang",
+    "magrittr",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-07-14/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/httr2_1.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/httr2_1.3.0-6448916c.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "031990311482479da4bb910369606c73bb2b2456b8b8c1ab877ad8fbb0703c75" }
+
+[[targets.packages]]
+package = "bitops"
+version = "1.1-0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-07-31/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/bitops_1.1-0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/bitops_1.1-0-08d9a498.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "73f063f15c6334d769202a178f7dd5499bdd10044a4ffbef571be57cbcc68b22" }
+
+[[targets.packages]]
+package = "prettyunits"
+version = "1.2.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2023-09-25/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/prettyunits_1.2.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/prettyunits_1.2.0-a9c78d7c.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f059f27e2a5c82e351fe05b87ad712f7afc273c651450453f59d99af5deeacea" }
+
+[[targets.packages]]
+package = "sys"
+version = "3.4.3"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2024-10-05/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/sys_3.4.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/sys_3.4.3-0a5e210c.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "051e7332e3074db826efef9059067721864f9d70adc55bbcae3a72e5ae83913a" }
+
+[[targets.packages]]
+package = "arrow"
+version = "26.0.1.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "tidyselect",
+    "vctrs",
+    "cpp11",
+    "assertthat",
+    "glue",
+    "purrr",
+    "R6",
+    "rlang",
+    "bit64",
+]
+sources = ["https://p3m.dev/cran/2026-11-21/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/arrow_26.0.1.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/arrow_26.0.1.1-8980471a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f4d4898ce60247fcc691a83710e9835333f5467e546240a8ac66af037bb9546b", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "forcats"
+version = "1.0.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "tibble",
+    "cli",
+    "glue",
+    "lifecycle",
+    "magrittr",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2025-09-26/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/forcats_1.0.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/forcats_1.0.1-6eae3f2f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1de46b83b7038a293e612775197b7ffe47bd079cd2385aa7c65e98171bbd3605" }
+
+[[targets.packages]]
+package = "pillar"
+version = "1.11.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "utf8",
+    "vctrs",
+    "cli",
+    "glue",
+    "lifecycle",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2025-09-18/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/pillar_1.11.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/pillar_1.11.1-98507d8f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "056ce154238c9b5b8d5dcbcb52e1bc51d33870ce08c8a9ca9496478bd59f4653" }
+
+[[targets.packages]]
+package = "lubridate"
+version = "1.9.5"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "timechange",
+    "generics",
+]
+sources = ["https://p3m.dev/cran/2026-02-05/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/lubridate_1.9.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/lubridate_1.9.5-8a38b048.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "0bc5d10e5a34285d4f9e9c572c058c386b9e1515d8faebc1496b2680138280a8" }
+
+[[targets.packages]]
+package = "magrittr"
+version = "2.0.5"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-05/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/magrittr_2.0.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/magrittr_2.0.5-0995a92c.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
+
+[[targets.packages]]
+package = "proxy"
+version = "0.4-29"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-12-30/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/proxy_0.4-29.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/proxy_0.4-29-295dab26.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "c6eb0e36ef2eecb1b8564f0188ca8d2c91a80865c86698386a7b5d5baa92c35b" }
+
+[[targets.packages]]
+package = "mirai"
+version = "2.7.4"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["nanonext"]
+sources = ["https://p3m.dev/cran/2026-11-03/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/mirai_2.7.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/mirai_2.7.4-09a80a2c.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1129900452ecb5f7249accbbb96b8ed2e2ba2275012bd5f37334eca4589b02cd" }
+
+[[targets.packages]]
+package = "utf8"
+version = "1.2.6"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-06-09/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/utf8_1.2.6.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/utf8_1.2.6-7c454a4c.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "4589f8b72291329e70b7f3a8c20f2feb4e7764eebad2e6976bc9a3eee7686ce9" }
+
+[[targets.packages]]
+package = "modelr"
+version = "0.1.11"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "tidyselect",
+    "tibble",
+    "vctrs",
+    "tidyr",
+    "purrr",
+    "rlang",
+    "magrittr",
+    "broom",
+]
+sources = ["https://p3m.dev/cran/2023-03-23/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/modelr_0.1.11.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/modelr_0.1.11-922048a1.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "94ebd506e9ccf3bf25318be6a182f8f89c3669a77b41864a0b9dbcc1d4337bd3" }
+
+[[targets.packages]]
+package = "selectr"
+version = "0.8-1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-11-27/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/selectr_0.8-1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/selectr_0.8-1-27182c1a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "79b299da917050d6fbbc735f88723c97a02c46584d169a203815cd5ff68b7ee4" }
+
+[[targets.packages]]
+package = "cellranger"
+version = "1.1.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rematch",
+    "tibble",
+]
+sources = ["https://p3m.dev/cran/2017-10-10/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/cellranger_1.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/cellranger_1.1.0-0f3ab431.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "5d38f288c752bbb9cea6ff830b8388bdd65a8571fd82d8d96064586bd588cf99" }
+
+[[targets.packages]]
+package = "rlang"
+version = "1.3.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-07-06/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/rlang_1.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/rlang_1.3.0-cd54cc8f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "80aa537d49e72265f443a15e8936128af583caa5e572086518b503cbf064279c" }
+
+[[targets.packages]]
+package = "V8"
+version = "8.3.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "Rcpp",
+    "curl",
+    "jsonlite",
+]
+sources = ["https://p3m.dev/cran/2026-11-21/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/V8_8.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/V8_8.3.0-86312991.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "83c3f29be906e44b4e0941a126cabf0c91892f43caee56e5406f3c474bb08e7c", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+
+[[targets.packages]]
+package = "duckdb"
+version = "2.0.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["DBI"]
+sources = ["https://p3m.dev/cran/2026-11-24/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/duckdb_2.0.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/duckdb_2.0.1-b1cefb1a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "5740d9b4e039232ce0dc8d147eef1267429ad2caae3038cb3a5b9f4b4da1a73b" }
+
+[[targets.packages]]
+package = "wk"
+version = "0.9.5"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-12-19/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/wk_0.9.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/wk_0.9.5-7a33be5f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b720282890f8d322ff8217bd857bab8f5549343ea2a635a3c2ada63ce1206aed" }
+
+[[targets.packages]]
+package = "base64url"
+version = "1.4"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["backports"]
+sources = ["https://p3m.dev/cran/2018-05-17/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/base64url_1.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/base64url_1.4-3005911e.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1d058f138660e9155ebb331d7a2561e2541ee3321b8da90f6c41fd8dcc122c58" }
+
+[[targets.packages]]
+package = "tzdb"
+version = "0.5.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["cpp11"]
+sources = ["https://p3m.dev/cran/2026-05-07/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/tzdb_0.5.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/tzdb_0.5.0-0d46c210.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "380d5237dbfa722fddb7d1d9ad8520a2b26331dbbb77d51850ded332fcf347db", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "reactable"
+version = "0.4.5"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "htmlwidgets",
+    "htmltools",
+    "digest",
+    "jsonlite",
+    "reactR",
+]
+sources = ["https://p3m.dev/cran/2025-12-02/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/reactable_0.4.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/reactable_0.4.5-88037f26.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "6bdd74fb37561de32500f7e855003ced9533f4e61f4026752c204f430c10cd36" }
+
+[[targets.packages]]
+package = "digest"
+version = "0.6.39"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-11-20/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/digest_0.6.39.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/digest_0.6.39-0e592436.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "8bf048b49b2d17077138fae758bda56bbd53278d9437f2fdeaedf979c90a13c9" }
+
+[[targets.packages]]
+package = "bit"
+version = "4.6.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-03-07/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/bit_4.6.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/bit_4.6.0-a639bb1d.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "48fe21c5d04c7b724d695eeb60074395c0c631a7fb234e2075de92471445de08" }
+
+[[targets.packages]]
+package = "fs"
+version = "2.1.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-19/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/fs_2.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/fs_2.1.0-82584eb4.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "7088af1117d65c4ceb144b532e323f197fc8243b1d704bf6edf40774789829cd" }
+
+[[targets.packages]]
+package = "bit64"
+version = "4.8.6"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["bit"]
+sources = ["https://p3m.dev/cran/2026-09-02/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/bit64_4.8.6.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/bit64_4.8.6-8edb959f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "a5fcec17ba772a561a7375ca8fd966bdd5f20dd4e89b4dae07d7da933d554b45" }
+
+[[targets.packages]]
+package = "Matrix"
+version = "1.7-8"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["lattice"]
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/Matrix_1.7-8.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/Matrix_1.7-8-f7118a45.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4" }
+
+[[targets.packages]]
+package = "openssl"
+version = "3.0.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["askpass"]
+sources = ["https://p3m.dev/cran/2026-12-08/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/openssl_3.0.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/openssl_3.0.0-b8242d0b.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "cd701a92fde12b88fd6e331805dc5287969dbb5309fd665c199030f0091d193b" }
+
+[[targets.packages]]
+package = "rematch2"
+version = "2.1.2"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["tibble"]
+sources = ["https://p3m.dev/cran/2020-05-04/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/rematch2_2.1.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/rematch2_2.1.2-556fe74b.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "fe9cbfe99dd7731a0a2a310900d999f80e7486775b67f3f8f388c30737faf7bb" }
+
+[[targets.packages]]
+package = "vroom"
+version = "1.7.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "hms",
+    "glue",
+    "withr",
+    "crayon",
+    "cli",
+    "tidyselect",
+    "rlang",
+    "progress",
+    "tibble",
+    "lifecycle",
+    "tzdb",
+    "cpp11",
+    "vctrs",
+    "bit64",
+]
+sources = ["https://p3m.dev/cran/2026-05-07/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/vroom_1.7.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/vroom_1.7.1-f9607aa3.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "7d64f6227fdac3ee64c506654bb1d919e407f92fc2d0d5a2398dbb83001e8790", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4, progress@1.2.3=ea2b079b894de85c3ab12088c9c52aec06432245047a961d5b4b8aa6889f9276, tzdb@0.5.0=380d5237dbfa722fddb7d1d9ad8520a2b26331dbbb77d51850ded332fcf347db" }
+
+[[targets.packages]]
+package = "readr"
+version = "2.2.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "hms",
+    "glue",
+    "withr",
+    "vroom",
+    "crayon",
+    "cli",
+    "rlang",
+    "tibble",
+    "lifecycle",
+    "tzdb",
+    "R6",
+    "clipr",
+    "cpp11",
+]
+sources = ["https://p3m.dev/cran/2026-05-07/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/readr_2.2.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/readr_2.2.0-d00238a0.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "8025d797c183e12ad5ebe4af891dbcb5a8e9bd53aa4765006eb25a07f9a9f473", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4, tzdb@0.5.0=380d5237dbfa722fddb7d1d9ad8520a2b26331dbbb77d51850ded332fcf347db" }
+
+[[targets.packages]]
+package = "farver"
+version = "2.1.2"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2024-05-14/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/farver_2.1.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/farver_2.1.2-473ba4c4.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "528823b95daab4566137711f1c842027a952bea1b2ae6ff098e2ca512b17fe25" }
+
+[[targets.packages]]
+package = "KernSmooth"
+version = "2.23-27"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-08-13/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/KernSmooth_2.23-27.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/KernSmooth_2.23-27-df562a7e.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "d501066a63959bee97d1ce7c556cb90862b3261fa6fc1c3cf8e5b2cdea2cc70d" }
+
+[[targets.packages]]
+package = "tidyselect"
+version = "1.2.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "withr",
+    "cli",
+    "glue",
+    "lifecycle",
+    "rlang",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2024-03-12/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/tidyselect_1.2.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/tidyselect_1.2.1-6c88146a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "169e97ba0bbfbcdf4a80534322751f87a04370310c40e27f04aac6525d45903c" }
+
+[[targets.packages]]
+package = "progress"
+version = "1.2.3"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "prettyunits",
+    "crayon",
+    "hms",
+    "R6",
+]
+sources = ["https://p3m.dev/cran/2023-12-07/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/progress_1.2.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/progress_1.2.3-37446ed2.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "ea2b079b894de85c3ab12088c9c52aec06432245047a961d5b4b8aa6889f9276" }
+
+[[targets.packages]]
+package = "dbplyr"
+version = "2.6.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "glue",
+    "tidyr",
+    "withr",
+    "purrr",
+    "cli",
+    "dplyr",
+    "rlang",
+    "tidyselect",
+    "tibble",
+    "DBI",
+    "lifecycle",
+    "pillar",
+    "R6",
+    "blob",
+    "magrittr",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-12-16/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/dbplyr_2.6.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/dbplyr_2.6.1-48fdae1a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "329ed7ca2ce851a452d5e28872d0cbee5a344052cbb8bc698d062689027ce15a" }
+
+[[targets.packages]]
+package = "systemfonts"
+version = "1.3.6"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "lifecycle",
+    "base64enc",
+    "jsonlite",
+    "cpp11",
+]
+sources = ["https://p3m.dev/cran/2026-12-11/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/systemfonts_1.3.6.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/systemfonts_1.3.6-b7cd8234.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "a2696226793c8bd8eba401afc93c29f997e6e6e93ebc069c60e6a9e351e1d9fb", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "markdown"
+version = "2.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "litedown",
+    "xfun",
+]
+sources = ["https://p3m.dev/cran/2026-10-28/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/markdown_2.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/markdown_2.1-92d286fb.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "dbac75f985c945a70981ad1bfb4640bd4b765af83365643dbf7774357026a6cb" }
+
+[[targets.packages]]
+package = "e1071"
+version = "1.7-17"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "class",
+    "proxy",
+]
+sources = ["https://p3m.dev/cran/2025-12-19/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/e1071_1.7-17.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/e1071_1.7-17-273d277c.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "6debc371ad478c2aa6de1f6510e254e80e797de4974b855f63b35509a3c2ac87" }
+
+[[targets.packages]]
+package = "crew"
+version = "1.3.3"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "nanonext",
+    "mirai",
+    "cli",
+    "data.table",
+    "later",
+    "rlang",
+    "tidyselect",
+    "tibble",
+    "ps",
+    "R6",
+    "processx",
+    "collections",
+    "promises",
+]
+sources = ["https://p3m.dev/cran/2026-09-05/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/crew_1.3.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/crew_1.3.3-cd52ad1a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "42d0f6cbf42f41f912e5fb05372fcd7c1518da5dae8da2a69022b8df141aa6ec" }
+
+[[targets.packages]]
+package = "ps"
+version = "1.9.3"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-21/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/ps_1.9.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/ps_1.9.3-be551c7f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "7b227f0627709a2073daf960ac612a0b87d03e18f7dd5c1938048ed440ef2e68" }
+
+[[targets.packages]]
+package = "yaml"
+version = "2.3.12"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-12-10/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/yaml_2.3.12.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/yaml_2.3.12-2b15f7a9.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "80ccf3dde851133ef3e333b818a817c296c6ccdacfc4709cd466995289cd556c" }
+
+[[targets.packages]]
+package = "processx"
+version = "3.10.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "ps",
+    "R6",
+]
+sources = ["https://p3m.dev/cran/2026-11-20/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/processx_3.10.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/processx_3.10.0-a2908214.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "3c032ceb1233ef7359d30590800b6a8313386ce5753fde29643e595f5a4331d0" }
+
+[[targets.packages]]
+package = "gargle"
+version = "1.7.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "openssl",
+    "rappdirs",
+    "glue",
+    "lifecycle",
+    "jsonlite",
+    "withr",
+    "cli",
+    "fs",
+    "httr",
+    "R6",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-10-29/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/gargle_1.7.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/gargle_1.7.0-58fb05f3.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "41f3d61cc735299fdf128a9f8380cf9fdd5597ec3eb259ed067613e8854272c8" }
+
+[[targets.packages]]
+package = "httr"
+version = "1.4.9"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "mime",
+    "openssl",
+    "R6",
+    "curl",
+    "jsonlite",
+]
+sources = ["https://p3m.dev/cran/2026-09-02/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/httr_1.4.9.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/httr_1.4.9-a7967bfa.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "4adf8cea7a24012ec883da1723eaade26c69455e0a3200bdc12f2f9f8515982c" }
+
+[[targets.packages]]
+package = "generics"
+version = "0.1.4"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-05-10/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/generics_0.1.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/generics_0.1.4-72fadd7a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "bbe95a097792d38fc3b7e677738af1b95b66ea5e5017e33b8beac6a6088d0801" }
+
+[[targets.packages]]
+package = "bigD"
+version = "0.3.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-04-04/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/bigD_0.3.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/bigD_0.3.1-1d7e63c8.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "86b1b0cf1849f6b1418c3178ab5d7b04682652375c6e90ebac636921de6088d1" }
+
+[[targets.packages]]
+package = "promises"
+version = "1.5.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "otel",
+    "lifecycle",
+    "fastmap",
+    "later",
+    "R6",
+    "rlang",
+    "magrittr",
+]
+sources = ["https://p3m.dev/cran/2025-11-02/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/promises_1.5.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/promises_1.5.0-42eb7358.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "bb68fd4065cc072996aed416f0b2388f58738797a3a38024720c29d67164747d" }
+
+[[targets.packages]]
+package = "mime"
+version = "0.13"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-03-18/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/mime_0.13.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/mime_0.13-1d43468f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "7132834cf3c3388eff12bad376d69fbcf8275acc37d36c290e59174fe3c7f3eb" }
+
+[[targets.packages]]
+package = "charport"
+version = "0.3.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-11-28/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/charport_0.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/charport_0.3.0-7cd9d02e.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "033a3214d4721c4f3707bffd8bbace207190c4249eb0d661a83cb6586b72847d" }
+
+[[targets.packages]]
+package = "memoise"
+version = "2.0.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rlang",
+    "cachem",
+]
+sources = ["https://p3m.dev/cran/2021-11-29/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/memoise_2.0.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/memoise_2.0.1-d2e8eb41.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f85034ee98c8ca07fb3cd826142c1cd1e1e5747075a94c75a45783bbc4fe2deb" }
+
+[[targets.packages]]
+package = "secretbase"
+version = "1.4.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-08/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/secretbase_1.4.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/secretbase_1.4.0-607cfde4.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "d2ed260cfcd291cfc6b3410f94e550f1cbca425132e0b95570c9992dd3ef76b4" }
+
+[[targets.packages]]
+package = "backports"
+version = "1.5.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-04/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/backports_1.5.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/backports_1.5.1-be1588a8.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b8eeeabe3c27e1486f43e0b18dae57f0e870dd7c6979d3668df76bf0d4735bad" }
+
+[[targets.packages]]
+package = "fastmap"
+version = "1.2.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2024-05-16/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/fastmap_1.2.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/fastmap_1.2.0-50e8363a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b1da04a2915d1d057f3c2525e295ef15016a64e6667eac83a14641bbd83b9246" }
+
+[[targets.packages]]
+package = "purrr"
+version = "1.3.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "lifecycle",
+    "mirai",
+    "cli",
+    "carrier",
+    "rlang",
+    "magrittr",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-12-16/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/purrr_1.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/purrr_1.3.0-c2150da2.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "32220180578061eee8d9bf6b8725f86a3edb52ed53bd1c68596737b987cac1d5", RemoteLinkingToHashes = "cli@3.6.6=b2b58d6dd82f5798b335e39c00591686a01fd3e94399ef898e146173e36f18f9" }
+
+[[targets.packages]]
+package = "igraph"
+version = "2.3.4"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "magrittr",
+    "cli",
+    "rlang",
+    "pkgconfig",
+    "lifecycle",
+    "cpp11",
+    "Matrix",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-10-01/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/igraph_2.3.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/igraph_2.3.4-6e6825c0.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "38b114f4ebc9b61af6c29a56d72a2329cd08191e4b3612df4f184c519ee60740", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "data.table"
+version = "1.18.6.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-08-25/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/data.table_1.18.6.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/data.table_1.18.6.1-1ada39aa.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f2846f45fbbdfe886f05fa7489314a56ae0f3352ae5bc1070b0cdd4f44ffa1f5" }
+
+[[targets.packages]]
+package = "tinytex"
+version = "0.62"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["xfun"]
+sources = ["https://p3m.dev/cran/2026-11-26/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/tinytex_0.62.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/tinytex_0.62-5c296dc1.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "c524363656ee4ebbc37242aa51f2f0efc8f3f14aeb976142a58f6774eecc89ce" }
+
+[[targets.packages]]
+package = "reprex"
+version = "2.1.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "withr",
+    "glue",
+    "lifecycle",
+    "knitr",
+    "rmarkdown",
+    "rstudioapi",
+    "callr",
+    "cli",
+    "clipr",
+    "fs",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2024-07-07/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/reprex_2.1.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/reprex_2.1.1-ce4921a2.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "c860368cbc7ef90ea786fb61ab6fa42cd89b5258be48652abc20ad414001879c" }
+
+[[targets.packages]]
+package = "sf"
+version = "1.1-4"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "Rcpp",
+    "classInt",
+    "DBI",
+    "units",
+    "s2",
+]
+sources = ["https://p3m.dev/cran/2026-12-04/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/sf_1.1-4.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/sf_1.1-4-5b17f997.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "236b215dfd92c6fed5cb66f077622743b23df57b1524e4340fc3d0a9195d64af", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+
+[[targets.packages]]
+package = "htmltools"
+version = "0.5.9"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "fastmap",
+    "digest",
+    "base64enc",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2025-12-04/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/htmltools_0.5.9.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/htmltools_0.5.9-13639819.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "19308618da485818f69dcfeeadd2ddc81d43a736a74519df7b3fd98e13128afd" }
+
+[[targets.packages]]
+package = "stringr"
+version = "1.6.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "glue",
+    "stringi",
+    "lifecycle",
+    "cli",
+    "rlang",
+    "magrittr",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2025-11-05/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/stringr_1.6.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/stringr_1.6.0-77631810.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "24f2fc5df980a7eb888659e22b9744d2316c558624015c7a7cd8c3ce3e370064" }
+
+[[targets.packages]]
+package = "conflicted"
+version = "1.3.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "cli",
+    "memoise",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-12-17/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/conflicted_1.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/conflicted_1.3.0-6a0e0797.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f40512b1de09dad26fe1f46cb4d21654dc4f6d521cf4187cc4b1601594307b7e" }
+
+[[targets.packages]]
+package = "googledrive"
+version = "2.2.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "uuid",
+    "glue",
+    "withr",
+    "purrr",
+    "cli",
+    "rlang",
+    "tibble",
+    "lifecycle",
+    "jsonlite",
+    "pillar",
+    "gargle",
+    "httr",
+    "magrittr",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-10-30/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/googledrive_2.2.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/googledrive_2.2.0-4cf1bf02.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "5007d1977e6e43d7d4eee8b1fd84352f0fb557fabe87ccb9561d656f356b8477" }
+
+[[targets.packages]]
+package = "quarto"
+version = "1.5.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rmarkdown",
+    "cli",
+    "later",
+    "rlang",
+    "htmltools",
+    "lifecycle",
+    "xfun",
+    "jsonlite",
+    "rstudioapi",
+    "yaml",
+    "fs",
+    "processx",
+]
+sources = ["https://p3m.dev/cran/2025-09-05/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/quarto_1.5.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/quarto_1.5.1-247f4076.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "4c79dbcffc1786c660c9c5acb55ba1e63bcc59aeece14451acf96635c9673920" }
+
+[[targets.packages]]
+package = "callr"
+version = "3.8.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "R6",
+    "otel",
+    "processx",
+]
+sources = ["https://p3m.dev/cran/2026-06-05/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/callr_3.8.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/callr_3.8.0-9226cf8e.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "a16b50e41ddbbf2bac236572e3e68c4ef9c76b88faf5cf840c79524c49000b06" }
+
+[[targets.packages]]
+package = "viridisLite"
+version = "0.4.3"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-02-05/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/viridisLite_0.4.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/viridisLite_0.4.3-f3c86f94.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "433be9bde66234dc76301fb4ffbbc9fc74bab5c14f4548d8ef2fc0065e121ef5" }
+
+[[targets.packages]]
+package = "units"
+version = "1.1-2"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["Rcpp"]
+sources = ["https://p3m.dev/cran/2026-12-24/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/units_1.1-2.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/units_1.1-2-0162cf38.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "83e1c189b2aa115ee367e6886359877f15a56ced5b7ad355e151a1fb7f7bd237", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+
+[[targets.packages]]
+package = "commonmark"
+version = "2.0.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-07-08/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/commonmark_2.0.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/commonmark_2.0.0-0388f93a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "7f47d7f9f4ff5d1e2a73a69f6e233d2ddbafae97944ddf664a6000aa94936904" }
+
+[[targets.packages]]
+package = "rappdirs"
+version = "0.3.4"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-01-18/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/rappdirs_0.3.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/rappdirs_0.3.4-e4553203.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "2320ebc9ef3b1a32a1e63f94a6ce2c1c34d66782221a6531e786804f681abc66" }
+
+[[targets.packages]]
+package = "nanonext"
+version = "1.10.4"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-10-31/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/nanonext_1.10.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/nanonext_1.10.4-80ba5f8a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "9e49ee84ee159fa735f8c57bd90bf7cfc49de23ee44e3f53666eb138b30b701e" }
+
+[[targets.packages]]
+package = "readxl"
+version = "1.6.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "tibble",
+    "cli",
+    "cellranger",
+    "rlang",
+    "cpp11",
+    "progress",
+]
+sources = ["https://p3m.dev/cran/2026-10-19/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/readxl_1.6.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/readxl_1.6.0-4aa7742a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "16077587d5188449819a465c7b2065934653f80e36710da911ae238f772b36d1", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4, progress@1.2.3=ea2b079b894de85c3ab12088c9c52aec06432245047a961d5b4b8aa6889f9276" }
+
+[[targets.packages]]
+package = "classInt"
+version = "0.4-11"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "class",
+    "e1071",
+    "KernSmooth",
+]
+sources = ["https://p3m.dev/cran/2025-01-09/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/classInt_0.4-11.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/classInt_0.4-11-c407f4a5.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "8d366844cf7f951cc5b65423c3ccf50ebc3c11cf9d1fc90f8208e7d869c5d0a6" }
+
+[[targets.packages]]
+package = "base64enc"
+version = "0.1-6"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-02-03/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/base64enc_0.1-6.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/base64enc_0.1-6-d0a48809.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "3c7e9d22f7409fa2989008fa6e980c3dd8e2693eb20676acf2470ae7addb0816" }
+
+[[targets.packages]]
+package = "reactR"
+version = "0.6.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["htmltools"]
+sources = ["https://p3m.dev/cran/2024-09-15/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/reactR_0.6.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/reactR_0.6.1-be564d85.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "9b690d7d4de54cbecca16deea9684f1d4aba91b2b280b38ea13c63eb5e57d892" }
+
+[[targets.packages]]
+package = "pkgconfig"
+version = "2.0.3"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2019-09-23/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/pkgconfig_2.0.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/pkgconfig_2.0.3-279c7882.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "330fef440ffeb842a7dcfffc8303743f1feae83e8d6131078b5a44ff11bc3850" }
+
+[[targets.packages]]
+package = "juicyjuice"
+version = "0.1.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["V8"]
+sources = ["https://p3m.dev/cran/2022-11-11/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/juicyjuice_0.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/juicyjuice_0.1.0-2525fc21.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "64f5418b2a4794b47f0525baaf101beb4f1374ea22f38d7d604f5118bdb6e12a" }
+
+[[targets.packages]]
+package = "tarchetypes"
+version = "0.14.2"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "vctrs",
+    "tibble",
+    "secretbase",
+    "targets",
+    "withr",
+    "fs",
+    "dplyr",
+    "rlang",
+    "tidyselect",
+]
+sources = ["https://p3m.dev/cran/2026-11-20/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/tarchetypes_0.14.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/tarchetypes_0.14.2-6352eb30.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "9a50070750091253df9355fd77d53f967ea005da029ce9aa5df059c718948762" }
+
+[[targets.packages]]
+package = "labeling"
+version = "0.4.3"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2023-08-30/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/labeling_0.4.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/labeling_0.4.3-578161a0.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "c62f4fc2cc74377d7055903c5f1913b7295f7587456fe468592738a483e264f2" }
+
+[[targets.packages]]
+package = "xfun"
+version = "0.64"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-18/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/xfun_0.64.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/xfun_0.64-5ddeded3.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f48c2a0289165b8be2085fc6791c1e3c85919252d80b712c87a337b62cc5fa8b" }
+
+[[targets.packages]]
+package = "s2"
+version = "1.1.13"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "wk",
+    "Rcpp",
+]
+sources = ["https://p3m.dev/cran/2026-09-29/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/s2_1.1.13.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/s2_1.1.13-89c900d3.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b919fb4cc495311d3c2c083c528dbf60da7d1501a10b000c1aca0cfa150f4475", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, wk@0.9.5=b720282890f8d322ff8217bd857bab8f5549343ea2a635a3c2ada63ce1206aed" }
+
+[[targets.packages]]
+package = "cpp11"
+version = "0.5.5"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-05-07/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/cpp11_0.5.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/cpp11_0.5.5-73034f81.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "tidyverse"
+version = "2.0.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "readxl",
+    "readr",
+    "dplyr",
+    "dbplyr",
+    "forcats",
+    "jsonlite",
+    "pillar",
+    "lubridate",
+    "httr",
+    "magrittr",
+    "hms",
+    "tidyr",
+    "ggplot2",
+    "modelr",
+    "cli",
+    "purrr",
+    "rlang",
+    "broom",
+    "reprex",
+    "tibble",
+    "dtplyr",
+    "haven",
+    "stringr",
+    "rstudioapi",
+    "conflicted",
+    "googledrive",
+    "xml2",
+    "rvest",
+    "ragg",
+    "googlesheets4",
+]
+sources = ["https://p3m.dev/cran/2023-02-24/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/tidyverse_2.0.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/tidyverse_2.0.0-d74370da.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "3d3c2d135056333247d309d1c2cc98cc0d87e2c781f4c6fbceab28d28c0728e5" }
+
+[[targets.packages]]
+package = "vctrs"
+version = "0.7.4"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "cli",
+    "glue",
+    "lifecycle",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-12-11/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/vctrs_0.7.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/vctrs_0.7.4-b7bff988.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "823f3c0f903b03643aef6fa1d9dcc9f4f9257a205b6c77082eb73b56a2eadea1" }
+
+[[targets.packages]]
+package = "otel"
+version = "0.3.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-11-08/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/otel_0.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/otel_0.3.0-d51afb01.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "3fcfca6f950dadeb9448bcf17ba51d21a0f891130d5196e469085e6cc78c9a31" }
+
+[[targets.packages]]
+package = "tidyr"
+version = "1.3.2"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "glue",
+    "purrr",
+    "cli",
+    "dplyr",
+    "rlang",
+    "tidyselect",
+    "tibble",
+    "lifecycle",
+    "stringr",
+    "cpp11",
+    "vctrs",
+    "magrittr",
+]
+sources = ["https://p3m.dev/cran/2026-05-07/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/tidyr_1.3.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/tidyr_1.3.2-fa96568a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "04c0e6daf0af682af73763a42c027d7171761cdbdbf9ff7a77a0e421343d665a", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "ggplot2"
+version = "4.0.5"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "S7",
+    "lifecycle",
+    "withr",
+    "isoband",
+    "gtable",
+    "cli",
+    "rlang",
+    "scales",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-12-04/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/ggplot2_4.0.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/ggplot2_4.0.5-2fde6692.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "2a851eb9cf3828a499dd9b4ed17691ace36b7cc6c1a06392398bd8e0aecb4da8" }
+
+[[targets.packages]]
+package = "broom"
+version = "1.0.13"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "tibble",
+    "glue",
+    "tidyr",
+    "lifecycle",
+    "stringr",
+    "backports",
+    "purrr",
+    "cli",
+    "dplyr",
+    "generics",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-05-15/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/broom_1.0.13.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/broom_1.0.13-f1c5502a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f946601f57b4d90e7d2ea88c55c1516dacb8220cb12a980ba1e0fa1832320f61" }
+
+[[targets.packages]]
+package = "textshaping"
+version = "1.1.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "stringi",
+    "lifecycle",
+    "cpp11",
+    "systemfonts",
+]
+sources = ["https://p3m.dev/cran/2026-12-11/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/textshaping_1.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/textshaping_1.1.0-588f18d9.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "2ad296fe15b3ae939c01052a1a43fde19b12091e6ae81bd0413e3d6c73c9f9c7", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4, systemfonts@1.3.6=a2696226793c8bd8eba401afc93c29f997e6e6e93ebc069c60e6a9e351e1d9fb" }
+
+[[targets.packages]]
+package = "sass"
+version = "0.5.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rappdirs",
+    "R6",
+    "fs",
+    "htmltools",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-11-21/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/sass_0.5.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/sass_0.5.0-298ddc04.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "fd6b9d97190e2bf6f6f6b8d3c63f7c922c7563cb99e728749ed8f00e09099da7" }
+
+[[targets.packages]]
+package = "tibble"
+version = "3.3.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "vctrs",
+    "lifecycle",
+    "pillar",
+    "cli",
+    "rlang",
+    "magrittr",
+    "pkgconfig",
+]
+sources = ["https://p3m.dev/cran/2026-01-12/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/tibble_3.3.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/tibble_3.3.1-54804be3.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "fb309f8a1939021b237c7e85ff7ad6e8ff5acd57a6230d220a452094b492b28f" }
+
+[[targets.packages]]
+package = "timechange"
+version = "0.4.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["cpp11"]
+sources = ["https://p3m.dev/cran/2026-05-07/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/timechange_0.4.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/timechange_0.4.0-9778888d.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "6dc8ff9d339d3c4cff7ddf3800383f3e94f41c021f6c7bacccf971e187f73feb", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "dtplyr"
+version = "1.3.3"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "vctrs",
+    "tibble",
+    "glue",
+    "lifecycle",
+    "cli",
+    "data.table",
+    "rlang",
+    "dplyr",
+    "tidyselect",
+]
+sources = ["https://p3m.dev/cran/2026-02-12/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/dtplyr_1.3.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/dtplyr_1.3.3-9a8e0550.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "cbcf0671dd551a0ceacc8f88d83c0bb6cdc967d0f817dc4c211f78fdb536b188" }
+
+[[targets.packages]]
+package = "fontawesome"
+version = "0.5.3"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "htmltools",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2024-11-17/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/fontawesome_0.5.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/fontawesome_0.5.3-4160e6ac.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1b1909d0fad5ec4c658f5c628a195b9bd93d544afa957e68e897224cfb81fb4f" }
+
+[[targets.packages]]
+package = "targets"
+version = "1.12.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "secretbase",
+    "igraph",
+    "cli",
+    "codetools",
+    "data.table",
+    "rlang",
+    "tidyselect",
+    "prettyunits",
+    "tibble",
+    "base64url",
+    "knitr",
+    "ps",
+    "callr",
+    "R6",
+    "yaml",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-11-20/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/targets_1.12.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/targets_1.12.1-ba98cec8.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "28fa4443d6ade49423ee00efe622b1707690b84ad40aae551bcbc5b77896a69e" }
+
+[[targets.packages]]
+package = "RColorBrewer"
+version = "1.1-3"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2022-04-04/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/RColorBrewer_1.1-3.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/RColorBrewer_1.1-3-ac5cd787.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "4f42f5423c45688b39f492c7892d93f37b4541831c8ffb140364d2bd89031ac0" }
+
+[[targets.packages]]
+package = "htmlwidgets"
+version = "1.6.4"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rmarkdown",
+    "yaml",
+    "htmltools",
+    "jsonlite",
+    "knitr",
+]
+sources = ["https://p3m.dev/cran/2023-12-07/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/htmlwidgets_1.6.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/htmlwidgets_1.6.4-658ce175.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "7cb08f0b30485dac26f72e4056ec4ed8825d1398e8b9f25ed63db228fe3a0ed0" }
+
+[[targets.packages]]
+package = "R6"
+version = "2.6.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-02-15/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/R6_2.6.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/R6_2.6.1-6a2d2539.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "59c6eba8b1b912eb7e104f65053235604be853425ee67c152ac4e86a1f2073b4" }
+
+[[targets.packages]]
+package = "clipr"
+version = "0.8.1"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-05-26/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/clipr_0.8.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/clipr_0.8.1-4322ae0a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "06e87a9c387da33f4ce8de91d037c090b924689b5ff487d3c0c7506bd4c3f1b6" }
+
+[[targets.packages]]
+package = "class"
+version = "7.3-24"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-08-04/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/class_7.3-24.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/class_7.3-24-331439ef.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "e8c66e57e3f4214ced6fff135a0d9b55f7bd7d6c947b219063de57b275c507e1" }
+
+[[targets.packages]]
+package = "blob"
+version = "1.3.0"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rlang",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-01-15/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/blob_1.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/blob_1.3.0-54a0849f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "d4d2aeb8d17683bbfc256a7541e282af9663a752988a21a6ba72a4ab268c7331" }
+
+[[targets.packages]]
+package = "collections"
+version = "0.3.12"
+binary = true
+platform = "aarch64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-03-23/bin/linux/manylinux_2_28-arm64/4.6/src/contrib/collections_0.3.12.tar.gz"]
+target = "bin/linux/manylinux_2_28-arm64/4.6/collections_0.3.12-c84fd5fd.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "60e63ee65bc1889e54a008410f53cb5b643f2fffdb926c3ed12316094709c60d" }
+
+[[targets]]
+r_version = "4.6.2"
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+bioc-version = "3.23"
+
+[[targets.direct_dependencies]]
+name = "arrow"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "crew"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "data.table"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "duckdb"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "gt"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "httr2"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "jsonlite"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "openxlsx2"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "qs2"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "quarto"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "rmarkdown"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "sf"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "tarchetypes"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "targets"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "tidyverse"
+constraint = "*"
+
+[[targets.packages]]
+package = "uuid"
+version = "1.2-2"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-01-24/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/uuid_1.2-2.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/uuid_1.2-2-ac6139b6.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b1b73b87180d7b15095e6b33092ccf9dbd7ed3177791682711b8151ebbe9025f" }
+
+[[targets.packages]]
+package = "stringi"
+version = "1.8.9"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-08-05/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/stringi_1.8.9.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/stringi_1.8.9-226ba057.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "427fcebd281d7ea850becce75e0807576dd394a723a814b2d487419b93275a33" }
+
+[[targets.packages]]
+package = "isoband"
+version = "0.3.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "cli",
+    "rlang",
+    "cpp11",
+]
+sources = ["https://p3m.dev/cran/2026-05-07/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/isoband_0.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/isoband_0.3.0-f1a93d7e.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "fe8d3d58ca75bbee32f389152ac0058818f3f76f09c9867949531de7abc424ac", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "gt"
+version = "1.4.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "bigD",
+    "vctrs",
+    "glue",
+    "base64enc",
+    "cli",
+    "dplyr",
+    "rlang",
+    "scales",
+    "bitops",
+    "markdown",
+    "juicyjuice",
+    "sass",
+    "tidyselect",
+    "htmltools",
+    "xml2",
+    "reactable",
+    "htmlwidgets",
+    "fs",
+    "magrittr",
+    "commonmark",
+]
+sources = ["https://p3m.dev/cran/2026-10-16/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/gt_1.4.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/gt_1.4.0-e7569c65.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "fc1122c2a26d17bcb48394ff05ae5ea7d0dbe796fce8d18e824736db5eb631d3" }
+
+[[targets.packages]]
+package = "carrier"
+version = "0.4.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rlang",
+    "lobstr",
+]
+sources = ["https://p3m.dev/cran/2026-10-29/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/carrier_0.4.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/carrier_0.4.0-def0ee5b.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "149f1dc6c674fdb94559abb055a47844c4200095ce4c4a2f47be866d229b66d2" }
+
+[[targets.packages]]
+package = "dplyr"
+version = "1.2.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rlang",
+    "tibble",
+    "tidyselect",
+    "glue",
+    "vctrs",
+    "lifecycle",
+    "pillar",
+    "cli",
+    "R6",
+    "generics",
+    "magrittr",
+]
+sources = ["https://p3m.dev/cran/2026-04-04/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/dplyr_1.2.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/dplyr_1.2.1-050cebcf.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "18d66fe2f24cda8b619c177326d39dd015229ab99695fa67d3fa31e4569390e0" }
+
+[[targets.packages]]
+package = "scales"
+version = "1.4.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "glue",
+    "labeling",
+    "lifecycle",
+    "farver",
+    "RColorBrewer",
+    "R6",
+    "cli",
+    "rlang",
+    "viridisLite",
+]
+sources = ["https://p3m.dev/cran/2025-04-25/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/scales_1.4.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/scales_1.4.0-31bbfc1d.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "d55ef5f08c92652d7a95cfa27584024723ab17873f1b2577dd488cb7c883ceee" }
+
+[[targets.packages]]
+package = "askpass"
+version = "1.2.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["sys"]
+sources = ["https://p3m.dev/cran/2024-10-05/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/askpass_1.2.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/askpass_1.2.1-8ea2713a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "6c2106a74c44a748f2cea795d9686e27a0058a90debcfd8558b62b06aec0c7dd" }
+
+[[targets.packages]]
+package = "litedown"
+version = "1.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["xfun"]
+sources = ["https://p3m.dev/cran/2026-12-19/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/litedown_1.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/litedown_1.1-a7b1217a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "902cf0477878e5e1727960638b67bda31b0cf93b85980bb909b1dae46691712c" }
+
+[[targets.packages]]
+package = "lifecycle"
+version = "1.0.5"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rlang",
+    "cli",
+]
+sources = ["https://p3m.dev/cran/2026-01-09/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/lifecycle_1.0.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/lifecycle_1.0.5-fbf429a7.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "61841e3e6edba056a88355a3f1d6698ab8d5d9cb3c05f2af0ec5a44ab516f8ee" }
+
+[[targets.packages]]
+package = "cachem"
+version = "1.1.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "fastmap",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2024-05-17/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/cachem_1.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/cachem_1.1.0-c7485274.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "550839fc2ae5d865db475ba2c1714144f07fa0c052c72135b0e4a70287492e21" }
+
+[[targets.packages]]
+package = "jsonlite"
+version = "2.1.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-23/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/jsonlite_2.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/jsonlite_2.1.0-f2bf6d2e.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "342412ae7b52c6695d5f94333113439475b334cf9b51b2572bc7547a16f44e29" }
+
+[[targets.packages]]
+package = "curl"
+version = "8.3.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-12/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/curl_8.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/curl_8.3.0-30d04e59.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "81121c15724458a22a9d8280a826d4924cd56593944d3c74efade76b1bcba149" }
+
+[[targets.packages]]
+package = "lobstr"
+version = "1.2.2"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "prettyunits",
+    "crayon",
+    "rlang",
+    "cpp11",
+]
+sources = ["https://p3m.dev/cran/2026-09-01/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/lobstr_1.2.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/lobstr_1.2.2-1b44d85d.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "31c094077c4cc3b6e9da14f4e4486fd45f45f5fe91514ed40bd282ccefbf640f", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "Rcpp"
+version = "1.1.2"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-07-06/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/Rcpp_1.1.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/Rcpp_1.1.2-0af8c486.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+
+[[targets.packages]]
+package = "ids"
+version = "1.0.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "openssl",
+    "uuid",
+]
+sources = ["https://p3m.dev/cran/2017-10-10/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/ids_1.0.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/ids_1.0.1-77de05b1.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b6212a186063c23116c5cbd3cca65dbb8977dd737261e4526ebee8f64852cfe8" }
+
+[[targets.packages]]
+package = "hms"
+version = "1.1.4"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rlang",
+    "vctrs",
+    "cli",
+    "lifecycle",
+    "pkgconfig",
+]
+sources = ["https://p3m.dev/cran/2025-10-18/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/hms_1.1.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/hms_1.1.4-d509b7d4.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "efc525f797b62b3740d06c6fa8202593ab5aa4fc1edeefb76b6eb9be89e87b94" }
+
+[[targets.packages]]
+package = "rematch"
+version = "2.0.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2023-08-31/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/rematch_2.0.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/rematch_2.0.0-7833b279.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "15daf7bf2907aef8503635bc8631fce9fd75248a1fc2496825588c4bdf785c26" }
+
+[[targets.packages]]
+package = "withr"
+version = "3.0.3"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-06-20/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/withr_3.0.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/withr_3.0.3-937174ff.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "d86c6454164fc85678bfc85e2a6cce42f7461d45fa9a87de71f376e7956c991e" }
+
+[[targets.packages]]
+package = "jquerylib"
+version = "0.1.4"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["htmltools"]
+sources = ["https://p3m.dev/cran/2021-04-28/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/jquerylib_0.1.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/jquerylib_0.1.4-6380f3d1.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f0bcc11dcde3a6ff180277e45c24642d3da3c8690900e38f44495efbc9064411" }
+
+[[targets.packages]]
+package = "gtable"
+version = "0.3.6"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "cli",
+    "glue",
+    "lifecycle",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2024-10-26/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/gtable_0.3.6.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/gtable_0.3.6-5d270656.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "d305a5fa11278b649d2d8edc5288bf28009be888a42be58ff8714018e49de0ef" }
+
+[[targets.packages]]
+package = "crayon"
+version = "1.5.3"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2024-06-21/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/crayon_1.5.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/crayon_1.5.3-f2d80489.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "3e74a0685541efb5ea763b92cfd5c859df71c46b0605967a0b5dbb7326e9da69" }
+
+[[targets.packages]]
+package = "cli"
+version = "3.6.6"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-10/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/cli_3.6.6.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/cli_3.6.6-20e4b277.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b2b58d6dd82f5798b335e39c00591686a01fd3e94399ef898e146173e36f18f9" }
+
+[[targets.packages]]
+package = "later"
+version = "1.4.8"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "Rcpp",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-07-06/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/later_1.4.8.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/later_1.4.8-65d05100.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "ce5d88b3fd1df409eaa21aa53bf20b1a9331f75cd69e7e9b2a27b40d2290d219", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+
+[[targets.packages]]
+package = "qs2"
+version = "0.5.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "Rcpp",
+    "charport",
+    "RcppParallel",
+]
+sources = ["https://p3m.dev/cran/2026-12-16/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/qs2_0.5.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/qs2_0.5.0-74cee1b4.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "c67a7b872d25a84a9149f4f5cea39ef494479ab68fed98d0ce69c6a9674abbf6", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppParallel@6.2.2=652c01fe42bbd796cfd8e9e66cbaf69df08f3081e5d84f393a80d747ef7118bc, charport@0.3.0=033a3214d4721c4f3707bffd8bbace207190c4249eb0d661a83cb6586b72847d" }
+
+[[targets.packages]]
+package = "codetools"
+version = "0.2-20"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2024-04-01/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/codetools_0.2-20.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/codetools_0.2-20-f63b6416.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "3be6f375ec178723ddfd559d1e8e85bfeee04a5fbaf9f53f2f844e1669fea863" }
+
+[[targets.packages]]
+package = "DBI"
+version = "1.4.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-01/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/DBI_1.4.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/DBI_1.4.0-4cdb0089.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "c7ecd8c0e14fa8aa6db2973d5a6068a58bb45f0a5a4cb8c8fcbbbba6d0c62791" }
+
+[[targets.packages]]
+package = "assertthat"
+version = "0.2.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2019-03-25/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/assertthat_0.2.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/assertthat_0.2.1-5a885991.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "85cf7fcc4753a8c86da9a6f454e46c2a58ffc70c4f47cac4d3e3bcefda2a9e9f" }
+
+[[targets.packages]]
+package = "haven"
+version = "2.6.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "vctrs",
+    "hms",
+    "S7",
+    "tibble",
+    "forcats",
+    "lifecycle",
+    "cpp11",
+    "cli",
+    "rlang",
+    "tidyselect",
+]
+sources = ["https://p3m.dev/cran/2026-12-19/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/haven_2.6.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/haven_2.6.1-8b9f5311.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "0e6ac40ad18e082d6a5e89cfcca3ac5827bee11fe0e966f28af529a2f6e5f07f", RemoteLinkingToHashes = "cli@3.6.6=b2b58d6dd82f5798b335e39c00591686a01fd3e94399ef898e146173e36f18f9, cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "xml2"
+version = "1.6.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "cli",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-06-23/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/xml2_1.6.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/xml2_1.6.0-f431ab66.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b0660edab0a839866a0cccd44721c54d497000fd6577a25106a33280318bf579" }
+
+[[targets.packages]]
+package = "knitr"
+version = "1.53"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "evaluate",
+    "yaml",
+    "highr",
+    "xfun",
+]
+sources = ["https://p3m.dev/cran/2026-12-24/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/knitr_1.53.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/knitr_1.53-11e09e1d.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "4459c616657f51d0aae4cba68d0e78fcc2b700c5749725a4f59bd7102af5a323" }
+
+[[targets.packages]]
+package = "rstudioapi"
+version = "0.19.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-06-12/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/rstudioapi_0.19.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/rstudioapi_0.19.0-6ce0090a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f1e3bb445a90aadc07b043493022d120493eba7ff30c0b3055442d8b77d8069a" }
+
+[[targets.packages]]
+package = "openxlsx2"
+version = "1.32"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "R6",
+    "Rcpp",
+]
+sources = ["https://p3m.dev/cran/2026-12-09/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/openxlsx2_1.32.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/openxlsx2_1.32-0556ff16.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "019a8209066bc0e64832d9dff04204c838d262ed3388f5589ed977454e6a82ed", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+
+[[targets.packages]]
+package = "rvest"
+version = "1.1.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "tibble",
+    "glue",
+    "lifecycle",
+    "xml2",
+    "cli",
+    "selectr",
+    "R6",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-12-16/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/rvest_1.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/rvest_1.1.0-d5ae3526.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "a87cdf41ef2ce925a81415c9e66be9ffec675d6a6d259048e9b848165f84a244" }
+
+[[targets.packages]]
+package = "googlesheets4"
+version = "1.1.3"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "vctrs",
+    "rematch2",
+    "glue",
+    "withr",
+    "purrr",
+    "cli",
+    "cellranger",
+    "rlang",
+    "tibble",
+    "curl",
+    "googledrive",
+    "gargle",
+    "httr",
+    "magrittr",
+    "ids",
+]
+sources = ["https://p3m.dev/cran/2026-10-30/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/googlesheets4_1.1.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/googlesheets4_1.1.3-2601349b.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "fe31b35031020d8c0b4c7bc18770feefc0100618dd4a38da9be126bb6439361e" }
+
+[[targets.packages]]
+package = "ragg"
+version = "1.6.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "textshaping",
+    "systemfonts",
+]
+sources = ["https://p3m.dev/cran/2026-12-11/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/ragg_1.6.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/ragg_1.6.0-a4ed61a7.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "9b6040b326373a8148539cc0db61964f345a3538a55831f1d823822fd78aff35", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4, systemfonts@1.3.6=a2696226793c8bd8eba401afc93c29f997e6e6e93ebc069c60e6a9e351e1d9fb, textshaping@1.1.0=2ad296fe15b3ae939c01052a1a43fde19b12091e6ae81bd0413e3d6c73c9f9c7" }
+
+[[targets.packages]]
+package = "lattice"
+version = "0.23-1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-08-13/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/lattice_0.23-1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/lattice_0.23-1-e5eeae8d.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "34e9b2fc023582c4246959b543c331233c62118efd922bcc1ba72b4888adc590" }
+
+[[targets.packages]]
+package = "S7"
+version = "1.0.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-05/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/S7_1.0.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/S7_1.0.1-fbc0f222.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1877cb63ec1a6c5e9b45b3418396d8f1fdb08111677779dea5b63c73df013fc9" }
+
+[[targets.packages]]
+package = "evaluate"
+version = "1.0.5"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-08-28/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/evaluate_1.0.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/evaluate_1.0.5-5d48b781.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "47aac79f889a828a5f8b4756cb972d7c2966bb984cbae17a4bd2389a73270794" }
+
+[[targets.packages]]
+package = "glue"
+version = "1.8.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-18/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/glue_1.8.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/glue_1.8.1-c40aadfc.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1c55905d3efc3d5c199ceb0bd12218e97f0d4c64df6038ff41ecef415478a122" }
+
+[[targets.packages]]
+package = "bslib"
+version = "0.12.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "sass",
+    "mime",
+    "htmltools",
+    "jquerylib",
+    "cachem",
+    "base64enc",
+    "fastmap",
+    "jsonlite",
+    "lifecycle",
+    "memoise",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-08-04/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/bslib_0.12.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/bslib_0.12.0-d8cbac28.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "26fc11793dc1fdccd6d8d2fc1d638c29c47aa0c2e5cbadc6a35af3819f5446d1" }
+
+[[targets.packages]]
+package = "RcppParallel"
+version = "6.2.2"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-16/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/RcppParallel_6.2.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/RcppParallel_6.2.2-31a89d83.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "652c01fe42bbd796cfd8e9e66cbaf69df08f3081e5d84f393a80d747ef7118bc" }
+
+[[targets.packages]]
+package = "rmarkdown"
+version = "2.33"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "bslib",
+    "evaluate",
+    "fontawesome",
+    "htmltools",
+    "jquerylib",
+    "jsonlite",
+    "knitr",
+    "xfun",
+    "tinytex",
+    "yaml",
+]
+sources = ["https://p3m.dev/cran/2026-12-23/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/rmarkdown_2.33.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/rmarkdown_2.33-68b5e9f7.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "363bfae71d928474aba83b62379f8181f0680324234e51a6d7f27e7bff68955b" }
+
+[[targets.packages]]
+package = "highr"
+version = "0.12"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["xfun"]
+sources = ["https://p3m.dev/cran/2026-03-07/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/highr_0.12.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/highr_0.12-465b14f8.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "e8e1d6460022a9948799602d6b95dc78fbfa318ff6f0627e95c20b7190fc612b" }
+
+[[targets.packages]]
+package = "httr2"
+version = "1.3.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "openssl",
+    "glue",
+    "curl",
+    "lifecycle",
+    "withr",
+    "cli",
+    "R6",
+    "rlang",
+    "magrittr",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-07-14/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/httr2_1.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/httr2_1.3.0-6448916c.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "031990311482479da4bb910369606c73bb2b2456b8b8c1ab877ad8fbb0703c75" }
+
+[[targets.packages]]
+package = "bitops"
+version = "1.1-0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-07-31/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/bitops_1.1-0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/bitops_1.1-0-08d9a498.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "73f063f15c6334d769202a178f7dd5499bdd10044a4ffbef571be57cbcc68b22" }
+
+[[targets.packages]]
+package = "prettyunits"
+version = "1.2.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2023-09-25/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/prettyunits_1.2.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/prettyunits_1.2.0-a9c78d7c.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f059f27e2a5c82e351fe05b87ad712f7afc273c651450453f59d99af5deeacea" }
+
+[[targets.packages]]
+package = "sys"
+version = "3.4.3"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2024-10-05/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/sys_3.4.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/sys_3.4.3-0a5e210c.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "051e7332e3074db826efef9059067721864f9d70adc55bbcae3a72e5ae83913a" }
+
+[[targets.packages]]
+package = "arrow"
+version = "26.0.1.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "tidyselect",
+    "vctrs",
+    "cpp11",
+    "assertthat",
+    "glue",
+    "purrr",
+    "R6",
+    "rlang",
+    "bit64",
+]
+sources = ["https://p3m.dev/cran/2026-11-21/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/arrow_26.0.1.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/arrow_26.0.1.1-8980471a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f4d4898ce60247fcc691a83710e9835333f5467e546240a8ac66af037bb9546b", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "forcats"
+version = "1.0.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "tibble",
+    "cli",
+    "glue",
+    "lifecycle",
+    "magrittr",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2025-09-26/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/forcats_1.0.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/forcats_1.0.1-6eae3f2f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1de46b83b7038a293e612775197b7ffe47bd079cd2385aa7c65e98171bbd3605" }
+
+[[targets.packages]]
+package = "pillar"
+version = "1.11.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "utf8",
+    "vctrs",
+    "cli",
+    "glue",
+    "lifecycle",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2025-09-18/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/pillar_1.11.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/pillar_1.11.1-98507d8f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "056ce154238c9b5b8d5dcbcb52e1bc51d33870ce08c8a9ca9496478bd59f4653" }
+
+[[targets.packages]]
+package = "lubridate"
+version = "1.9.5"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "timechange",
+    "generics",
+]
+sources = ["https://p3m.dev/cran/2026-02-05/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/lubridate_1.9.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/lubridate_1.9.5-8a38b048.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "0bc5d10e5a34285d4f9e9c572c058c386b9e1515d8faebc1496b2680138280a8" }
+
+[[targets.packages]]
+package = "magrittr"
+version = "2.0.5"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-05/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/magrittr_2.0.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/magrittr_2.0.5-0995a92c.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
+
+[[targets.packages]]
+package = "proxy"
+version = "0.4-29"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-12-30/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/proxy_0.4-29.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/proxy_0.4-29-295dab26.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "c6eb0e36ef2eecb1b8564f0188ca8d2c91a80865c86698386a7b5d5baa92c35b" }
+
+[[targets.packages]]
+package = "mirai"
+version = "2.7.4"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["nanonext"]
+sources = ["https://p3m.dev/cran/2026-11-03/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/mirai_2.7.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/mirai_2.7.4-09a80a2c.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1129900452ecb5f7249accbbb96b8ed2e2ba2275012bd5f37334eca4589b02cd" }
+
+[[targets.packages]]
+package = "utf8"
+version = "1.2.6"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-06-09/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/utf8_1.2.6.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/utf8_1.2.6-7c454a4c.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "4589f8b72291329e70b7f3a8c20f2feb4e7764eebad2e6976bc9a3eee7686ce9" }
+
+[[targets.packages]]
+package = "modelr"
+version = "0.1.11"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "tidyselect",
+    "tibble",
+    "vctrs",
+    "tidyr",
+    "purrr",
+    "rlang",
+    "magrittr",
+    "broom",
+]
+sources = ["https://p3m.dev/cran/2023-03-23/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/modelr_0.1.11.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/modelr_0.1.11-922048a1.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "94ebd506e9ccf3bf25318be6a182f8f89c3669a77b41864a0b9dbcc1d4337bd3" }
+
+[[targets.packages]]
+package = "selectr"
+version = "0.8-1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-11-27/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/selectr_0.8-1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/selectr_0.8-1-27182c1a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "79b299da917050d6fbbc735f88723c97a02c46584d169a203815cd5ff68b7ee4" }
+
+[[targets.packages]]
+package = "cellranger"
+version = "1.1.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rematch",
+    "tibble",
+]
+sources = ["https://p3m.dev/cran/2017-10-10/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/cellranger_1.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/cellranger_1.1.0-0f3ab431.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "5d38f288c752bbb9cea6ff830b8388bdd65a8571fd82d8d96064586bd588cf99" }
+
+[[targets.packages]]
+package = "rlang"
+version = "1.3.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-07-06/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/rlang_1.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/rlang_1.3.0-cd54cc8f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "80aa537d49e72265f443a15e8936128af583caa5e572086518b503cbf064279c" }
+
+[[targets.packages]]
+package = "V8"
+version = "8.3.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "Rcpp",
+    "curl",
+    "jsonlite",
+]
+sources = ["https://p3m.dev/cran/2026-11-21/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/V8_8.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/V8_8.3.0-86312991.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "83c3f29be906e44b4e0941a126cabf0c91892f43caee56e5406f3c474bb08e7c", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+
+[[targets.packages]]
+package = "duckdb"
+version = "2.0.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["DBI"]
+sources = ["https://p3m.dev/cran/2026-11-24/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/duckdb_2.0.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/duckdb_2.0.1-b1cefb1a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "5740d9b4e039232ce0dc8d147eef1267429ad2caae3038cb3a5b9f4b4da1a73b" }
+
+[[targets.packages]]
+package = "wk"
+version = "0.9.5"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-12-19/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/wk_0.9.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/wk_0.9.5-7a33be5f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b720282890f8d322ff8217bd857bab8f5549343ea2a635a3c2ada63ce1206aed" }
+
+[[targets.packages]]
+package = "base64url"
+version = "1.4"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["backports"]
+sources = ["https://p3m.dev/cran/2018-05-17/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/base64url_1.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/base64url_1.4-3005911e.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1d058f138660e9155ebb331d7a2561e2541ee3321b8da90f6c41fd8dcc122c58" }
+
+[[targets.packages]]
+package = "tzdb"
+version = "0.5.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["cpp11"]
+sources = ["https://p3m.dev/cran/2026-05-07/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/tzdb_0.5.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/tzdb_0.5.0-0d46c210.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "380d5237dbfa722fddb7d1d9ad8520a2b26331dbbb77d51850ded332fcf347db", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "reactable"
+version = "0.4.5"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "htmlwidgets",
+    "htmltools",
+    "digest",
+    "jsonlite",
+    "reactR",
+]
+sources = ["https://p3m.dev/cran/2025-12-02/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/reactable_0.4.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/reactable_0.4.5-88037f26.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "6bdd74fb37561de32500f7e855003ced9533f4e61f4026752c204f430c10cd36" }
+
+[[targets.packages]]
+package = "digest"
+version = "0.6.39"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-11-20/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/digest_0.6.39.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/digest_0.6.39-0e592436.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "8bf048b49b2d17077138fae758bda56bbd53278d9437f2fdeaedf979c90a13c9" }
+
+[[targets.packages]]
+package = "bit"
+version = "4.6.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-03-07/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/bit_4.6.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/bit_4.6.0-a639bb1d.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "48fe21c5d04c7b724d695eeb60074395c0c631a7fb234e2075de92471445de08" }
+
+[[targets.packages]]
+package = "fs"
+version = "2.1.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-19/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/fs_2.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/fs_2.1.0-82584eb4.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "7088af1117d65c4ceb144b532e323f197fc8243b1d704bf6edf40774789829cd" }
+
+[[targets.packages]]
+package = "bit64"
+version = "4.8.6"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["bit"]
+sources = ["https://p3m.dev/cran/2026-09-02/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/bit64_4.8.6.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/bit64_4.8.6-8edb959f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "a5fcec17ba772a561a7375ca8fd966bdd5f20dd4e89b4dae07d7da933d554b45" }
+
+[[targets.packages]]
+package = "Matrix"
+version = "1.7-8"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["lattice"]
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/Matrix_1.7-8.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/Matrix_1.7-8-f7118a45.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4" }
+
+[[targets.packages]]
+package = "openssl"
+version = "3.0.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["askpass"]
+sources = ["https://p3m.dev/cran/2026-12-08/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/openssl_3.0.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/openssl_3.0.0-b8242d0b.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "cd701a92fde12b88fd6e331805dc5287969dbb5309fd665c199030f0091d193b" }
+
+[[targets.packages]]
+package = "rematch2"
+version = "2.1.2"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["tibble"]
+sources = ["https://p3m.dev/cran/2020-05-04/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/rematch2_2.1.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/rematch2_2.1.2-556fe74b.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "fe9cbfe99dd7731a0a2a310900d999f80e7486775b67f3f8f388c30737faf7bb" }
+
+[[targets.packages]]
+package = "vroom"
+version = "1.7.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "hms",
+    "glue",
+    "withr",
+    "crayon",
+    "cli",
+    "tidyselect",
+    "rlang",
+    "progress",
+    "tibble",
+    "lifecycle",
+    "tzdb",
+    "cpp11",
+    "vctrs",
+    "bit64",
+]
+sources = ["https://p3m.dev/cran/2026-05-07/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/vroom_1.7.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/vroom_1.7.1-f9607aa3.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "7d64f6227fdac3ee64c506654bb1d919e407f92fc2d0d5a2398dbb83001e8790", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4, progress@1.2.3=ea2b079b894de85c3ab12088c9c52aec06432245047a961d5b4b8aa6889f9276, tzdb@0.5.0=380d5237dbfa722fddb7d1d9ad8520a2b26331dbbb77d51850ded332fcf347db" }
+
+[[targets.packages]]
+package = "readr"
+version = "2.2.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "hms",
+    "glue",
+    "withr",
+    "vroom",
+    "crayon",
+    "cli",
+    "rlang",
+    "tibble",
+    "lifecycle",
+    "tzdb",
+    "R6",
+    "clipr",
+    "cpp11",
+]
+sources = ["https://p3m.dev/cran/2026-05-07/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/readr_2.2.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/readr_2.2.0-d00238a0.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "8025d797c183e12ad5ebe4af891dbcb5a8e9bd53aa4765006eb25a07f9a9f473", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4, tzdb@0.5.0=380d5237dbfa722fddb7d1d9ad8520a2b26331dbbb77d51850ded332fcf347db" }
+
+[[targets.packages]]
+package = "farver"
+version = "2.1.2"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2024-05-14/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/farver_2.1.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/farver_2.1.2-473ba4c4.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "528823b95daab4566137711f1c842027a952bea1b2ae6ff098e2ca512b17fe25" }
+
+[[targets.packages]]
+package = "KernSmooth"
+version = "2.23-27"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-08-13/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/KernSmooth_2.23-27.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/KernSmooth_2.23-27-df562a7e.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "d501066a63959bee97d1ce7c556cb90862b3261fa6fc1c3cf8e5b2cdea2cc70d" }
+
+[[targets.packages]]
+package = "tidyselect"
+version = "1.2.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "withr",
+    "cli",
+    "glue",
+    "lifecycle",
+    "rlang",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2024-03-12/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/tidyselect_1.2.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/tidyselect_1.2.1-6c88146a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "169e97ba0bbfbcdf4a80534322751f87a04370310c40e27f04aac6525d45903c" }
+
+[[targets.packages]]
+package = "progress"
+version = "1.2.3"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "prettyunits",
+    "crayon",
+    "hms",
+    "R6",
+]
+sources = ["https://p3m.dev/cran/2023-12-07/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/progress_1.2.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/progress_1.2.3-37446ed2.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "ea2b079b894de85c3ab12088c9c52aec06432245047a961d5b4b8aa6889f9276" }
+
+[[targets.packages]]
+package = "dbplyr"
+version = "2.6.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "glue",
+    "tidyr",
+    "withr",
+    "purrr",
+    "cli",
+    "dplyr",
+    "rlang",
+    "tidyselect",
+    "tibble",
+    "DBI",
+    "lifecycle",
+    "pillar",
+    "R6",
+    "blob",
+    "magrittr",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-12-16/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/dbplyr_2.6.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/dbplyr_2.6.1-48fdae1a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "329ed7ca2ce851a452d5e28872d0cbee5a344052cbb8bc698d062689027ce15a" }
+
+[[targets.packages]]
+package = "systemfonts"
+version = "1.3.6"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "lifecycle",
+    "base64enc",
+    "jsonlite",
+    "cpp11",
+]
+sources = ["https://p3m.dev/cran/2026-12-11/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/systemfonts_1.3.6.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/systemfonts_1.3.6-b7cd8234.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "a2696226793c8bd8eba401afc93c29f997e6e6e93ebc069c60e6a9e351e1d9fb", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "markdown"
+version = "2.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "litedown",
+    "xfun",
+]
+sources = ["https://p3m.dev/cran/2026-10-28/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/markdown_2.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/markdown_2.1-92d286fb.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "dbac75f985c945a70981ad1bfb4640bd4b765af83365643dbf7774357026a6cb" }
+
+[[targets.packages]]
+package = "e1071"
+version = "1.7-17"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "class",
+    "proxy",
+]
+sources = ["https://p3m.dev/cran/2025-12-19/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/e1071_1.7-17.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/e1071_1.7-17-273d277c.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "6debc371ad478c2aa6de1f6510e254e80e797de4974b855f63b35509a3c2ac87" }
+
+[[targets.packages]]
+package = "crew"
+version = "1.3.3"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "nanonext",
+    "mirai",
+    "cli",
+    "data.table",
+    "later",
+    "rlang",
+    "tidyselect",
+    "tibble",
+    "ps",
+    "R6",
+    "processx",
+    "collections",
+    "promises",
+]
+sources = ["https://p3m.dev/cran/2026-09-05/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/crew_1.3.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/crew_1.3.3-cd52ad1a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "42d0f6cbf42f41f912e5fb05372fcd7c1518da5dae8da2a69022b8df141aa6ec" }
+
+[[targets.packages]]
+package = "ps"
+version = "1.9.3"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-21/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/ps_1.9.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/ps_1.9.3-be551c7f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "7b227f0627709a2073daf960ac612a0b87d03e18f7dd5c1938048ed440ef2e68" }
+
+[[targets.packages]]
+package = "yaml"
+version = "2.3.12"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-12-10/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/yaml_2.3.12.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/yaml_2.3.12-2b15f7a9.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "80ccf3dde851133ef3e333b818a817c296c6ccdacfc4709cd466995289cd556c" }
+
+[[targets.packages]]
+package = "processx"
+version = "3.10.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "ps",
+    "R6",
+]
+sources = ["https://p3m.dev/cran/2026-11-20/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/processx_3.10.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/processx_3.10.0-a2908214.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "3c032ceb1233ef7359d30590800b6a8313386ce5753fde29643e595f5a4331d0" }
+
+[[targets.packages]]
+package = "gargle"
+version = "1.7.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "openssl",
+    "rappdirs",
+    "glue",
+    "lifecycle",
+    "jsonlite",
+    "withr",
+    "cli",
+    "fs",
+    "httr",
+    "R6",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-10-29/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/gargle_1.7.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/gargle_1.7.0-58fb05f3.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "41f3d61cc735299fdf128a9f8380cf9fdd5597ec3eb259ed067613e8854272c8" }
+
+[[targets.packages]]
+package = "httr"
+version = "1.4.9"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "mime",
+    "openssl",
+    "R6",
+    "curl",
+    "jsonlite",
+]
+sources = ["https://p3m.dev/cran/2026-09-02/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/httr_1.4.9.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/httr_1.4.9-a7967bfa.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "4adf8cea7a24012ec883da1723eaade26c69455e0a3200bdc12f2f9f8515982c" }
+
+[[targets.packages]]
+package = "generics"
+version = "0.1.4"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-05-10/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/generics_0.1.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/generics_0.1.4-72fadd7a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "bbe95a097792d38fc3b7e677738af1b95b66ea5e5017e33b8beac6a6088d0801" }
+
+[[targets.packages]]
+package = "bigD"
+version = "0.3.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-04-04/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/bigD_0.3.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/bigD_0.3.1-1d7e63c8.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "86b1b0cf1849f6b1418c3178ab5d7b04682652375c6e90ebac636921de6088d1" }
+
+[[targets.packages]]
+package = "promises"
+version = "1.5.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "otel",
+    "lifecycle",
+    "fastmap",
+    "later",
+    "R6",
+    "rlang",
+    "magrittr",
+]
+sources = ["https://p3m.dev/cran/2025-11-02/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/promises_1.5.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/promises_1.5.0-42eb7358.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "bb68fd4065cc072996aed416f0b2388f58738797a3a38024720c29d67164747d" }
+
+[[targets.packages]]
+package = "mime"
+version = "0.13"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-03-18/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/mime_0.13.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/mime_0.13-1d43468f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "7132834cf3c3388eff12bad376d69fbcf8275acc37d36c290e59174fe3c7f3eb" }
+
+[[targets.packages]]
+package = "charport"
+version = "0.3.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-11-28/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/charport_0.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/charport_0.3.0-7cd9d02e.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "033a3214d4721c4f3707bffd8bbace207190c4249eb0d661a83cb6586b72847d" }
+
+[[targets.packages]]
+package = "memoise"
+version = "2.0.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rlang",
+    "cachem",
+]
+sources = ["https://p3m.dev/cran/2021-11-29/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/memoise_2.0.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/memoise_2.0.1-d2e8eb41.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f85034ee98c8ca07fb3cd826142c1cd1e1e5747075a94c75a45783bbc4fe2deb" }
+
+[[targets.packages]]
+package = "secretbase"
+version = "1.4.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-08/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/secretbase_1.4.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/secretbase_1.4.0-607cfde4.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "d2ed260cfcd291cfc6b3410f94e550f1cbca425132e0b95570c9992dd3ef76b4" }
+
+[[targets.packages]]
+package = "backports"
+version = "1.5.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-04/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/backports_1.5.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/backports_1.5.1-be1588a8.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b8eeeabe3c27e1486f43e0b18dae57f0e870dd7c6979d3668df76bf0d4735bad" }
+
+[[targets.packages]]
+package = "fastmap"
+version = "1.2.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2024-05-16/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/fastmap_1.2.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/fastmap_1.2.0-50e8363a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b1da04a2915d1d057f3c2525e295ef15016a64e6667eac83a14641bbd83b9246" }
+
+[[targets.packages]]
+package = "purrr"
+version = "1.3.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "lifecycle",
+    "mirai",
+    "cli",
+    "carrier",
+    "rlang",
+    "magrittr",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-12-16/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/purrr_1.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/purrr_1.3.0-c2150da2.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "32220180578061eee8d9bf6b8725f86a3edb52ed53bd1c68596737b987cac1d5", RemoteLinkingToHashes = "cli@3.6.6=b2b58d6dd82f5798b335e39c00591686a01fd3e94399ef898e146173e36f18f9" }
+
+[[targets.packages]]
+package = "igraph"
+version = "2.3.4"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "magrittr",
+    "cli",
+    "rlang",
+    "pkgconfig",
+    "lifecycle",
+    "cpp11",
+    "Matrix",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-10-01/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/igraph_2.3.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/igraph_2.3.4-6e6825c0.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "38b114f4ebc9b61af6c29a56d72a2329cd08191e4b3612df4f184c519ee60740", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "data.table"
+version = "1.18.6.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-08-25/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/data.table_1.18.6.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/data.table_1.18.6.1-1ada39aa.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f2846f45fbbdfe886f05fa7489314a56ae0f3352ae5bc1070b0cdd4f44ffa1f5" }
+
+[[targets.packages]]
+package = "tinytex"
+version = "0.62"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["xfun"]
+sources = ["https://p3m.dev/cran/2026-11-26/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/tinytex_0.62.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/tinytex_0.62-5c296dc1.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "c524363656ee4ebbc37242aa51f2f0efc8f3f14aeb976142a58f6774eecc89ce" }
+
+[[targets.packages]]
+package = "reprex"
+version = "2.1.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "withr",
+    "glue",
+    "lifecycle",
+    "knitr",
+    "rmarkdown",
+    "rstudioapi",
+    "callr",
+    "cli",
+    "clipr",
+    "fs",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2024-07-07/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/reprex_2.1.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/reprex_2.1.1-ce4921a2.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "c860368cbc7ef90ea786fb61ab6fa42cd89b5258be48652abc20ad414001879c" }
+
+[[targets.packages]]
+package = "sf"
+version = "1.1-4"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "Rcpp",
+    "classInt",
+    "DBI",
+    "units",
+    "s2",
+]
+sources = ["https://p3m.dev/cran/2026-12-04/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/sf_1.1-4.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/sf_1.1-4-5b17f997.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "236b215dfd92c6fed5cb66f077622743b23df57b1524e4340fc3d0a9195d64af", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+
+[[targets.packages]]
+package = "htmltools"
+version = "0.5.9"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "fastmap",
+    "digest",
+    "base64enc",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2025-12-04/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/htmltools_0.5.9.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/htmltools_0.5.9-13639819.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "19308618da485818f69dcfeeadd2ddc81d43a736a74519df7b3fd98e13128afd" }
+
+[[targets.packages]]
+package = "stringr"
+version = "1.6.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "glue",
+    "stringi",
+    "lifecycle",
+    "cli",
+    "rlang",
+    "magrittr",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2025-11-05/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/stringr_1.6.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/stringr_1.6.0-77631810.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "24f2fc5df980a7eb888659e22b9744d2316c558624015c7a7cd8c3ce3e370064" }
+
+[[targets.packages]]
+package = "conflicted"
+version = "1.3.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "cli",
+    "memoise",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-12-17/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/conflicted_1.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/conflicted_1.3.0-6a0e0797.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f40512b1de09dad26fe1f46cb4d21654dc4f6d521cf4187cc4b1601594307b7e" }
+
+[[targets.packages]]
+package = "googledrive"
+version = "2.2.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "uuid",
+    "glue",
+    "withr",
+    "purrr",
+    "cli",
+    "rlang",
+    "tibble",
+    "lifecycle",
+    "jsonlite",
+    "pillar",
+    "gargle",
+    "httr",
+    "magrittr",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-10-30/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/googledrive_2.2.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/googledrive_2.2.0-4cf1bf02.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "5007d1977e6e43d7d4eee8b1fd84352f0fb557fabe87ccb9561d656f356b8477" }
+
+[[targets.packages]]
+package = "quarto"
+version = "1.5.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rmarkdown",
+    "cli",
+    "later",
+    "rlang",
+    "htmltools",
+    "lifecycle",
+    "xfun",
+    "jsonlite",
+    "rstudioapi",
+    "yaml",
+    "fs",
+    "processx",
+]
+sources = ["https://p3m.dev/cran/2025-09-05/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/quarto_1.5.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/quarto_1.5.1-247f4076.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "4c79dbcffc1786c660c9c5acb55ba1e63bcc59aeece14451acf96635c9673920" }
+
+[[targets.packages]]
+package = "callr"
+version = "3.8.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "R6",
+    "otel",
+    "processx",
+]
+sources = ["https://p3m.dev/cran/2026-06-05/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/callr_3.8.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/callr_3.8.0-9226cf8e.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "a16b50e41ddbbf2bac236572e3e68c4ef9c76b88faf5cf840c79524c49000b06" }
+
+[[targets.packages]]
+package = "viridisLite"
+version = "0.4.3"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-02-05/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/viridisLite_0.4.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/viridisLite_0.4.3-f3c86f94.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "433be9bde66234dc76301fb4ffbbc9fc74bab5c14f4548d8ef2fc0065e121ef5" }
+
+[[targets.packages]]
+package = "units"
+version = "1.1-2"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["Rcpp"]
+sources = ["https://p3m.dev/cran/2026-12-24/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/units_1.1-2.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/units_1.1-2-0162cf38.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "83e1c189b2aa115ee367e6886359877f15a56ced5b7ad355e151a1fb7f7bd237", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+
+[[targets.packages]]
+package = "commonmark"
+version = "2.0.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-07-08/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/commonmark_2.0.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/commonmark_2.0.0-0388f93a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "7f47d7f9f4ff5d1e2a73a69f6e233d2ddbafae97944ddf664a6000aa94936904" }
+
+[[targets.packages]]
+package = "rappdirs"
+version = "0.3.4"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-01-18/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/rappdirs_0.3.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/rappdirs_0.3.4-e4553203.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "2320ebc9ef3b1a32a1e63f94a6ce2c1c34d66782221a6531e786804f681abc66" }
+
+[[targets.packages]]
+package = "nanonext"
+version = "1.10.4"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-10-31/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/nanonext_1.10.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/nanonext_1.10.4-80ba5f8a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "9e49ee84ee159fa735f8c57bd90bf7cfc49de23ee44e3f53666eb138b30b701e" }
+
+[[targets.packages]]
+package = "readxl"
+version = "1.6.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "tibble",
+    "cli",
+    "cellranger",
+    "rlang",
+    "cpp11",
+    "progress",
+]
+sources = ["https://p3m.dev/cran/2026-10-19/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/readxl_1.6.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/readxl_1.6.0-4aa7742a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "16077587d5188449819a465c7b2065934653f80e36710da911ae238f772b36d1", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4, progress@1.2.3=ea2b079b894de85c3ab12088c9c52aec06432245047a961d5b4b8aa6889f9276" }
+
+[[targets.packages]]
+package = "classInt"
+version = "0.4-11"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "class",
+    "e1071",
+    "KernSmooth",
+]
+sources = ["https://p3m.dev/cran/2025-01-09/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/classInt_0.4-11.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/classInt_0.4-11-c407f4a5.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "8d366844cf7f951cc5b65423c3ccf50ebc3c11cf9d1fc90f8208e7d869c5d0a6" }
+
+[[targets.packages]]
+package = "base64enc"
+version = "0.1-6"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-02-03/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/base64enc_0.1-6.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/base64enc_0.1-6-d0a48809.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "3c7e9d22f7409fa2989008fa6e980c3dd8e2693eb20676acf2470ae7addb0816" }
+
+[[targets.packages]]
+package = "reactR"
+version = "0.6.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["htmltools"]
+sources = ["https://p3m.dev/cran/2024-09-15/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/reactR_0.6.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/reactR_0.6.1-be564d85.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "9b690d7d4de54cbecca16deea9684f1d4aba91b2b280b38ea13c63eb5e57d892" }
+
+[[targets.packages]]
+package = "pkgconfig"
+version = "2.0.3"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2019-09-23/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/pkgconfig_2.0.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/pkgconfig_2.0.3-279c7882.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "330fef440ffeb842a7dcfffc8303743f1feae83e8d6131078b5a44ff11bc3850" }
+
+[[targets.packages]]
+package = "juicyjuice"
+version = "0.1.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["V8"]
+sources = ["https://p3m.dev/cran/2022-11-11/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/juicyjuice_0.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/juicyjuice_0.1.0-2525fc21.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "64f5418b2a4794b47f0525baaf101beb4f1374ea22f38d7d604f5118bdb6e12a" }
+
+[[targets.packages]]
+package = "tarchetypes"
+version = "0.14.2"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "vctrs",
+    "tibble",
+    "secretbase",
+    "targets",
+    "withr",
+    "fs",
+    "dplyr",
+    "rlang",
+    "tidyselect",
+]
+sources = ["https://p3m.dev/cran/2026-11-20/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/tarchetypes_0.14.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/tarchetypes_0.14.2-6352eb30.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "9a50070750091253df9355fd77d53f967ea005da029ce9aa5df059c718948762" }
+
+[[targets.packages]]
+package = "labeling"
+version = "0.4.3"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2023-08-30/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/labeling_0.4.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/labeling_0.4.3-578161a0.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "c62f4fc2cc74377d7055903c5f1913b7295f7587456fe468592738a483e264f2" }
+
+[[targets.packages]]
+package = "xfun"
+version = "0.64"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-18/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/xfun_0.64.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/xfun_0.64-5ddeded3.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f48c2a0289165b8be2085fc6791c1e3c85919252d80b712c87a337b62cc5fa8b" }
+
+[[targets.packages]]
+package = "s2"
+version = "1.1.13"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "wk",
+    "Rcpp",
+]
+sources = ["https://p3m.dev/cran/2026-09-29/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/s2_1.1.13.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/s2_1.1.13-89c900d3.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "b919fb4cc495311d3c2c083c528dbf60da7d1501a10b000c1aca0cfa150f4475", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, wk@0.9.5=b720282890f8d322ff8217bd857bab8f5549343ea2a635a3c2ada63ce1206aed" }
+
+[[targets.packages]]
+package = "cpp11"
+version = "0.5.5"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-05-07/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/cpp11_0.5.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/cpp11_0.5.5-73034f81.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "tidyverse"
+version = "2.0.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "readxl",
+    "readr",
+    "dplyr",
+    "dbplyr",
+    "forcats",
+    "jsonlite",
+    "pillar",
+    "lubridate",
+    "httr",
+    "magrittr",
+    "hms",
+    "tidyr",
+    "ggplot2",
+    "modelr",
+    "cli",
+    "purrr",
+    "rlang",
+    "broom",
+    "reprex",
+    "tibble",
+    "dtplyr",
+    "haven",
+    "stringr",
+    "rstudioapi",
+    "conflicted",
+    "googledrive",
+    "xml2",
+    "rvest",
+    "ragg",
+    "googlesheets4",
+]
+sources = ["https://p3m.dev/cran/2023-02-24/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/tidyverse_2.0.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/tidyverse_2.0.0-d74370da.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "3d3c2d135056333247d309d1c2cc98cc0d87e2c781f4c6fbceab28d28c0728e5" }
+
+[[targets.packages]]
+package = "vctrs"
+version = "0.7.4"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "cli",
+    "glue",
+    "lifecycle",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-12-11/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/vctrs_0.7.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/vctrs_0.7.4-b7bff988.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "823f3c0f903b03643aef6fa1d9dcc9f4f9257a205b6c77082eb73b56a2eadea1" }
+
+[[targets.packages]]
+package = "otel"
+version = "0.3.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-11-08/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/otel_0.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/otel_0.3.0-d51afb01.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "3fcfca6f950dadeb9448bcf17ba51d21a0f891130d5196e469085e6cc78c9a31" }
+
+[[targets.packages]]
+package = "tidyr"
+version = "1.3.2"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "glue",
+    "purrr",
+    "cli",
+    "dplyr",
+    "rlang",
+    "tidyselect",
+    "tibble",
+    "lifecycle",
+    "stringr",
+    "cpp11",
+    "vctrs",
+    "magrittr",
+]
+sources = ["https://p3m.dev/cran/2026-05-07/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/tidyr_1.3.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/tidyr_1.3.2-fa96568a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "04c0e6daf0af682af73763a42c027d7171761cdbdbf9ff7a77a0e421343d665a", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "ggplot2"
+version = "4.0.5"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "S7",
+    "lifecycle",
+    "withr",
+    "isoband",
+    "gtable",
+    "cli",
+    "rlang",
+    "scales",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-12-04/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/ggplot2_4.0.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/ggplot2_4.0.5-2fde6692.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "2a851eb9cf3828a499dd9b4ed17691ace36b7cc6c1a06392398bd8e0aecb4da8" }
+
+[[targets.packages]]
+package = "broom"
+version = "1.0.13"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "tibble",
+    "glue",
+    "tidyr",
+    "lifecycle",
+    "stringr",
+    "backports",
+    "purrr",
+    "cli",
+    "dplyr",
+    "generics",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-05-15/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/broom_1.0.13.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/broom_1.0.13-f1c5502a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f946601f57b4d90e7d2ea88c55c1516dacb8220cb12a980ba1e0fa1832320f61" }
+
+[[targets.packages]]
+package = "textshaping"
+version = "1.1.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "stringi",
+    "lifecycle",
+    "cpp11",
+    "systemfonts",
+]
+sources = ["https://p3m.dev/cran/2026-12-11/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/textshaping_1.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/textshaping_1.1.0-588f18d9.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "2ad296fe15b3ae939c01052a1a43fde19b12091e6ae81bd0413e3d6c73c9f9c7", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4, systemfonts@1.3.6=a2696226793c8bd8eba401afc93c29f997e6e6e93ebc069c60e6a9e351e1d9fb" }
+
+[[targets.packages]]
+package = "sass"
+version = "0.5.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rappdirs",
+    "R6",
+    "fs",
+    "htmltools",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2026-11-21/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/sass_0.5.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/sass_0.5.0-298ddc04.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "fd6b9d97190e2bf6f6f6b8d3c63f7c922c7563cb99e728749ed8f00e09099da7" }
+
+[[targets.packages]]
+package = "tibble"
+version = "3.3.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "vctrs",
+    "lifecycle",
+    "pillar",
+    "cli",
+    "rlang",
+    "magrittr",
+    "pkgconfig",
+]
+sources = ["https://p3m.dev/cran/2026-01-12/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/tibble_3.3.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/tibble_3.3.1-54804be3.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "fb309f8a1939021b237c7e85ff7ad6e8ff5acd57a6230d220a452094b492b28f" }
+
+[[targets.packages]]
+package = "timechange"
+version = "0.4.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = ["cpp11"]
+sources = ["https://p3m.dev/cran/2026-05-07/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/timechange_0.4.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/timechange_0.4.0-9778888d.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "6dc8ff9d339d3c4cff7ddf3800383f3e94f41c021f6c7bacccf971e187f73feb", RemoteLinkingToHashes = "cpp11@0.5.5=72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
+
+[[targets.packages]]
+package = "dtplyr"
+version = "1.3.3"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "vctrs",
+    "tibble",
+    "glue",
+    "lifecycle",
+    "cli",
+    "data.table",
+    "rlang",
+    "dplyr",
+    "tidyselect",
+]
+sources = ["https://p3m.dev/cran/2026-02-12/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/dtplyr_1.3.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/dtplyr_1.3.3-9a8e0550.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "cbcf0671dd551a0ceacc8f88d83c0bb6cdc967d0f817dc4c211f78fdb536b188" }
+
+[[targets.packages]]
+package = "fontawesome"
+version = "0.5.3"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "htmltools",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2024-11-17/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/fontawesome_0.5.3.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/fontawesome_0.5.3-4160e6ac.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1b1909d0fad5ec4c658f5c628a195b9bd93d544afa957e68e897224cfb81fb4f" }
+
+[[targets.packages]]
+package = "targets"
+version = "1.12.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "secretbase",
+    "igraph",
+    "cli",
+    "codetools",
+    "data.table",
+    "rlang",
+    "tidyselect",
+    "prettyunits",
+    "tibble",
+    "base64url",
+    "knitr",
+    "ps",
+    "callr",
+    "R6",
+    "yaml",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-11-20/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/targets_1.12.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/targets_1.12.1-ba98cec8.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "28fa4443d6ade49423ee00efe622b1707690b84ad40aae551bcbc5b77896a69e" }
+
+[[targets.packages]]
+package = "RColorBrewer"
+version = "1.1-3"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2022-04-04/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/RColorBrewer_1.1-3.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/RColorBrewer_1.1-3-ac5cd787.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "4f42f5423c45688b39f492c7892d93f37b4541831c8ffb140364d2bd89031ac0" }
+
+[[targets.packages]]
+package = "htmlwidgets"
+version = "1.6.4"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rmarkdown",
+    "yaml",
+    "htmltools",
+    "jsonlite",
+    "knitr",
+]
+sources = ["https://p3m.dev/cran/2023-12-07/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/htmlwidgets_1.6.4.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/htmlwidgets_1.6.4-658ce175.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "7cb08f0b30485dac26f72e4056ec4ed8825d1398e8b9f25ed63db228fe3a0ed0" }
+
+[[targets.packages]]
+package = "R6"
+version = "2.6.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-02-15/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/R6_2.6.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/R6_2.6.1-6a2d2539.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "59c6eba8b1b912eb7e104f65053235604be853425ee67c152ac4e86a1f2073b4" }
+
+[[targets.packages]]
+package = "clipr"
+version = "0.8.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-05-26/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/clipr_0.8.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/clipr_0.8.1-4322ae0a.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "06e87a9c387da33f4ce8de91d037c090b924689b5ff487d3c0c7506bd4c3f1b6" }
+
+[[targets.packages]]
+package = "class"
+version = "7.3-24"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-08-04/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/class_7.3-24.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/class_7.3-24-331439ef.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "e8c66e57e3f4214ced6fff135a0d9b55f7bd7d6c947b219063de57b275c507e1" }
+
+[[targets.packages]]
+package = "blob"
+version = "1.3.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "rlang",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-01-15/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/blob_1.3.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/blob_1.3.0-54a0849f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "d4d2aeb8d17683bbfc256a7541e282af9663a752988a21a6ba72a4ab268c7331" }
+
+[[targets.packages]]
+package = "collections"
+version = "0.3.12"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-03-23/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/collections_0.3.12.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/collections_0.3.12-c84fd5fd.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "60e63ee65bc1889e54a008410f53cb5b643f2fffdb926c3ed12316094709c60d" }

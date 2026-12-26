@@ -1,0 +1,21 @@
+{
+  "base": {"packages": [], "code": "cat(round(summary(lm(mpg ~ wt, mtcars))$r.squared, 3))", "expect": "0.753"},
+  "jsonlite": {"packages": ["jsonlite"], "code": "cat(jsonlite::toJSON(jsonlite::fromJSON('[{\"a\":1}]')))", "expect": "[{\"a\":1}]"},
+  "dplyr": {"packages": ["dplyr", "jsonlite"], "code": "library(dplyr); cat(nrow(summarise(group_by(mtcars, cyl), m = mean(mpg))))", "expect": "3"},
+  "data.table": {"packages": ["data.table"], "code": "library(data.table); cat(nrow(as.data.table(mtcars)[, mean(mpg), by = cyl]))", "expect": "3"},
+  "nanoparquet": {"packages": ["nanoparquet"], "code": "f <- tempfile(); nanoparquet::write_parquet(mtcars, f); cat(nrow(nanoparquet::read_parquet(f)))", "expect": "32"},
+  "readr_tidyr": {"packages": ["readr", "tidyr", "dplyr"], "code": "d <- readr::read_csv(I('a,b\\n1,2\\n3,4'), show_col_types = FALSE, num_threads = 1); cat(nrow(tidyr::pivot_longer(d, a:b)))", "expect": "4"},
+  "ggplot2": {"packages": ["ggplot2"], "code": "library(ggplot2); f <- tempfile(); pdf(f); print(ggplot(mtcars, aes(wt, mpg)) + geom_point()); invisible(dev.off()); cat(file.size(f) > 3000)", "expect": "TRUE"},
+  "duckdb": {"packages": ["duckdb"], "code": "con <- DBI::dbConnect(duckdb::duckdb()); cat(DBI::dbGetQuery(con, 'select 6 * 7 as x')$x)", "expect": "42"},
+  "sf": {"packages": ["sf"], "code": "cat(as.numeric(sf::st_area(sf::st_buffer(sf::st_point(c(0, 0)), 1))) > 3.1)", "expect": "TRUE"},
+  "terra": {"packages": ["terra"], "code": "r <- terra::rast(system.file('ex/elev.tif', package = 'terra')); cat(terra::ncell(terra::project(r, 'EPSG:3035')) > 1000)", "expect": "TRUE"},
+  "stars": {"packages": ["stars", "sf"], "code": "x <- stars::read_stars(system.file('tif/L7_ETMs.tif', package = 'stars')); cat(length(dim(stars::st_warp(x, crs = 4326))))", "expect": "3"},
+  "s2": {"packages": ["s2"], "code": "cat(round(s2::s2_distance(s2::s2_lnglat(-77, 38.9), s2::s2_lnglat(2.35, 48.85)) / 1e6, 1))", "expect": "6.2"},
+  "leaflet": {"packages": ["leaflet"], "code": "m <- leaflet::addMarkers(leaflet::addTiles(leaflet::leaflet()), lng = 0, lat = 0); cat(inherits(m, 'htmlwidget'))", "expect": "TRUE"},
+  "targets": {"packages": ["targets"], "code": "setwd(tempdir()); writeLines('list(targets::tar_target(x, 6 * 7))', '_targets.R'); targets::tar_make(callr_function = NULL, reporter = 'silent'); cat(targets::tar_read(x))", "expect": "42"},
+  "httr2": {"packages": ["httr2"], "code": "cat(httr2::req_perform(httr2::request('https://example.com'))$status_code)", "expect": "200"},
+  "plumber": {"packages": ["plumber"], "code": "pr <- plumber::pr() |> plumber::pr_get('/add', function(a, b) as.numeric(a) + as.numeric(b)); req <- new.env(); req$REQUEST_METHOD <- 'GET'; req$PATH_INFO <- '/add'; req$QUERY_STRING <- '?a=40&b=2'; req$rook.input <- list(read_lines = function() '', read = function() raw(), rewind = function() 0); cat(pr$call(req)$body)", "expect": "[42]"},
+  "plumber2": {"packages": ["plumber2"], "code": "loadNamespace('plumber2'); cat('loaded')", "expect": "loaded"},
+  "shiny": {"packages": ["shiny"], "code": "loadNamespace('shiny'); cat('loaded')", "expect": "loaded"},
+  "mirai": {"packages": ["mirai"], "code": "loadNamespace('mirai'); cat('loaded')", "expect": "loaded"}
+}

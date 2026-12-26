@@ -1,0 +1,491 @@
+# One-off benchmarks of R install methods on real hosted runners.
+# Manual only: pushing never starts a run.
+name: Benchmarks
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: Which jobs to run
+        type: choice
+        options: [bare, r-lib-actions, workflows, containers, alpine, freebsd, cloudflare, cloudflare-container, check, capabilities, edge, prebuilt, cache, matrix, all]
+        default: bare
+      environments:
+        description: For the check group, names from check/environments.json. For the matrix group, one of github, arm, slim, conda, webr.
+        type: string
+        default: all
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  bare:
+    if: inputs.group == 'bare' || inputs.group == 'all'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-slim, ubuntu-latest, ubuntu-24.04-arm]
+        set: [small, pipeline]
+        recipe: [rig]
+        cpus: [all] # so that GitHub does not merge the last entry below into another job
+        include:
+          - {runner: ubuntu-latest, set: pipeline, recipe: pixi}
+          - {runner: ubuntu-latest, set: pipeline, recipe: renv}
+          - {runner: ubuntu-latest, set: pipeline, recipe: rv}
+          - {runner: ubuntu-latest, set: pipeline, recipe: pak}
+          - {runner: ubuntu-latest, set: pipeline, recipe: snapshot}
+          - {runner: ubuntu-latest, set: pipeline, recipe: standalone}
+          - {runner: ubuntu-latest, set: small, recipe: standalone}
+          - {runner: ubuntu-latest, set: pipeline, recipe: rig, cpus: 2} # as in private repositories
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v6
+      - name: Runner facts
+        run: |
+          nproc; free -m | sed -n 2p; df -h / | tail -1; ldd --version | head -1
+          for t in R docker podman node python3 aws gh jq zip git quarto pandoc curl gcc gfortran cmake; do
+            printf '%-9s %s\n' "$t" "$(command -v $t || echo -)"
+          done
+      - name: Install and smoke test
+        env:
+          RECIPE: ${{ matrix.recipe }}
+          SET: ${{ matrix.set }}
+          DISK: df
+          WORK: ${{ runner.temp }}/work
+        run: |
+          sudo ln -s "$PWD/bench/recipes" /recipes
+          sudo ln -s "$PWD/bench/sets" /sets
+          sudo ln -s "$PWD/bench/smoke" /smoke
+          ${{ matrix.cpus == 2 && 'taskset -c 0,1' || '' }} bash /recipes/_run.sh | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The usual way on GitHub, first with an empty package cache and then with a full one
+  r-lib-actions:
+    if: inputs.group == 'r-lib-actions' || inputs.group == 'all'
+    strategy:
+      max-parallel: 1
+      matrix:
+        cache: [empty, full]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - id: set
+        run: |
+          sudo ln -s "$PWD/bench/smoke" /smoke
+          echo "packages=$(sed 's/^/any::/' bench/sets/pipeline.txt | paste -sd, -)" >>"$GITHUB_OUTPUT"
+          date +%s.%N >"$RUNNER_TEMP/times"
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - run: date +%s.%N >>"$RUNNER_TEMP/times"
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: ${{ steps.set.outputs.packages }}
+          dependencies: NA
+          install-quarto: false
+          cache-version: ${{ github.run_id }}
+      - run: |
+          date +%s.%N >>"$RUNNER_TEMP/times"
+          mapfile -t t <"$RUNNER_TEMP/times"
+          seconds() { awk -v a="$1" -v b="$2" 'BEGIN {printf "%.1f", b - a}'; }
+          echo "ROW,r-lib-actions-${{ matrix.cache }},pipeline,x86_64,0,$(seconds "${t[0]}" "${t[1]}"),$(seconds "${t[1]}" "${t[2]}"),,,$(Rscript /smoke/pipeline.R | tail -1)"
+
+  workflows:
+    if: inputs.group == 'workflows' || inputs.group == 'all'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-slim, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 14
+    env:
+      WORK: ${{ github.workspace }}/work
+      SET: caps
+      RECIPE: rig
+      DISK: df
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash bench/facts.sh
+      - name: Install R and packages
+        run: |
+          sudo ln -s "$PWD/bench/recipes" /recipes
+          sudo ln -s "$PWD/bench/sets" /sets
+          sudo ln -s "$PWD/bench/smoke" /smoke
+          cp bench/smoke/pipeline.R bench/smoke/caps.R
+          bash /recipes/_run.sh
+      - name: Install Quarto 1 and 2
+        run: |
+          bash bench/docs_tools.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "$WORK/.rvenv/bin" >> "$GITHUB_PATH"
+      - name: Capabilities
+        run: bash bench/smoke/capabilities.sh "$WORK/.rvenv/bin/Rscript"
+      - name: Whole workflows
+        run: bash bench/workflow/run.sh "$WORK/.rvenv/bin/Rscript"
+
+  alpine:
+    if: inputs.group == 'alpine'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v6
+      - name: Compile everything on Alpine
+        run: |
+          cp bench/smoke/pipeline.R bench/smoke/caps.R
+          docker run --rm --memory 7g -e RECIPE=alpine_pak -e SET=caps \
+            -v "$PWD/bench/recipes:/recipes:ro" -v "$PWD/bench/sets:/sets:ro" \
+            -v "$PWD/bench/smoke:/smoke:ro" -v "$PWD/bench:/bench:ro" \
+            --entrypoint "" rhub/r-minimal:4.6 bash -c '
+              bash /recipes/_run.sh
+              grep -E "Built|Failed to build" /tmp/install_pkgs.log
+              bash /bench/facts.sh; bash /bench/docs_tools.sh
+              export PATH=$HOME/.local/bin:$PATH
+              bash /smoke/capabilities.sh Rscript
+              bash /bench/workflow/run.sh "$(command -v Rscript)"'
+
+  containers:
+    if: inputs.group == 'containers' || inputs.group == 'all'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {image: 'rocker/r-ver:4.6.2', recipe: r_ver_pak, set: pipeline}
+          - {image: 'rocker/r2u:24.04', recipe: r2u, set: pipeline}
+          - {image: 'rhub/r-minimal:4.6', recipe: r_minimal, set: small}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Pull image
+        run: time docker pull -q "${{ matrix.image }}"
+      - name: Install and smoke test
+        run: |
+          mkdir -p results
+          LIMIT=1200 bench/on_the_fly.sh ${{ matrix.recipe }} ${{ matrix.set }} ${{ matrix.image }} 4 15g linux/amd64 |
+            tee -a "$GITHUB_STEP_SUMMARY"
+
+  cloudflare-worker:
+    if: inputs.group == 'cloudflare' || inputs.group == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm ci --no-audit --no-fund
+        working-directory: check/wasm
+      - name: webR in workerd
+        run: |
+          export WEBR_CACHE=$RUNNER_TEMP/webr
+          port=8800
+          for set in $(jq -r 'keys_unsorted | join(" ")' bench/edge/sets.json); do
+            port=$((port + 1))
+            bench/edge/worker.sh "$set" "$port" "$RUNNER_TEMP/sets" | sed 's/^/WEBR,/'
+          done
+          for set in jsonlite dplyr nanoparquet; do bench/cloudflare/webr-loader/try.sh "$set"; done
+
+  cloudflare-container:
+    if: startsWith(inputs.group, 'cloudflare') || inputs.group == 'all'
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [plumber, plumber2, shiny]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build image
+        run: |
+          time docker build -q -t rcloud-web -f bench/cloudflare/container/Dockerfile bench
+          echo "FACT|image_disk_mb|$(docker run --rm rcloud-web du -xsm / 2>/dev/null | cut -f1)"
+          echo "FACT|image_gzip_mb|$(docker save rcloud-web | gzip | wc -c | awk '{printf "%.0f", $1 / 1e6}')"
+          bash bench/facts.sh
+      - name: Instance sizes
+        run: |
+          port=8100
+          for size in lite basic standard-1 standard-2 standard-3; do
+            port=$((port + 1)); workers=4; [ $size = lite ] && workers=1
+            bench/cloudflare/container/sizes.sh rcloud-web ${{ matrix.app }} $size $port $workers
+          done
+
+  cloudflare-dev:
+    if: inputs.group == 'cloudflare' || inputs.group == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm ci --no-audit --no-fund
+        working-directory: check/wasm
+      - name: Worker, container and R2 with wrangler dev
+        run: bench/cloudflare/container/dev_test.sh
+
+  check:
+    if: inputs.group == 'check' || inputs.group == 'all'
+    uses: ./.github/workflows/r-env-check.yml
+    with:
+      working-directory: template
+      environments: ${{ inputs.environments }}
+      required: github claude-r copilot-actions copilot-r
+      wasm-script: make.R
+
+  # Does the check notice failures?
+  check-test:
+    if: inputs.group == 'check' || inputs.group == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash check/test.sh
+
+  # One file with its packages listed at the top, for a job that needs no project. Also as WebAssembly.
+  check-script:
+    if: inputs.group == 'check' || inputs.group == 'all'
+    uses: ./.github/workflows/r-env-check.yml
+    with:
+      name: script
+      working-directory: bench/script_example
+      setup: >-
+        curl -fsSL "https://github.com/r-lib/rig/releases/download/v0.12.1/rig-linux-$(uname -m)-0.12.1.tar.gz" |
+        tar xz -C /usr/local bin/rig && rig config set mode=user && rig run answer.R
+      run: rig run answer.R
+      wasm-script: answer.R
+      environments: ${{ inputs.environments }}
+      required: github claude-r copilot-actions webr-node cloudflare-worker
+
+  # Working on the code: install the developer tools and use each of them.
+  check-dev:
+    if: inputs.group == 'check' || inputs.group == 'all'
+    uses: ./.github/workflows/r-env-check.yml
+    with:
+      name: dev
+      working-directory: template
+      setup: bash setup.sh dev
+      run: >-
+        bash setup.sh dev && air format --check . && jarl check . &&
+        rig run -e 'library(devtools); library(testthat); lintr::lint_dir("R")' && rig run make
+      environments: github github-arm github-slim claude-r copilot-actions
+      required: github claude-r copilot-actions
+
+  check-pixi:
+    if: inputs.group == 'check' || inputs.group == 'all'
+    uses: ./.github/workflows/r-env-check.yml
+    with:
+      name: pixi
+      setup: cp -R template/{_targets.R,R,report.qmd,make.R} bench/pixi_template/ && bash bench/pixi_template/setup.sh
+      run: cd bench/pixi_template && pixi run make
+      environments: github claude copilot-cloud
+      required: ''
+
+  # Every probe in bench/smoke/capabilities.R, in each environment.
+  capabilities:
+    if: inputs.group == 'capabilities' || inputs.group == 'all'
+    uses: ./.github/workflows/r-env-check.yml
+    with:
+      name: capabilities
+      setup: bash bench/smoke/setup.sh
+      run: bash bench/smoke/capabilities.sh bench/sets/full/.rvenv/bin/Rscript
+      environments: github github-slim github-arm claude-r copilot-actions cloudflare-standard-2 lambda
+      required: ''
+
+  # The same probes from conda-forge, under the agents' default networks.
+  capabilities-pixi:
+    if: inputs.group == 'capabilities' || inputs.group == 'all'
+    uses: ./.github/workflows/r-env-check.yml
+    with:
+      name: capabilities-pixi
+      setup: bash bench/pixi_full/setup.sh
+      run: cd bench/pixi_full && pixi run bash ../smoke/capabilities.sh Rscript
+      environments: github claude copilot-cloud
+      required: ''
+
+  # The same probes in WebAssembly.
+  capabilities-wasm:
+    if: inputs.group == 'capabilities' || inputs.group == 'all'
+    name: capabilities / webR in Node
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm ci --no-audit --no-fund
+        working-directory: check/wasm
+      - run: node bench/smoke/webr.mjs | xargs -P 4 -n 1 node bench/smoke/webr.mjs | grep '^CAP|' | sort
+
+  edge:
+    if: inputs.group == 'edge' || inputs.group == 'all'
+    strategy:
+      fail-fast: false
+      matrix:
+        set: [base, jsonlite, data.table, nanoparquet, dplyr, readr_tidyr, ggplot2, targets, duckdb, sf, terra, stars, s2, leaflet, plumber, httr2, shiny, mirai]
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm ci --no-audit --no-fund
+        working-directory: check/wasm
+      - run: |
+          bench/edge/runtimes.sh "${{ matrix.set }}" 1g node deno bun
+          bench/edge/supabase.sh "${{ matrix.set }}"
+      - if: matrix.set == 'dplyr'
+        run: |
+          for memory in 512m 256m; do bench/edge/runtimes.sh dplyr $memory node deno bun; done
+          for memory in 2g 1g; do bench/edge/runtimes.sh dplyr $memory node-default deno-default; done
+          for memory in 1769 1024 512; do bench/edge/lambda.sh $memory; done
+
+  prebuilt:
+    if: inputs.group == 'prebuilt' || inputs.group == 'all'
+    strategy:
+      fail-fast: false
+      matrix:
+        set: [small, pipeline, tidy, large, huge]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash bench/prebuilt.sh ${{ matrix.set }}
+
+  # Step times from the API show how long the cache takes to save and to restore.
+  cache-save:
+    if: inputs.group == 'cache' || inputs.group == 'all'
+    strategy:
+      fail-fast: false
+      matrix:
+        set: [small, pipeline, large, huge]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          cp template/setup.sh "bench/sets/${{ matrix.set }}/" && bash "bench/sets/${{ matrix.set }}/setup.sh"
+          rm -rf ~/.cache/rig
+      - uses: actions/cache/save@v5
+        with:
+          path: |
+            ~/.local/share/rig
+            bench/sets/${{ matrix.set }}/.rvenv
+          key: bench-${{ matrix.set }}-${{ github.run_id }}
+
+  cache-restore:
+    needs: cache-save
+    strategy:
+      fail-fast: false
+      matrix:
+        set: [small, pipeline, large, huge]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.local/share/rig
+            bench/sets/${{ matrix.set }}/.rvenv
+          key: bench-${{ matrix.set }}-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - run: bench/sets/${{ matrix.set }}/.rvenv/bin/Rscript -e 'cat("restored", nrow(installed.packages()), "packages\n")'
+
+  pulls:
+    if: inputs.group == 'prebuilt' || inputs.group == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: >-
+          bash bench/pulls.sh debian:trixie-slim rhub/r-minimal:4.6 rocker/r2u:24.04 rocker/r-ver:4.6.2
+          rocker/tidyverse:4.6.2 rocker/verse:4.6.2 rocker/geospatial:4.6.2
+          ghcr.io/rocker-org/r-ver:4.6.2 ghcr.io/rocker-org/tidyverse:4.6.2 ghcr.io/rocker-org/geospatial:4.6.2
+
+  job-container:
+    if: inputs.group == 'prebuilt' || inputs.group == 'all'
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['rocker/r-ver:4.6.2', 'ghcr.io/rocker-org/tidyverse:4.6.2']
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    timeout-minutes: 10
+    steps:
+      - run: Rscript -e 'cat(R.version.string, "\n")'
+
+  # Help-page examples of about 480 packages, in every environment that installs them its own way.
+  matrix-examples:
+    if: inputs.group == 'matrix' || inputs.group == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: cp template/setup.sh bench/sets/matrix/ && bash bench/sets/matrix/setup.sh
+      - run: bench/sets/matrix/.rvenv/bin/Rscript bench/matrix/extract.R examples.rds
+      - uses: actions/upload-artifact@v6
+        with:
+          name: examples
+          path: examples.rds
+          retention-days: 7
+
+  matrix-run:
+    needs: matrix-examples
+    strategy:
+      fail-fast: false
+      matrix:
+        way: ${{ fromJSON(inputs.environments == 'all' && '["github", "arm", "slim", "conda", "webr"]' || format('["{0}"]', inputs.environments)) }}
+        shard: [1, 2, 3, 4, 5, 6]
+    runs-on: ${{ matrix.way == 'arm' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    env:
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: examples
+      - name: Portable binaries on a GitHub runner
+        if: matrix.way == 'github' || matrix.way == 'arm'
+        run: |
+          cp template/setup.sh bench/sets/matrix/ && bash bench/sets/matrix/setup.sh
+          bench/sets/matrix/.rvenv/bin/Rscript bench/matrix/run.R examples.rds "$SHARD" 6 > runs.txt
+      - name: Portable binaries in debian:trixie-slim
+        if: matrix.way == 'slim'
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo debian:trixie-slim bash -c '
+            apt-get update -qq && apt-get install -qq -y --no-install-recommends curl ca-certificates >/dev/null 2>&1
+            cp template/setup.sh bench/sets/matrix/ && bash bench/sets/matrix/setup.sh
+            bench/sets/matrix/.rvenv/bin/Rscript bench/matrix/run.R examples.rds "$0" 6 > runs.txt' "$SHARD"
+      - name: conda-forge
+        if: matrix.way == 'conda'
+        run: |
+          curl -fsSL https://github.com/prefix-dev/pixi/releases/download/v0.87.0/pixi-x86_64-unknown-linux-musl.tar.gz | tar xz -C /usr/local/bin
+          install() { pixi install -q --frozen --manifest-path bench/pixi_matrix/pixi.toml; }
+          install || install # a download may fail once
+          pixi run --frozen --manifest-path bench/pixi_matrix/pixi.toml Rscript bench/matrix/run.R examples.rds "$SHARD" 6 > runs.txt
+      - name: webR on Node
+        if: matrix.way == 'webr'
+        run: |
+          (cd check/wasm && npm ci --no-audit --no-fund >/dev/null)
+          awk -v s="$SHARD" 'NR % 6 == s - 1' bench/sets/matrix.txt |
+            xargs -P 4 -n 1 node bench/matrix/run.mjs examples.rds > runs.txt || true # a crash of Node counts as no result
+      - run: test -s runs.txt && cut -d'|' -f4 runs.txt | sort | uniq -c
+      - uses: actions/upload-artifact@v6
+        with:
+          name: runs-${{ matrix.way }}-${{ matrix.shard }}
+          path: runs.txt
+
+  matrix-compile:
+    if: (inputs.group == 'matrix' && inputs.environments == 'all') || inputs.group == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash bench/matrix/compile.sh gdalraster geotargets rayshader rjags text2vec
+
+  freebsd:
+    if: inputs.group == 'freebsd' || inputs.group == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: vmactions/freebsd-vm@v1
+        with:
+          release: "14.5"
+          usesh: true
+          run: sh bench/freebsd.sh

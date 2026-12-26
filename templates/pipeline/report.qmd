@@ -1,0 +1,17 @@
+---
+title: Penguin body mass
+format: html
+---
+
+```{r}
+#| echo: false
+slopes <- targets::tar_read(slopes)
+```
+
+Body mass rises by `r round(min(slopes$grams_per_mm))` to `r round(max(slopes$grams_per_mm))` g
+for each mm of flipper, depending on species.
+
+```{r}
+#| echo: false
+knitr::kable(slopes, digits = 1, caption = "Source: datasets::penguins in R 4.6.2.")
+```

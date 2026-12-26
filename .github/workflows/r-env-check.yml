@@ -1,0 +1,159 @@
+# Try an R repository in imitated cloud environments, and choose which must pass.
+#
+#   jobs:
+#     environments:
+#       uses: noamross/rcloud/.github/workflows/r-env-check.yml@main
+#       with:
+#         environments: github claude claude-r copilot-cloud
+#         required: github claude-r
+#
+# The environments webr-node, webr-deno, cloudflare-worker and supabase-edge run R as WebAssembly,
+# without a shell. They ignore `setup` and `run`, and run the R script named in `wasm-script`.
+name: R environment check
+on:
+  workflow_call:
+    inputs:
+      environments:
+        description: Names from check/environments.json separated by spaces or line breaks, or "all"
+        type: string
+        default: github claude claude-r copilot-actions copilot-cloud
+      required:
+        description: The ones that must pass. The others are only reported.
+        type: string
+        default: github
+      setup:
+        description: Command that installs R and packages. The repository's hooks take its place for Claude and Copilot, and its Dockerfile for platforms that run images.
+        type: string
+        default: bash setup.sh
+      run:
+        description: Command that must succeed
+        type: string
+        default: rig run make
+      wasm-script:
+        description: R script to run in the WebAssembly environments, relative to working-directory
+        type: string
+        default: ''
+      wasm-packages:
+        description: More packages for wasm-script. It finds those in library(x), requireNamespace("x") and x::y itself.
+        type: string
+        default: ''
+      working-directory:
+        description: Folder to test. Only this folder is copied, as if it were a repository of its own.
+        type: string
+        default: .
+      name:
+        description: Needed only when one workflow calls this more than once
+        type: string
+        default: ''
+      extra-domains:
+        description: More hosts to allow for Claude and Copilot, separated by spaces
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # fails when any command in a pipe fails
+
+jobs:
+  plan:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          sparse-checkout: check
+      - id: plan
+        env:
+          ENVIRONMENTS: ${{ inputs.environments }}
+          REQUIRED: ${{ inputs.required }}
+        run: |
+          jq -ce --arg wanted "$ENVIRONMENTS" --arg required "$REQUIRED" '
+            def words: [splits("\\s+") | select(. != "")];
+            ($required | words) as $required
+            | (if $wanted == "all" then keys_unsorted else ($wanted | words) end + $required) as $names
+            | . as $known
+            | ($names - keys) as $unknown
+            | if $unknown != [] then error("unknown environments: \($unknown | join(" "))") else . end
+            | [keys_unsorted[] | select(IN($names[])) | {name: ., label: $known[.].label, runner: $known[.].runner, required: IN($required[])}]
+          ' check/environments.json | sed 's/^/matrix=/' | tee -a "$GITHUB_OUTPUT"
+
+  check:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.label }}${{ matrix.required && ' (required)' || '' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 14
+    continue-on-error: ${{ !matrix.required }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: repo
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: tools
+          sparse-checkout: check
+          persist-credentials: false
+      - env:
+          NAME: ${{ matrix.name }}
+          REQUIRED: ${{ matrix.required }}
+          DIR: ${{ inputs.working-directory }}
+          SETUP: ${{ inputs.setup }}
+          RUN: ${{ inputs.run }}
+          EXTRA_DOMAINS: ${{ inputs.extra-domains }}
+          WASM_SCRIPT: ${{ inputs.wasm-script }}
+          WASM_PACKAGES: ${{ inputs.wasm-packages }}
+        run: |
+          bash tools/check/check.sh "$NAME" "repo/$DIR" "$SETUP" "$RUN" > out.json
+          jq -c --argjson required "$REQUIRED" '. + {required: $required}' out.json > "$NAME.json"
+          echo "ENV|$(cat "$NAME.json")"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: r-env-${{ inputs.name }}--${{ matrix.name }}
+          path: ${{ matrix.name }}.json
+      - run: jq -e '.status == "pass"' "$NAME.json"
+        env:
+          NAME: ${{ matrix.name }}
+
+  report:
+    needs: [plan, check]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: r-env-${{ inputs.name }}--*
+          merge-multiple: true
+          path: results
+      - name: Which environments work
+        env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+        run: |
+          mkdir -p results
+          cat results/*.json > all.json || true
+          jq -rn --argjson plan "$MATRIX" '
+            ([inputs | {(.environment): .}] | add // {}) as $got
+            | ["| Environment | Result | Must pass | Setup (s) | Run (s) | Peak memory (MiB) | Disk (MB) | Notes |",
+               "|---|---|---|---:|---:|---:|---:|---|"][],
+              ($plan[] | ($got[.name] // {status: "no result"}) as $r
+               | "| \(.label) | \({pass: "✅ pass", fail: "❌ fail"}[$r.status] // $r.status) | \(if .required then "yes" else "" end) | \($r.setup_s // "") | \($r.run_s // "") | \($r.peak_mib // "") | \($r.disk_mb // "") | \([$r.note, (if ($r.denied // []) != [] then "blocked: \($r.denied | join(", "))" else empty end)] | map(select(. != null and . != "")) | join("; ") | gsub("[|\\s]+"; " ")) |"),
+              "", "Disk: what setup added on GitHub\u0027s runners, the whole image or machine in containers, the bundle for the Worker."
+          ' all.json | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -en --argjson plan "$MATRIX" '
+            [inputs | select(.status == "pass") | .environment] as $passed
+            | [$plan[] | select(.required) | .name] - $passed
+            | if . == [] then true else error("required, but did not pass: \(join(", "))") end
+          ' all.json

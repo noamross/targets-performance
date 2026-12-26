@@ -1,0 +1,77 @@
+---
+title: "Choose where to run"
+---
+
+```{r}
+source("_data.R")
+took <- function(variant, environment) {
+  row <- filter(checks, .data$variant == .env$variant, .data$environment == .env$environment)
+  stopifnot(nrow(row) == 1, row$status == "pass")
+  row
+}
+total <- \(...) seconds(sum(select(took(...), setup_s, run_s)))
+app <- \(column, app, instance) value(apps, column, .data$app == .env$app, .data$instance == .env$instance)
+price <- \(key) value(published_values, "value", .data$key == .env$key)
+set_row <- \(set, way, column) value(prebuilt, column, .data$set == .env$set, .data$way == .env$way)
+workers <- result("workers") |> newest("set")
+cloud_run <- filter(result("environments"), variant == "check", environment == "cloud-run")
+```
+
+Start from the job. The [grid on the first page](index.qmd#where-to-run-what) has the short version. Times for Claude, Copilot and container platforms come from [imitations](methods.qmd#real-and-imitated) of their machines.
+
+## One script
+
+Run it with `rig run script.R` and list its packages [at the top of the file](setup.qmd#one-script-without-a-project).
+
+- **On a schedule or a push:** GitHub Actions on `ubuntu-slim`. The example script took `r total("check-script", "github-slim")` there, installing R included. A minute costs `r published("gha_price_slim", paste0("$", price("gha_price_slim")))`, against `r published("gha_price_linux_x64_2core", paste0("$", price("gha_price_linux_x64_2core")))` for the usual runner. [In public repositories](`r source_url("gha_free_public")`) both are free. Jobs have to end within `r published("gha_slim_job_timeout")`, and Docker is not available.
+- **On a request from the web:** [WebAssembly](wasm.qmd) in an edge worker, if the packages fit. After the first call, each took `r between(workers$warm_s[workers$result == "ok"])`.
+- **The same, with any package:** a container platform. The script's image needs `r megabytes(took("check-script", "cloud-run")$disk_mb)` of disk and `r sprintf("%.0f MiB", took("check-script", "cloud-run")$peak_mib)` of memory. On AWS Lambda only `/tmp` can be written, so `rig run script.R` cannot work. Build a project into the image, and let the job copy it to `/tmp` with `HOME=/tmp` before it starts. Lambda runs images [as another user](`r source_url("lambda_user")`), so that user must be able to read R's folder. The template's [`Dockerfile`](https://github.com/noamross/rcloud/blob/main/template/Dockerfile) sees to that. R also needs [a small client](`r source_url("C_lambdr")`) to receive Lambda's events, which this site did not test.
+
+## A targets pipeline with a Quarto report
+
+GitHub Actions is the best home for it. The runner has `r published("gha_public_latest_specs", "4 CPUs and 16 GB")` in public repositories, and `actions/cache` keeps the `_targets/` folder between runs, so only what changed runs again. The [template's workflow](https://github.com/noamross/rcloud/blob/main/template/.github/workflows/run.yml) does this.
+
+- **Quarto is most of the time in a small pipeline.** Quarto 2, a preview, took about half as long as Quarto 1 [in the same pipeline](capabilities.qmd#whole-pipelines).
+- **Workers pay off for slow targets only.** With three crew workers the test pipeline was no faster, because starting them takes longer than its targets.
+- **In a container**, give it at least 1 GiB of memory. At 512 MiB the template passed `r sum(cloud_run$status == "pass")` of `r nrow(cloud_run)` runs and ran out of memory in the others. Containers forget their disk, so keep `_targets/` in object storage. A test job on Cloudflare's local platform that saved it to R2 took `r seconds(value(result("container_dev") |> newest(c("what", "name")), "seconds", name == "first"))`, and `r seconds(value(result("container_dev") |> newest(c("what", "name")), "seconds", name == "second"))` when nothing had changed.
+- **In the imitations of Claude and Copilot** it ran unchanged, once the [hosts were allowed](setup.qmd#allow-the-hosts).
+
+## An API
+
+Take plumber unless you need something that only plumber2 has: it started in about half the time. Run it on a container platform that stops idle containers, so that you pay only while it works. On Cloudflare Containers, start with `basic` (`r app("vcpu", "plumber", "basic")` CPU, 1 GiB): it has room for an API and four workers. `lite` has room for one worker. Move to `standard-2` (1 CPU) if visitors would notice the start. The [test apps](https://github.com/noamross/rcloud/tree/main/bench/apps) are a few lines each.
+
+- **Start time.** From starting the container to the first answer, plumber took `r seconds(app("start_s", "plumber", "basic"))` on `basic` and `r seconds(app("start_s", "plumber", "standard-2"))` on `standard-2`, plumber2 `r seconds(app("start_s", "plumber2", "basic"))` and `r seconds(app("start_s", "plumber2", "standard-2"))`. More CPU shortens the start, up to about one CPU. Cloudflare's own time to find a machine and fetch the image comes on top. From `basic` upward, memory is no limit: the app and its workers used `r sprintf("%.0f MiB", max(apps$peak_mib))` at most. [All sizes](environments.qmd#cloudflare-containers)
+- **Slow requests.** Both packages can hand work to mirai. Four one-second requests at once then took `r seconds(app("four_tasks_s", "plumber2", "basic"))` with four workers. Other requests were answered in `r seconds(app("latency_ms", "plumber2", "basic") / 1000)` meanwhile. plumber2's first four after a start took `r seconds(value(first_round, "four_tasks_s", app == "plumber2", instance == "basic"))` on `basic`, because each worker had to load its packages. plumber's took `r seconds(value(first_round, "four_tasks_s", app == "plumber", instance == "basic"))`.
+- **For one small function**, call R from an [edge worker](wasm.qmd) and skip the server.
+
+## A Shiny app
+
+The same container platforms and sizes, with `ExtendedTask` and mirai for slow work. Four one-second tasks in four sessions took `r seconds(app("four_tasks_s", "shiny", "basic"))` on `basic`. The app started in `r seconds(app("start_s", "shiny", "basic"))` there and in `r seconds(app("start_s", "shiny", "standard-2"))` on `standard-2`. Its WebSocket connection worked through a Worker in front of the container, on Cloudflare's local test platform.
+
+An app that needs no server can run in the visitor's browser with [shinylive](https://posit-dev.github.io/r-shinylive/). This site did not test it.
+
+## Many packages
+
+Install them at the start of the job. rig put `r size_of("large")` packages (tidyverse, tidymodels, devtools, targets and what they suggest) on a GitHub runner in `r seconds(set_row("large", "install_packages", "seconds"))`, and `r size_of("huge")` in `r seconds(set_row("huge", "install_packages", "seconds"))`. A cache would [not be faster](install.qmd#install-or-prebuild).
+
+- **Disk decides where they fit.** The `r size_of("huge")` packages take `r megabytes(set_row("huge", "install_packages", "disk_mb"))`, and an image adds R and Quarto to that. On Cloudflare, take `standard-1` or larger. `basic` has 4 GB.
+- **A package without a binary** can cost more than all the others together. rayshader took `r seconds(value(result("compiled"), "seconds", package == "rayshader"))` to compile. If you cannot avoid one, this is the case for a [prebuilt image](install.qmd#when-to-prebuild).
+
+## Geospatial work
+
+The portable binaries of sf and terra contain GDAL, PROJ and GEOS, so they need no system libraries. All [geospatial tests](capabilities.qmd) passed on GitHub's runners and in slim containers, stars, s2, lwgeom, exactextractr and tmap included.
+
+- **Network files:** GDAL reads remote rasters. PROJ can fetch precise transformation grids from `cdn.proj.org`, which agents block by default.
+- **With conda-forge**, turn PROJ's downloads off unless `cdn.proj.org` is allowed. Otherwise transformations [return nothing, without an error](index.qmd#what-goes-wrong).
+- **DuckDB's spatial extension** comes from `extensions.duckdb.org`. Agents need that host allowed.
+- **In WebAssembly**, sf, terra, stars and s2 run in Node, Deno and Bun. In a Cloudflare Worker only s2 fits.
+
+## Developing a package
+
+Use GitHub Actions or an agent's machine: they have a compiler. `setup.sh dev` adds devtools, testthat, lintr, air and jarl. For the usual checks across operating systems, [r-lib/actions](https://github.com/r-lib/actions) remains the standard, and its slower start matters less there.
+
+testthat [prints a compact report](`r source_url("r_llm_reporter")`) when an agent runs it.
+
+## Shared web hosting
+
+NearlyFreeSpeech.NET runs FreeBSD and [has R installed](`r source_url("nfsn_r_2026q4")`). Linux binaries do not load into R on FreeBSD. Three other ways to get packages worked in a [FreeBSD virtual machine](environments.qmd#nearlyfreespeech.net), but were not tried on the service itself: compile them, unpack FreeBSD's own packages into your folder, or run webR in Node. Commands there may use [two to five minutes of CPU time](`r source_url("nfsn_cpu_limit")`), so compile a few packages at a time. It suits a small script that serves or prepares a website, not a pipeline.

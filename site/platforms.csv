@@ -1,0 +1,13 @@
+platform,memory,time,size,verdict,why
+Cloudflare Workers,workers_memory,workers_cpu_paid_default,workers_size,Works for small sets,"Tested on its local platform. Needs the paid plan: the free one allows 10 ms of CPU time"
+Supabase Edge Functions,supabase_edge_memory,supabase_edge_cpu,supabase_edge_size_cli,Works for the smallest sets,"Tested with its open-source runtime. R is larger than the size limit, so a hosted function has to load it from storage first"
+"AWS Lambda, Node",lambda_node_memory_max,lambda_node_wall,lambda_node_zip_unzipped,Works,Tested with AWS's image for Node
+"Vercel Functions, Node",vercel_node_memory_pro,vercel_node_wall_default,vercel_node_size_unzipped,Should work,Not tested. The same Node as elsewhere
+Netlify Functions,netlify_functions_memory_max_pro,netlify_functions_wall_sync,netlify_functions_size_unzipped,Should work,Not tested. The same Node as elsewhere
+Deno Deploy,deno_deploy_memory_default,,deno_deploy_size,Do not start there,"[Deno is joining Cloudflare](https://deno.com/blog/cloudflare), and Deploy shuts down in six months"
+Bunny Edge Scripting,bunny_edge_memory,bunny_edge_cpu,bunny_edge_size,No,R alone is larger than the size limit
+Netlify Edge Functions,netlify_edge_memory,netlify_edge_cpu,netlify_edge_size,No,R alone is larger than the size limit
+Fastly Compute,fastly_compute_heap,fastly_compute_cpu,fastly_compute_size,No,R needs more CPU time than that to start
+Vercel Edge Functions,,,vercel_edge_size_pro,No,R alone is larger than the size limit
+Akamai EdgeWorkers,akamai_edgeworkers_memory_enterprise,akamai_edgeworkers_cpu_enterprise,akamai_edgeworkers_size_uncompressed,No,R alone is larger than the size limit
+CloudFront Functions,cloudfront_functions_memory,,cloudfront_functions_size,No,R alone is larger than the size limit

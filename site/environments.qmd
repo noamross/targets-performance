@@ -1,0 +1,173 @@
+---
+title: "Environments"
+---
+
+```{r}
+source("_data.R")
+known <- jsonlite::read_json(file.path(root, "check/environments.json")) |>
+  imap(\(x, name) tibble(environment = name, label = x$label)) |>
+  list_rbind()
+machines <- result("machines")
+```
+
+## What ran where
+
+```{r}
+jobs <- c(
+  "check-script" = "One script", "check" = "targets and Quarto",
+  "check-dev" = "Developer tools", "check-pixi" = "targets and Quarto, from conda-forge"
+)
+reason <- function(environment, denied, note) {
+  case_when(
+    !is.na(denied) ~ "hosts blocked",
+    str_detect(coalesce(note, ""), "memory|resource limits") ~ "out of memory or CPU time",
+    environment == "lambda" ~ "only /tmp is writable",
+    environment == "alpine" ~ "no packages for musl",
+    str_starts(environment, "webr|cloudflare-worker|supabase") ~ "cannot start R processes",
+    .default = "see log"
+  )
+}
+# Where memory is just enough, some runs pass and others do not.
+history <- result("environments") |>
+  summarise(passed = sum(status == "pass"), runs = n(), short = any(str_detect(coalesce(note, ""), "memory")), .by = c(variant, environment))
+grid <- checks |>
+  filter(variant %in% names(jobs)) |>
+  left_join(history, join_by(variant, environment)) |>
+  mutate(
+    job = jobs[variant],
+    text = case_when(
+      short & passed > 0 ~ sprintf("[%d of %d runs]{.no}: too little memory", passed, runs),
+      status == "pass" ~ seconds(setup_s + run_s),
+      .default = sprintf("[no]{.no}: %s", reason(environment, denied, note))
+    )
+  )
+known |>
+  left_join(select(grid, environment, job, text) |> pivot_wider(names_from = job, values_from = text), join_by(environment)) |>
+  transmute(Environment = label, Machine = if_else(imitated(environment), "imitated", "real"), `Name in the check` = sprintf("`%s`", environment), pick(all_of(unname(jobs)))) |>
+  mutate(across(everything(), \(x) coalesce(x, ""))) |>
+  table_md(
+    paste("Time from a bare machine to the finished job in the newest run, or why it fails. Empty: not tried. Imitated: a container on a GitHub runner with the limits and network rules that the platform publishes. Container platforms build their image first, so there most of this time is spent once.", run_source(grid, "environments.csv")),
+    align = "lllrrrr"
+  )
+```
+
+The [examples](https://github.com/noamross/rcloud/tree/main/bench/script_example) are small on purpose: a script with one package, and the [template](setup.qmd). Use the names in the [workflow that checks your own repository](setup.qmd#check-your-repository).
+
+## GitHub Actions
+
+| Runner | Public repositories | Private repositories | Price per minute, private |
+|---|---|---|---|
+| `ubuntu-latest` | `r published("gha_public_latest_specs")` | `r published("gha_private_latest_specs")` | `r published("gha_price_linux_x64_2core")` |
+| `ubuntu-24.04-arm` | `r published("gha_arm64_public", "4 vCPU / 16 GB")` | `r published("gha_arm64_private", "2 vCPU / 8 GB")` | `r published("gha_price_linux_arm64_2core")` |
+| `ubuntu-slim` | `r published("gha_slim_specs")` | the same | `r published("gha_price_slim")` |
+
+: GitHub's Linux runners. As published on `r retrieved`.
+
+- None of them has R, Quarto or pandoc installed. All have a compiler, zip and Node.
+- `ubuntu-latest` was `r value(machines, "value", fact == "os", job == "workflows (ubuntu-latest)")` during these tests, the other two Ubuntu 24.04. Portable packages do not care.
+- `ubuntu-slim` stops a job after `r published("gha_slim_job_timeout")`, the others after `r published("gha_job_timeout_max")`.
+- Nothing outside can reach a server on a runner. Test an API or a Shiny app there from a second process in the same job.
+
+## Claude in the cloud
+
+Each session starts a new Ubuntu 24.04 machine with [`r value(published_values, "value", key == "claude_cloud_vcpu")` CPUs, `r value(published_values, "value", key == "claude_cloud_ram")` GB of memory and `r value(published_values, "value", key == "claude_cloud_disk")` GB of disk](`r source_url("B_claude_resources")`) and a fresh clone of the repository. It has [no R](`r source_url("B_claude_no_R")`).
+
+- **Network:** the default rules allow GitHub, conda-forge, npm, PyPI and Ubuntu's archives, but not the hosts of R and its packages. You can [add hosts](setup.qmd#allow-the-hosts).
+- **Two places for setup.** The environment's setup script runs once, and [its result is kept](`r source_url("B_claude_cache")`) if it takes less than about five minutes. It lives in Claude's settings, outside the repository. A SessionStart hook lives in the repository and [runs at every start](`r source_url("env_hook_idempotent")`), so it has to be quick and skip what is there. With an installation of a few seconds, the hook is enough. A session with several repositories [runs no hooks](`r source_url("claude_hook_one_repo")`), so there you need the setup script.
+- **Certificates:** traffic goes through a proxy with its own certificate. Programs that bring their own list of certificates need `SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt`.
+
+## Copilot in the cloud
+
+Copilot's agent works in one of two places:
+
+- **On GitHub Actions**, `copilot-setup-steps.yml` prepares the machine [before the firewall starts](`r source_url("safety_firewall_gaps")`), so it can install from anywhere. The file must be on the default branch. If a step fails, Copilot [starts anyway](`r source_url("env_copilot_fail_continue")`) without the rest.
+- **In the cloud sandbox**, the firewall is always on, and `.github/hooks/*.json` prepares the machine. R's hosts [have to be allowed](setup.qmd#allow-the-hosts).
+
+## Cloudflare Containers
+
+A container starts when a request arrives and [stops when it is idle](`r source_url("cloudflare_sleep_disk")`), and its disk is new each time. Images must be for x86-64. The times below come from containers with the CPU and memory of each size, on a GitHub runner. Cloudflare's own start, `r published("cloudflare_cold_start", "often one to three seconds")`, comes on top.
+
+```{r}
+start_caption <- paste(
+  "Seconds from starting a container to the first answer of the app, by the size it imitates. Medians.",
+  run_source(app_runs, "containers.csv")
+)
+starts_on <- \(size) between(filter(apps, instance == size)$start_s)
+start_alt <- sprintf(
+  "Line chart of start time by imitated Cloudflare instance size for plumber, plumber2 and Shiny. All fall, from %s on lite to %s on standard-3.",
+  starts_on("lite"), starts_on("standard-3")
+)
+```
+
+```{r}
+#| label: fig-start
+#| fig-cap: !expr start_caption
+#| fig-alt: !expr start_alt
+#| fig-width: 7.5
+#| fig-height: 4
+sizes <- distinct(apps, instance, vcpu, memory_mib) |> arrange(vcpu)
+labelled <- apps |>
+  mutate(
+    instance = factor(instance, sizes$instance),
+    app = factor(app, c("plumber2", "shiny", "plumber"), c("plumber2", "Shiny", "plumber"))
+  )
+ggplot(labelled, aes(instance, start_s, colour = app, group = app)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2.6) +
+  scale_colour_manual(values = series) +
+  scale_x_discrete(labels = sprintf("%s\n%s CPU", sizes$instance, c("1/16", "1/4", "1/2", "1", "2"))) +
+  scale_y_continuous("Seconds", limits = c(0, NA), expand = expansion(c(0, 0.05))) +
+  labs(x = NULL) +
+  theme(panel.grid.major.x = element_blank())
+```
+
+```{r}
+apps |>
+  mutate(instance = factor(instance, sizes$instance), app = c(plumber = "plumber", plumber2 = "plumber2", shiny = "Shiny")[app]) |>
+  arrange(app, instance) |>
+  transmute(
+    App = app, Size = instance, CPUs = as.character(vcpu), Memory = if_else(memory_mib < 1024, sprintf("%.0f MiB", memory_mib), sprintf("%g GiB", memory_mib / 1024)), Workers = workers,
+    Starts = seconds(start_s), `Four slow requests` = seconds(four_tasks_s), `Quick request meanwhile` = sprintf("%.0f ms", latency_ms),
+    `Memory used` = sprintf("%.0f MiB", peak_mib)
+  ) |>
+  table_md("The same apps under load: four requests at once that take one second each, handed to mirai workers that have loaded their packages. Medians of the same runs.", align = "llrrrrrrr")
+```
+
+The image holds R, both plumber packages, Shiny, targets and mirai. It is a `r megabytes(max(parse_number(filter(machines, fact == "image_gzip_mb")$value)))` download and `r megabytes(max(parse_number(filter(machines, fact == "image_disk_mb")$value)))` on disk. An hour on `basic` costs about `r sprintf("$%.3f", 3600 * (0.25 * value(published_values, "value", key == "cloudflare_price_vcpu") |> as.numeric() + 1 * value(published_values, "value", key == "cloudflare_price_memory") |> as.numeric() + 4 * value(published_values, "value", key == "cloudflare_price_disk") |> as.numeric()))` if the CPU is busy all the time, at the [published prices](`r source_url("cloudflare_price_vcpu")`), on top of the paid plan.
+
+All three apps, and a targets job that keeps its store in R2, also ran in `wrangler dev`, Cloudflare's local platform. The [example](https://github.com/noamross/rcloud/tree/main/bench/cloudflare/container) has the Worker and the Dockerfile.
+
+## Other places for containers
+
+The template also ran in containers with the limits of AWS Lambda and Google Cloud Run. The other rows come from the platforms' documentation only.
+
+| Platform | Longest run | Largest machine | Image size | Good to know |
+|---|---|---|---|---|
+| AWS Lambda | `r published("lambda_timeout_max")` | `r published("lambda_memory_max")` | `r published("lambda_image_max")` | Only `/tmp` is writable. R needs [a small client](`r source_url("C_lambdr")`) to receive events |
+| Google Cloud Run | `r published("cloudrun_job_task_timeout_max")` for jobs, `r published("cloudrun_service_request_timeout_max")` for requests | `r published("cloudrun_cpu_max")`, `r published("cloudrun_memory_max")` | no limit | The default of 512 MiB is too little for some runs of the template |
+| Cloudflare Containers | `r published("cloudflare_max_runtime")` | `r published("cloudflare_custom_max")` | the instance's disk | A new disk after each pause |
+| Fly Machines | | | `r published("fly_image_max")` | Not tested. Starts in `r published("fly_start_time")` |
+| Modal | `r published("modal_sandbox_lifetime_max")` for sandboxes | | | Not tested. Can start from a memory snapshot |
+| Vercel Sandbox | `r published("vercel_sandbox_session_max")` | `r published("vercel_sandbox_resources_max", "32 CPUs, 64 GB")` | | Not tested. Takes your own image |
+
+: Container platforms. As published on `r retrieved`.
+
+## NearlyFreeSpeech.NET
+
+This web host runs FreeBSD. Its newest stable software collection has [R 4.6.1](`r source_url("nfsn_r_2026q4")`) and [Node 24](`r source_url("nfsn_node_2026q4")`). New production sites start with an older one, which has [R 4.5.2](`r source_url("nfsn_r_2026q1")`), until you change it. The tests below ran in a FreeBSD virtual machine on GitHub Actions, as an ordinary user, not on the service.
+
+```{r}
+freebsd <- result("freebsd")
+fact <- \(name) value(freebsd, "result", test == name)
+tibble::tribble(
+  ~`How to get packages`, ~Result,
+  "Portable Linux binaries in FreeBSD's R", "[No]{.no}: they need Linux's C library",
+  "FreeBSD's own packages, unpacked into your folder without root", sprintf("Works, in %s", str_extract(fact("freebsd_pkgs_without_root"), "[0-9]+s$")),
+  "Compiling dplyr, readr, httr2 and jsonlite", sprintf("Works, in %s, with at most 5 minutes of CPU time for each package", str_extract(fact("compile_from_source_cpu300"), "[0-9]+s")),
+  "webR in Node", sprintf("Works, in %s with downloads. It needs 2 GB of memory", str_extract(fact("webr_on_node"), "[0-9]+s$")),
+  "rig in FreeBSD's Linux emulation", "Works, but turning on the emulation needs root"
+) |>
+  table_md(run_source(freebsd, "freebsd.csv"))
+```
+
+FreeBSD has `r filter(result("coverage"), set == "matrix", source == "freebsd_pkg")$n_binary` of this site's `r filter(result("coverage"), set == "matrix", source == "freebsd_pkg")$n` packages. The host limits commands to [two to five minutes of CPU time](`r source_url("nfsn_cpu_limit")`) and does not [publish its memory limit](`r source_url("nfsn_mem_ulimit")`).

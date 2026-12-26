@@ -1,0 +1,49 @@
+# One or more runners that work for a job in another workflow run.
+name: Parallel workers
+run-name: Workers ${{ inputs.machines }} on ${{ inputs.runner }} for run ${{ inputs.parent }}
+on:
+  workflow_dispatch:
+    inputs:
+      call: {description: R code that starts one worker, type: string, required: true}
+      address: {description: Tunnel address of the main runner, type: string, required: true}
+      runner: {type: string, default: ubuntu-latest}
+      machines: {description: 'JSON list with one entry per runner', type: string, default: '[1]'}
+      processes: {type: string, default: '1'}
+      parent: {type: string, default: ''}
+
+env:
+  OMP_NUM_THREADS: 1
+
+permissions:
+  contents: read
+  actions: read # see whether the main run still needs workers
+
+jobs:
+  worker:
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: ${{ fromJSON(inputs.machines) }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 14
+    steps:
+      - run: |
+          echo "JOB_STARTED=$(date +%s.%N)" >>"$GITHUB_ENV"
+          jq -r '.inputs | .address, .call | split("\n")[] | select(length > 9) | "::add-mask::\(.)"' "$GITHUB_EVENT_PATH"
+      - uses: actions/checkout@v6
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            core.setSecret(process.env.ACTIONS_RUNTIME_TOKEN)
+            for (const name of ['ACTIONS_RUNTIME_TOKEN', 'ACTIONS_RESULTS_URL']) core.exportVariable(name, process.env[name])
+      - run: gha-parallel/experiments/net_tools.sh "$ADDRESS" & gha-parallel/experiments/setup.sh && wait $!
+        env:
+          ADDRESS: ${{ inputs.address }}
+      - run: gha-parallel/experiments/worker.sh
+        env:
+          ADDRESS: ${{ inputs.address }}
+          GH_TOKEN: ${{ github.token }}
+          CALL: ${{ inputs.call }}
+          PARENT: ${{ inputs.parent }}
+          PROCESSES: ${{ inputs.processes }}
+          RUNNER_LABEL: ${{ inputs.runner }}
