@@ -164,7 +164,6 @@ jobs:
         run: time docker pull -q "${{ matrix.image }}"
       - name: Install and smoke test
         run: |
-          mkdir -p results
           LIMIT=1200 bench/install/on_the_fly.sh ${{ matrix.recipe }} ${{ matrix.set }} ${{ matrix.image }} 4 15g linux/amd64 |
             tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -225,7 +224,7 @@ jobs:
     if: inputs.group == 'check' || inputs.group == 'all'
     uses: ./.github/workflows/r-env-check.yml
     with:
-      working-directory: template
+      working-directory: templates/pipeline
       environments: ${{ inputs.environments }}
       required: github claude-r copilot-actions copilot-r
       wasm-script: make.R
@@ -260,7 +259,7 @@ jobs:
     uses: ./.github/workflows/r-env-check.yml
     with:
       name: dev
-      working-directory: template
+      working-directory: templates/pipeline
       setup: bash setup.sh dev
       run: >-
         bash setup.sh dev && air format --check . && jarl check . &&

@@ -213,7 +213,7 @@ probes$quarto2_html <- \() render_with("q2", "html", "a.html")
 # Web apps: start one in another process, then ask for four 1-second tasks at once ----
 with_app <- function(name, code) {
   loadNamespace(name)
-  apps <- file.path(Sys.getenv("here", "."), "..", "apps")
+  apps <- file.path(Sys.getenv("here", "."), "../../containers/apps")
   port <- httpuv::randomPort()
   app <- processx::process$new(file.path(R.home("bin"), "Rscript"), c(file.path(apps, "serve.R"), name, port))
   on.exit(app$kill_tree())

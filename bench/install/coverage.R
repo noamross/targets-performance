@@ -20,7 +20,7 @@ stopifnot(dir.exists(index_dir))
 r_minor <- "4.6"
 sample_size <- 400
 sample_seed <- 20261225
-out_dir <- "results"
+out_dir <- "bench/install/results"
 
 # Package sets ----
 
